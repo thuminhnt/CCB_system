@@ -1,0 +1,11 @@
+namespace CCB_API.DTOs.Articles;
+
+public class UpdateArticleRequest
+{
+    public string? Title { get; set; }
+    public string? Content { get; set; }
+    public Guid? HistoricalEventId { get; set; }
+    public Guid? CommunityEventId { get; set; }
+    public List<Guid>? TagIds { get; set; }
+    public string? Status { get; set; }
+}

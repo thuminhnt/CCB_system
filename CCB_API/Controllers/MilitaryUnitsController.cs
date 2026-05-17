@@ -1,0 +1,72 @@
+using CCB_API.Models;
+using CCB_API.DTOs.Common;
+using CCB_API.Repositories.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CCB_API.Controllers;
+
+[ApiController]
+[Route("api/military-units")]
+public class MilitaryUnitsController : ControllerBase
+{
+    private readonly IMilitaryUnitRepository _repo;
+
+    public MilitaryUnitsController(IMilitaryUnitRepository repo)
+    {
+        _repo = repo;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAll()
+    {
+        var units = await _repo.GetWithChildrenAsync();
+        return Ok(ApiResponse<List<MilitaryUnit>>.Ok(units));
+    }
+
+    [HttpGet("{id}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var unit = await _repo.GetByIdAsync(id);
+        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail("Không tìm thấy đơn vị."));
+        return Ok(ApiResponse<MilitaryUnit>.Ok(unit));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Create([FromBody] MilitaryUnit unit)
+    {
+        unit.Id = Guid.NewGuid();
+        unit.CreatedAt = DateTime.UtcNow;
+        await _repo.CreateAsync(unit);
+        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, "Tạo đơn vị thành công."));
+    }
+
+    [HttpPut("{id}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] MilitaryUnit updated)
+    {
+        var unit = await _repo.GetByIdAsync(id);
+        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail("Không tìm thấy đơn vị."));
+
+        unit.Name = updated.Name;
+        unit.Code = updated.Code;
+        unit.Description = updated.Description;
+        unit.ParentId = updated.ParentId;
+
+        await _repo.UpdateAsync(unit);
+        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, "Cập nhật thành công."));
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        if (!await _repo.ExistsAsync(id))
+            return NotFound(ApiResponse<bool>.Fail("Không tìm thấy đơn vị."));
+        await _repo.DeleteAsync(id);
+        return Ok(ApiResponse<bool>.Ok(true, "Xóa thành công."));
+    }
+}

@@ -1,0 +1,91 @@
+using AutoMapper;
+using CCB_API.DTOs.Common;
+using CCB_API.DTOs.Veterans;
+using CCB_API.Models;
+using CCB_API.Repositories.Interfaces;
+using CCB_API.Services.Interfaces;
+
+namespace CCB_API.Services;
+
+public class VeteranService : IVeteranService
+{
+    private readonly IVeteranRepository _veteranRepository;
+    private readonly IMapper _mapper;
+
+    public VeteranService(IVeteranRepository veteranRepository, IMapper mapper)
+    {
+        _veteranRepository = veteranRepository;
+        _mapper = mapper;
+    }
+
+    public async Task<ApiResponse<PaginatedResponse<VeteranDto>>> SearchAsync(VeteranSearchRequest request)
+    {
+        var result = await _veteranRepository.SearchAsync(request);
+        var dto = new PaginatedResponse<VeteranDto>
+        {
+            Data = _mapper.Map<List<VeteranDto>>(result.Data),
+            Total = result.Total,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
+        return ApiResponse<PaginatedResponse<VeteranDto>>.Ok(dto);
+    }
+
+    public async Task<ApiResponse<VeteranDto>> GetByIdAsync(Guid id)
+    {
+        var veteran = await _veteranRepository.GetWithDetailsAsync(id);
+        if (veteran == null)
+            return ApiResponse<VeteranDto>.Fail("Không tìm thấy cựu chiến binh.");
+
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran));
+    }
+
+    public async Task<ApiResponse<VeteranDto>> CreateAsync(CreateVeteranRequest request, Guid createdBy)
+    {
+        var veteran = _mapper.Map<Veteran>(request);
+        veteran.Id = Guid.NewGuid();
+        veteran.CreatedAt = DateTime.UtcNow;
+
+        await _veteranRepository.CreateAsync(veteran);
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), "Tạo cựu chiến binh thành công.");
+    }
+
+    public async Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy)
+    {
+        var veteran = await _veteranRepository.GetByIdAsync(id);
+        if (veteran == null)
+            return ApiResponse<VeteranDto>.Fail("Không tìm thấy cựu chiến binh.");
+
+        if (!string.IsNullOrWhiteSpace(request.FullName)) veteran.FullName = request.FullName;
+        if (request.BirthYear.HasValue) veteran.BirthYear = request.BirthYear;
+        if (request.DeathYear.HasValue) veteran.DeathYear = request.DeathYear;
+        if (request.Hometown != null) veteran.Hometown = request.Hometown;
+        if (request.Achievements != null) veteran.Achievements = request.Achievements;
+        if (!string.IsNullOrWhiteSpace(request.Status)) veteran.Status = request.Status;
+
+        await _veteranRepository.UpdateAsync(veteran);
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), "Cập nhật thành công.");
+    }
+
+    public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy)
+    {
+        var veteran = await _veteranRepository.GetByIdAsync(id);
+        if (veteran == null)
+            return ApiResponse<bool>.Fail("Không tìm thấy cựu chiến binh.");
+
+        await _veteranRepository.DeleteAsync(id); // soft delete
+        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+    }
+
+    public async Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId)
+    {
+        var suggestions = await _veteranRepository.GetSuggestionsAsync(veteranId);
+        return ApiResponse<List<VeteranDto>>.Ok(_mapper.Map<List<VeteranDto>>(suggestions));
+    }
+
+    public async Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync()
+    {
+        var veterans = await _veteranRepository.GetForMapAsync();
+        return ApiResponse<List<VeteranMapDto>>.Ok(_mapper.Map<List<VeteranMapDto>>(veterans));
+    }
+}

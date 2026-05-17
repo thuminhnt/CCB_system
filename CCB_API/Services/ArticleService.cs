@@ -1,0 +1,152 @@
+using AutoMapper;
+using CCB_API.DTOs.Articles;
+using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
+using CCB_API.Models;
+using CCB_API.Repositories.Interfaces;
+using CCB_API.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace CCB_API.Services;
+
+public class ArticleService : IArticleService
+{
+    private readonly IArticleRepository _repo;
+    private readonly IMapper _mapper;
+    private readonly Data.AppDbContext _context;
+
+    public ArticleService(IArticleRepository repo, IMapper mapper, Data.AppDbContext context)
+    {
+        _repo = repo;
+        _mapper = mapper;
+        _context = context;
+    }
+
+    public async Task<ApiResponse<PaginatedResponse<ArticleDto>>> GetAllAsync(int page, int pageSize, string? search, Guid? tagId, Guid? historicalEventId, string? status)
+    {
+        var query = _context.Articles
+            .Include(a => a.Author)
+            .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
+            .Include(a => a.HistoricalEvent)
+            .Include(a => a.CommunityEvent)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(a => a.Title.Contains(search) || (a.Content != null && a.Content.Contains(search)));
+        if (tagId.HasValue)
+            query = query.Where(a => a.ArticleTags.Any(at => at.TagId == tagId));
+        if (historicalEventId.HasValue)
+            query = query.Where(a => a.HistoricalEventId == historicalEventId);
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(a => a.Status == status);
+
+        query = query.OrderByDescending(a => a.CreatedAt);
+
+        var paginated = await PaginationHelper.PaginateAsync(query, page, pageSize);
+        var dto = new PaginatedResponse<ArticleDto>
+        {
+            Data = _mapper.Map<List<ArticleDto>>(paginated.Data),
+            Total = paginated.Total,
+            Page = paginated.Page,
+            PageSize = paginated.PageSize
+        };
+
+        return ApiResponse<PaginatedResponse<ArticleDto>>.Ok(dto);
+    }
+
+    public async Task<ApiResponse<ArticleDto>> GetByIdAsync(Guid id)
+    {
+        var entity = await _repo.GetWithDetailsAsync(id);
+        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+
+        entity.ViewCount++;
+        await _repo.UpdateAsync(entity);
+
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(entity));
+    }
+
+    public async Task<ApiResponse<ArticleDto>> GetBySlugAsync(string slug)
+    {
+        var entity = await _repo.GetBySlugAsync(slug);
+        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+
+        entity.ViewCount++;
+        await _repo.UpdateAsync(entity);
+
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(entity));
+    }
+
+    public async Task<ApiResponse<ArticleDto>> CreateAsync(CreateArticleRequest request, Guid authorId)
+    {
+        var entity = _mapper.Map<Article>(request);
+        entity.Id = Guid.NewGuid();
+        entity.AuthorId = authorId;
+        entity.Slug = SlugHelper.GenerateSlug(request.Title);
+        entity.Status = "draft";
+        entity.CreatedAt = DateTime.UtcNow;
+
+        await _repo.CreateAsync(entity);
+
+        if (request.TagIds?.Any() == true)
+        {
+            foreach (var tagId in request.TagIds)
+                _context.ArticleTags.Add(new ArticleTag { ArticleId = entity.Id, TagId = tagId });
+            await _context.SaveChangesAsync();
+        }
+
+        var created = await _repo.GetWithDetailsAsync(entity.Id);
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(created!), "Tạo bài viết thành công.");
+    }
+
+    public async Task<ApiResponse<ArticleDto>> UpdateAsync(Guid id, UpdateArticleRequest request)
+    {
+        var entity = await _repo.GetWithDetailsAsync(id);
+        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+
+        if (request.Title != null)
+        {
+            entity.Title = request.Title;
+            entity.Slug = SlugHelper.GenerateSlug(request.Title);
+        }
+        if (request.Content != null) entity.Content = request.Content;
+        if (request.HistoricalEventId.HasValue) entity.HistoricalEventId = request.HistoricalEventId;
+        if (request.CommunityEventId.HasValue) entity.CommunityEventId = request.CommunityEventId;
+        if (request.Status != null) entity.Status = request.Status;
+
+        if (request.TagIds != null)
+        {
+            _context.ArticleTags.RemoveRange(entity.ArticleTags);
+            foreach (var tagId in request.TagIds)
+                _context.ArticleTags.Add(new ArticleTag { ArticleId = id, TagId = tagId });
+        }
+
+        await _context.SaveChangesAsync();
+        var updated = await _repo.GetWithDetailsAsync(id);
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(updated!), "Cập nhật thành công.");
+    }
+
+    public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
+    {
+        if (!await _repo.ExistsAsync(id))
+            return ApiResponse<bool>.Fail("Không tìm thấy bài viết.");
+        await _repo.DeleteAsync(id);
+        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+    }
+
+    public async Task<ApiResponse<bool>> PublishAsync(Guid id)
+    {
+        var entity = await _repo.GetByIdAsync(id);
+        if (entity == null) return ApiResponse<bool>.Fail("Không tìm thấy bài viết.");
+
+        entity.Status = "published";
+        entity.PublishedAt = DateTime.UtcNow;
+        await _repo.UpdateAsync(entity);
+        return ApiResponse<bool>.Ok(true, "Đã xuất bản bài viết.");
+    }
+
+    public async Task<ApiResponse<List<ArticleDto>>> GetRelatedAsync(Guid id)
+    {
+        var related = await _repo.GetRelatedAsync(id);
+        return ApiResponse<List<ArticleDto>>.Ok(_mapper.Map<List<ArticleDto>>(related));
+    }
+}

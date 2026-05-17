@@ -1,0 +1,15 @@
+using CCB_API.DTOs.Common;
+using CCB_API.DTOs.Veterans;
+
+namespace CCB_API.Services.Interfaces;
+
+public interface IVeteranService
+{
+    Task<ApiResponse<PaginatedResponse<VeteranDto>>> SearchAsync(VeteranSearchRequest request);
+    Task<ApiResponse<VeteranDto>> GetByIdAsync(Guid id);
+    Task<ApiResponse<VeteranDto>> CreateAsync(CreateVeteranRequest request, Guid createdBy);
+    Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy);
+    Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy);
+    Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId);
+    Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync();
+}

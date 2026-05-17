@@ -1,0 +1,106 @@
+using AutoMapper;
+using CCB_API.DTOs.Common;
+using CCB_API.DTOs.Media;
+using CCB_API.Models;
+using CCB_API.Repositories.Interfaces;
+using CCB_API.Services.Interfaces;
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
+
+namespace CCB_API.Services;
+
+public class MediaService : IMediaService
+{
+    private readonly IMediaRepository _repo;
+    private readonly IMapper _mapper;
+    private readonly Cloudinary? _cloudinary;
+
+    public MediaService(IMediaRepository repo, IMapper mapper, IConfiguration config)
+    {
+        _repo = repo;
+        _mapper = mapper;
+
+        var cloudName = config["Cloudinary:CloudName"];
+        var apiKey = config["Cloudinary:ApiKey"];
+        var apiSecret = config["Cloudinary:ApiSecret"];
+
+        if (!string.IsNullOrWhiteSpace(cloudName) && !string.IsNullOrWhiteSpace(apiKey) && !string.IsNullOrWhiteSpace(apiSecret))
+        {
+            var account = new Account(cloudName, apiKey, apiSecret);
+            _cloudinary = new Cloudinary(account);
+        }
+    }
+
+    public async Task<ApiResponse<MediaFileDto>> UploadAsync(IFormFile file, string? entityType, Guid? entityId, Guid uploadedBy)
+    {
+        string fileUrl;
+        string fileType = GetFileType(file.ContentType);
+
+        if (_cloudinary != null)
+        {
+            using var stream = file.OpenReadStream();
+            var uploadParams = new ImageUploadParams
+            {
+                File = new FileDescription(file.FileName, stream),
+                Folder = "veteran-system"
+            };
+
+            var result = await _cloudinary.UploadAsync(uploadParams);
+            if (result.Error != null)
+                return ApiResponse<MediaFileDto>.Fail($"Upload thất bại: {result.Error.Message}");
+
+            fileUrl = result.SecureUrl.ToString();
+        }
+        else
+        {
+            // Fallback: save locally
+            var uploadDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+            Directory.CreateDirectory(uploadDir);
+            var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+            var filePath = Path.Combine(uploadDir, fileName);
+
+            using var stream = new FileStream(filePath, FileMode.Create);
+            await file.CopyToAsync(stream);
+
+            fileUrl = $"/uploads/{fileName}";
+        }
+
+        var mediaFile = new MediaFile
+        {
+            Id = Guid.NewGuid(),
+            UploadedBy = uploadedBy,
+            FileUrl = fileUrl,
+            FileType = fileType,
+            OriginalName = file.FileName,
+            FileSize = file.Length,
+            EntityType = entityType,
+            EntityId = entityId,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _repo.CreateAsync(mediaFile);
+        return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), "Upload thành công.");
+    }
+
+    public async Task<ApiResponse<List<MediaFileDto>>> GetByEntityAsync(string? entityType, Guid? entityId)
+    {
+        var files = await _repo.GetByEntityAsync(entityType, entityId);
+        return ApiResponse<List<MediaFileDto>>.Ok(_mapper.Map<List<MediaFileDto>>(files));
+    }
+
+    public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid userId)
+    {
+        var file = await _repo.GetByIdAsync(id);
+        if (file == null) return ApiResponse<bool>.Fail("Không tìm thấy file.");
+
+        await _repo.DeleteAsync(id);
+        return ApiResponse<bool>.Ok(true, "Xóa file thành công.");
+    }
+
+    private static string GetFileType(string contentType)
+    {
+        if (contentType.StartsWith("image/")) return "image";
+        if (contentType.StartsWith("video/")) return "video";
+        return "document";
+    }
+}

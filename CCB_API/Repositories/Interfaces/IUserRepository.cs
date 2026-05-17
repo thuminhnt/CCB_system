@@ -1,0 +1,11 @@
+using CCB_API.Models;
+
+namespace CCB_API.Repositories.Interfaces;
+
+public interface IUserRepository : IGenericRepository<User>
+{
+    Task<User?> GetByEmailAsync(string email);
+    Task<User?> GetWithRolesAsync(Guid id);
+    Task<List<User>> SearchAsync(string? search, int page, int pageSize);
+    Task<int> CountAsync(string? search);
+}
