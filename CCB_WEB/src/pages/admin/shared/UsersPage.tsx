@@ -1,16 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminListPageShell,
   CreateEditDialog,
-  DataTable,
-  LoadingState,
-  PageHeader,
-  PaginationControls,
+  FormField,
   TableRowActions,
-  TableToolbar,
 } from "@/components/shared/admin-crud";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -20,20 +16,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { useUsersList } from "@/hooks/useUsersList";
 import { useI18n } from "@/i18n/I18nProvider";
-import {
-  updateUserRoles,
-  updateUserStatus,
-} from "@/services/usersService";
+import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
+import { patchFieldErrors } from "@/lib/crudForm";
+import { appToast } from "@/lib/appToast";
+import { fetchRoles, type Role } from "@/services/rolesService";
+import { createUser, updateUserStatus } from "@/services/usersService";
 import type { User, UserFormValues } from "@/types/user";
+
+type CreateUserForm = {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  role: string;
+};
+
+const emptyCreateForm: CreateUserForm = {
+  fullName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+  role: "user",
+};
+
+type CreateFieldErrors = Partial<
+  Record<keyof CreateUserForm | "_form", string>
+>;
 
 const emptyForm: UserFormValues = {
   fullName: "",
   email: "",
   isActive: true,
-  roles: "user",
+  role: "user",
 };
 
 export function UsersPage() {
@@ -44,12 +60,106 @@ export function UsersPage() {
 
   const list = useUsersList();
 
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState<CreateUserForm>(emptyCreateForm);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<UserFormValues>(emptyForm);
   const [viewUser, setViewUser] = useState<User | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [createFieldErrors, setCreateFieldErrors] = useState<CreateFieldErrors>(
+    {}
+  );
+  const [roleOptions, setRoleOptions] = useState<Role[]>([]);
+
+  const patchCreateForm = (patch: Partial<CreateUserForm>) => {
+    setCreateForm((f) => ({ ...f, ...patch }));
+    setCreateFieldErrors((errs) => {
+      const next: CreateFieldErrors = patchFieldErrors(
+        errs,
+        patch as Partial<Record<keyof CreateUserForm, unknown>>
+      );
+      delete next._form;
+      return next;
+    });
+  };
+
+  const validateCreateForm = (): CreateFieldErrors => {
+    const errs: CreateFieldErrors = {};
+    if (!createForm.fullName.trim()) {
+      errs.fullName = t("validation.full_name_required");
+    }
+    if (!createForm.email.trim()) {
+      errs.email = t("validation.required");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(createForm.email.trim())) {
+      errs.email = t("validation.email_invalid");
+    }
+    if (!createForm.password) {
+      errs.password = t("validation.password_required");
+    } else if (createForm.password.length < 6) {
+      errs.password = t("validation.password_min_length");
+    }
+    if (createForm.password !== createForm.confirmPassword) {
+      errs.confirmPassword = t("validation.password_confirm_mismatch");
+    }
+    if (!createForm.role) {
+      errs.role = t("validation.role_required");
+    }
+    return errs;
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchRoles()
+      .then((roles) => {
+        if (!cancelled) setRoleOptions(roles);
+      })
+      .catch(() => {
+        if (!cancelled) setRoleOptions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openCreate = () => {
+    setCreateForm(emptyCreateForm);
+    setCreateFieldErrors({});
+    setCreateOpen(true);
+  };
+
+  const handleCreate = async () => {
+    const clientErrors = validateCreateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setCreateFieldErrors(clientErrors);
+      return;
+    }
+    setSubmitting(true);
+    setCreateFieldErrors({});
+    try {
+      await createUser({
+        fullName: createForm.fullName.trim(),
+        email: createForm.email.trim(),
+        password: createForm.password,
+        confirmPassword: createForm.confirmPassword,
+        role: createForm.role,
+      });
+      setCreateOpen(false);
+      appToast.success(t("users.create_success"));
+      await list.refresh();
+    } catch (e) {
+      const parsed = parseApiFieldErrors(e, t);
+      const { _form, ...fieldOnly } = parsed;
+      if (Object.keys(fieldOnly).length > 0) {
+        setCreateFieldErrors(fieldOnly);
+      }
+      if (_form || Object.keys(fieldOnly).length === 0) {
+        appToast.error(_form ?? formatApiError(e, t, "users.create_failed"));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const openEdit = (user: User) => {
     setEditingId(user.id);
@@ -57,40 +167,35 @@ export function UsersPage() {
       fullName: user.fullName,
       email: user.email,
       isActive: user.isActive,
-      roles: user.roles.join(", "),
+      role: user.roles.join(", ") || "—",
     });
-    setActionError(null);
     setDialogOpen(true);
   };
 
   const handleSubmit = async () => {
     if (!editingId) return;
     setSubmitting(true);
-    setActionError(null);
     try {
-      const roles = form.roles
-        .split(",")
-        .map((r) => r.trim())
-        .filter(Boolean);
-
-      await updateUserRoles(editingId, roles.length ? roles : ["user"]);
       await updateUserStatus(editingId, form.isActive);
       setDialogOpen(false);
+      appToast.success(t("users.save_success"));
       await list.refresh();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : t("users.save_failed"));
+      appToast.error(formatApiError(e, t, "users.save_failed"));
     } finally {
       setSubmitting(false);
     }
   };
 
   const toggleStatus = async (user: User) => {
-    setActionError(null);
     try {
       await updateUserStatus(user.id, !user.isActive);
+      appToast.success(
+        user.isActive ? t("users.lock_success") : t("users.activate_success")
+      );
       await list.refresh();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : t("users.save_failed"));
+      appToast.error(formatApiError(e, t, "users.save_failed"));
     }
   };
 
@@ -161,56 +266,111 @@ export function UsersPage() {
   );
 
   return (
-    <TooltipProvider>
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title={t("users.page_title")}
-          description={t("users.page_description")}
-        />
-
-        {list.error || actionError ? (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm text-destructive">
-            {list.error ?? actionError}
-          </p>
-        ) : null}
-
-        <Card>
-          <CardContent className="flex flex-col gap-4 pt-6">
-            <TableToolbar
-              search={list.query.search}
-              onSearchChange={list.setSearch}
-              searchPlaceholder={t("users.search_placeholder")}
-              onRefresh={() => void list.refresh()}
-              isRefreshing={list.loading}
-              filterValue={list.query.statusFilter}
-              onFilterChange={list.setStatusFilter}
-              filterOptions={[
-                { value: "active", label: t("users.status.active") },
-                { value: "inactive", label: t("users.status.inactive") },
-              ]}
+    <AdminListPageShell
+      title={t("users.page_title")}
+      description={t("users.page_description")}
+      onCreate={openCreate}
+      createLabel={t("users.create_button")}
+      searchPlaceholder={t("users.search_placeholder")}
+      list={list}
+      columns={columns}
+      emptyTitle={t("users.empty_title")}
+      emptyDescription={t("users.empty_description")}
+      filterOptions={[
+        { value: "active", label: t("users.status.active") },
+        { value: "inactive", label: t("users.status.inactive") },
+      ]}
+    >
+        <CreateEditDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          mode="create"
+          title={t("users.create_title")}
+          description={t("users.create_hint")}
+          onSubmit={() => void handleCreate()}
+          isSubmitting={submitting}
+        >
+          <FormField
+            label={t("users.fields.full_name")}
+            htmlFor="create-fullName"
+            error={createFieldErrors.fullName}
+          >
+            <Input
+              id="create-fullName"
+              aria-invalid={!!createFieldErrors.fullName}
+              value={createForm.fullName}
+              onChange={(e) => patchCreateForm({ fullName: e.target.value })}
             />
-
-            {list.loading ? (
-              <LoadingState columns={5} />
-            ) : (
-              <DataTable
-                columns={columns}
-                data={list.data.data}
-                emptyTitle={t("users.empty_title")}
-                emptyDescription={t("users.empty_description")}
-              />
-            )}
-
-            <PaginationControls
-              page={list.data.page}
-              pageSize={list.data.pageSize}
-              total={list.data.total}
-              totalPages={list.data.totalPages}
-              onPageChange={list.setPage}
-              onPageSizeChange={list.setPageSize}
+          </FormField>
+          <FormField
+            label={t("users.fields.email")}
+            htmlFor="create-email"
+            error={createFieldErrors.email}
+          >
+            <Input
+              id="create-email"
+              type="email"
+              aria-invalid={!!createFieldErrors.email}
+              value={createForm.email}
+              onChange={(e) => patchCreateForm({ email: e.target.value })}
             />
-          </CardContent>
-        </Card>
+          </FormField>
+          <FormField
+            label={t("users.fields.roles")}
+            htmlFor="create-role"
+            error={createFieldErrors.role}
+          >
+            <Select
+              value={createForm.role}
+              onValueChange={(role) => patchCreateForm({ role })}
+              disabled={roleOptions.length === 0}
+            >
+              <SelectTrigger
+                id="create-role"
+                aria-invalid={!!createFieldErrors.role}
+              >
+                <SelectValue placeholder={t("users.fields.role_select")} />
+              </SelectTrigger>
+              <SelectContent>
+                {roleOptions.map((r) => (
+                  <SelectItem key={r.id} value={r.name}>
+                    {r.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField
+            label={t("users.fields.password")}
+            htmlFor="create-password"
+            error={createFieldErrors.password}
+          >
+            <Input
+              id="create-password"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={!!createFieldErrors.password}
+              value={createForm.password}
+              onChange={(e) => patchCreateForm({ password: e.target.value })}
+            />
+          </FormField>
+          <FormField
+            label={t("users.fields.confirm_password")}
+            htmlFor="create-confirm"
+            error={createFieldErrors.confirmPassword}
+          >
+            <Input
+              id="create-confirm"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={!!createFieldErrors.confirmPassword}
+              value={createForm.confirmPassword}
+              onChange={(e) =>
+                patchCreateForm({ confirmPassword: e.target.value })
+              }
+            />
+          </FormField>
+        </CreateEditDialog>
 
         <CreateEditDialog
           open={dialogOpen}
@@ -230,27 +390,17 @@ export function UsersPage() {
             <Input id="email" type="email" value={form.email} disabled />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="roles">
-              {t("users.fields.roles")} ({t("users.fields.roles_hint")})
-            </Label>
-            <Input
-              id="roles"
-              value={form.roles}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, roles: e.target.value }))
-              }
-              placeholder="user, admin"
-            />
+            <Label htmlFor="role">{t("users.fields.roles")}</Label>
+            <Input id="role" value={form.role} disabled />
           </div>
-          <div className="flex flex-col gap-2">
-            <Label>{t("users.fields.status")}</Label>
+          <FormField label={t("users.fields.status")} htmlFor="edit-status">
             <Select
               value={form.isActive ? "active" : "inactive"}
               onValueChange={(v) =>
                 setForm((f) => ({ ...f, isActive: v === "active" }))
               }
             >
-              <SelectTrigger>
+              <SelectTrigger id="edit-status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -260,7 +410,7 @@ export function UsersPage() {
                 </SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
         </CreateEditDialog>
 
         <CreateEditDialog
@@ -305,7 +455,6 @@ export function UsersPage() {
             </dl>
           ) : null}
         </CreateEditDialog>
-      </div>
-    </TooltipProvider>
+    </AdminListPageShell>
   );
 }

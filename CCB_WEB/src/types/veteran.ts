@@ -1,0 +1,15 @@
+export type Veteran = {
+  id: string;
+  userId?: string | null;
+  fullName: string;
+  birthYear?: number | null;
+  deathYear?: number | null;
+  hometown?: string | null;
+  achievements?: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt?: string | null;
+};
+
+export const VETERAN_STATUSES = ["active", "deceased", "unknown"] as const;
+export type VeteranStatus = (typeof VETERAN_STATUSES)[number];

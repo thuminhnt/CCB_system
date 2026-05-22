@@ -1,0 +1,106 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+import { DataTable } from "./DataTable";
+import { LoadingState } from "./LoadingState";
+import { PageHeader } from "./PageHeader";
+import { PaginationControls } from "./PaginationControls";
+import { TableToolbar, type FilterOption } from "./TableToolbar";
+import type { PaginatedResult } from "./types";
+import { Card, CardContent } from "@/components/ui/card";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { AdminListQuery } from "@/hooks/useAdminList";
+
+export type AdminListController<T> = {
+  query: AdminListQuery;
+  data: PaginatedResult<T>;
+  loading: boolean;
+  setSearch: (search: string) => void;
+  setPage: (page: number) => void;
+  setPageSize: (pageSize: number) => void;
+  setStatusFilter: (statusFilter: string) => void;
+  refresh: () => void | Promise<void>;
+};
+
+type AdminListPageShellProps<T> = {
+  title: string;
+  description?: string;
+  createLabel?: string;
+  onCreate?: () => void;
+  searchPlaceholder: string;
+  list: AdminListController<T>;
+  columns: ColumnDef<T, unknown>[];
+  emptyTitle: string;
+  emptyDescription: string;
+  filterOptions?: FilterOption[];
+  loadingColumns?: number;
+  toolbarExtra?: ReactNode;
+  children?: ReactNode;
+};
+
+export function AdminListPageShell<T>({
+  title,
+  description,
+  createLabel,
+  onCreate,
+  searchPlaceholder,
+  list,
+  columns,
+  emptyTitle,
+  emptyDescription,
+  filterOptions,
+  loadingColumns = 5,
+  toolbarExtra,
+  children,
+}: AdminListPageShellProps<T>) {
+  return (
+    <TooltipProvider>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title={title}
+          description={description}
+          onCreate={onCreate}
+          createLabel={createLabel}
+        />
+
+        <Card>
+          <CardContent className="flex flex-col gap-4 pt-6">
+            <TableToolbar
+              search={list.query.search}
+              onSearchChange={list.setSearch}
+              searchPlaceholder={searchPlaceholder}
+              onRefresh={() => void list.refresh()}
+              isRefreshing={list.loading}
+              filterValue={list.query.statusFilter}
+              onFilterChange={list.setStatusFilter}
+              filterOptions={filterOptions}
+            />
+
+            {toolbarExtra}
+
+            {list.loading ? (
+              <LoadingState columns={loadingColumns} />
+            ) : (
+              <DataTable
+                columns={columns}
+                data={list.data.data}
+                emptyTitle={emptyTitle}
+                emptyDescription={emptyDescription}
+              />
+            )}
+
+            <PaginationControls
+              page={list.data.page}
+              pageSize={list.data.pageSize}
+              total={list.data.total}
+              totalPages={list.data.totalPages}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
+            />
+          </CardContent>
+        </Card>
+
+        {children}
+      </div>
+    </TooltipProvider>
+  );
+}

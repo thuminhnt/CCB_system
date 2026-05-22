@@ -9,6 +9,28 @@ export type UsersQuery = {
   isActive?: boolean;
 };
 
+export type CreateUserPayload = {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  role: string;
+};
+
+export async function createUser(payload: CreateUserPayload) {
+  const { data } = await apiClient.post<ApiResponse<User>>("/api/users", {
+    fullName: payload.fullName,
+    email: payload.email,
+    password: payload.password,
+    confirmPassword: payload.confirmPassword,
+    role: payload.role,
+  });
+  if (!data.success || !data.data) {
+    throw new Error(data.message ?? data.error?.message ?? "Failed to create user");
+  }
+  return data.data;
+}
+
 export async function fetchUsers(params: UsersQuery) {
   const { data } = await apiClient.get<
     ApiResponse<PaginatedResponse<User>>

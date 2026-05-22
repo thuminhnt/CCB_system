@@ -353,3 +353,7 @@ Làm theo thứ tự sau để đảm bảo dependency:
 11. Dashboard & thống kê
 12. Timeline, bản đồ, gợi ý kết nối, đề xuất nội dung (nâng cao)
 13. Audit log UI, notification
+
+---
+
+## 11. CHỨC NĂNG VÀ FRONTEND PAGES (list_features.md)

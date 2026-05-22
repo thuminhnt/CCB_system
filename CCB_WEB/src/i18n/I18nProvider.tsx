@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { setToastTranslator } from "@/lib/toastI18n";
 import viMessages from "./vi.json";
 import enMessages from "./en.json";
 
@@ -86,6 +87,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+
+  useEffect(() => {
+    setToastTranslator(t);
+  }, [t]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

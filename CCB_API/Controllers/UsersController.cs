@@ -28,6 +28,13 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateUserRequest request)
+    {
+        var result = await _userService.CreateAsync(request);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id)
     {

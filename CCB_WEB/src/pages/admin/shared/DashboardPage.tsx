@@ -1,0 +1,291 @@
+import { useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { SimpleBarChart } from "@/components/shared/dashboard/SimpleBarChart";
+import { StatCard } from "@/components/shared/dashboard/StatCard";
+import { useDashboardStats } from "@/hooks/useDashboardStats";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { ChartItem } from "@/components/shared/dashboard/SimpleBarChart";
+
+function SectionHeader({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+export function DashboardPage() {
+  const { t, locale } = useI18n();
+  const { dt1, dt2, loading, error, refresh } = useDashboardStats();
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN"),
+    [locale]
+  );
+  const formatNumber = (value: number) => numberFormat.format(value);
+
+  const unknownVeterans = dt1
+    ? Math.max(0, dt1.totalVeterans - dt1.activeVeterans - dt1.deceasedVeterans)
+    : null;
+
+  const veteranChart: ChartItem[] = [
+    {
+      label: t("dashboard.labels.active"),
+      value: dt1?.activeVeterans ?? null,
+      colorClass: "bg-success",
+    },
+    {
+      label: t("dashboard.labels.deceased"),
+      value: dt1?.deceasedVeterans ?? null,
+      colorClass: "bg-destructive",
+    },
+    {
+      label: t("dashboard.labels.unknown"),
+      value: unknownVeterans,
+      colorClass: "bg-accent",
+    },
+  ];
+
+  const activityChart: ChartItem[] = [
+    {
+      label: t("dashboard.labels.events"),
+      value: dt1?.totalEvents ?? null,
+      colorClass: "bg-primary",
+    },
+    {
+      label: t("dashboard.labels.upcoming"),
+      value: dt1?.upcomingEvents ?? null,
+      colorClass: "bg-success",
+    },
+    {
+      label: t("dashboard.labels.registrations"),
+      value: dt1?.totalRegistrations ?? null,
+      colorClass: "bg-secondary",
+    },
+    {
+      label: t("dashboard.labels.connections"),
+      value: dt1?.totalConnections ?? null,
+      colorClass: "bg-muted",
+    },
+    {
+      label: t("dashboard.labels.pending"),
+      value: dt1?.pendingConnections ?? null,
+      colorClass: "bg-accent",
+    },
+  ];
+
+  const contentChart: ChartItem[] = [
+    {
+      label: t("dashboard.labels.events"),
+      value: dt2?.totalHistoricalEvents ?? null,
+      colorClass: "bg-primary",
+    },
+    {
+      label: t("dashboard.labels.articles"),
+      value: dt2?.totalArticles ?? null,
+      colorClass: "bg-success",
+    },
+    {
+      label: t("dashboard.labels.tags"),
+      value: dt2?.totalTags ?? null,
+      colorClass: "bg-accent",
+    },
+    {
+      label: t("dashboard.labels.media"),
+      value: dt2?.totalMediaFiles ?? null,
+      colorClass: "bg-secondary",
+    },
+    {
+      label: t("dashboard.labels.figures"),
+      value: dt2?.totalHistoricalFigures ?? null,
+      colorClass: "bg-muted",
+    },
+  ];
+
+  const publishChart: ChartItem[] = [
+    {
+      label: `${t("dashboard.labels.published")} (${t("dashboard.labels.events")})`,
+      value: dt2?.publishedHistoricalEvents ?? null,
+      colorClass: "bg-primary",
+    },
+    {
+      label: `${t("dashboard.labels.draft")} (${t("dashboard.labels.events")})`,
+      value: dt2?.draftHistoricalEvents ?? null,
+      colorClass: "bg-muted",
+    },
+    {
+      label: `${t("dashboard.labels.published")} (${t("dashboard.labels.articles")})`,
+      value: dt2?.publishedArticles ?? null,
+      colorClass: "bg-success",
+    },
+    {
+      label: `${t("dashboard.labels.draft")} (${t("dashboard.labels.articles")})`,
+      value: dt2?.draftArticles ?? null,
+      colorClass: "bg-secondary",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">
+            {t("dashboard.page_title")}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t("dashboard.page_description")}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={refresh}
+          disabled={loading}
+          className="self-start md:self-auto"
+        >
+          {t("common.refresh")}
+        </Button>
+      </div>
+
+      {error ? (
+        <Card className="border-destructive/40">
+          <CardContent className="py-4 text-sm text-destructive">
+            {error}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          title={t("dashboard.section_dt1")}
+          description={t("dashboard.section_dt1_desc")}
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            label={t("dashboard.stats.total_veterans")}
+            value={dt1?.totalVeterans ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.active_veterans")}
+            value={dt1?.activeVeterans ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.deceased_veterans")}
+            value={dt1?.deceasedVeterans ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_events")}
+            value={dt1?.totalEvents ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_registrations")}
+            value={dt1?.totalRegistrations ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_connections")}
+            value={dt1?.totalConnections ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.pending_connections")}
+            value={dt1?.pendingConnections ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_units")}
+            value={dt1?.totalMilitaryUnits ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_regions")}
+            value={dt1?.totalRegions ?? null}
+            formatValue={formatNumber}
+          />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <SimpleBarChart
+            title={t("dashboard.charts.veteran_status")}
+            data={veteranChart}
+            formatValue={formatNumber}
+          />
+          <SimpleBarChart
+            title={t("dashboard.charts.community_activity")}
+            data={activityChart}
+            formatValue={formatNumber}
+          />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          title={t("dashboard.section_dt2")}
+          description={t("dashboard.section_dt2_desc")}
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            label={t("dashboard.stats.total_historical_events")}
+            value={dt2?.totalHistoricalEvents ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_articles")}
+            value={dt2?.totalArticles ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.published_articles")}
+            value={dt2?.publishedArticles ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.draft_articles")}
+            value={dt2?.draftArticles ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_tags")}
+            value={dt2?.totalTags ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_media")}
+            value={dt2?.totalMediaFiles ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.total_figures")}
+            value={dt2?.totalHistoricalFigures ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.views_events")}
+            value={dt2?.totalViewsHistoricalEvents ?? null}
+            formatValue={formatNumber}
+          />
+          <StatCard
+            label={t("dashboard.stats.views_articles")}
+            value={dt2?.totalViewsArticles ?? null}
+            formatValue={formatNumber}
+          />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <SimpleBarChart
+            title={t("dashboard.charts.content_totals")}
+            data={contentChart}
+            formatValue={formatNumber}
+          />
+          <SimpleBarChart
+            title={t("dashboard.charts.publication_status")}
+            data={publishChart}
+            formatValue={formatNumber}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}

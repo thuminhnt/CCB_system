@@ -111,6 +111,10 @@ Done.
 ```bash
 dotnet run
 ```
+hoặc
+```bash
+dotnet run --urls "http://localhost:5062
+```
 
 Xem dòng `Now listening on:` để biết URL:
 

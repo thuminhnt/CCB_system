@@ -53,6 +53,38 @@ Frontend cho hệ thống (giao diện và admin).
 			- shadcn: guideline sử dụng shadcn/ui.
 	- admin: prompt và tài liệu cho UI admin (CRUD, table, layout).
 
+Frontend source (khi triển khai code trong CCB_WEB):
+
+- public: asset tĩnh (favicon, robots.txt, og-image, manifest).
+- src: mã nguồn React.
+	- main.tsx: entry point, mount app + theme + i18n.
+	- App.tsx: khung router và layout tổng.
+	- routes: khai báo route (React Router v7), tách admin/public/auth.
+	- components: UI component tái sử dụng.
+		- ui: component cơ bản từ shadcn/ui (Button, Input, Dialog...).
+		- layout: layout chung (AdminLayout, PublicLayout, AuthLayout).
+		- shared: component dùng chung (DataTable, MediaUploader, RichEditor, Map...).
+		- shared/admin-crud: shell CRUD, FormField, dialog confirm, table actions.
+	- pages: các trang theo route.
+		- auth: đăng nhập, đăng ký, quên mật khẩu.
+		- admin: giao diện quản trị.
+			- dt1: trang quản trị Đề tài 1 (Veterans, Units, Regions, Events, Connections).
+			- dt2: trang quản trị Đề tài 2 (HistoricalEvents, Articles, Tags, Media).
+			- shared: trang dùng chung (Users, AuditLogs, Dashboard).
+		- public: giao diện công khai.
+			- dt1: trang công khai Đề tài 1 (VeteranList, VeteranDetail, Map, EventList).
+			- dt2: trang công khai Đề tài 2 (Home, HistoricalEventPage, ArticleList, Timeline).
+	- hooks: custom hooks (useAuth, useAdminList, useVeterans, useArticles...).
+	- services: axios client + API calls theo module.
+		- apiClient.ts: baseURL, interceptors, auth headers.
+		- <entity>Service.ts: CRUD theo từng module.
+	- store: state global (auth, user, theme) theo zustand/context.
+	- types: TypeScript interfaces khớp schema backend (DTO + API response).
+	- lib: utils, zod schemas, appToast, apiError helpers.
+	- theme: colors.json + ThemeProvider + applyThemeColors.
+	- i18n: file JSON đa ngôn ngữ + helper dịch.
+	- styles: index.css hoặc globals (tailwind base, tokens, layout).
+
 ## Gợi ý cập nhật
 
 - Khi thêm module mới, nên bổ sung ghi chú trong doc liên quan.

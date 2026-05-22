@@ -19,7 +19,9 @@ public static class ValidationMessageFallbacks
         [ValidationMessageKeys.EventDateFuture] = "Event date must be in the future.",
         [ValidationMessageKeys.YearStartPositive] = "Start year must be greater than 0.",
         [ValidationMessageKeys.YearEndAfterStart] = "End year must be greater than or equal to start year.",
-        [ValidationMessageKeys.VeteranIdRequired] = "VeteranId is required."
+        [ValidationMessageKeys.VeteranIdRequired] = "VeteranId is required.",
+        [ValidationMessageKeys.RoleRequired] = "Role is required.",
+        [ValidationMessageKeys.RoleInvalid] = "Role must be admin, veteran, or user."
     };
 
     public static string Get(string messageKey) =>

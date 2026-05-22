@@ -1,0 +1,20 @@
+export type Article = {
+  id: string;
+  authorId: string;
+  authorName: string;
+  title: string;
+  slug: string;
+  content?: string | null;
+  historicalEventId?: string | null;
+  historicalEventTitle?: string | null;
+  communityEventId?: string | null;
+  communityEventTitle?: string | null;
+  status: string;
+  viewCount: number;
+  publishedAt?: string | null;
+  tags: string[];
+  createdAt: string;
+  updatedAt?: string | null;
+};
+
+export const ARTICLE_STATUSES = ["draft", "published"] as const;

@@ -23,6 +23,7 @@ public static class ApiMessages
         "If the email exists, you will receive password reset instructions.");
     public static ApiMessage AuthResetPassword() => new(SuccessMessageKeys.AuthResetPassword, "Password reset successful.");
 
+    public static ApiMessage UserCreated() => new(SuccessMessageKeys.UserCreated, "User created successfully.");
     public static ApiMessage UserRolesUpdated() => new(SuccessMessageKeys.UserRolesUpdated, "Roles updated successfully.");
     public static ApiMessage UserActivated() => new(SuccessMessageKeys.UserActivated, "Account activated.");
     public static ApiMessage UserDeactivated() => new(SuccessMessageKeys.UserDeactivated, "Account deactivated.");

@@ -1,6 +1,8 @@
 # RULES_FRONTEND
 
-Bộ rule này dùng cho frontend React của dự án. Nội dung được viết để áp dụng cho TSX, hooks, component structure, styling, và UI library theo hướng dễ mở rộng.
+Bộ rule này dùng cho frontend React của dự án. **Đọc file này là đủ** cho AI/dev (styling, màu, form, toast, CRUD, test) — không cần tài liệu rule frontend rời.
+
+Nội dung được viết để áp dụng cho TSX, hooks, component structure, styling, và UI library theo hướng dễ mở rộng.
 
 ## 1. Mục tiêu
 
@@ -8,6 +10,7 @@ Bộ rule này dùng cho frontend React của dự án. Nội dung được vi�
 - Ưu tiên typed safety trong TypeScript.
 - Tách rõ UI, state, data fetching, và business logic.
 - Viết component nhỏ, reusable, có thể ghép lại thành page hoàn chỉnh.
+- **Code gọn, clean, dễ tái sử dụng** — ưu tiên pattern như `UsersPage` (§4.1, §9.2), không copy-paste dài.
 - UI phải responsive, sạch, và phù hợp với hệ thống admin/dashboard.
 
 ## 2. Khi sử dụng
@@ -48,6 +51,68 @@ Dùng tài liệu này khi:
 - Tránh lặp code giữa các page CRUD.
 - Nếu một component bắt đầu chứa quá nhiều state, nên tách state ra hook hoặc context.
 
+## 4.1 Code gọn, clean, dễ tái sử dụng
+
+Mục tiêu: mỗi page **ngắn, đọc nhanh**, phần lặp lại gom vào **base theo lớp** (composition), không một file “CRUD god component”.
+
+### Có thể gom một `AdminCrudPage` config không?
+
+Có — nhưng **không khuyến nghị** làm default:
+
+| Cách | Ưu | Nhược |
+|------|-----|--------|
+| **Một base `<AdminCrudPage fields={...} />`** | Page ~30 dòng | Config phình to; khó custom cột (badge, link, publish), form đặc biệt (datetime, chọn event) |
+| **Lớp composition (đang dùng)** | Linh hoạt, TypeScript rõ | Page vẫn ~120–180 dòng với entity đơn giản |
+
+Dự án CCB có Users (lock/unlock), Events (datetime), Figures (list theo event) → **base theo lớp** phù hợp hơn inheritance một class.
+
+### Tháp tái sử dụng (từ dưới lên)
+
+```
+Service (*Service.ts)
+    ↓
+useClientAdminList / useApiAdminList     ← list, search, pagination, toast lỗi load
+    ↓
+useAdminCrudForm                         ← form, validate, submit, delete, toast CRUD
+    ↓
+AdminListPageShell                       ← layout list (header, toolbar, table)
+AdminCrudDialogs + adminActionsColumn    ← JSX lặp (3 dialog + cột actions)
+    ↓
+<Entity>Page.tsx                         ← CHỈ phần khác entity: columns, renderForm, validate, API map
+```
+
+### Nguyên tắc
+
+- **Page = điều phối**, không chứa logic API dài trong JSX.
+- **Không lặp** layout / submit / toast / 3 dialog; chỉ viết **field form + cột + rule validate**.
+- CRUD chuẩn: `useAdminCrudForm` + `AdminCrudDialogs` + `adminActionsColumn` (lô A: `TagsPage`, `PeriodsPage`, `RegionsPage`, `UnitsPage`).
+- Type list: `PaginatedResult` (`admin-crud/types.ts`); query list: `AdminListQuery` (`useAdminList.ts`) — không duplicate `CrudQuery`.
+- Trang đặc biệt: giữ shell + hook list; CRUD tùy biến (không ép vào config base).
+- File CRUD đơn giản: **~120–180 dòng** sau khi dùng đủ lớp; entity phức tạp có thể dài hơn.
+
+### Mẫu tham chiếu
+
+| Lớp | File |
+|-----|------|
+| Page CRUD gọn | `catalog/TagsPage.tsx` |
+| CRUD hook | `hooks/useAdminCrudForm.ts` |
+| Dialog bundle | `admin-crud/AdminCrudDialogs.tsx` |
+| Cột actions | `admin-crud/adminActionsColumn.tsx` |
+| Layout list | `admin-crud/AdminListPageShell.tsx` |
+| Page đặc biệt | `shared/UsersPage.tsx` |
+| List hooks | `hooks/useAdminList.ts`, `use*List.ts` |
+| Clone trang | `doc/admin/clone_crud_page_checklist.md` |
+
+### Trang CRUD mới — chỉ thêm
+
+1. `services/<entity>Service.ts`
+2. Hook list (1 dòng config `fetchPage` / `fetchAll`)
+3. `pages/admin/.../<Entity>Page.tsx` — columns + dialogs
+4. i18n keys
+5. Route + 1 mục menu
+
+Phần còn lại **gọi lại** component/hook đã có; không viết lại từ đầu.
+
 ## 5. Quy tắc hooks và async flow
 
 - Dùng `async/await` cho flow bất đồng bộ.
@@ -70,6 +135,21 @@ Dùng tài liệu này khi:
 - Không dùng mock cho demo nội bộ nếu nó có thể đi lẫn vào luồng production.
 - Mọi màn hình, table, form, và dialog phải thiết kế để nhận data thực từ backend ngay từ đầu.
 
+## 5.2 Quy tắc lấy dữ liệu từ backend
+
+- Frontend không được truy cập PostgreSQL trực tiếp.
+- Tất cả dữ liệu phải đi theo luồng: PostgreSQL -> Backend API -> Frontend.
+- Mỗi màn hình phải có endpoint API rõ ràng, không lấy data từ file tĩnh hoặc JSON giả.
+- Khi API trả về lỗi, frontend phải hiển thị theo `messageKey` thay vì text cứng.
+- Khi backend chưa sẵn, phải chờ hoặc thống nhất contract API với backend, không tự dựng data.
+
+## 5.3 Quy tắc khớp model/service với backend
+
+- Model và service ở frontend **phải khớp** với contract của backend.
+- Không tự suy đoán cấu trúc request/response.
+- Nếu chưa chắc chắn, **bắt buộc** đọc backend (DTOs, Controllers, Services, hoặc Swagger) rồi mới generate type/service.
+- Khi backend thay đổi DTO hoặc field, frontend phải update lại type và mapping tương ứng.
+
 ## 6. Quy tắc JSX / template
 
 - JSX phải dễ đọc, không để logic dài ngay trong markup.
@@ -82,12 +162,62 @@ Dùng tài liệu này khi:
 ## 7. Quy tắc styling
 
 - Ưu tiên SCSS module, SCSS component, Tailwind, hoặc hệ style đang dùng của project.
-- Dùng token/theme variable nếu dự án có sẵn.
-- Không hard-code màu nếu đã có design tokens.
+- **Màu:** xem **§7.1** — không rải màu trong component/page; quy định tại `colors.json`, áp qua `ThemeProvider`.
 - Layout phải responsive từ desktop xuống mobile.
 - Không lạm dụng `!important`.
 - Không nhét toàn bộ style vào một file quá lớn nếu có thể tách.
 - Tránh style trùng lặp giữa các component.
+
+## 7.1 Theme colors (JSON + ThemeProvider)
+
+Màu **không** nằm rải rác trong component hay page. Quy trình:
+
+1. **Khai báo** → `src/theme/colors.json` (`light`, `dark`, `radius`).
+2. **Áp biến CSS** → `applyThemeColors()` trong `src/theme/applyThemeColors.ts`.
+3. **Đổi theme** → `ThemeProvider` gọi `applyThemeColors(resolvedTheme)`; `main.tsx` gọi lần đầu khi load.
+4. **Dùng UI** → class Tailwind semantic (`bg-primary`, …) map qua `src/index.css` `@theme inline`.
+
+Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(...)` / `#hex` / `rgb()` trong component.
+
+### Bảng class gợi ý
+
+| Ý nghĩa | Class ví dụ |
+|---------|-------------|
+| Nền trang | `bg-background`, `text-foreground` |
+| Thương hiệu / nút chính | `bg-primary`, `text-primary-foreground` |
+| Lỗi / xóa | `bg-destructive`, `text-destructive` |
+| Thành công (toast, badge) | `bg-success`, `text-success` |
+| Viền, input | `border-border`, `bg-input` |
+
+```tsx
+<Button className="bg-primary text-primary-foreground">Lưu</Button>
+<p className="text-destructive">Lỗi field</p>
+```
+
+### Thêm token màu mới
+
+1. Thêm key trong `colors.json` (cả `light` và `dark`).
+2. Thêm trong `src/index.css` → `@theme inline`:
+   ```css
+   --color-ten-token: var(--ten-token);
+   ```
+3. Dùng `bg-ten-token` / `text-ten-token` trong component.
+
+### Đọc màu trong TypeScript (hiếm khi cần)
+
+```ts
+import { getThemePalette, themeColors } from "@/theme/applyThemeColors";
+```
+
+### File liên quan
+
+| File | Vai trò |
+|------|---------|
+| `src/theme/colors.json` | Nguồn màu duy nhất |
+| `src/theme/applyThemeColors.ts` | Ghi `--primary`, … lên `:root` |
+| `src/theme/ThemeProvider.tsx` | Light/dark + gọi `applyThemeColors` |
+| `src/main.tsx` | Áp màu trước render |
+| `src/index.css` | Map token → Tailwind |
 
 ## 8. Quy tắc UI library
 
@@ -116,7 +246,111 @@ Nguyên tắc:
 - Data fetching và state điều khiển page phải rõ ràng.
 - Table không nên tự ôm toàn bộ business logic.
 - Dialog tạo/sửa nên tái sử dụng được.
+- Phân chia lỗi / thành công: xem **§9.1** (`FormField` + `appToast`).
+- Kế hoạch trang admin theo lô: `doc/admin/admin_crud_batches.md` — checklist clone: `doc/admin/clone_crud_page_checklist.md`.
+- Code gọn, tái sử dụng: **§4.1** — lô A: `TagsPage`; server/đặc biệt: `UsersPage` + `AdminListPageShell`.
 - Icon actions như view/edit/delete nên nằm ở cột cuối.
+
+## 9.2 Skeleton page CRUD (client list — lô A)
+
+```tsx
+const list = useTagsList(); // bọc useClientAdminList
+const crud = useAdminCrudForm<TagForm, Tag>({
+  emptyForm,
+  validate: (form) => ({ ... }),
+  mapEntityToForm: (tag) => ({ ... }),
+  onCreate: async (form) => { await createTag(...); },
+  onUpdate: async (id, form) => { await updateTag(id, ...); },
+  onDelete: async (id) => { await deleteTag(id); },
+  toastKeys: { createSuccess: "tags.create_success", ... },
+  refresh: list.refresh,
+});
+
+return (
+  <AdminListPageShell list={list} columns={columns} onCreate={crud.openCreate} ...>
+    <AdminCrudDialogs crud={crud} renderForm={renderForm} ... />
+  </AdminListPageShell>
+);
+```
+
+- Submit/toast/API errors: trong `useAdminCrudForm` — page không copy handlers.
+- Validation field: `FormField` + `validate` callback; API field errors qua hook.
+
+## 9.1 Phân chia hiển thị lỗi và thành công (FormField + Toast)
+
+Mọi page/form **bắt buộc** tuân theo bảng dưới. Không dùng banner đỏ trên cả trang cho lỗi API hoặc thông báo thành công.
+
+### Bảng quy tắc
+
+| Loại | Cách hiển thị | Ví dụ |
+|------|----------------|-------|
+| Validation form (thiếu email, mật khẩu ngắn, xác nhận không khớp…) | **Dưới ô input** qua `FormField` | Dialog thêm/sửa user |
+| Lỗi API / lưu thất bại / tải list lỗi / đăng nhập sai | **Toast đỏ** (`appToast.error`) | `Network Error`, email trùng (không map được field) |
+| Tạo / sửa / khóa / kích hoạt **thành công** | **Toast xanh** (`appToast.success`) | Đã tạo user, đã lưu trạng thái |
+
+### Validation dưới ô input — `FormField`
+
+- Component: `src/components/shared/admin-crud/FormField.tsx` (export từ `@/components/shared/admin-crud`).
+- Mỗi ô: `label` + `children` (Input/Select) + prop `error` (chuỗi i18n, hiển thị `text-destructive` dưới input).
+- Validate **client** trước khi submit; gán lỗi theo tên field (`fullName`, `email`, `password`, …).
+- Lỗi **API theo field**: dùng `parseApiFieldErrors()` từ `@/lib/apiError` — map `Password` → `password`, `Email` → `email`, v.v.
+- Khi user sửa ô đó → xóa lỗi field tương ứng (không giữ lỗi cũ).
+
+```tsx
+import { FormField } from "@/components/shared/admin-crud";
+
+<FormField
+  label={t("users.fields.email")}
+  htmlFor="create-email"
+  error={fieldErrors.email}
+>
+  <Input
+    id="create-email"
+    aria-invalid={!!fieldErrors.email}
+    value={email}
+    onChange={(e) => patchForm({ email: e.target.value })}
+  />
+</FormField>
+```
+
+### Toast chung — `appToast`
+
+- Thư viện: [sonner](https://sonner.emilkowal.ski/) (`richColors` → success xanh, error đỏ).
+- API: `src/lib/appToast.ts`
+- Host: `src/components/ui/sonner.tsx` — `<AppToaster />` mount trong `src/main.tsx` (theo theme light/dark).
+
+```ts
+import { appToast } from "@/lib/appToast";
+
+appToast.success(t("users.create_success")); // xanh
+appToast.error(formatApiError(err, t, "users.save_failed")); // đỏ
+appToast.info(t("common.some_hint")); // tùy chọn
+```
+
+- Message lỗi API: ưu tiên `formatApiError()` / `parseApiFieldErrors()` + key i18n (`validation.*`, `auth.email_already_used`, …) trong `src/i18n/vi.json`, `en.json`.
+- **Không** hiển thị toast cho lỗi đã gán vào `FormField` (tránh trùng). Chỉ toast khi lỗi chung hoặc không gắn được field.
+
+### Luồng gợi ý khi submit form
+
+1. Validate client → set state lỗi từng field → dừng, **không** gọi API.
+2. Gọi API thành công → `appToast.success` → đóng dialog → refresh list.
+3. API 400 validation → `parseApiFieldErrors` → set lỗi dưới input; nếu không có field → `appToast.error`.
+4. API lỗi khác (500, mạng) → `appToast.error` (message từ `formatApiError`).
+
+### Không được
+
+- Banner / `<p className="text-destructive">` trên cả page cho lỗi tải list, lưu, đăng nhập (đã thay bằng toast).
+- Toast cho lỗi “mật khẩu tối thiểu 6 ký tự” khi đã có thể hiện dưới ô `password`.
+- Hard-code tiếng Việt/Anh trong toast — luôn qua `t()`.
+
+### Tham chiếu triển khai
+
+| File | Vai trò |
+|------|---------|
+| `src/pages/admin/shared/UsersPage.tsx` | FormField + toast (users CRUD) |
+| `src/pages/auth/LoginPage.tsx` | Toast lỗi đăng nhập |
+| `src/hooks/useUsersList.ts` | Toast khi tải danh sách lỗi |
+| `src/lib/apiError.ts` | `formatApiError`, `parseApiFieldErrors` |
 
 ## 10. Quy tắc đặt tên
 
@@ -132,6 +366,7 @@ Nguyên tắc:
 Khi review frontend code, kiểm tra:
 
 - type đã rõ chưa
+- model/service có khớp backend không (DTO, field, status, paging)
 - component có bị quá lớn không
 - JSX có quá rối không
 - logic fetch/state có bị lặp không
@@ -140,8 +375,51 @@ Khi review frontend code, kiểm tra:
 - có mock data hoặc data giả trong luồng frontend không
 - action icon đã có tooltip hoặc aria-label chưa
 - form/dialog/table có tái sử dụng được không
+- lỗi validation có nằm dưới input (`FormField`) đúng §9.1 không
+- lỗi/thành công chung có dùng `appToast` thay vì banner trang không
+- page CRUD có dùng `AdminListPageShell` + hook list chung, không copy nguyên khối layout từ Users
+- file page có gọn không (~service + hook + shell + form), tránh trùng code không cần thiết
 
-## 12. Rule ưu tiên
+## 12. Quy tắc kiểm thử bắt buộc sau khi sửa code
+
+Sau **mỗi lần** sửa code frontend (component, hook, service, i18n, config), **bắt buộc** chạy kiểm thử và **chỉ coi là hoàn thành** khi tất cả bước dưới **thành công**. Không được báo xong task nếu còn lỗi trên UI hoặc build fail.
+
+### Checklist tối thiểu
+
+1. **Build TypeScript**
+   ```bash
+   cd CCB_WEB
+   npm run build
+   ```
+   Phải exit code 0, không lỗi `tsc` / Vite.
+
+2. **Backend API đang chạy**
+   - Mặc định frontend gọi `http://localhost:5062` (`VITE_API_URL` trong `.env` nếu có).
+   - Chạy API trước khi test UI:
+     ```bash
+     cd CCB_API
+     dotnet run --urls "http://localhost:5062"
+     ```
+   - Mở Swagger hoặc ping endpoint liên quan để xác nhận API sống.
+
+3. **Kiểm thử tay trên trình duyệt** (luồng bị ảnh hưởng bởi thay đổi)
+   - Đăng nhập admin: `http://localhost:5173/login` — `admin@ccb.vn` / `123456`
+   - Mở page đã sửa (ví dụ `/admin/users`), bấm **Làm mới**
+   - Bảng có dữ liệu thật từ API; **không** hiện `Network Error` hoặc danh sách trống chỉ vì API chưa chạy
+   - Thử thao tác CRUD/dialog/filter/pagination nếu có thay đổi ở đó
+   - Console trình duyệt không có lỗi chưa xử lý
+
+4. **Thay đổi gọi API mới**
+   - Xác nhận endpoint tồn tại và trả về đúng contract (Swagger, `CCB_API/tests/api`, hoặc request có token).
+   - Không merge UI gọi endpoint chưa deploy / chưa build backend.
+
+### Khi gặp lỗi mạng
+
+- `Network Error` / không kết nối API → **không phải lỗi logic frontend** nếu backend chưa chạy hoặc sai `VITE_API_URL`.
+- UI phải hiển thị message rõ (ví dụ `common.api_unreachable`), không chỉ text axios thô.
+- Agent / dev phải **khởi động API và test lại** trước khi kết luận bug frontend.
+
+## 13. Rule ưu tiên
 
 Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 
@@ -150,8 +428,9 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 3. Giữ UI nhất quán.
 4. Sau đó mới tối ưu refactor.
 
-## 13. Ghi chú cho dự án này
+## 14. Ghi chú cho dự án này
 
 - Backend của hệ thống đã có rule riêng ở `CCB_API/doc/backend_code_rules.md`.
 - Frontend nên đọc `messageKey` để hiển thị message theo locale.
 - Với admin UI, nên ưu tiên pattern table + toolbar + dialog + icon actions.
+- Theme colors: §7.1 — `src/theme/colors.json`.

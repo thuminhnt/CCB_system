@@ -197,15 +197,15 @@ if ($r.ResponseBody -and $r.ResponseBody.data) {
     Write-Host "  -> User token obtained"
 }
 
-# 1.4 Register new user
-$testEmail = "test_$(Get-Date -Format 'yyyyMMddHHmmss')@ccb.vn"
-$r = Test-Api -Module "Auth" -TestName "Register new user" -Method "POST" `
-    -Url "$baseUrl/api/auth/register" `
-    -Body @{ fullName = "Test User Moi"; email = $testEmail; password = "Test@123456"; confirmPassword = "Test@123456" } `
-    -ExpectedStatus @(200)
-if ($r.ResponseBody -and $r.ResponseBody.data) {
-    $script:newUserId = $r.ResponseBody.data.id
-}
+# 1.4 Register new user — TẮT: mỗi lần chạy test sẽ INSERT user test_*@ccb.vn vào DB (không xóa).
+# $testEmail = "test_$(Get-Date -Format 'yyyyMMddHHmmss')@ccb.vn"
+# $r = Test-Api -Module "Auth" -TestName "Register new user" -Method "POST" `
+#     -Url "$baseUrl/api/auth/register" `
+#     -Body @{ fullName = "Test User Moi"; email = $testEmail; password = "Test@123456"; confirmPassword = "Test@123456" } `
+#     -ExpectedStatus @(200)
+# if ($r.ResponseBody -and $r.ResponseBody.data) {
+#     $script:newUserId = $r.ResponseBody.data.id
+# }
 
 # 1.5 Register duplicate email (should fail)
 $r = Test-Api -Module "Auth" -TestName "Register duplicate email (expect 400)" -Method "POST" `

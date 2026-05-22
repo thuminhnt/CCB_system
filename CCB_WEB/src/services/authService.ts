@@ -9,6 +9,24 @@ type LoginResponse = {
   user: StoredUser;
 };
 
+export type RegisterPayload = {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+};
+
+/** Public register — admin stays logged in; new user gets role `user`. */
+export async function registerUser(payload: RegisterPayload) {
+  const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
+    "/api/auth/register",
+    payload
+  );
+  if (!data.success) {
+    throw new Error(data.message ?? data.error?.message ?? "Registration failed");
+  }
+}
+
 export async function login(email: string, password: string) {
   const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
     "/api/auth/login",

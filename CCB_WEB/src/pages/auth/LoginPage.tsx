@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { login } from "@/services/authService";
 import { setAuth } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatApiError } from "@/lib/apiError";
+import { appToast } from "@/lib/appToast";
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -17,25 +19,27 @@ export function LoginPage() {
   const [email, setEmail] = useState("admin@ccb.vn");
   const [password, setPassword] = useState("123456");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(
-    stateError === "admin_required" ? t("auth.admin_required") : null
-  );
+
+  useEffect(() => {
+    if (stateError === "admin_required") {
+      appToast.error(t("auth.admin_required"));
+    }
+  }, [stateError, t]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
     try {
       const result = await login(email, password);
       if (!result.user.roles.includes("admin")) {
-        setError(t("auth.admin_required"));
+        appToast.error(t("auth.admin_required"));
         setLoading(false);
         return;
       }
       setAuth(result.accessToken, result.user);
       navigate("/admin/users", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("auth.login_failed"));
+      appToast.error(formatApiError(err, t, "auth.login_failed"));
     } finally {
       setLoading(false);
     }
@@ -70,11 +74,6 @@ export function LoginPage() {
                 required
               />
             </div>
-            {error ? (
-              <p className="text-sm text-destructive" role="alert">
-                {error}
-              </p>
-            ) : null}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? t("auth.logging_in") : t("auth.login_button")}
             </Button>

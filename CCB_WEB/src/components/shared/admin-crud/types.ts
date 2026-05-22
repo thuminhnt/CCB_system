@@ -1,5 +1,3 @@
-import type { ColumnDef } from "@tanstack/react-table";
-
 export type PaginatedResult<T> = {
   data: T[];
   total: number;
@@ -7,12 +5,3 @@ export type PaginatedResult<T> = {
   pageSize: number;
   totalPages: number;
 };
-
-export type CrudQuery = {
-  search: string;
-  page: number;
-  pageSize: number;
-  statusFilter?: string;
-};
-
-export type CrudColumn<T> = ColumnDef<T, unknown>;

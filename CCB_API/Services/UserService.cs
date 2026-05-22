@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
 using CCB_API.DTOs.Users;
@@ -45,6 +45,35 @@ public class UserService : IUserService
             return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user));
+    }
+
+    public async Task<ApiResponse<UserDto>> CreateAsync(CreateUserRequest request)
+    {
+        var existingUser = await _userRepository.GetByEmailAsync(request.Email);
+        if (existingUser != null)
+            return ApiResponse<UserDto>.Fail(ApiErrors.EmailAlreadyUsed());
+
+        var roleName = request.Role.Trim().ToLowerInvariant();
+        var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name == roleName);
+        if (role == null)
+            return ApiResponse<UserDto>.Fail(ApiErrors.ValidationFailed());
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = request.FullName.Trim(),
+            Email = request.Email.Trim(),
+            PasswordHash = PasswordHelper.HashPassword(request.Password),
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _userRepository.CreateAsync(user);
+        _context.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
+        await _context.SaveChangesAsync();
+
+        var created = await _userRepository.GetWithRolesAsync(user.Id);
+        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(created!), ApiMessages.UserCreated());
     }
 
     public async Task<ApiResponse<UserDto>> UpdateRolesAsync(Guid id, UpdateUserRoleRequest request)

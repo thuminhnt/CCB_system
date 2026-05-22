@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { applyThemeColors } from "@/theme/applyThemeColors";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -55,6 +56,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle("dark", resolvedTheme === "dark");
     root.style.colorScheme = resolvedTheme;
+    applyThemeColors(resolvedTheme, root);
   }, [resolvedTheme]);
 
   const setMode = useCallback((next: ThemeMode) => {

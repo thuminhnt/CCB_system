@@ -16,4 +16,6 @@ public static class ValidationMessageKeys
     public const string YearStartPositive = "validation.year_start_positive";
     public const string YearEndAfterStart = "validation.year_end_after_start";
     public const string VeteranIdRequired = "validation.veteran_id_required";
+    public const string RoleRequired = "validation.role_required";
+    public const string RoleInvalid = "validation.role_invalid";
 }

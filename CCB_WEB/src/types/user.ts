@@ -16,5 +16,5 @@ export type UserFormValues = {
   fullName: string;
   email: string;
   isActive: boolean;
-  roles: string;
+  role: string;
 };

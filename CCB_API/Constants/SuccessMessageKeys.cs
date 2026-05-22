@@ -15,6 +15,7 @@ public static class SuccessMessageKeys
     public const string AuthForgotPasswordHint = "auth.forgot_password_hint";
     public const string AuthResetPassword = "auth.reset_password_success";
 
+    public const string UserCreated = "success.user_created";
     public const string UserRolesUpdated = "success.user_roles_updated";
     public const string UserActivated = "success.user_activated";
     public const string UserDeactivated = "success.user_deactivated";
