@@ -18,9 +18,13 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null)
+    public async Task<IActionResult> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null)
     {
-        var result = await _userService.GetAllAsync(page, pageSize, search);
+        var result = await _userService.GetAllAsync(page, pageSize, search, isActive);
         return Ok(result);
     }
 

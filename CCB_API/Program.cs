@@ -1,5 +1,6 @@
 using System.Text;
 using CCB_API.Data;
+using CCB_API.Filters;
 using CCB_API.Mappings;
 using CCB_API.Middleware;
 using CCB_API.Models;
@@ -9,7 +10,9 @@ using CCB_API.Services;
 using CCB_API.Services.Interfaces;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using CCB_API.Helpers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +46,7 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddMemoryCache();
 
 // FluentValidation
 builder.Services.AddFluentValidationAutoValidation();
@@ -51,8 +55,17 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
+// API validation response (messageKey format)
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create;
+});
+
 // Controllers
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<ApiResponseEnrichmentFilter>();
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
@@ -109,6 +122,21 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 // PIPELINE
 // ============================================================
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment() &&
+    Environment.GetEnvironmentVariable("RESET_SEED_PASSWORDS") == "true")
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    const string seedPasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy";
+    foreach (var email in new[] { "admin@ccb.vn", "veteran@ccb.vn", "user@ccb.vn" })
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (user != null)
+            user.PasswordHash = seedPasswordHash;
+    }
+    await db.SaveChangesAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {

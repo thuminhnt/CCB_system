@@ -1,0 +1,62 @@
+{
+  "errors": {
+    "unknown": "An unexpected error occurred. Please try again later.",
+    "internal_server": "An internal server error occurred.",
+    "not_found": "The requested resource was not found.",
+    "foreign_key_conflict": "Cannot delete because this item is referenced by other records.",
+    "unique_conflict": "A record with the same value already exists.",
+    "bad_request": "The request is invalid.",
+    "validation_failed": "One or more validation errors occurred."
+  },
+  "auth": {
+    "email_already_used": "This email is already in use.",
+    "invalid_credentials": "Invalid email or password.",
+    "account_locked": "This account has been locked.",
+    "invalid_reset_token": "Invalid or expired password reset token.",
+    "register_success": "Registration successful.",
+    "login_success": "Login successful.",
+    "forgot_password_hint": "If the email exists, you will receive password reset instructions.",
+    "reset_password_success": "Password reset successful."
+  },
+  "validation": {
+    "required": "Required field is missing.",
+    "title_required": "Title is required.",
+    "content_required": "Content is required.",
+    "full_name_required": "Full name is required.",
+    "email_invalid": "Email is invalid.",
+    "password_required": "Password is required.",
+    "password_min_length": "Password must be at least 6 characters.",
+    "password_confirm_mismatch": "Password confirmation does not match.",
+    "veteran_status_invalid": "Status must be active, deceased, or unknown.",
+    "event_type_invalid": "Event type must be meeting, commemoration, conference, or social.",
+    "event_date_future": "Event date must be in the future.",
+    "year_start_positive": "Start year must be greater than 0.",
+    "year_end_after_start": "End year must be greater than or equal to start year.",
+    "veteran_id_required": "VeteranId is required."
+  },
+  "success": {
+    "created": "Created successfully.",
+    "updated": "Updated successfully.",
+    "deleted": "Deleted successfully.",
+    "published": "Published successfully.",
+    "tags_assigned": "Tags assigned successfully.",
+    "status_updated": "Status updated successfully.",
+    "uploaded": "Uploaded successfully.",
+    "user_roles_updated": "Roles updated successfully.",
+    "user_activated": "Account activated.",
+    "user_deactivated": "Account deactivated."
+  },
+  "veteran_connections": {
+    "already_exists": "This connection already exists.",
+    "self_not_allowed": "Cannot create a connection with the same veteran.",
+    "request_sent": "Connection request sent."
+  },
+  "community_events": {
+    "already_registered": "You have already registered for this event.",
+    "event_full": "This event has reached maximum capacity.",
+    "registered": "Event registration successful."
+  },
+  "media": {
+    "upload_failed": "File upload failed."
+  }
+}

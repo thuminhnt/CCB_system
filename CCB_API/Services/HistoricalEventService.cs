@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.HistoricalEvents;
 using CCB_API.Helpers;
@@ -58,7 +58,7 @@ public class HistoricalEventService : IHistoricalEventService
     public async Task<ApiResponse<HistoricalEventDto>> GetByIdAsync(Guid id)
     {
         var entity = await _repo.GetWithDetailsAsync(id);
-        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail("Không tìm thấy sự kiện lịch sử.");
+        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail(ApiErrors.NotFound("historical_event"));
 
         // Increment view count
         entity.ViewCount++;
@@ -70,7 +70,7 @@ public class HistoricalEventService : IHistoricalEventService
     public async Task<ApiResponse<HistoricalEventDto>> GetBySlugAsync(string slug)
     {
         var entity = await _repo.GetBySlugAsync(slug);
-        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail("Không tìm thấy sự kiện lịch sử.");
+        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail(ApiErrors.NotFound("historical_event"));
 
         // Increment view count
         entity.ViewCount++;
@@ -83,7 +83,7 @@ public class HistoricalEventService : IHistoricalEventService
     {
         var entity = _mapper.Map<HistoricalEvent>(request);
         entity.Id = Guid.NewGuid();
-        entity.Slug = SlugHelper.GenerateSlug(request.Title);
+        entity.Slug = await GenerateUniqueEventSlugAsync(request.Title);
         entity.Status = "draft";
         entity.CreatedAt = DateTime.UtcNow;
 
@@ -104,18 +104,18 @@ public class HistoricalEventService : IHistoricalEventService
         }
 
         var created = await _repo.GetWithDetailsAsync(entity.Id);
-        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(created!), "Tạo sự kiện lịch sử thành công.");
+        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(created!), ApiMessages.Created());
     }
 
     public async Task<ApiResponse<HistoricalEventDto>> UpdateAsync(Guid id, UpdateHistoricalEventRequest request)
     {
         var entity = await _repo.GetWithDetailsAsync(id);
-        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail("Không tìm thấy sự kiện lịch sử.");
+        if (entity == null) return ApiResponse<HistoricalEventDto>.Fail(ApiErrors.NotFound("historical_event"));
 
         if (request.Title != null)
         {
             entity.Title = request.Title;
-            entity.Slug = SlugHelper.GenerateSlug(request.Title);
+            entity.Slug = await GenerateUniqueEventSlugAsync(request.Title, id);
         }
         if (request.PeriodId.HasValue) entity.PeriodId = request.PeriodId;
         if (request.RegionId.HasValue) entity.RegionId = request.RegionId;
@@ -141,25 +141,25 @@ public class HistoricalEventService : IHistoricalEventService
 
         await _context.SaveChangesAsync();
         var updated = await _repo.GetWithDetailsAsync(id);
-        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(updated!), "Cập nhật thành công.");
+        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(updated!), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return ApiResponse<bool>.Fail("Không tìm thấy sự kiện lịch sử.");
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_event"));
         await _repo.DeleteAsync(id);
-        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
     public async Task<ApiResponse<bool>> PublishAsync(Guid id)
     {
         var entity = await _repo.GetByIdAsync(id);
-        if (entity == null) return ApiResponse<bool>.Fail("Không tìm thấy sự kiện lịch sử.");
+        if (entity == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_event"));
 
         entity.Status = "published";
         await _repo.UpdateAsync(entity);
-        return ApiResponse<bool>.Ok(true, "Đã xuất bản.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Published());
     }
 
     public async Task<ApiResponse<List<HistoricalFigureDto>>> GetFiguresAsync(Guid eventId)
@@ -172,5 +172,14 @@ public class HistoricalEventService : IHistoricalEventService
     {
         var related = await _repo.GetRelatedAsync(id);
         return ApiResponse<List<HistoricalEventDto>>.Ok(_mapper.Map<List<HistoricalEventDto>>(related));
+    }
+
+    private Task<string> GenerateUniqueEventSlugAsync(string title, Guid? excludeId = null)
+    {
+        return SlugHelper.GenerateUniqueSlugAsync(
+            title,
+            slug => _context.HistoricalEvents
+                .IgnoreQueryFilters()
+                .AnyAsync(e => e.Slug == slug && (excludeId == null || e.Id != excludeId)));
     }
 }

@@ -1,0 +1,27 @@
+using CCB_API.Constants;
+
+namespace CCB_API.Helpers;
+
+public static class ValidationMessageFallbacks
+{
+    private static readonly Dictionary<string, string> Messages = new(StringComparer.Ordinal)
+    {
+        [ValidationMessageKeys.Required] = "Required field is missing.",
+        [ValidationMessageKeys.TitleRequired] = "Title is required.",
+        [ValidationMessageKeys.ContentRequired] = "Content is required.",
+        [ValidationMessageKeys.FullNameRequired] = "Full name is required.",
+        [ValidationMessageKeys.EmailInvalid] = "Email is invalid.",
+        [ValidationMessageKeys.PasswordRequired] = "Password is required.",
+        [ValidationMessageKeys.PasswordMinLength] = "Password must be at least 6 characters.",
+        [ValidationMessageKeys.PasswordConfirmMismatch] = "Password confirmation does not match.",
+        [ValidationMessageKeys.VeteranStatusInvalid] = "Status must be active, deceased, or unknown.",
+        [ValidationMessageKeys.EventTypeInvalid] = "Event type must be meeting, commemoration, conference, or social.",
+        [ValidationMessageKeys.EventDateFuture] = "Event date must be in the future.",
+        [ValidationMessageKeys.YearStartPositive] = "Start year must be greater than 0.",
+        [ValidationMessageKeys.YearEndAfterStart] = "End year must be greater than or equal to start year.",
+        [ValidationMessageKeys.VeteranIdRequired] = "VeteranId is required."
+    };
+
+    public static string Get(string messageKey) =>
+        Messages.TryGetValue(messageKey, out var message) ? message : messageKey;
+}

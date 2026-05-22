@@ -38,6 +38,22 @@ public static class SlugHelper
         return slug;
     }
 
+    public static async Task<string> GenerateUniqueSlugAsync(
+        string title,
+        Func<string, Task<bool>> slugExistsAsync)
+    {
+        var baseSlug = GenerateSlug(title);
+        if (string.IsNullOrEmpty(baseSlug))
+            baseSlug = "item";
+
+        var slug = baseSlug;
+        var counter = 2;
+        while (await slugExistsAsync(slug))
+            slug = $"{baseSlug}-{counter++}";
+
+        return slug;
+    }
+
     private static string ConvertVietnamese(string text)
     {
         var replacements = new Dictionary<string, string>

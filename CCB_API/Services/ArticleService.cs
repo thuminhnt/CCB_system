@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Articles;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
@@ -57,7 +57,7 @@ public class ArticleService : IArticleService
     public async Task<ApiResponse<ArticleDto>> GetByIdAsync(Guid id)
     {
         var entity = await _repo.GetWithDetailsAsync(id);
-        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+        if (entity == null) return ApiResponse<ArticleDto>.Fail(ApiErrors.NotFound("article"));
 
         entity.ViewCount++;
         await _repo.UpdateAsync(entity);
@@ -68,7 +68,7 @@ public class ArticleService : IArticleService
     public async Task<ApiResponse<ArticleDto>> GetBySlugAsync(string slug)
     {
         var entity = await _repo.GetBySlugAsync(slug);
-        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+        if (entity == null) return ApiResponse<ArticleDto>.Fail(ApiErrors.NotFound("article"));
 
         entity.ViewCount++;
         await _repo.UpdateAsync(entity);
@@ -81,7 +81,7 @@ public class ArticleService : IArticleService
         var entity = _mapper.Map<Article>(request);
         entity.Id = Guid.NewGuid();
         entity.AuthorId = authorId;
-        entity.Slug = SlugHelper.GenerateSlug(request.Title);
+        entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title);
         entity.Status = "draft";
         entity.CreatedAt = DateTime.UtcNow;
 
@@ -95,18 +95,18 @@ public class ArticleService : IArticleService
         }
 
         var created = await _repo.GetWithDetailsAsync(entity.Id);
-        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(created!), "Tạo bài viết thành công.");
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(created!), ApiMessages.Created());
     }
 
     public async Task<ApiResponse<ArticleDto>> UpdateAsync(Guid id, UpdateArticleRequest request)
     {
         var entity = await _repo.GetWithDetailsAsync(id);
-        if (entity == null) return ApiResponse<ArticleDto>.Fail("Không tìm thấy bài viết.");
+        if (entity == null) return ApiResponse<ArticleDto>.Fail(ApiErrors.NotFound("article"));
 
         if (request.Title != null)
         {
             entity.Title = request.Title;
-            entity.Slug = SlugHelper.GenerateSlug(request.Title);
+            entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title, id);
         }
         if (request.Content != null) entity.Content = request.Content;
         if (request.HistoricalEventId.HasValue) entity.HistoricalEventId = request.HistoricalEventId;
@@ -122,31 +122,40 @@ public class ArticleService : IArticleService
 
         await _context.SaveChangesAsync();
         var updated = await _repo.GetWithDetailsAsync(id);
-        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(updated!), "Cập nhật thành công.");
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(updated!), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return ApiResponse<bool>.Fail("Không tìm thấy bài viết.");
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("article"));
         await _repo.DeleteAsync(id);
-        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
     public async Task<ApiResponse<bool>> PublishAsync(Guid id)
     {
         var entity = await _repo.GetByIdAsync(id);
-        if (entity == null) return ApiResponse<bool>.Fail("Không tìm thấy bài viết.");
+        if (entity == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("article"));
 
         entity.Status = "published";
         entity.PublishedAt = DateTime.UtcNow;
         await _repo.UpdateAsync(entity);
-        return ApiResponse<bool>.Ok(true, "Đã xuất bản bài viết.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Published());
     }
 
     public async Task<ApiResponse<List<ArticleDto>>> GetRelatedAsync(Guid id)
     {
         var related = await _repo.GetRelatedAsync(id);
         return ApiResponse<List<ArticleDto>>.Ok(_mapper.Map<List<ArticleDto>>(related));
+    }
+
+    private Task<string> GenerateUniqueArticleSlugAsync(string title, Guid? excludeId = null)
+    {
+        return SlugHelper.GenerateUniqueSlugAsync(
+            title,
+            slug => _context.Articles
+                .IgnoreQueryFilters()
+                .AnyAsync(a => a.Slug == slug && (excludeId == null || a.Id != excludeId)));
     }
 }

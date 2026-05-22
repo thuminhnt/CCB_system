@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.DTOs.HistoricalEvents;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -30,14 +31,14 @@ public class HistoricalFiguresController : ControllerBase
         entity.CreatedAt = DateTime.UtcNow;
 
         await _repo.CreateAsync(entity);
-        return Ok(ApiResponse<HistoricalFigureDto>.Ok(_mapper.Map<HistoricalFigureDto>(entity), "Tạo nhân vật lịch sử thành công."));
+        return Ok(ApiResponse<HistoricalFigureDto>.Ok(_mapper.Map<HistoricalFigureDto>(entity), ApiMessages.Created()));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateHistoricalFigureRequest request)
     {
         var entity = await _repo.GetByIdAsync(id);
-        if (entity == null) return NotFound(ApiResponse<bool>.Fail("Không tìm thấy nhân vật."));
+        if (entity == null) return NotFound(ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_figure")));
 
         if (request.Name != null) entity.Name = request.Name;
         if (request.Biography != null) entity.Biography = request.Biography;
@@ -45,15 +46,15 @@ public class HistoricalFiguresController : ControllerBase
         if (request.VeteranId.HasValue) entity.VeteranId = request.VeteranId;
 
         await _repo.UpdateAsync(entity);
-        return Ok(ApiResponse<HistoricalFigureDto>.Ok(_mapper.Map<HistoricalFigureDto>(entity), "Cập nhật thành công."));
+        return Ok(ApiResponse<HistoricalFigureDto>.Ok(_mapper.Map<HistoricalFigureDto>(entity), ApiMessages.Updated()));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return NotFound(ApiResponse<bool>.Fail("Không tìm thấy nhân vật."));
+            return NotFound(ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_figure")));
         await _repo.DeleteAsync(id);
-        return Ok(ApiResponse<bool>.Ok(true, "Xóa thành công."));
+        return Ok(ApiResponse<bool>.Ok(true, ApiMessages.Deleted()));
     }
 }

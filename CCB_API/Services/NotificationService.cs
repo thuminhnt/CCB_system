@@ -1,4 +1,5 @@
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using CCB_API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -54,7 +55,7 @@ public class NotificationService : INotificationService
     public async Task<ApiResponse<bool>> MarkAsReadAsync(Guid id)
     {
         var notification = await _context.Notifications.FindAsync(id);
-        if (notification == null) return ApiResponse<bool>.Fail("Không tìm thấy thông báo.");
+        if (notification == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("notification"));
 
         notification.IsRead = true;
         await _context.SaveChangesAsync();

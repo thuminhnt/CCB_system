@@ -1,0 +1,25 @@
+namespace CCB_API.Constants;
+
+public static class ErrorCodes
+{
+    public const string Unknown = "UNKNOWN";
+    public const string InternalServerError = "INTERNAL_SERVER_ERROR";
+    public const string ValidationFailed = "VALIDATION_FAILED";
+    public const string NotFound = "NOT_FOUND";
+    public const string ForeignKeyConflict = "FOREIGN_KEY_CONFLICT";
+    public const string UniqueConflict = "UNIQUE_CONFLICT";
+    public const string Unauthorized = "UNAUTHORIZED";
+    public const string Forbidden = "FORBIDDEN";
+    public const string BadRequest = "BAD_REQUEST";
+
+    public const string EmailAlreadyUsed = "EMAIL_ALREADY_USED";
+    public const string InvalidCredentials = "INVALID_CREDENTIALS";
+    public const string AccountLocked = "ACCOUNT_LOCKED";
+    public const string InvalidResetToken = "INVALID_RESET_TOKEN";
+    public const string PasswordConfirmMismatch = "PASSWORD_CONFIRM_MISMATCH";
+    public const string ConnectionAlreadyExists = "CONNECTION_ALREADY_EXISTS";
+    public const string SelfConnectionNotAllowed = "SELF_CONNECTION_NOT_ALLOWED";
+    public const string EventAlreadyRegistered = "EVENT_ALREADY_REGISTERED";
+    public const string EventFull = "EVENT_FULL";
+    public const string MediaUploadFailed = "MEDIA_UPLOAD_FAILED";
+}

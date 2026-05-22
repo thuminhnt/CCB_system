@@ -5,7 +5,7 @@ namespace CCB_API.Services.Interfaces;
 
 public interface IUserService
 {
-    Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search);
+    Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search, bool? isActive = null);
     Task<ApiResponse<UserDto>> GetByIdAsync(Guid id);
     Task<ApiResponse<UserDto>> UpdateRolesAsync(Guid id, UpdateUserRoleRequest request);
     Task<ApiResponse<UserDto>> UpdateStatusAsync(Guid id, UpdateUserStatusRequest request);

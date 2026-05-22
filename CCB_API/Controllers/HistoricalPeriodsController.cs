@@ -1,5 +1,6 @@
-using CCB_API.Models;
+﻿using CCB_API.Models;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ public class HistoricalPeriodsController : ControllerBase
     public async Task<IActionResult> GetById(Guid id)
     {
         var period = await _repo.GetByIdAsync(id);
-        if (period == null) return NotFound(ApiResponse<HistoricalPeriod>.Fail("Không tìm thấy thời kỳ."));
+        if (period == null) return NotFound(ApiResponse<HistoricalPeriod>.Fail(ApiErrors.NotFound("historical_period")));
         return Ok(ApiResponse<HistoricalPeriod>.Ok(period));
     }
 
@@ -40,7 +41,7 @@ public class HistoricalPeriodsController : ControllerBase
     {
         period.Id = Guid.NewGuid();
         await _repo.CreateAsync(period);
-        return Ok(ApiResponse<HistoricalPeriod>.Ok(period, "Tạo thời kỳ thành công."));
+        return Ok(ApiResponse<HistoricalPeriod>.Ok(period, ApiMessages.Created()));
     }
 
     [HttpPut("{id}")]
@@ -48,7 +49,7 @@ public class HistoricalPeriodsController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] HistoricalPeriod updated)
     {
         var period = await _repo.GetByIdAsync(id);
-        if (period == null) return NotFound(ApiResponse<HistoricalPeriod>.Fail("Không tìm thấy thời kỳ."));
+        if (period == null) return NotFound(ApiResponse<HistoricalPeriod>.Fail(ApiErrors.NotFound("historical_period")));
 
         period.Name = updated.Name;
         period.YearStart = updated.YearStart;
@@ -56,7 +57,7 @@ public class HistoricalPeriodsController : ControllerBase
         period.Description = updated.Description;
 
         await _repo.UpdateAsync(period);
-        return Ok(ApiResponse<HistoricalPeriod>.Ok(period, "Cập nhật thành công."));
+        return Ok(ApiResponse<HistoricalPeriod>.Ok(period, ApiMessages.Updated()));
     }
 
     [HttpDelete("{id}")]
@@ -64,8 +65,8 @@ public class HistoricalPeriodsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return NotFound(ApiResponse<bool>.Fail("Không tìm thấy thời kỳ."));
+            return NotFound(ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_period")));
         await _repo.DeleteAsync(id);
-        return Ok(ApiResponse<bool>.Ok(true, "Xóa thành công."));
+        return Ok(ApiResponse<bool>.Ok(true, ApiMessages.Deleted()));
     }
 }

@@ -1,4 +1,6 @@
+using CCB_API.Constants;
 using CCB_API.DTOs.CommunityEvents;
+using CCB_API.Helpers;
 using FluentValidation;
 
 namespace CCB_API.Validators.CommunityEvents;
@@ -7,11 +9,12 @@ public class CreateCommunityEventRequestValidator : AbstractValidator<CreateComm
 {
     public CreateCommunityEventRequestValidator()
     {
-        RuleFor(x => x.Title).NotEmpty().WithMessage("Tiêu đề không được để trống.").MaximumLength(300);
-        RuleFor(x => x.EventType).NotEmpty()
+        RuleFor(x => x.Title).NotEmpty().WithMessageKey(ValidationMessageKeys.TitleRequired).MaximumLength(300);
+        RuleFor(x => x.EventType).NotEmpty().WithMessageKey(ValidationMessageKeys.Required)
             .Must(t => new[] { "meeting", "commemoration", "conference", "social" }.Contains(t))
-            .WithMessage("Loại sự kiện phải là meeting, commemoration, conference hoặc social.");
-        RuleFor(x => x.EventDate).GreaterThan(DateTime.UtcNow).WithMessage("Ngày sự kiện phải trong tương lai.");
+            .WithMessageKey(ValidationMessageKeys.EventTypeInvalid);
+        RuleFor(x => x.EventDate).GreaterThan(DateTime.UtcNow)
+            .WithMessageKey(ValidationMessageKeys.EventDateFuture);
         RuleFor(x => x.MaxParticipants).GreaterThan(0).When(x => x.MaxParticipants.HasValue);
     }
 }

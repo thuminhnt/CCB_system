@@ -16,12 +16,15 @@ public class VeteranConnectionRepository : GenericRepository<VeteranConnection>,
             (vc.VeteranId1 == veteranId2 && vc.VeteranId2 == veteranId1));
     }
 
-    public async Task<List<VeteranConnection>> GetByVeteranIdAsync(Guid veteranId, string? status)
+    public async Task<List<VeteranConnection>> GetAsync(Guid? veteranId, string? status)
     {
         var query = _dbSet
             .Include(vc => vc.Veteran1)
             .Include(vc => vc.Veteran2)
-            .Where(vc => vc.VeteranId1 == veteranId || vc.VeteranId2 == veteranId);
+            .AsQueryable();
+
+        if (veteranId.HasValue)
+            query = query.Where(vc => vc.VeteranId1 == veteranId || vc.VeteranId2 == veteranId);
 
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(vc => vc.Status == status);

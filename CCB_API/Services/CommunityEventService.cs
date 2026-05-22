@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.CommunityEvents;
 using CCB_API.Helpers;
@@ -56,7 +56,7 @@ public class CommunityEventService : ICommunityEventService
     public async Task<ApiResponse<CommunityEventDto>> GetByIdAsync(Guid id)
     {
         var ev = await _eventRepo.GetWithDetailsAsync(id);
-        if (ev == null) return ApiResponse<CommunityEventDto>.Fail("Không tìm thấy sự kiện.");
+        if (ev == null) return ApiResponse<CommunityEventDto>.Fail(ApiErrors.NotFound("community_event"));
         return ApiResponse<CommunityEventDto>.Ok(_mapper.Map<CommunityEventDto>(ev));
     }
 
@@ -70,13 +70,13 @@ public class CommunityEventService : ICommunityEventService
 
         await _eventRepo.CreateAsync(entity);
         var created = await _eventRepo.GetWithDetailsAsync(entity.Id);
-        return ApiResponse<CommunityEventDto>.Ok(_mapper.Map<CommunityEventDto>(created!), "Tạo sự kiện thành công.");
+        return ApiResponse<CommunityEventDto>.Ok(_mapper.Map<CommunityEventDto>(created!), ApiMessages.Created());
     }
 
     public async Task<ApiResponse<CommunityEventDto>> UpdateAsync(Guid id, UpdateCommunityEventRequest request)
     {
         var entity = await _eventRepo.GetByIdAsync(id);
-        if (entity == null) return ApiResponse<CommunityEventDto>.Fail("Không tìm thấy sự kiện.");
+        if (entity == null) return ApiResponse<CommunityEventDto>.Fail(ApiErrors.NotFound("community_event"));
 
         if (request.Title != null) entity.Title = request.Title;
         if (request.Description != null) entity.Description = request.Description;
@@ -89,27 +89,27 @@ public class CommunityEventService : ICommunityEventService
 
         await _eventRepo.UpdateAsync(entity);
         var updated = await _eventRepo.GetWithDetailsAsync(entity.Id);
-        return ApiResponse<CommunityEventDto>.Ok(_mapper.Map<CommunityEventDto>(updated!), "Cập nhật sự kiện thành công.");
+        return ApiResponse<CommunityEventDto>.Ok(_mapper.Map<CommunityEventDto>(updated!), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
     {
         if (!await _eventRepo.ExistsAsync(id))
-            return ApiResponse<bool>.Fail("Không tìm thấy sự kiện.");
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("community_event"));
         await _eventRepo.DeleteAsync(id);
-        return ApiResponse<bool>.Ok(true, "Xóa sự kiện thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
     public async Task<ApiResponse<bool>> RegisterAsync(Guid eventId, Guid veteranId)
     {
         if (await _regRepo.IsAlreadyRegisteredAsync(eventId, veteranId))
-            return ApiResponse<bool>.Fail("Đã đăng ký sự kiện này.");
+            return ApiResponse<bool>.Fail(ApiErrors.EventAlreadyRegistered());
 
         var ev = await _eventRepo.GetWithDetailsAsync(eventId);
-        if (ev == null) return ApiResponse<bool>.Fail("Không tìm thấy sự kiện.");
+        if (ev == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("community_event"));
 
         if (ev.MaxParticipants.HasValue && ev.EventRegistrations.Count(r => r.Status != "cancelled") >= ev.MaxParticipants)
-            return ApiResponse<bool>.Fail("Sự kiện đã đầy.");
+            return ApiResponse<bool>.Fail(ApiErrors.EventFull());
 
         var reg = new EventRegistration
         {
@@ -121,7 +121,7 @@ public class CommunityEventService : ICommunityEventService
         };
 
         await _regRepo.CreateAsync(reg);
-        return ApiResponse<bool>.Ok(true, "Đăng ký sự kiện thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.EventRegistered());
     }
 
     public async Task<ApiResponse<List<EventRegistrationDto>>> GetRegistrationsAsync(Guid eventId)
@@ -143,10 +143,10 @@ public class CommunityEventService : ICommunityEventService
     public async Task<ApiResponse<bool>> UpdateRegistrationStatusAsync(Guid registrationId, string status)
     {
         var reg = await _regRepo.GetByIdAsync(registrationId);
-        if (reg == null) return ApiResponse<bool>.Fail("Không tìm thấy đăng ký.");
+        if (reg == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("event_registration"));
 
         reg.Status = status;
         await _regRepo.UpdateAsync(reg);
-        return ApiResponse<bool>.Ok(true, "Cập nhật trạng thái thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.StatusUpdated());
     }
 }

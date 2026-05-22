@@ -14,4 +14,6 @@ public class UpdateUserRequest
 {
     public string? FullName { get; set; }
     public string? AvatarUrl { get; set; }
+    public string? PreferredLanguage { get; set; }
+    public string? PreferredTheme { get; set; }
 }

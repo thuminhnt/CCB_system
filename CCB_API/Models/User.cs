@@ -8,6 +8,8 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public bool IsActive { get; set; } = true;
+    public string PreferredLanguage { get; set; } = "vi";
+    public string PreferredTheme { get; set; } = "system";
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 

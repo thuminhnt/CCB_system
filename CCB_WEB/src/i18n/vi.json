@@ -1,0 +1,92 @@
+{
+  "app": {
+    "title": "CCB Admin"
+  },
+  "menu": {
+    "users": "Người dùng",
+    "dashboard": "Tổng quan"
+  },
+  "common": {
+    "create": "Thêm mới",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "close": "Đóng",
+    "delete": "Xóa",
+    "deleting": "Đang xóa...",
+    "edit": "Sửa",
+    "view": "Xem",
+    "refresh": "Làm mới",
+    "all": "Tất cả",
+    "search": "Tìm kiếm",
+    "filter": "Lọc",
+    "more_actions": "Thêm thao tác",
+    "yes": "Có",
+    "no": "Không"
+  },
+  "table": {
+    "empty_title": "Không có dữ liệu",
+    "empty_description": "Thử đổi bộ lọc hoặc thêm bản ghi mới.",
+    "page_size": "{size} / trang",
+    "showing": "Hiển thị {from}–{to} / {total} bản ghi",
+    "previous": "Trước",
+    "next": "Sau"
+  },
+  "delete_dialog": {
+    "title": "Xác nhận xóa",
+    "description": "Hành động này không thể hoàn tác. Bạn có chắc muốn tiếp tục?"
+  },
+  "auth": {
+    "login_title": "Đăng nhập quản trị",
+    "login_hint": "Dùng tài khoản admin để truy cập khu vực quản trị.",
+    "login_button": "Đăng nhập",
+    "logging_in": "Đang đăng nhập...",
+    "login_failed": "Đăng nhập thất bại.",
+    "admin_required": "Cần tài khoản có quyền admin.",
+    "password": "Mật khẩu"
+  },
+  "users": {
+    "page_title": "Quản lý người dùng",
+    "page_description": "Danh sách tài khoản, vai trò và trạng thái hoạt động.",
+    "edit_hint": "Chỉ có thể cập nhật vai trò và trạng thái qua API.",
+    "save_failed": "Không thể lưu thay đổi.",
+    "create_button": "Thêm người dùng",
+    "create_title": "Thêm người dùng",
+    "edit_title": "Sửa người dùng",
+    "detail_title": "Chi tiết người dùng",
+    "form_hint": "Dữ liệu mẫu — sau này nối API /api/users.",
+    "search_placeholder": "Tìm theo tên hoặc email...",
+    "empty_title": "Không tìm thấy người dùng",
+    "empty_description": "Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.",
+    "delete_description": "Bạn có chắc muốn xóa \"{name}\"? (demo — chỉ xóa trên mock data)",
+    "entity_name": "người dùng",
+    "fields": {
+      "id": "ID",
+      "full_name": "Họ tên",
+      "email": "Email",
+      "roles": "Vai trò",
+      "roles_hint": "Phân cách bằng dấu phẩy",
+      "status": "Trạng thái",
+      "created_at": "Ngày tạo"
+    },
+    "status": {
+      "active": "Hoạt động",
+      "inactive": "Đã khóa"
+    },
+    "actions": {
+      "lock": "Khóa tài khoản",
+      "activate": "Kích hoạt"
+    }
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống",
+    "toggle": "Đổi giao diện"
+  }
+}

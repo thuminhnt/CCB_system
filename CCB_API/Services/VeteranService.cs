@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.DTOs.Veterans;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -35,7 +36,7 @@ public class VeteranService : IVeteranService
     {
         var veteran = await _veteranRepository.GetWithDetailsAsync(id);
         if (veteran == null)
-            return ApiResponse<VeteranDto>.Fail("Không tìm thấy cựu chiến binh.");
+            return ApiResponse<VeteranDto>.Fail(ApiErrors.NotFound("veteran"));
 
         return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran));
     }
@@ -47,14 +48,14 @@ public class VeteranService : IVeteranService
         veteran.CreatedAt = DateTime.UtcNow;
 
         await _veteranRepository.CreateAsync(veteran);
-        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), "Tạo cựu chiến binh thành công.");
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), ApiMessages.Created());
     }
 
     public async Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy)
     {
         var veteran = await _veteranRepository.GetByIdAsync(id);
         if (veteran == null)
-            return ApiResponse<VeteranDto>.Fail("Không tìm thấy cựu chiến binh.");
+            return ApiResponse<VeteranDto>.Fail(ApiErrors.NotFound("veteran"));
 
         if (!string.IsNullOrWhiteSpace(request.FullName)) veteran.FullName = request.FullName;
         if (request.BirthYear.HasValue) veteran.BirthYear = request.BirthYear;
@@ -64,17 +65,17 @@ public class VeteranService : IVeteranService
         if (!string.IsNullOrWhiteSpace(request.Status)) veteran.Status = request.Status;
 
         await _veteranRepository.UpdateAsync(veteran);
-        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), "Cập nhật thành công.");
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy)
     {
         var veteran = await _veteranRepository.GetByIdAsync(id);
         if (veteran == null)
-            return ApiResponse<bool>.Fail("Không tìm thấy cựu chiến binh.");
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("veteran"));
 
         await _veteranRepository.DeleteAsync(id); // soft delete
-        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
     public async Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId)

@@ -79,7 +79,7 @@ public class AppDbContext : DbContext
         var normalUserId = Guid.Parse("33333333-3333-3333-3333-333333333333");
 
         // Mật khẩu mặc định: "123456"
-        var defaultPasswordHash = "$2a$12$LJ3m4ys3VZfNGLoIhJLcxOKgNcIC15mZbQ8N0IqvyXXPrkWKAnwXq";
+        var defaultPasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy";
 
         // --- Roles ---
         modelBuilder.Entity<Role>().HasData(

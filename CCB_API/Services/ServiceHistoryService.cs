@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.DTOs.ServiceHistory;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -31,14 +32,14 @@ public class ServiceHistoryService : IServiceHistoryService
         await _repo.CreateAsync(entity);
 
         var created = await _repo.GetByIdAsync(entity.Id);
-        return ApiResponse<ServiceHistoryDto>.Ok(_mapper.Map<ServiceHistoryDto>(created!), "Tạo lịch sử phục vụ thành công.");
+        return ApiResponse<ServiceHistoryDto>.Ok(_mapper.Map<ServiceHistoryDto>(created!), ApiMessages.Created());
     }
 
     public async Task<ApiResponse<ServiceHistoryDto>> UpdateAsync(Guid id, UpdateServiceHistoryRequest request)
     {
         var entity = await _repo.GetByIdAsync(id);
         if (entity == null)
-            return ApiResponse<ServiceHistoryDto>.Fail("Không tìm thấy bản ghi.");
+            return ApiResponse<ServiceHistoryDto>.Fail(ApiErrors.NotFound("service_history"));
 
         if (request.UnitId.HasValue) entity.UnitId = request.UnitId;
         if (request.RegionId.HasValue) entity.RegionId = request.RegionId;
@@ -49,15 +50,15 @@ public class ServiceHistoryService : IServiceHistoryService
         if (request.Note != null) entity.Note = request.Note;
 
         await _repo.UpdateAsync(entity);
-        return ApiResponse<ServiceHistoryDto>.Ok(_mapper.Map<ServiceHistoryDto>(entity), "Cập nhật thành công.");
+        return ApiResponse<ServiceHistoryDto>.Ok(_mapper.Map<ServiceHistoryDto>(entity), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return ApiResponse<bool>.Fail("Không tìm thấy bản ghi.");
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("service_history"));
 
         await _repo.DeleteAsync(id);
-        return ApiResponse<bool>.Ok(true, "Xóa thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 }

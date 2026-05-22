@@ -1,3 +1,4 @@
+﻿using System.Security.Cryptography;
 using AutoMapper;
 using CCB_API.DTOs.Auth;
 using CCB_API.DTOs.Common;
@@ -7,29 +8,40 @@ using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
 using CCB_API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CCB_API.Services;
 
 public class AuthService : IAuthService
 {
+    private const string PasswordResetCachePrefix = "pwdreset:";
+    private static readonly TimeSpan PasswordResetTokenLifetime = TimeSpan.FromHours(1);
+
     private readonly IUserRepository _userRepository;
     private readonly IConfiguration _config;
     private readonly IMapper _mapper;
     private readonly Data.AppDbContext _context;
+    private readonly IMemoryCache _cache;
 
-    public AuthService(IUserRepository userRepository, IConfiguration config, IMapper mapper, Data.AppDbContext context)
+    public AuthService(
+        IUserRepository userRepository,
+        IConfiguration config,
+        IMapper mapper,
+        Data.AppDbContext context,
+        IMemoryCache cache)
     {
         _userRepository = userRepository;
         _config = config;
         _mapper = mapper;
         _context = context;
+        _cache = cache;
     }
 
     public async Task<ApiResponse<LoginResponse>> RegisterAsync(RegisterRequest request)
     {
         var existingUser = await _userRepository.GetByEmailAsync(request.Email);
         if (existingUser != null)
-            return ApiResponse<LoginResponse>.Fail("Email đã được sử dụng.");
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.EmailAlreadyUsed());
 
         var user = new User
         {
@@ -67,17 +79,17 @@ public class AuthService : IAuthService
                 AvatarUrl = user.AvatarUrl,
                 Roles = roles
             }
-        }, "Đăng ký thành công.");
+        }, ApiMessages.AuthRegister());
     }
 
     public async Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest request)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email);
         if (user == null || !PasswordHelper.VerifyPassword(request.Password, user.PasswordHash))
-            return ApiResponse<LoginResponse>.Fail("Email hoặc mật khẩu không đúng.");
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidCredentials());
 
         if (!user.IsActive)
-            return ApiResponse<LoginResponse>.Fail("Tài khoản đã bị khóa.");
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.AccountLocked());
 
         var roles = user.UserRoles.Select(ur => ur.Role.Name).ToList();
         var token = JwtHelper.GenerateToken(user.Id, user.Email, roles, _config);
@@ -95,37 +107,51 @@ public class AuthService : IAuthService
                 AvatarUrl = user.AvatarUrl,
                 Roles = roles
             }
-        }, "Đăng nhập thành công.");
+        }, ApiMessages.AuthLogin());
     }
 
     public async Task<ApiResponse<bool>> ForgotPasswordAsync(ForgotPasswordRequest request)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email);
         if (user == null)
-            return ApiResponse<bool>.Ok(true, "Nếu email tồn tại, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.");
+            return ApiResponse<bool>.Ok(true, ApiMessages.AuthForgotPasswordHint());
 
-        // In production, send email with reset token. For now, just return success.
-        return ApiResponse<bool>.Ok(true, "Nếu email tồn tại, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu.");
+        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        _cache.Set($"{PasswordResetCachePrefix}{user.Id}", token, PasswordResetTokenLifetime);
+
+        // In production, send email with reset token.
+        return ApiResponse<bool>.Ok(true, ApiMessages.AuthForgotPasswordHint());
     }
 
     public async Task<ApiResponse<bool>> ResetPasswordAsync(ResetPasswordRequest request)
     {
+        if (request.NewPassword != request.ConfirmPassword)
+            return ApiResponse<bool>.Fail(ApiErrors.PasswordConfirmMismatch());
+
+        if (string.IsNullOrWhiteSpace(request.Token))
+            return ApiResponse<bool>.Fail(ApiErrors.InvalidResetToken());
+
         var user = await _userRepository.GetByEmailAsync(request.Email);
         if (user == null)
-            return ApiResponse<bool>.Fail("Email không tồn tại.");
+            return ApiResponse<bool>.Fail(ApiErrors.InvalidResetToken());
 
-        // In production, validate reset token
+        var cacheKey = $"{PasswordResetCachePrefix}{user.Id}";
+        if (!_cache.TryGetValue(cacheKey, out string? storedToken) ||
+            !string.Equals(storedToken, request.Token, StringComparison.Ordinal))
+            return ApiResponse<bool>.Fail(ApiErrors.InvalidResetToken());
+
         user.PasswordHash = PasswordHelper.HashPassword(request.NewPassword);
         await _userRepository.UpdateAsync(user);
+        _cache.Remove(cacheKey);
 
-        return ApiResponse<bool>.Ok(true, "Đặt lại mật khẩu thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.AuthResetPassword());
     }
 
     public async Task<ApiResponse<UserDto>> GetMeAsync(Guid userId)
     {
         var user = await _userRepository.GetWithRolesAsync(userId);
         if (user == null)
-            return ApiResponse<UserDto>.Fail("Không tìm thấy người dùng.");
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user));
     }
@@ -134,14 +160,18 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetWithRolesAsync(userId);
         if (user == null)
-            return ApiResponse<UserDto>.Fail("Không tìm thấy người dùng.");
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         if (!string.IsNullOrWhiteSpace(request.FullName))
             user.FullName = request.FullName;
         if (request.AvatarUrl != null)
             user.AvatarUrl = request.AvatarUrl;
+        if (!string.IsNullOrWhiteSpace(request.PreferredLanguage))
+            user.PreferredLanguage = request.PreferredLanguage;
+        if (!string.IsNullOrWhiteSpace(request.PreferredTheme))
+            user.PreferredTheme = request.PreferredTheme;
 
         await _userRepository.UpdateAsync(user);
-        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), "Cập nhật thành công.");
+        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), ApiMessages.Updated());
     }
 }

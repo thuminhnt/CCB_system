@@ -1,0 +1,19 @@
+namespace CCB_API.Constants;
+
+public static class ValidationMessageKeys
+{
+    public const string Required = "validation.required";
+    public const string TitleRequired = "validation.title_required";
+    public const string ContentRequired = "validation.content_required";
+    public const string FullNameRequired = "validation.full_name_required";
+    public const string EmailInvalid = "validation.email_invalid";
+    public const string PasswordRequired = "validation.password_required";
+    public const string PasswordMinLength = "validation.password_min_length";
+    public const string PasswordConfirmMismatch = "validation.password_confirm_mismatch";
+    public const string VeteranStatusInvalid = "validation.veteran_status_invalid";
+    public const string EventTypeInvalid = "validation.event_type_invalid";
+    public const string EventDateFuture = "validation.event_date_future";
+    public const string YearStartPositive = "validation.year_start_positive";
+    public const string YearEndAfterStart = "validation.year_end_after_start";
+    public const string VeteranIdRequired = "validation.veteran_id_required";
+}

@@ -7,6 +7,8 @@ public class UserDto
     public string Email { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public bool IsActive { get; set; }
+    public string PreferredLanguage { get; set; } = "vi";
+    public string PreferredTheme { get; set; } = "system";
     public List<string> Roles { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

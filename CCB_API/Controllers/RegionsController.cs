@@ -1,5 +1,6 @@
-using CCB_API.Models;
+﻿using CCB_API.Models;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ public class RegionsController : ControllerBase
     public async Task<IActionResult> GetById(Guid id)
     {
         var region = await _repo.GetByIdAsync(id);
-        if (region == null) return NotFound(ApiResponse<Region>.Fail("Không tìm thấy vùng."));
+        if (region == null) return NotFound(ApiResponse<Region>.Fail(ApiErrors.NotFound("region")));
         return Ok(ApiResponse<Region>.Ok(region));
     }
 
@@ -40,7 +41,7 @@ public class RegionsController : ControllerBase
     {
         region.Id = Guid.NewGuid();
         await _repo.CreateAsync(region);
-        return Ok(ApiResponse<Region>.Ok(region, "Tạo vùng thành công."));
+        return Ok(ApiResponse<Region>.Ok(region, ApiMessages.Created()));
     }
 
     [HttpPut("{id}")]
@@ -48,7 +49,7 @@ public class RegionsController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] Region updated)
     {
         var region = await _repo.GetByIdAsync(id);
-        if (region == null) return NotFound(ApiResponse<Region>.Fail("Không tìm thấy vùng."));
+        if (region == null) return NotFound(ApiResponse<Region>.Fail(ApiErrors.NotFound("region")));
 
         region.Name = updated.Name;
         region.Type = updated.Type;
@@ -56,7 +57,7 @@ public class RegionsController : ControllerBase
         region.ParentId = updated.ParentId;
 
         await _repo.UpdateAsync(region);
-        return Ok(ApiResponse<Region>.Ok(region, "Cập nhật thành công."));
+        return Ok(ApiResponse<Region>.Ok(region, ApiMessages.Updated()));
     }
 
     [HttpDelete("{id}")]
@@ -64,8 +65,8 @@ public class RegionsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return NotFound(ApiResponse<bool>.Fail("Không tìm thấy vùng."));
+            return NotFound(ApiResponse<bool>.Fail(ApiErrors.NotFound("region")));
         await _repo.DeleteAsync(id);
-        return Ok(ApiResponse<bool>.Ok(true, "Xóa thành công."));
+        return Ok(ApiResponse<bool>.Ok(true, ApiMessages.Deleted()));
     }
 }

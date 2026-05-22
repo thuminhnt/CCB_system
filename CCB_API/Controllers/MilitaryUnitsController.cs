@@ -1,5 +1,6 @@
-using CCB_API.Models;
+﻿using CCB_API.Models;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ public class MilitaryUnitsController : ControllerBase
     public async Task<IActionResult> GetById(Guid id)
     {
         var unit = await _repo.GetByIdAsync(id);
-        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail("Không tìm thấy đơn vị."));
+        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail(ApiErrors.NotFound("military_unit")));
         return Ok(ApiResponse<MilitaryUnit>.Ok(unit));
     }
 
@@ -41,7 +42,7 @@ public class MilitaryUnitsController : ControllerBase
         unit.Id = Guid.NewGuid();
         unit.CreatedAt = DateTime.UtcNow;
         await _repo.CreateAsync(unit);
-        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, "Tạo đơn vị thành công."));
+        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, ApiMessages.Created()));
     }
 
     [HttpPut("{id}")]
@@ -49,7 +50,7 @@ public class MilitaryUnitsController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] MilitaryUnit updated)
     {
         var unit = await _repo.GetByIdAsync(id);
-        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail("Không tìm thấy đơn vị."));
+        if (unit == null) return NotFound(ApiResponse<MilitaryUnit>.Fail(ApiErrors.NotFound("military_unit")));
 
         unit.Name = updated.Name;
         unit.Code = updated.Code;
@@ -57,7 +58,7 @@ public class MilitaryUnitsController : ControllerBase
         unit.ParentId = updated.ParentId;
 
         await _repo.UpdateAsync(unit);
-        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, "Cập nhật thành công."));
+        return Ok(ApiResponse<MilitaryUnit>.Ok(unit, ApiMessages.Updated()));
     }
 
     [HttpDelete("{id}")]
@@ -65,8 +66,8 @@ public class MilitaryUnitsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         if (!await _repo.ExistsAsync(id))
-            return NotFound(ApiResponse<bool>.Fail("Không tìm thấy đơn vị."));
+            return NotFound(ApiResponse<bool>.Fail(ApiErrors.NotFound("military_unit")));
         await _repo.DeleteAsync(id);
-        return Ok(ApiResponse<bool>.Ok(true, "Xóa thành công."));
+        return Ok(ApiResponse<bool>.Ok(true, ApiMessages.Deleted()));
     }
 }

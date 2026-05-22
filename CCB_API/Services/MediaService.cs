@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.DTOs.Media;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -47,7 +48,7 @@ public class MediaService : IMediaService
 
             var result = await _cloudinary.UploadAsync(uploadParams);
             if (result.Error != null)
-                return ApiResponse<MediaFileDto>.Fail($"Upload thất bại: {result.Error.Message}");
+                return ApiResponse<MediaFileDto>.Fail(ApiErrors.MediaUploadFailed(result.Error.Message));
 
             fileUrl = result.SecureUrl.ToString();
         }
@@ -79,7 +80,7 @@ public class MediaService : IMediaService
         };
 
         await _repo.CreateAsync(mediaFile);
-        return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), "Upload thành công.");
+        return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), ApiMessages.Uploaded());
     }
 
     public async Task<ApiResponse<List<MediaFileDto>>> GetByEntityAsync(string? entityType, Guid? entityId)
@@ -91,10 +92,10 @@ public class MediaService : IMediaService
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid userId)
     {
         var file = await _repo.GetByIdAsync(id);
-        if (file == null) return ApiResponse<bool>.Fail("Không tìm thấy file.");
+        if (file == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("media_file"));
 
         await _repo.DeleteAsync(id);
-        return ApiResponse<bool>.Ok(true, "Xóa file thành công.");
+        return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
     private static string GetFileType(string contentType)

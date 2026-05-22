@@ -23,12 +23,15 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 
-    public async Task<List<User>> SearchAsync(string? search, int page, int pageSize)
+    public async Task<List<User>> SearchAsync(string? search, int page, int pageSize, bool? isActive = null)
     {
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+
+        if (isActive.HasValue)
+            query = query.Where(u => u.IsActive == isActive.Value);
 
         return await query
             .OrderByDescending(u => u.CreatedAt)
@@ -37,11 +40,13 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .ToListAsync();
     }
 
-    public async Task<int> CountAsync(string? search)
+    public async Task<int> CountAsync(string? search, bool? isActive = null)
     {
         var query = _dbSet.AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+        if (isActive.HasValue)
+            query = query.Where(u => u.IsActive == isActive.Value);
         return await query.CountAsync();
     }
 }

@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using CCB_API.DTOs.Common;
+using CCB_API.Helpers;
 using CCB_API.DTOs.Users;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -21,10 +22,10 @@ public class UserService : IUserService
         _context = context;
     }
 
-    public async Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search)
+    public async Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search, bool? isActive = null)
     {
-        var users = await _userRepository.SearchAsync(search, page, pageSize);
-        var total = await _userRepository.CountAsync(search);
+        var users = await _userRepository.SearchAsync(search, page, pageSize, isActive);
+        var total = await _userRepository.CountAsync(search, isActive);
 
         var result = new PaginatedResponse<UserDto>
         {
@@ -41,7 +42,7 @@ public class UserService : IUserService
     {
         var user = await _userRepository.GetWithRolesAsync(id);
         if (user == null)
-            return ApiResponse<UserDto>.Fail("Không tìm thấy người dùng.");
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user));
     }
@@ -50,7 +51,7 @@ public class UserService : IUserService
     {
         var user = await _userRepository.GetWithRolesAsync(id);
         if (user == null)
-            return ApiResponse<UserDto>.Fail("Không tìm thấy người dùng.");
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         // Remove old roles
         _context.UserRoles.RemoveRange(user.UserRoles);
@@ -68,18 +69,19 @@ public class UserService : IUserService
         await _context.SaveChangesAsync();
 
         user = await _userRepository.GetWithRolesAsync(id);
-        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user!), "Cập nhật vai trò thành công.");
+        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user!), ApiMessages.UserRolesUpdated());
     }
 
     public async Task<ApiResponse<UserDto>> UpdateStatusAsync(Guid id, UpdateUserStatusRequest request)
     {
         var user = await _userRepository.GetWithRolesAsync(id);
         if (user == null)
-            return ApiResponse<UserDto>.Fail("Không tìm thấy người dùng.");
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         user.IsActive = request.IsActive;
         await _userRepository.UpdateAsync(user);
 
-        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), request.IsActive ? "Đã kích hoạt tài khoản." : "Đã khóa tài khoản.");
+        var success = request.IsActive ? ApiMessages.UserActivated() : ApiMessages.UserDeactivated();
+        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), success);
     }
 }

@@ -1,416 +1,247 @@
-# 📘 Hướng Dẫn Cài Đặt & Chạy Hệ Thống CCB (Cựu Chiến Binh)
-
-> Hệ thống quản lý cộng đồng cựu chiến binh gồm 2 phân hệ:
-> - **Đề tài 1:** Quản lý thông tin, kết nối cộng đồng CCB
-> - **Đề tài 2:** Cổng thông tin lịch sử số và truyền thông
+# 📘 Hướng Dẫn Chạy Hệ Thống CCB
 
 ---
 
-## 📋 Yêu Cầu Hệ Thống
+## Bước 1 — Tạo Database trong PostgreSQL
 
-| Thành phần | Phiên bản yêu cầu | Tải về |
-|---|---|---|
-| **.NET SDK** | 10.0+ | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
-| **PostgreSQL** | 15+ | [postgresql.org](https://www.postgresql.org/download/) |
-| **Node.js** | 18+ (cho Frontend) | [nodejs.org](https://nodejs.org/) |
-| **Git** | Bất kỳ | [git-scm.com](https://git-scm.com/) |
+### Cách 1: Dùng pgAdmin (giao diện)
 
----
+1. Mở **pgAdmin 4** từ Start Menu
+2. Mở **Servers → PostgreSQL → chuột phải vào "Databases" → Create → Database...**
+3. **Database:** `ccb_system` → bấm **Save**
 
-## 1️⃣ Cài Đặt Database (PostgreSQL)
+### Cách 2: Dùng SQL Shell (psql)
 
-### Bước 1.1 — Cài đặt PostgreSQL
-
-- **Windows:** Tải installer từ [postgresql.org](https://www.postgresql.org/download/windows/), chạy setup, ghi nhớ mật khẩu cho user `postgres`
-- **macOS:** `brew install postgresql@15`
-- **Linux (Ubuntu):** `sudo apt install postgresql postgresql-contrib`
-
-### Bước 1.2 — Tạo User & Database
-
-Mở terminal/cmd, kết nối PostgreSQL:
-
-```bash
-# Kết nối với tư cách superuser
-psql -U postgres
+```
+Server [localhost]: ← Enter
+Database [postgres]: ← Enter
+Port [5432]: ← Enter (hoặc 5433 nếu cài nhiều bản PG)
+Username [postgres]: ← Enter
+Password: ← nhập mật khẩu postgres
 ```
 
-Chạy các lệnh SQL sau:
-
 ```sql
--- 1. Tạo user cho hệ thống
-CREATE USER veteran_user WITH PASSWORD 'veteran_pass';
-
--- 2. Tạo database
-CREATE DATABASE veteran_system OWNER veteran_user;
-
--- 3. Cấp quyền
-GRANT ALL PRIVILEGES ON DATABASE veteran_system TO veteran_user;
-
--- 4. Thoát psql
+CREATE DATABASE ccb_system;
 \q
 ```
 
-> 💡 **Không cần import SQL thủ công!** EF Migration sẽ tự động tạo toàn bộ schema + seed dữ liệu mặc định (xem Bước 2.3).
+> ✅ Chỉ cần tạo database trống. Không cần tạo bảng — EF Migration lo hết.
 
 ---
 
-## 2️⃣ Cài Đặt & Chạy Backend (ASP.NET Core API)
+## Bước 2 — Cấu hình kết nối
 
-### Bước 2.1 — Cấu hình Connection String
-
-Mở file `CCB_API/appsettings.Development.json` và cập nhật thông tin kết nối:
+Mở file `CCB_API/appsettings.Development.json`, sửa 2 thứ:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=veteran_system;Username=veteran_user;Password=veteran_pass"
-  },
-  "Jwt": {
-    "Key": "your-super-secret-key-at-least-32-characters-long!!",
-    "Issuer": "veteran-system-api",
-    "Audience": "veteran-system-web",
-    "AccessTokenExpirationMinutes": 15,
-    "RefreshTokenExpirationDays": 7
-  },
-  "Cloudinary": {
-    "CloudName": "",
-    "ApiKey": "",
-    "ApiSecret": ""
+    "DefaultConnection": "Host=localhost;Port=5433;Database=ccb_system;Username=postgres;Password=MẬT_KHẨU_CỦA_BẠN"
   }
 }
 ```
 
-> 📌 **Các giá trị cần thay đổi:**
-> - `Host` — IP/hostname của PostgreSQL server (mặc định `localhost`)
-> - `Port` — Port PostgreSQL (mặc định `5432`)
-> - `Database` — Tên database đã tạo ở Bước 1.2
-> - `Username` / `Password` — Tài khoản đã tạo ở Bước 1.2
-> - `Jwt:Key` — Đổi thành chuỗi bí mật riêng (≥ 32 ký tự)
-> - `Cloudinary` — Điền nếu sử dụng Cloudinary để upload media (tùy chọn, nếu để trống sẽ lưu local)
+> ⚠️ **Quan trọng:**
+> - Thay `MẬT_KHẨU_CỦA_BẠN` bằng mật khẩu postgres thật
+> - Nếu cài **1 bản PostgreSQL** → dùng port `5432`
+> - Nếu cài **2 bản PostgreSQL** (ví dụ PG17 + PG18) → bản cũ port `5432`, bản mới port `5433`. Xem port trong pgAdmin: chuột phải Server → Properties → Connection → Port
 
-### Bước 2.2 — Restore NuGet Packages
+---
+
+## Bước 3 — Chạy Migration (tạo bảng + seed data)
+
+Mở Terminal, cd vào project:
 
 ```bash
 cd CCB_API
+```
+
+### 3.1. Cài EF tool (1 lần duy nhất)
+
+```bash
+dotnet tool install --global dotnet-ef --version 10.0.0
+```
+
+> ⚠️ **Phải dùng version 10.0.0** để khớp với packages trong project. Nếu đã cài version khác:
+> ```bash
+> dotnet tool uninstall --global dotnet-ef
+> dotnet tool install --global dotnet-ef --version 10.0.0
+> ```
+
+### 3.2. Restore packages
+
+```bash
 dotnet restore
 ```
 
-### Bước 2.3 — Tạo Database & Seed Data bằng EF Migration
+### 3.3. Tạo migration
 
 ```bash
-# Cài EF CLI tool (chỉ cần chạy 1 lần)
-dotnet tool install --global dotnet-ef
-
-# Tạo migration
 dotnet ef migrations add InitialCreate
+```
 
-# Áp dụng migration → tạo toàn bộ bảng + seed data tự động
+> Nếu thấy warnings (dòng vàng `warn:`) → **bình thường**, bỏ qua.
+> Chỉ cần cuối cùng hiện `Done.` là thành công.
+
+### 3.4. Áp dụng vào database
+
+```bash
 dotnet ef database update
 ```
 
-> ✅ Sau bước này, database `veteran_system` sẽ có:
-> - **22 bảng** đầy đủ theo schema
-> - **3 Roles:** admin, veteran, user
-> - **5 Permissions:** manage_veterans, create_event, publish_article, manage_users, view_audit_logs
-> - **6 RolePermissions:** admin được gán 5 quyền, veteran được gán 1 quyền
-> - **3 Tài khoản mặc định** (xem bảng bên dưới)
+**Thành công khi thấy:**
 
-#### 🔑 Tài khoản có sẵn sau khi seed
-
-| Email | Mật khẩu | Role | Mô tả |
-|---|---|---|---|
-| `admin@ccb.vn` | `123456` | **admin** | Quản trị viên — toàn quyền hệ thống |
-| `veteran@ccb.vn` | `123456` | **veteran** | Cựu chiến binh — quyền tạo sự kiện |
-| `user@ccb.vn` | `123456` | **user** | Người dùng thông thường |
-
-> ⚠️ **Lưu ý bảo mật:** Đổi mật khẩu các tài khoản seed ngay sau khi deploy lên môi trường production!
-
-**Nếu gặp lỗi `dotnet ef` not found:**
-```bash
-# Thêm vào PATH (Windows)
-set PATH=%USERPROFILE%\.dotnet\tools;%PATH%
-
-# Hoặc chạy trực tiếp
-dotnet tool install --global dotnet-ef --version 10.*
+```
+Applying migration '..._InitialCreate'.
+Done.
 ```
 
-### Bước 2.4 — Chạy Backend
+> ✅ Database giờ có **22 bảng** + **3 tài khoản** có sẵn:
+
+| Email | Mật khẩu | Role |
+|---|---|---|
+| `admin@ccb.vn` | `123456` | **admin** |
+| `veteran@ccb.vn` | `123456` | **veteran** |
+| `user@ccb.vn` | `123456` | **user** |
+
+---
+
+## Bước 4 — Chạy Backend
 
 ```bash
 dotnet run
 ```
 
-**Kết quả mong đợi:**
-```
-info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://localhost:5073
-info: Microsoft.Hosting.Lifetime[0]
-      Application started. Press Ctrl+C to shut down.
-```
-
-### Bước 2.5 — Truy cập Swagger UI
-
-Mở trình duyệt và truy cập:
+Xem dòng `Now listening on:` để biết URL:
 
 ```
-http://localhost:5073/swagger
+info: Now listening on: http://localhost:5112
 ```
 
-> 📌 Port có thể khác (5073, 5135, ...), xem output ở Bước 2.4 để biết port chính xác.
-
-**Swagger UI sẽ hiển thị toàn bộ API endpoints:**
-
-| Nhóm API | Đường dẫn | Mô tả |
-|---|---|---|
-| Auth | `/api/auth/*` | Đăng ký, đăng nhập, quên mật khẩu |
-| Users | `/api/users/*` | Quản lý người dùng (Admin) |
-| Veterans | `/api/veterans/*` | CRUD cựu chiến binh |
-| Service History | `/api/service-history/*` | Quá trình phục vụ |
-| Veteran Connections | `/api/veteran-connections/*` | Kết nối đồng đội |
-| Community Events | `/api/community-events/*` | Sự kiện cộng đồng |
-| Event Registrations | `/api/event-registrations/*` | Đăng ký sự kiện |
-| Military Units | `/api/military-units/*` | Đơn vị quân đội |
-| Regions | `/api/regions/*` | Vùng/địa phương |
-| Historical Periods | `/api/historical-periods/*` | Thời kỳ lịch sử |
-| Historical Events | `/api/historical-events/*` | Sự kiện lịch sử |
-| Historical Figures | `/api/historical-figures/*` | Nhân vật lịch sử |
-| Articles | `/api/articles/*` | Bài viết |
-| Tags | `/api/tags/*` | Thẻ/nhãn |
-| Media | `/api/media/*` | Upload file |
-| Audit Logs | `/api/audit-logs/*` | Nhật ký hệ thống |
-| Dashboard | `/api/dashboard/*` | Thống kê tổng hợp |
+> 📌 Ghi nhớ port (ví dụ `5112`) cho các bước sau.
 
 ---
 
-## 3️⃣ Cài Đặt & Chạy Frontend (React/Vite)
+## Bước 5 — Test trên Swagger
 
-> ⚠️ Thư mục `CCB_WEB` hiện chưa có code frontend. Sau khi tạo project frontend, thực hiện các bước sau:
+### 5.1. Mở Swagger
 
-### Bước 3.1 — Cài đặt dependencies
+```
+http://localhost:5112/swagger
+```
+
+### 5.2. Đăng nhập
+
+1. Tìm **POST /api/auth/login** → bấm **Try it out**
+2. Nhập:
+
+```json
+{
+  "email": "admin@ccb.vn",
+  "password": "123456"
+}
+```
+
+3. Bấm **Execute**
+4. Copy `accessToken` từ response
+
+### 5.3. Authorize
+
+1. Bấm nút **Authorize** 🔓 (góc phải trên)
+2. Nhập: `Bearer <paste token vào đây>`
+3. Bấm **Authorize** → **Close**
+
+### 5.4. Thử các API
+
+- **GET /api/users** → danh sách users (cần admin)
+- **GET /api/veterans** → danh sách CCB (public)
+- **GET /api/dashboard/dt1** → thống kê
+- **POST /api/veterans** → tạo CCB mới
+
+---
+
+## Bước 6 — Test trên Postman
+
+### Đăng nhập
+
+- **POST** `http://localhost:5112/api/auth/login`
+- Body → raw → JSON:
+
+```json
+{
+  "email": "admin@ccb.vn",
+  "password": "123456"
+}
+```
+
+- Copy `accessToken` từ response
+
+### Gắn token cho các request sau
+
+- Tab **Authorization** → Type: **Bearer Token** → dán token
+
+### Một số API mẫu
+
+| Method | URL | Mô tả |
+|---|---|---|
+| GET | `/api/auth/me` | Thông tin cá nhân |
+| GET | `/api/users` | DS users (admin) |
+| GET | `/api/veterans` | DS cựu chiến binh |
+| POST | `/api/veterans` | Tạo CCB |
+| GET | `/api/community-events` | DS sự kiện |
+| POST | `/api/community-events` | Tạo sự kiện |
+| GET | `/api/historical-events` | DS sự kiện lịch sử |
+| POST | `/api/articles` | Tạo bài viết |
+| GET | `/api/dashboard/dt1` | Thống kê ĐT1 |
+| GET | `/api/dashboard/dt2` | Thống kê ĐT2 |
+| GET | `/api/tags` | DS tags |
+| POST | `/api/media/upload` | Upload file |
+| GET | `/api/audit-logs` | Nhật ký (admin) |
+
+---
+
+## Bước 7 — (Tùy chọn) Chạy Frontend
 
 ```bash
 cd CCB_WEB
 npm install
 ```
 
-### Bước 3.2 — Cấu hình API URL
+Tạo file `.env`:
 
-Tạo/sửa file `.env` trong thư mục `CCB_WEB`:
-
-```env
-VITE_API_URL=http://localhost:5073/api
 ```
-
-> 📌 Thay port `5073` bằng port thực tế của Backend (xem Bước 2.4).
-
-### Bước 3.3 — Chạy Frontend
+VITE_API_URL=http://localhost:5112/api
+```
 
 ```bash
 npm run dev
 ```
 
-**Kết quả mong đợi:**
-```
-  VITE v5.x.x  ready in xxx ms
+Mở: `http://localhost:5173`
 
-  ➜  Local:   http://localhost:5173/
-  ➜  Network: http://192.168.x.x:5173/
-```
+---
 
-### Bước 3.4 — Truy cập Frontend
-
-Mở trình duyệt:
+## Tóm tắt nhanh
 
 ```
-http://localhost:5173
+1. pgAdmin → tạo DB "ccb_system"
+2. Sửa appsettings → đúng port + password postgres
+3. dotnet ef migrations add InitialCreate
+4. dotnet ef database update → tự tạo 22 bảng + 3 tài khoản
+5. dotnet run → backend chạy
+6. Swagger/Postman → login admin@ccb.vn / 123456 → test API
 ```
 
 ---
 
-## 4️⃣ Kiểm Tra Nhanh (Quick Test)
+## Xử lý lỗi
 
-> 💡 Sử dụng tài khoản seed có sẵn, **không cần đăng ký mới**.
-
-### Test 1: Đăng nhập bằng tài khoản Admin
-
-```bash
-curl -X POST http://localhost:5073/api/auth/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"email\": \"admin@ccb.vn\", \"password\": \"123456\"}"
-```
-
-**Response mong đợi:**
-```json
-{
-  "success": true,
-  "message": "Đăng nhập thành công.",
-  "data": {
-    "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-    "user": {
-      "id": "11111111-1111-1111-1111-111111111111",
-      "fullName": "Admin Hệ Thống",
-      "email": "admin@ccb.vn",
-      "roles": ["admin"]
-    }
-  }
-}
-```
-
-### Test 2: Đăng nhập tài khoản Veteran
-
-```bash
-curl -X POST http://localhost:5073/api/auth/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"email\": \"veteran@ccb.vn\", \"password\": \"123456\"}"
-```
-
-### Test 3: Đăng nhập tài khoản User thường
-
-```bash
-curl -X POST http://localhost:5073/api/auth/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"email\": \"user@ccb.vn\", \"password\": \"123456\"}"
-```
-
-### Test 4: Gọi API có xác thực (lấy thông tin cá nhân)
-
-```bash
-# Thay <TOKEN> bằng accessToken từ Test 1/2/3
-curl http://localhost:5073/api/auth/me ^
-  -H "Authorization: Bearer <TOKEN>"
-```
-
-### Test 5: Gọi API cần quyền Admin (danh sách users)
-
-```bash
-# Dùng token của admin@ccb.vn
-curl http://localhost:5073/api/users ^
-  -H "Authorization: Bearer <ADMIN_TOKEN>"
-```
-
----
-
-## 5️⃣ Cấu Trúc Thư Mục Backend
-
-```
-CCB_API/
-├── Controllers/          # 17 API controllers
-│   ├── AuthController.cs
-│   ├── UsersController.cs
-│   ├── VeteransController.cs
-│   ├── ...
-├── Data/
-│   ├── AppDbContext.cs          # EF Core DbContext
-│   └── Configurations/         # 15 entity configurations
-├── DTOs/                 # Data Transfer Objects
-│   ├── Common/           # ApiResponse, PaginatedResponse
-│   ├── Auth/             # Login, Register DTOs
-│   ├── Veterans/         # Veteran DTOs
-│   ├── ...
-├── Helpers/              # JWT, Slug, Pagination, Password
-├── Mappings/             # AutoMapper profile
-├── Middleware/            # Exception + AuditLog middleware
-├── Models/               # 22 entity models
-├── Repositories/         # 15 repository pairs (Interface + Impl)
-│   └── Interfaces/
-├── Services/             # 12 service pairs (Interface + Impl)
-│   └── Interfaces/
-├── Validators/           # FluentValidation validators
-├── Program.cs            # DI, middleware pipeline, config
-├── appsettings.json
-└── appsettings.Development.json
-```
-
----
-
-## 6️⃣ Xử Lý Lỗi Thường Gặp
-
-### ❌ Lỗi: `Connection refused` khi chạy backend
-
-**Nguyên nhân:** PostgreSQL chưa chạy hoặc sai thông tin kết nối.
-
-**Cách fix:**
-```bash
-# Kiểm tra PostgreSQL đang chạy
-# Windows: Services.msc → tìm "postgresql"
-# Linux/Mac:
-sudo systemctl status postgresql
-
-# Kiểm tra kết nối thủ công
-psql -U veteran_user -d veteran_system -h localhost
-```
-
-### ❌ Lỗi: `dotnet ef` command not found
-
-```bash
-dotnet tool install --global dotnet-ef
-# Restart terminal sau khi cài
-```
-
-### ❌ Lỗi: `Migration failed - relation already exists`
-
-**Nguyên nhân:** Đã import `CCB.sql` trước khi chạy migration.
-
-**Cách fix:**
-```bash
-# Xóa database và tạo lại
-psql -U postgres -c "DROP DATABASE veteran_system;"
-psql -U postgres -c "CREATE DATABASE veteran_system OWNER veteran_user;"
-
-# Chạy lại migration
-dotnet ef database update
-```
-
-### ❌ Lỗi: CORS khi frontend gọi API
-
-**Nguyên nhân:** Frontend domain chưa được cho phép.
-
-**Cách fix:** Mở `Program.cs`, thêm URL frontend vào policy:
-```csharp
-policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://your-frontend-url")
-```
-
-### ❌ Lỗi: JWT Token invalid
-
-- Kiểm tra `Jwt:Key` trong `appsettings.Development.json` phải ≥ 32 ký tự
-- Kiểm tra `Jwt:Issuer` và `Jwt:Audience` khớp giữa backend và frontend
-
----
-
-## 7️⃣ Biến Môi Trường Quan Trọng
-
-| Biến | Vị trí | Mô tả | Bắt buộc |
-|---|---|---|---|
-| `ConnectionStrings:DefaultConnection` | appsettings | Connection string PostgreSQL | ✅ |
-| `Jwt:Key` | appsettings | Secret key cho JWT (≥32 chars) | ✅ |
-| `Jwt:Issuer` | appsettings | JWT Issuer | ✅ |
-| `Jwt:Audience` | appsettings | JWT Audience | ✅ |
-| `Jwt:AccessTokenExpirationMinutes` | appsettings | Thời gian hết hạn token (phút) | ✅ |
-| `Cloudinary:CloudName` | appsettings | Cloudinary cloud name | ❌ |
-| `Cloudinary:ApiKey` | appsettings | Cloudinary API key | ❌ |
-| `Cloudinary:ApiSecret` | appsettings | Cloudinary API secret | ❌ |
-| `VITE_API_URL` | .env (frontend) | URL backend API | ✅ |
-
-> 💡 Nếu không cấu hình Cloudinary, hệ thống sẽ tự động lưu file upload vào thư mục `wwwroot/uploads/`.
-
----
-
-## 📊 Sơ Đồ Database (22 bảng)
-
-```
-users ──┬── user_roles ──── roles ──── role_permissions ──── permissions
-        ├── audit_logs
-        ├── notifications
-        ├── media_files
-        └── articles ──┬── article_tags ──── tags
-                       ├── historical_events ──┬── historical_event_tags ──── tags
-                       │                       ├── historical_figures ──── veterans
-                       │                       ├── historical_periods
-                       │                       └── regions
-                       └── community_events ──── event_registrations ──── veterans
-                                                                          │
-veterans ──┬── service_history ──┬── military_units (self-ref)
-           │                    ├── regions (self-ref)
-           │                    └── historical_periods
-           └── veteran_connections (self-ref)
-```
+| Lỗi | Cách fix |
+|---|---|
+| `password authentication failed` | Sai mật khẩu postgres → sửa trong appsettings. Hoặc sai port → thử 5432/5433 |
+| `MissingMethodException: ArgumentIsEmpty` | Chạy `dotnet tool uninstall --global dotnet-ef` rồi `dotnet tool install --global dotnet-ef --version 10.0.0` |
+| `dotnet ef` not found | `dotnet tool install --global dotnet-ef --version 10.0.0` rồi restart terminal |
+| `relation already exists` | Xóa folder `Migrations/`, drop DB trong pgAdmin, tạo DB lại, chạy migration lại |
+| `401 Unauthorized` | Chưa gửi token → thêm `Authorization: Bearer <token>` |
+| `403 Forbidden` | Token không đủ quyền → dùng `admin@ccb.vn` |
+| WebRootPath not found | Bình thường, bỏ qua — chỉ cảnh báo thiếu folder wwwroot |

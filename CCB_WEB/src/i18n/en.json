@@ -1,0 +1,92 @@
+{
+  "app": {
+    "title": "CCB Admin"
+  },
+  "menu": {
+    "users": "Users",
+    "dashboard": "Dashboard"
+  },
+  "common": {
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "edit": "Edit",
+    "view": "View",
+    "refresh": "Refresh",
+    "all": "All",
+    "search": "Search",
+    "filter": "Filter",
+    "more_actions": "More actions",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "empty_title": "No data",
+    "empty_description": "Try changing filters or adding a new record.",
+    "page_size": "{size} / page",
+    "showing": "Showing {from}–{to} of {total} records",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "delete_dialog": {
+    "title": "Confirm delete",
+    "description": "This action cannot be undone. Are you sure you want to continue?"
+  },
+  "auth": {
+    "login_title": "Admin sign in",
+    "login_hint": "Use an admin account to access the admin area.",
+    "login_button": "Sign in",
+    "logging_in": "Signing in...",
+    "login_failed": "Sign in failed.",
+    "admin_required": "An admin account is required.",
+    "password": "Password"
+  },
+  "users": {
+    "page_title": "User management",
+    "page_description": "Accounts, roles and activation status.",
+    "edit_hint": "Only roles and status can be updated via the API.",
+    "save_failed": "Could not save changes.",
+    "create_button": "Add user",
+    "create_title": "Add user",
+    "edit_title": "Edit user",
+    "detail_title": "User details",
+    "form_hint": "Mock data — will be connected to /api/users later.",
+    "search_placeholder": "Search by name or email...",
+    "empty_title": "No users found",
+    "empty_description": "Try changing the search term or status filter.",
+    "delete_description": "Are you sure you want to delete \"{name}\"? (demo — mock data only)",
+    "entity_name": "user",
+    "fields": {
+      "id": "ID",
+      "full_name": "Full name",
+      "email": "Email",
+      "roles": "Roles",
+      "roles_hint": "Separate by commas",
+      "status": "Status",
+      "created_at": "Created"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Locked"
+    },
+    "actions": {
+      "lock": "Lock account",
+      "activate": "Activate"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "toggle": "Toggle theme"
+  }
+}
