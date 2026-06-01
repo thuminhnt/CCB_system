@@ -1,0 +1,17 @@
+.vs/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Node / frontend output
+node_modules/
+dist/
+coverage/
+
+# IDE and local-user files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
