@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Camera, Loader2, User as UserIcon } from "lucide-react";
 import {
   AdminListPageShell,
   CreateEditDialog,
@@ -22,7 +23,8 @@ import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import { fetchRoles, type Role } from "@/services/rolesService";
-import { createUser, updateUserStatus } from "@/services/usersService";
+import { createUser, updateUserStatus, updateUser } from "@/services/usersService";
+import { uploadMedia } from "@/services/mediaService";
 import type { User, UserFormValues } from "@/types/user";
 
 type CreateUserForm = {
@@ -50,6 +52,7 @@ const emptyForm: UserFormValues = {
   email: "",
   isActive: true,
   role: "user",
+  avatarUrl: null,
 };
 
 export function UsersPage() {
@@ -71,6 +74,7 @@ export function UsersPage() {
     {}
   );
   const [roleOptions, setRoleOptions] = useState<Role[]>([]);
+  const [avatarUploading, setAvatarUploading] = useState(false);
 
   const patchCreateForm = (patch: Partial<CreateUserForm>) => {
     setCreateForm((f) => ({ ...f, ...patch }));
@@ -168,6 +172,7 @@ export function UsersPage() {
       email: user.email,
       isActive: user.isActive,
       role: user.roles.join(", ") || "—",
+      avatarUrl: user.avatarUrl,
     });
     setDialogOpen(true);
   };
@@ -176,7 +181,11 @@ export function UsersPage() {
     if (!editingId) return;
     setSubmitting(true);
     try {
-      await updateUserStatus(editingId, form.isActive);
+      await updateUser(editingId, {
+        fullName: form.fullName,
+        avatarUrl: form.avatarUrl,
+        isActive: form.isActive,
+      });
       setDialogOpen(false);
       appToast.success(t("users.save_success"));
       await list.refresh();
@@ -184,6 +193,21 @@ export function UsersPage() {
       appToast.error(formatApiError(e, t, "users.save_failed"));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarUploading(true);
+    try {
+      const res = await uploadMedia(file, "user", editingId || undefined);
+      setForm((f) => ({ ...f, avatarUrl: res.fileUrl }));
+      appToast.success("Upload ảnh đại diện thành công!");
+    } catch (err) {
+      appToast.error("Upload ảnh thất bại!");
+    } finally {
+      setAvatarUploading(false);
     }
   };
 
@@ -205,11 +229,20 @@ export function UsersPage() {
         accessorKey: "fullName",
         header: t("users.fields.full_name"),
         cell: ({ row }) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">{row.original.fullName}</span>
-            <span className="text-xs text-muted-foreground">
-              {row.original.email}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full bg-secondary items-center justify-center">
+              {row.original.avatarUrl ? (
+                <img src={row.original.avatarUrl} alt="Avatar" className="aspect-square h-full w-full object-cover" />
+              ) : (
+                <UserIcon className="h-5 w-5 text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="font-medium">{row.original.fullName}</span>
+              <span className="text-xs text-muted-foreground">
+                {row.original.email}
+              </span>
+            </div>
           </div>
         ),
       },
@@ -381,9 +414,36 @@ export function UsersPage() {
           onSubmit={() => void handleSubmit()}
           isSubmitting={submitting}
         >
+          <div className="flex flex-col gap-4 items-center mb-2">
+            <div className="relative h-20 w-20 overflow-hidden rounded-full bg-secondary flex items-center justify-center">
+              {form.avatarUrl ? (
+                <img src={form.avatarUrl} alt="Avatar" className="aspect-square h-full w-full object-cover" />
+              ) : (
+                <UserIcon className="h-10 w-10 text-muted-foreground" />
+              )}
+              {avatarUploading && (
+                <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                </div>
+              )}
+            </div>
+            <div className="relative">
+              <Input
+                type="file"
+                accept="image/*"
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                onChange={handleAvatarUpload}
+                disabled={avatarUploading}
+              />
+              <Badge variant="outline" className="pointer-events-none gap-2 px-3 py-1 text-sm font-normal">
+                <Camera className="h-4 w-4" />
+                Đổi ảnh đại diện
+              </Badge>
+            </div>
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="fullName">{t("users.fields.full_name")}</Label>
-            <Input id="fullName" value={form.fullName} disabled />
+            <Input id="fullName" value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">{t("users.fields.email")}</Label>

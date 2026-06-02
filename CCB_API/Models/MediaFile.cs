@@ -13,5 +13,6 @@ public class MediaFile
     public DateTime CreatedAt { get; set; }
 
     // Navigation
+    public Guid UploaderId { get; set; }
     public User Uploader { get; set; } = null!;
 }

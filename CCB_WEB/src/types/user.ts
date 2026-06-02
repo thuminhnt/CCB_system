@@ -15,6 +15,7 @@ export type User = {
 export type UserFormValues = {
   fullName: string;
   email: string;
+  avatarUrl?: string | null;
   isActive: boolean;
   role: string;
 };

@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminListPageShell,
   CreateEditDialog,
-  DeleteConfirmDialog,
   FormField,
   TableRowActions,
 } from "@/components/shared/admin-crud";
@@ -23,11 +22,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
-import {
-  createVeteran,
-  deleteVeteran,
-  updateVeteran,
-} from "@/services/veteransService";
+import { updateVeteran } from "@/services/veteransService";
 import { VETERAN_STATUSES, type Veteran } from "@/types/veteran";
 
 type VeteranForm = {
@@ -41,15 +36,6 @@ type VeteranForm = {
 
 type FieldErrors = Partial<Record<keyof VeteranForm, string>>;
 
-const emptyForm: VeteranForm = {
-  fullName: "",
-  birthYear: "",
-  deathYear: "",
-  hometown: "",
-  achievements: "",
-  status: "active",
-};
-
 function toOptionalYear(value: string): number | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -61,14 +47,18 @@ export function VeteransPage() {
   const { t } = useI18n();
   const list = useVeteransList();
 
-  const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<VeteranForm>(emptyForm);
+  const [form, setForm] = useState<VeteranForm>({
+    fullName: "",
+    birthYear: "",
+    deathYear: "",
+    hometown: "",
+    achievements: "",
+    status: "active",
+  });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Veteran | null>(null);
-  const [deleting, setDeleting] = useState(false);
   const [historyVeteran, setHistoryVeteran] = useState<Veteran | null>(null);
 
   const statusLabel = (status: string) => {
@@ -106,12 +96,6 @@ export function VeteransPage() {
     status: form.status,
   });
 
-  const openCreate = () => {
-    setForm(emptyForm);
-    setFieldErrors({});
-    setCreateOpen(true);
-  };
-
   const openEdit = (v: Veteran) => {
     setEditingId(v.id);
     setForm({
@@ -124,31 +108,6 @@ export function VeteransPage() {
     });
     setFieldErrors({});
     setEditOpen(true);
-  };
-
-  const submitCreate = async () => {
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setFieldErrors({});
-    try {
-      await createVeteran(toPayload());
-      setCreateOpen(false);
-      appToast.success("veterans.create_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "veterans.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const submitEdit = async () => {
@@ -174,21 +133,6 @@ export function VeteransPage() {
       }
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteVeteran(deleteTarget.id);
-      setDeleteTarget(null);
-      appToast.success("veterans.delete_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "veterans.delete_failed"));
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -278,13 +222,32 @@ export function VeteransPage() {
         accessorKey: "fullName",
         header: t("veterans.fields.full_name"),
         cell: ({ row }) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">{row.original.fullName}</span>
-            {row.original.hometown ? (
-              <span className="text-xs text-muted-foreground">
-                {row.original.hometown}
-              </span>
-            ) : null}
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full bg-secondary items-center justify-center">
+              {row.original.avatarUrl ? (
+                <img
+                  src={row.original.avatarUrl}
+                  alt="Avatar"
+                  className="aspect-square h-full w-full object-cover"
+                />
+              ) : (
+                <span className="text-xs font-medium">
+                  {row.original.fullName.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="font-medium">{row.original.fullName}</span>
+              {row.original.hometown ? (
+                <span className="text-xs text-muted-foreground">
+                  {row.original.hometown}
+                </span>
+              ) : row.original.email ? (
+                <span className="text-xs text-muted-foreground">
+                  {row.original.email}
+                </span>
+              ) : null}
+            </div>
           </div>
         ),
       },
@@ -315,7 +278,6 @@ export function VeteransPage() {
           <TableRowActions
             entityName={t("veterans.entity_name")}
             onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleteTarget(row.original)}
             moreActions={[
               {
                 label: t("veterans.actions.service_history"),
@@ -334,8 +296,6 @@ export function VeteransPage() {
       <AdminListPageShell
         title={t("veterans.page_title")}
         description={t("veterans.page_description")}
-        onCreate={openCreate}
-        createLabel={t("veterans.create_button")}
         searchPlaceholder={t("veterans.search_placeholder")}
         list={list}
         columns={columns}
@@ -349,17 +309,6 @@ export function VeteransPage() {
         loadingColumns={4}
       >
         <CreateEditDialog
-          open={createOpen}
-          onOpenChange={setCreateOpen}
-          mode="create"
-          title={t("veterans.create_title")}
-          onSubmit={() => void submitCreate()}
-          isSubmitting={submitting}
-        >
-          {veteranFields("create-veteran")}
-        </CreateEditDialog>
-
-        <CreateEditDialog
           open={editOpen}
           onOpenChange={setEditOpen}
           mode="edit"
@@ -369,18 +318,6 @@ export function VeteransPage() {
         >
           {veteranFields("edit-veteran")}
         </CreateEditDialog>
-
-        <DeleteConfirmDialog
-          open={!!deleteTarget}
-          onOpenChange={(open) => !open && setDeleteTarget(null)}
-          description={
-            deleteTarget
-              ? t("veterans.delete_description", { name: deleteTarget.fullName })
-              : undefined
-          }
-          onConfirm={() => void confirmDelete()}
-          isDeleting={deleting}
-        />
       </AdminListPageShell>
 
       <ServiceHistoryDialog

@@ -70,6 +70,19 @@ public class UserService : IUserService
 
         await _userRepository.CreateAsync(user);
         _context.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
+
+        if (roleName == "veteran")
+        {
+            _context.Veterans.Add(new Veteran
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                FullName = user.FullName,
+                Status = "active",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
         await _context.SaveChangesAsync();
 
         var created = await _userRepository.GetWithRolesAsync(user.Id);
@@ -82,6 +95,8 @@ public class UserService : IUserService
         if (user == null)
             return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
+        var hadVeteranRole = user.UserRoles.Any(ur => ur.Role.Name == "veteran");
+
         // Remove old roles
         _context.UserRoles.RemoveRange(user.UserRoles);
 
@@ -92,6 +107,28 @@ public class UserService : IUserService
             if (role != null)
             {
                 _context.UserRoles.Add(new UserRole { UserId = id, RoleId = role.Id });
+            }
+        }
+
+        var hasVeteranRole = request.Roles.Any(r => r.Equals("veteran", StringComparison.OrdinalIgnoreCase));
+        if (hasVeteranRole && !hadVeteranRole)
+        {
+            var existingProfile = await _context.Veterans.FirstOrDefaultAsync(v => v.UserId == id);
+            if (existingProfile == null)
+            {
+                _context.Veterans.Add(new Veteran
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = id,
+                    FullName = user.FullName,
+                    Status = "active",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            else if (existingProfile.DeletedAt != null)
+            {
+                existingProfile.DeletedAt = null;
+                existingProfile.FullName = user.FullName;
             }
         }
 
@@ -112,5 +149,28 @@ public class UserService : IUserService
 
         var success = request.IsActive ? ApiMessages.UserActivated() : ApiMessages.UserDeactivated();
         return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), success);
+    }
+
+    public async Task<ApiResponse<UserDto>> UpdateAsync(Guid id, UpdateUserRequest request)
+    {
+        var user = await _userRepository.GetWithRolesAsync(id);
+        if (user == null)
+            return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
+
+        user.FullName = request.FullName.Trim();
+        if (request.AvatarUrl != null)
+        {
+            user.AvatarUrl = request.AvatarUrl;
+        }
+        user.IsActive = request.IsActive;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        var veteranProfile = await _context.Veterans.FirstOrDefaultAsync(v => v.UserId == id);
+        if (veteranProfile != null)
+            veteranProfile.FullName = user.FullName;
+
+        await _userRepository.UpdateAsync(user);
+
+        return ApiResponse<UserDto>.Ok(_mapper.Map<UserDto>(user), ApiMessages.Updated());
     }
 }

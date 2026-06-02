@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CCB_API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a5595fb1dc67acf3dddf26a94df774d77c27eab1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2da71d545c84aa0c297edb8e80a0ee7d8df52b54")]
 [assembly: System.Reflection.AssemblyProductAttribute("CCB_API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CCB_API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

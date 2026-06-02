@@ -70,3 +70,17 @@ export async function updateUserStatus(id: string, isActive: boolean) {
   }
   return data.data;
 }
+
+export async function updateUser(
+  id: string,
+  payload: { fullName: string; avatarUrl?: string | null; isActive: boolean }
+) {
+  const { data } = await apiClient.put<ApiResponse<User>>(
+    `/api/users/${id}`,
+    payload
+  );
+  if (!data.success || !data.data) {
+    throw new Error(data.message ?? data.error?.message ?? "Failed to update user");
+  }
+  return data.data;
+}

@@ -10,4 +10,5 @@ public interface IUserService
     Task<ApiResponse<UserDto>> CreateAsync(CreateUserRequest request);
     Task<ApiResponse<UserDto>> UpdateRolesAsync(Guid id, UpdateUserRoleRequest request);
     Task<ApiResponse<UserDto>> UpdateStatusAsync(Guid id, UpdateUserStatusRequest request);
+    Task<ApiResponse<UserDto>> UpdateAsync(Guid id, UpdateUserRequest request);
 }

@@ -14,27 +14,86 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
 
     public async Task<PaginatedResponse<Veteran>> SearchAsync(VeteranSearchRequest request)
     {
-        var query = _dbSet.AsQueryable();
+        var userQuery = _context.Users
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .Include(u => u.Veteran)
+            .Where(u => u.UserRoles.Any(ur => ur.Role.Name == "veteran"));
 
         if (!string.IsNullOrWhiteSpace(request.Search))
-            query = query.Where(v => v.FullName.Contains(request.Search) || 
-                                     (v.Hometown != null && v.Hometown.Contains(request.Search)));
+        {
+            userQuery = userQuery.Where(u =>
+                u.FullName.Contains(request.Search) ||
+                u.Email.Contains(request.Search) ||
+                (u.Veteran != null && u.Veteran.Hometown != null && u.Veteran.Hometown.Contains(request.Search)));
+        }
 
         if (!string.IsNullOrWhiteSpace(request.Status))
-            query = query.Where(v => v.Status == request.Status);
+        {
+            userQuery = userQuery.Where(u =>
+                u.Veteran != null
+                    ? u.Veteran.Status == request.Status
+                    : request.Status == "active");
+        }
 
         if (request.UnitId.HasValue)
-            query = query.Where(v => v.ServiceHistories.Any(sh => sh.UnitId == request.UnitId));
+            userQuery = userQuery.Where(u => u.Veteran != null &&
+                u.Veteran.ServiceHistories.Any(sh => sh.UnitId == request.UnitId));
 
         if (request.RegionId.HasValue)
-            query = query.Where(v => v.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
+            userQuery = userQuery.Where(u => u.Veteran != null &&
+                u.Veteran.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
 
         if (request.PeriodId.HasValue)
-            query = query.Where(v => v.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
+            userQuery = userQuery.Where(u => u.Veteran != null &&
+                u.Veteran.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
 
-        query = query.OrderByDescending(v => v.CreatedAt);
+        userQuery = userQuery.OrderByDescending(u => u.CreatedAt);
 
-        return await PaginationHelper.PaginateAsync(query, request.Page, request.PageSize);
+        var total = await userQuery.CountAsync();
+        var users = await userQuery
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync();
+
+        var veterans = new List<Veteran>();
+        foreach (var user in users)
+        {
+            var veteran = EnsureVeteranProfile(user);
+            veteran.User = user;
+            veterans.Add(veteran);
+        }
+
+        await _context.SaveChangesAsync();
+
+        return new PaginatedResponse<Veteran>
+        {
+            Data = veterans,
+            Total = total,
+            Page = request.Page,
+            PageSize = request.PageSize
+        };
+    }
+
+    private Veteran EnsureVeteranProfile(User user)
+    {
+        if (user.Veteran != null)
+        {
+            if (user.Veteran.FullName != user.FullName)
+                user.Veteran.FullName = user.FullName;
+            return user.Veteran;
+        }
+
+        var veteran = new Veteran
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            FullName = user.FullName,
+            Status = "active",
+            CreatedAt = DateTime.UtcNow
+        };
+        _dbSet.Add(veteran);
+        user.Veteran = veteran;
+        return veteran;
     }
 
     public async Task<List<Veteran>> GetSuggestionsAsync(Guid veteranId)
@@ -89,6 +148,7 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
     public async Task<Veteran?> GetWithDetailsAsync(Guid id)
     {
         return await _dbSet
+            .Include(v => v.User)
             .Include(v => v.ServiceHistories)
                 .ThenInclude(sh => sh.Unit)
             .Include(v => v.ServiceHistories)

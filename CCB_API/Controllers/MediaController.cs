@@ -22,6 +22,16 @@ public class MediaController : ControllerBase
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);
         var result = await _service.UploadAsync(file, entityType, entityId, userId);
+        if (result.Success && result.Data != null)
+        {
+            var url = result.Data.FileUrl;
+            if (!string.IsNullOrWhiteSpace(url) && url.StartsWith("/"))
+            {
+                var baseUrl = $"{Request.Scheme}://{Request.Host}";
+                result.Data.FileUrl = baseUrl + url;
+            }
+        }
+
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -30,6 +40,16 @@ public class MediaController : ControllerBase
     public async Task<IActionResult> GetByEntity([FromQuery] string? entityType = null, [FromQuery] Guid? entityId = null)
     {
         var result = await _service.GetByEntityAsync(entityType, entityId);
+        if (result.Data != null)
+        {
+            var baseUrl = $"{Request.Scheme}://{Request.Host}";
+            foreach (var item in result.Data)
+            {
+                if (!string.IsNullOrWhiteSpace(item.FileUrl) && item.FileUrl.StartsWith("/"))
+                    item.FileUrl = baseUrl + item.FileUrl;
+            }
+        }
+
         return Ok(result);
     }
 

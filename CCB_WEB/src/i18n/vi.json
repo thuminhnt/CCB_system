@@ -114,7 +114,20 @@
     "register_success": "Đăng ký thành công.",
     "login_success": "Đăng nhập thành công.",
     "forgot_password_hint": "Nếu email tồn tại, bạn sẽ nhận hướng dẫn đặt lại mật khẩu.",
-    "reset_password_success": "Đặt lại mật khẩu thành công."
+    "reset_password_success": "Đặt lại mật khẩu thành công.",
+    "register_title": "Đăng ký tài khoản",
+    "register_hint": "Tạo tài khoản mới để đăng nhập hệ thống.",
+    "register_button": "Đăng ký",
+    "forgot_password_title": "Quên mật khẩu",
+    "forgot_password_description": "Nhập email để nhận hướng dẫn đặt lại mật khẩu.",
+    "forgot_password_button": "Gửi hướng dẫn",
+    "forgot_password_link": "Quên mật khẩu?",
+    "register_link": "Tạo tài khoản mới",
+    "already_have_account": "Đã có tài khoản? Đăng nhập.",
+    "back_to_login": "Quay lại đăng nhập.",
+    "full_name": "Họ tên",
+    "confirm_password": "Xác nhận mật khẩu",
+    "saving": "Đang xử lý..."
   },
   "errors": {
     "unknown": "Có lỗi xảy ra. Vui lòng thử lại sau.",
@@ -195,7 +208,7 @@
   },
   "veterans": {
     "page_title": "Cựu chiến binh",
-    "page_description": "Hồ sơ DT1 — tìm kiếm server, trạng thái, quá trình phục vụ.",
+    "page_description": "Danh sách tài khoản có vai trò cựu chiến binh — chỉnh sửa hồ sơ và quá trình phục vụ.",
     "load_failed": "Không tải được danh sách cựu chiến binh.",
     "create_button": "Thêm hồ sơ",
     "create_title": "Thêm cựu chiến binh",
@@ -208,7 +221,7 @@
     "delete_failed": "Không thể xóa hồ sơ.",
     "search_placeholder": "Tìm theo tên, quê quán...",
     "empty_title": "Không có hồ sơ",
-    "empty_description": "Thêm hồ sơ mới hoặc đổi từ khóa / bộ lọc.",
+    "empty_description": "Gán vai trò \"veteran\" cho người dùng trong trang Quản lý người dùng.",
     "delete_description": "Xóa hồ sơ \"{name}\"?",
     "entity_name": "hồ sơ",
     "fields": {
