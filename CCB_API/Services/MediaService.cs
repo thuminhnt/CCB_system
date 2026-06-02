@@ -70,6 +70,7 @@ public class MediaService : IMediaService
         {
             Id = Guid.NewGuid(),
             UploadedBy = uploadedBy,
+            UploaderId = uploadedBy,
             FileUrl = fileUrl,
             FileType = fileType,
             OriginalName = file.FileName,

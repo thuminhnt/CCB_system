@@ -17,8 +17,11 @@ import { VeteransPage } from "@/pages/admin/veterans/VeteransPage";
 import { getAccessToken, isAdmin } from "@/lib/authStorage";
 
 function HomeRedirect() {
-  if (getAccessToken() && isAdmin()) {
-    return <Navigate to="/admin/users" replace />;
+  if (getAccessToken()) {
+    if (isAdmin()) {
+      return <Navigate to="/admin/users" replace />;
+    }
+    return <Navigate to="/admin/dashboard" replace />;
   }
   return <Navigate to="/login" replace />;
 }

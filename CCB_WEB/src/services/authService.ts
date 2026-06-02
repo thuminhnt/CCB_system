@@ -27,6 +27,16 @@ export async function registerUser(payload: RegisterPayload) {
   }
 }
 
+export async function forgotPassword(email: string) {
+  const { data } = await apiClient.post<ApiResponse<boolean>>(
+    "/api/auth/forgot-password",
+    { email }
+  );
+  if (!data.success) {
+    throw new Error(data.message ?? data.error?.message ?? "Forgot password failed");
+  }
+}
+
 export async function login(email: string, password: string) {
   const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
     "/api/auth/login",

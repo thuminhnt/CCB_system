@@ -1,17 +1,47 @@
+# Visual Studio / IDE
 .vs/
-
-# .NET build output
-**/bin/
-**/obj/
-
-# Node / frontend output
-node_modules/
-dist/
-coverage/
-
-# IDE and local-user files
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
+*.rsuser
+
+# .NET build output
+**/bin/
+**/obj/
+**/out/
+TestResults/
+*.DotSettings.user
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+.npm
+.eslintcache
+
+# Environment & secrets (keep *.example if you add one)
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+
+# User uploads (local dev)
+**/wwwroot/uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Cursor / editor (optional local)
+.cursor/

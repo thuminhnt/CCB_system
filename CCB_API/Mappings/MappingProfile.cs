@@ -20,7 +20,10 @@ public class MappingProfile : Profile
             .ForMember(d => d.Roles, opt => opt.MapFrom(s => s.UserRoles.Select(ur => ur.Role.Name).ToList()));
 
         // Veteran
-        CreateMap<Veteran, VeteranDto>();
+        CreateMap<Veteran, VeteranDto>()
+            .ForMember(d => d.FullName, opt => opt.MapFrom(s => s.User != null ? s.User.FullName : s.FullName))
+            .ForMember(d => d.AvatarUrl, opt => opt.MapFrom(s => s.User != null ? s.User.AvatarUrl : null))
+            .ForMember(d => d.Email, opt => opt.MapFrom(s => s.User != null ? s.User.Email : null));
         CreateMap<CreateVeteranRequest, Veteran>();
         CreateMap<Veteran, VeteranMapDto>()
             .ForMember(d => d.Regions, opt => opt.MapFrom(s =>

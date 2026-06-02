@@ -55,4 +55,10 @@ public class UsersController : ControllerBase
         var result = await _userService.UpdateStatusAsync(id, request);
         return result.Success ? Ok(result) : BadRequest(result);
     }
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserRequest request)
+    {
+        var result = await _userService.UpdateAsync(id, request);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
 }

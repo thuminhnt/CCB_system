@@ -114,7 +114,20 @@
     "register_success": "Registration successful.",
     "login_success": "Login successful.",
     "forgot_password_hint": "If the email exists, you will receive password reset instructions.",
-    "reset_password_success": "Password reset successful."
+    "reset_password_success": "Password reset successful.",
+    "register_title": "Register account",
+    "register_hint": "Create a new account to sign in.",
+    "register_button": "Register",
+    "forgot_password_title": "Forgot password",
+    "forgot_password_description": "Enter your email to receive reset instructions.",
+    "forgot_password_button": "Send reset link",
+    "forgot_password_link": "Forgot password?",
+    "register_link": "Create a new account",
+    "already_have_account": "Already have an account? Sign in.",
+    "back_to_login": "Back to sign in.",
+    "full_name": "Full name",
+    "confirm_password": "Confirm password",
+    "saving": "Processing..."
   },
   "errors": {
     "unknown": "An unexpected error occurred. Please try again later.",
@@ -195,7 +208,7 @@
   },
   "veterans": {
     "page_title": "Veterans",
-    "page_description": "DT1 profiles — server search, status, and service history.",
+    "page_description": "Accounts with the veteran role — edit profiles and service history.",
     "load_failed": "Could not load veterans.",
     "create_button": "Add veteran",
     "create_title": "Add veteran",
@@ -208,7 +221,7 @@
     "delete_failed": "Could not delete veteran.",
     "search_placeholder": "Search by name or hometown...",
     "empty_title": "No veterans",
-    "empty_description": "Add a profile or change search / filters.",
+    "empty_description": "Assign the \"veteran\" role to a user in User Management.",
     "delete_description": "Delete \"{name}\"?",
     "entity_name": "veteran",
     "fields": {
