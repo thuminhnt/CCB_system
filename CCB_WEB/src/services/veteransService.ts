@@ -31,6 +31,13 @@ export type UpdateVeteranPayload = {
   status?: string;
 };
 
+export async function fetchVeteranByUserId(userId: string) {
+  const { data } = await apiClient.get<ApiResponse<Veteran>>(
+    `/api/veterans/user/${userId}`
+  );
+  return unwrapApi(data);
+}
+
 export async function fetchVeterans(params: VeteransQuery) {
   const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Veteran>>>(
     "/api/veterans",

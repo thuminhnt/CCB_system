@@ -8,6 +8,7 @@ export type AdminListQuery = {
   page: number;
   pageSize: number;
   statusFilter: string;
+  roleFilter: string;
 };
 
 const defaultQuery: AdminListQuery = {
@@ -15,6 +16,7 @@ const defaultQuery: AdminListQuery = {
   page: 1,
   pageSize: 10,
   statusFilter: "all",
+  roleFilter: "all",
 };
 
 type UseApiAdminListOptions<T> = {
@@ -82,7 +84,7 @@ export function useApiAdminList<T>({
 
   useEffect(() => {
     void load();
-  }, [load, query.page, query.pageSize, query.statusFilter]);
+  }, [load, query.page, query.pageSize, query.statusFilter, query.roleFilter]);
 
   const setSearch = (search: string) => setQuery((q) => ({ ...q, search }));
   const setPage = (page: number) => setQuery((q) => ({ ...q, page }));
@@ -90,6 +92,8 @@ export function useApiAdminList<T>({
     setQuery((q) => ({ ...q, pageSize, page: 1 }));
   const setStatusFilter = (statusFilter: string) =>
     setQuery((q) => ({ ...q, statusFilter, page: 1 }));
+  const setRoleFilter = (roleFilter: string) =>
+    setQuery((q) => ({ ...q, roleFilter, page: 1 }));
 
   return {
     query,
@@ -99,6 +103,7 @@ export function useApiAdminList<T>({
     setPage,
     setPageSize,
     setStatusFilter,
+    setRoleFilter,
     refresh: load,
   };
 }

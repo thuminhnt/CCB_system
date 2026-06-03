@@ -22,9 +22,10 @@ public class UsersController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] string? search = null,
-        [FromQuery] bool? isActive = null)
+        [FromQuery] bool? isActive = null,
+        [FromQuery] string? role = null)
     {
-        var result = await _userService.GetAllAsync(page, pageSize, search, isActive);
+        var result = await _userService.GetAllAsync(page, pageSize, search, isActive, role);
         return Ok(result);
     }
 

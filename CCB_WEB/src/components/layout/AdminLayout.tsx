@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/admin/users", labelKey: "menu.users" },
-  { to: "/admin/veterans", labelKey: "menu.veterans" },
   { to: "/admin/tags", labelKey: "menu.tags" },
   { to: "/admin/periods", labelKey: "menu.periods" },
   { to: "/admin/units", labelKey: "menu.units" },

@@ -10,4 +10,5 @@ public interface IVeteranRepository : IGenericRepository<Veteran>
     Task<List<Veteran>> GetSuggestionsAsync(Guid veteranId);
     Task<List<Veteran>> GetForMapAsync();
     Task<Veteran?> GetWithDetailsAsync(Guid id);
+    Task<Veteran?> GetByUserIdAsync(Guid userId);
 }

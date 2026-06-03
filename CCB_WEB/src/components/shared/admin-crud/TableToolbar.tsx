@@ -22,6 +22,10 @@ type TableToolbarProps = {
   onFilterChange?: (value: string) => void;
   filterOptions?: FilterOption[];
   filterLabel?: string;
+  secondaryFilterValue?: string;
+  onSecondaryFilterChange?: (value: string) => void;
+  secondaryFilterOptions?: FilterOption[];
+  secondaryFilterLabel?: string;
 };
 
 export function TableToolbar({
@@ -34,6 +38,10 @@ export function TableToolbar({
   onFilterChange,
   filterOptions,
   filterLabel,
+  secondaryFilterValue,
+  onSecondaryFilterChange,
+  secondaryFilterOptions,
+  secondaryFilterLabel,
 }: TableToolbarProps) {
   const { t } = useI18n();
   return (
@@ -50,12 +58,32 @@ export function TableToolbar({
       <div className="flex flex-wrap items-center gap-2">
         {filterOptions && onFilterChange ? (
           <Select value={filterValue ?? "all"} onValueChange={onFilterChange}>
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-[150px]">
               <SelectValue placeholder={filterLabel ?? t("common.filter")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("common.all")}</SelectItem>
               {filterOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+        {secondaryFilterOptions && onSecondaryFilterChange ? (
+          <Select
+            value={secondaryFilterValue ?? "all"}
+            onValueChange={onSecondaryFilterChange}
+          >
+            <SelectTrigger className="w-[150px]">
+              <SelectValue
+                placeholder={secondaryFilterLabel ?? t("common.filter")}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              {secondaryFilterOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   {opt.label}
                 </SelectItem>
