@@ -6,6 +6,6 @@ public interface IUserRepository : IGenericRepository<User>
 {
     Task<User?> GetByEmailAsync(string email);
     Task<User?> GetWithRolesAsync(Guid id);
-    Task<List<User>> SearchAsync(string? search, int page, int pageSize, bool? isActive = null);
-    Task<int> CountAsync(string? search, bool? isActive = null);
+    Task<List<User>> SearchAsync(string? search, int page, int pageSize, bool? isActive = null, string? role = null);
+    Task<int> CountAsync(string? search, bool? isActive = null, string? role = null);
 }

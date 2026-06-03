@@ -41,6 +41,15 @@ public class VeteranService : IVeteranService
         return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran));
     }
 
+    public async Task<ApiResponse<VeteranDto>> GetByUserIdAsync(Guid userId)
+    {
+        var veteran = await _veteranRepository.GetByUserIdAsync(userId);
+        if (veteran == null)
+            return ApiResponse<VeteranDto>.Fail(ApiErrors.NotFound("veteran"));
+
+        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran));
+    }
+
     public async Task<ApiResponse<VeteranDto>> CreateAsync(CreateVeteranRequest request, Guid createdBy)
     {
         var veteran = _mapper.Map<Veteran>(request);

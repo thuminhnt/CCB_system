@@ -157,4 +157,20 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
                 .ThenInclude(sh => sh.Period)
             .FirstOrDefaultAsync(v => v.Id == id);
     }
+
+    public async Task<Veteran?> GetByUserIdAsync(Guid userId)
+    {
+        var user = await _context.Users
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .Include(u => u.Veteran)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null || !user.UserRoles.Any(ur => ur.Role.Name == "veteran"))
+            return null;
+
+        var veteran = EnsureVeteranProfile(user);
+        await _context.SaveChangesAsync();
+        veteran.User = user;
+        return veteran;
+    }
 }

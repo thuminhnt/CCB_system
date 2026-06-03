@@ -18,6 +18,7 @@ export type AdminListController<T> = {
   setPage: (page: number) => void;
   setPageSize: (pageSize: number) => void;
   setStatusFilter: (statusFilter: string) => void;
+  setRoleFilter?: (roleFilter: string) => void;
   refresh: () => void | Promise<void>;
 };
 
@@ -32,6 +33,9 @@ type AdminListPageShellProps<T> = {
   emptyTitle: string;
   emptyDescription: string;
   filterOptions?: FilterOption[];
+  statusFilterLabel?: string;
+  roleFilterOptions?: FilterOption[];
+  roleFilterLabel?: string;
   loadingColumns?: number;
   toolbarExtra?: ReactNode;
   children?: ReactNode;
@@ -48,6 +52,9 @@ export function AdminListPageShell<T>({
   emptyTitle,
   emptyDescription,
   filterOptions,
+  statusFilterLabel,
+  roleFilterOptions,
+  roleFilterLabel,
   loadingColumns = 5,
   toolbarExtra,
   children,
@@ -73,6 +80,11 @@ export function AdminListPageShell<T>({
               filterValue={list.query.statusFilter}
               onFilterChange={list.setStatusFilter}
               filterOptions={filterOptions}
+              filterLabel={statusFilterLabel}
+              secondaryFilterValue={list.query.roleFilter}
+              onSecondaryFilterChange={list.setRoleFilter}
+              secondaryFilterOptions={roleFilterOptions}
+              secondaryFilterLabel={roleFilterLabel}
             />
 
             {toolbarExtra}

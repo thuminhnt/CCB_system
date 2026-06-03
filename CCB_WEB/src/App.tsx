@@ -14,7 +14,6 @@ import { HistoricalEventsPage } from "@/pages/admin/cms/HistoricalEventsPage";
 import { HistoricalFiguresPage } from "@/pages/admin/cms/HistoricalFiguresPage";
 import { CommunityEventsPage } from "@/pages/admin/events/CommunityEventsPage";
 import { EventRegistrationsPage } from "@/pages/admin/events/EventRegistrationsPage";
-import { VeteransPage } from "@/pages/admin/veterans/VeteransPage";
 export default function App() {
   return (
     <Routes>
@@ -24,7 +23,7 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="users" replace />} />
           <Route path="users" element={<UsersPage />} />
-          <Route path="veterans" element={<VeteransPage />} />
+          <Route path="veterans" element={<Navigate to="/admin/users" replace />} />
           <Route path="tags" element={<TagsPage />} />
           <Route path="periods" element={<PeriodsPage />} />
           <Route path="units" element={<UnitsPage />} />
