@@ -24,3 +24,29 @@ export type Dt2DashboardStats = {
   totalViewsHistoricalEvents: number;
   totalViewsArticles: number;
 };
+
+export type ProvinceDistributionMetric = "veterans" | "events";
+
+export type ProvinceDistributionItem = {
+  regionId: string;
+  regionName: string;
+  coordinates: string | null;
+  count: number;
+};
+
+export type ProvinceDistribution = {
+  metric: ProvinceDistributionMetric;
+  items: ProvinceDistributionItem[];
+};
+
+export type ActivityTimelineItem = {
+  id: string;
+  veteranId: string;
+  veteranName: string;
+  eventId: string;
+  eventTitle: string;
+  eventLocation: string | null;
+  status: string;
+  registeredAt: string;
+  eventDate: string;
+};

@@ -52,4 +52,79 @@ public class DashboardService : IDashboardService
 
         return ApiResponse<Dt2DashboardDto>.Ok(dto);
     }
+
+    public async Task<ApiResponse<ProvinceDistributionDto>> GetProvinceDistributionAsync(string metric)
+    {
+        var normalizedMetric = metric?.Trim().ToLowerInvariant() ?? "veterans";
+        if (normalizedMetric is not ("veterans" or "events"))
+        {
+            normalizedMetric = "veterans";
+        }
+
+        var provinces = await _context.Regions
+            .Where(r => r.Type == "province")
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+
+        Dictionary<Guid, int> counts;
+
+        if (normalizedMetric == "events")
+        {
+            counts = await _context.CommunityEvents
+                .Where(e => e.DeletedAt == null && e.RegionId != null)
+                .GroupBy(e => e.RegionId!.Value)
+                .Select(g => new { RegionId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.RegionId, x => x.Count);
+        }
+        else
+        {
+            counts = await _context.ServiceHistories
+                .Where(sh => sh.RegionId != null && sh.Region!.Type == "province")
+                .GroupBy(sh => sh.RegionId!.Value)
+                .Select(g => new { RegionId = g.Key, Count = g.Select(sh => sh.VeteranId).Distinct().Count() })
+                .ToDictionaryAsync(x => x.RegionId, x => x.Count);
+        }
+
+        var dto = new ProvinceDistributionDto
+        {
+            Metric = normalizedMetric,
+            Items = provinces.Select(p => new ProvinceDistributionItemDto
+            {
+                RegionId = p.Id,
+                RegionName = p.Name,
+                Coordinates = p.Coordinates,
+                Count = counts.GetValueOrDefault(p.Id, 0)
+            }).ToList()
+        };
+
+        return ApiResponse<ProvinceDistributionDto>.Ok(dto);
+    }
+
+    public async Task<ApiResponse<List<ActivityTimelineItemDto>>> GetActivityTimelineAsync(int limit)
+    {
+        var take = Math.Clamp(limit, 1, 100);
+
+        var items = await _context.EventRegistrations
+            .AsNoTracking()
+            .Include(er => er.Veteran)
+            .Include(er => er.Event)
+            .Where(er => er.Veteran.DeletedAt == null && er.Event.DeletedAt == null)
+            .OrderByDescending(er => er.RegisteredAt)
+            .Take(take)
+            .Select(er => new ActivityTimelineItemDto
+            {
+                Id = er.Id,
+                VeteranId = er.VeteranId,
+                VeteranName = er.Veteran.FullName,
+                EventId = er.EventId,
+                EventTitle = er.Event.Title,
+                EventLocation = er.Event.Location,
+                Status = er.Status,
+                RegisteredAt = er.RegisteredAt,
+                EventDate = er.Event.EventDate
+            })
+            .ToListAsync();
+
+        return ApiResponse<List<ActivityTimelineItemDto>>.Ok(items);
+    }
 }
