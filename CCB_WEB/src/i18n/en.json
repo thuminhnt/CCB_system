@@ -187,7 +187,7 @@
   },
   "users": {
     "page_title": "User management",
-    "page_description": "Accounts, roles and activation status.",
+    "page_description": "Manage accounts — filter by role and status; veterans can edit profile and service history here.",
     "edit_hint": "Only status can be updated via the API.",
     "save_failed": "Could not save changes.",
     "load_failed": "Could not load users.",
@@ -204,7 +204,7 @@
     "password_mismatch": "Passwords do not match.",
     "search_placeholder": "Search by name or email...",
     "empty_title": "No users found",
-    "empty_description": "Try changing the search term or status filter.",
+    "empty_description": "Try changing the search term or role / status filters.",
     "delete_description": "Are you sure you want to delete \"{name}\"? (demo — mock data only)",
     "entity_name": "user",
     "fields": {
@@ -222,9 +222,14 @@
       "active": "Active",
       "inactive": "Locked"
     },
+    "filters": {
+      "role": "Role",
+      "status": "Status"
+    },
     "actions": {
       "lock": "Lock account",
-      "activate": "Activate"
+      "activate": "Activate",
+      "edit_veteran_profile": "Edit veteran profile"
     }
   },
   "language": {

@@ -28,6 +28,14 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("user/{userId}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> GetByUserId(Guid userId)
+    {
+        var result = await _veteranService.GetByUserIdAsync(userId);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet("{id}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id)

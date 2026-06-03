@@ -22,10 +22,10 @@ public class UserService : IUserService
         _context = context;
     }
 
-    public async Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search, bool? isActive = null)
+    public async Task<ApiResponse<PaginatedResponse<UserDto>>> GetAllAsync(int page, int pageSize, string? search, bool? isActive = null, string? role = null)
     {
-        var users = await _userRepository.SearchAsync(search, page, pageSize, isActive);
-        var total = await _userRepository.CountAsync(search, isActive);
+        var users = await _userRepository.SearchAsync(search, page, pageSize, isActive, role);
+        var total = await _userRepository.CountAsync(search, isActive, role);
 
         var result = new PaginatedResponse<UserDto>
         {

@@ -22,10 +22,17 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
+import { VeteranProfileDialog } from "@/pages/admin/veterans/VeteranProfileDialog";
+import { ServiceHistoryDialog } from "@/pages/admin/veterans/ServiceHistoryDialog";
 import { fetchRoles, type Role } from "@/services/rolesService";
 import { createUser, updateUserStatus, updateUser } from "@/services/usersService";
+import { fetchVeteranByUserId } from "@/services/veteransService";
 import { uploadMedia } from "@/services/mediaService";
 import type { User, UserFormValues } from "@/types/user";
+
+function userHasVeteranRole(user: User) {
+  return user.roles.some((r) => r.toLowerCase() === "veteran");
+}
 
 type CreateUserForm = {
   fullName: string;
@@ -75,6 +82,13 @@ export function UsersPage() {
   );
   const [roleOptions, setRoleOptions] = useState<Role[]>([]);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [veteranProfileUserId, setVeteranProfileUserId] = useState<string | null>(
+    null
+  );
+  const [serviceHistory, setServiceHistory] = useState<{
+    veteranId: string;
+    veteranName: string;
+  } | null>(null);
 
   const patchCreateForm = (patch: Partial<CreateUserForm>) => {
     setCreateForm((f) => ({ ...f, ...patch }));
@@ -211,6 +225,18 @@ export function UsersPage() {
     }
   };
 
+  const openServiceHistory = async (user: User) => {
+    try {
+      const veteran = await fetchVeteranByUserId(user.id);
+      setServiceHistory({
+        veteranId: veteran.id,
+        veteranName: veteran.fullName,
+      });
+    } catch (e) {
+      appToast.error(formatApiError(e, t, "veterans.load_failed"));
+    }
+  };
+
   const toggleStatus = async (user: User) => {
     try {
       await updateUserStatus(user.id, !user.isActive);
@@ -278,21 +304,37 @@ export function UsersPage() {
       {
         id: "actions",
         header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("users.entity_name")}
-            onView={() => setViewUser(row.original)}
-            onEdit={() => openEdit(row.original)}
-            moreActions={[
-              {
-                label: row.original.isActive
-                  ? t("users.actions.lock")
-                  : t("users.actions.activate"),
-                onClick: () => void toggleStatus(row.original),
-              },
-            ]}
-          />
-        ),
+        cell: ({ row }) => {
+          const isVeteran = userHasVeteranRole(row.original);
+          const moreActions = [
+            ...(isVeteran
+              ? [
+                  {
+                    label: t("users.actions.edit_veteran_profile"),
+                    onClick: () => setVeteranProfileUserId(row.original.id),
+                  },
+                  {
+                    label: t("veterans.actions.service_history"),
+                    onClick: () => void openServiceHistory(row.original),
+                  },
+                ]
+              : []),
+            {
+              label: row.original.isActive
+                ? t("users.actions.lock")
+                : t("users.actions.activate"),
+              onClick: () => void toggleStatus(row.original),
+            },
+          ];
+          return (
+            <TableRowActions
+              entityName={t("users.entity_name")}
+              onView={() => setViewUser(row.original)}
+              onEdit={() => openEdit(row.original)}
+              moreActions={moreActions}
+            />
+          );
+        },
       },
     ],
     [t, localeTag]
@@ -309,10 +351,16 @@ export function UsersPage() {
       columns={columns}
       emptyTitle={t("users.empty_title")}
       emptyDescription={t("users.empty_description")}
+      statusFilterLabel={t("users.filters.status")}
       filterOptions={[
         { value: "active", label: t("users.status.active") },
         { value: "inactive", label: t("users.status.inactive") },
       ]}
+      roleFilterLabel={t("users.filters.role")}
+      roleFilterOptions={roleOptions.map((r) => ({
+        value: r.name,
+        label: r.name,
+      }))}
     >
         <CreateEditDialog
           open={createOpen}
@@ -515,6 +563,20 @@ export function UsersPage() {
             </dl>
           ) : null}
         </CreateEditDialog>
+
+      <VeteranProfileDialog
+        open={!!veteranProfileUserId}
+        onOpenChange={(open) => !open && setVeteranProfileUserId(null)}
+        userId={veteranProfileUserId}
+        onSaved={() => void list.refresh()}
+      />
+
+      <ServiceHistoryDialog
+        open={!!serviceHistory}
+        onOpenChange={(open) => !open && setServiceHistory(null)}
+        veteranId={serviceHistory?.veteranId ?? null}
+        veteranName={serviceHistory?.veteranName ?? ""}
+      />
     </AdminListPageShell>
   );
 }

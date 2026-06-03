@@ -7,6 +7,7 @@ export type UsersQuery = {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  role?: string;
 };
 
 export type CreateUserPayload = {
@@ -40,6 +41,7 @@ export async function fetchUsers(params: UsersQuery) {
       pageSize: params.pageSize,
       search: params.search || undefined,
       isActive: params.isActive,
+      role: params.role || undefined,
     },
   });
 

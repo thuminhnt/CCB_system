@@ -187,7 +187,7 @@
   },
   "users": {
     "page_title": "Quản lý người dùng",
-    "page_description": "Danh sách tài khoản, vai trò và trạng thái hoạt động.",
+    "page_description": "Quản lý tài khoản — lọc theo vai trò và trạng thái; với vai trò cựu chiến binh có thể sửa hồ sơ và quá trình phục vụ.",
     "edit_hint": "Chỉ có thể cập nhật trạng thái qua API.",
     "save_failed": "Không thể lưu thay đổi.",
     "load_failed": "Không tải được danh sách người dùng.",
@@ -204,7 +204,7 @@
     "password_mismatch": "Mật khẩu xác nhận không khớp.",
     "search_placeholder": "Tìm theo tên hoặc email...",
     "empty_title": "Không tìm thấy người dùng",
-    "empty_description": "Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.",
+    "empty_description": "Thử đổi từ khóa tìm kiếm hoặc bộ lọc vai trò / trạng thái.",
     "delete_description": "Bạn có chắc muốn xóa \"{name}\"? (demo — chỉ xóa trên mock data)",
     "entity_name": "người dùng",
     "fields": {
@@ -222,9 +222,14 @@
       "active": "Hoạt động",
       "inactive": "Đã khóa"
     },
+    "filters": {
+      "role": "Vai trò",
+      "status": "Trạng thái"
+    },
     "actions": {
       "lock": "Khóa tài khoản",
-      "activate": "Kích hoạt"
+      "activate": "Kích hoạt",
+      "edit_veteran_profile": "Sửa hồ sơ cựu chiến binh"
     }
   },
   "language": {

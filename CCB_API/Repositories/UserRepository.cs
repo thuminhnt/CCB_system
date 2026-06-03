@@ -23,7 +23,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 
-    public async Task<List<User>> SearchAsync(string? search, int page, int pageSize, bool? isActive = null)
+    public async Task<List<User>> SearchAsync(string? search, int page, int pageSize, bool? isActive = null, string? role = null)
     {
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
 
@@ -33,6 +33,12 @@ public class UserRepository : GenericRepository<User>, IUserRepository
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
 
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            var roleName = role.Trim().ToLowerInvariant();
+            query = query.Where(u => u.UserRoles.Any(ur => ur.Role.Name == roleName));
+        }
+
         return await query
             .OrderByDescending(u => u.CreatedAt)
             .Skip((page - 1) * pageSize)
@@ -40,13 +46,18 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .ToListAsync();
     }
 
-    public async Task<int> CountAsync(string? search, bool? isActive = null)
+    public async Task<int> CountAsync(string? search, bool? isActive = null, string? role = null)
     {
-        var query = _dbSet.AsQueryable();
+        var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            var roleName = role.Trim().ToLowerInvariant();
+            query = query.Where(u => u.UserRoles.Any(ur => ur.Role.Name == roleName));
+        }
         return await query.CountAsync();
     }
 }

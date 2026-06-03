@@ -21,6 +21,7 @@ async function fetchUsersPage(
     pageSize: query.pageSize,
     search: debouncedSearch.trim() || undefined,
     isActive: resolveIsActive(query.statusFilter),
+    role: query.roleFilter === "all" ? undefined : query.roleFilter,
   };
   return fetchUsers(apiQuery);
 }
