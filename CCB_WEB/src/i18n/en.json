@@ -20,6 +20,9 @@
     "page_title": "System overview",
     "page_description": "Quick stats for DT1 and DT2.",
     "load_failed": "Could not load dashboard data.",
+    "community_load_failed": "Could not load map and timeline data.",
+    "section_community_map": "Community distribution & activity",
+    "section_community_map_desc": "Vietnam map by province and veteran event participation timeline.",
     "section_dt1": "DT1 — Veteran community",
     "section_dt1_desc": "Profiles, connections, and community activity.",
     "section_dt2": "DT2 — Digital history",
@@ -65,6 +68,29 @@
       "figures": "Figures",
       "published": "Published",
       "draft": "Draft"
+    },
+    "map": {
+      "title": "Community distribution map",
+      "description": "Track veteran counts or community events organized by province.",
+      "metric_veterans": "Veterans by province",
+      "metric_events": "Events by province",
+      "sidebar_title": "Display metric",
+      "total_count": "Total",
+      "top_provinces": "Top provinces",
+      "no_data": "No distribution data yet.",
+      "legend_low": "Low",
+      "legend_high": "High",
+      "tooltip_count": "Count"
+    },
+    "timeline": {
+      "title": "Activity participation timeline",
+      "description": "Registration and participation history for community events.",
+      "empty": "No activity recorded yet.",
+      "registered_at": "Registered at",
+      "event_date": "Event date",
+      "status_registered": "Registered",
+      "status_attended": "Attended",
+      "status_cancelled": "Cancelled"
     }
   },
   "common": {

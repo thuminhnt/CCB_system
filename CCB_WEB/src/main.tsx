@@ -7,6 +7,7 @@ import { applyThemeColors } from "./theme/applyThemeColors";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { AppToaster } from "./components/ui/sonner";
 import "./index.css";
+import "leaflet/dist/leaflet.css";
 
 function initialResolvedTheme(): "light" | "dark" {
   const stored = localStorage.getItem("ccb.theme");

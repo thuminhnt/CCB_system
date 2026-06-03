@@ -20,6 +20,9 @@
     "page_title": "Tổng quan hệ thống",
     "page_description": "Thống kê nhanh cho Đề tài 1 và Đề tài 2.",
     "load_failed": "Không tải được dữ liệu dashboard.",
+    "community_load_failed": "Không tải được dữ liệu bản đồ và timeline.",
+    "section_community_map": "Phân bố cộng đồng & hoạt động",
+    "section_community_map_desc": "Bản đồ Việt Nam theo tỉnh/thành và timeline tham gia sự kiện của cựu chiến binh.",
     "section_dt1": "Đề tài 1 — Cộng đồng CCB",
     "section_dt1_desc": "Thống kê hồ sơ, kết nối và hoạt động cộng đồng.",
     "section_dt2": "Đề tài 2 — Lịch sử số",
@@ -65,6 +68,29 @@
       "figures": "Nhân vật",
       "published": "Đã xuất bản",
       "draft": "Bản nháp"
+    },
+    "map": {
+      "title": "Bản đồ phân bố cộng đồng",
+      "description": "Theo dõi số lượng cựu chiến binh hoặc sự kiện được tổ chức trên từng tỉnh/thành.",
+      "metric_veterans": "Cựu chiến binh theo tỉnh",
+      "metric_events": "Sự kiện theo tỉnh",
+      "sidebar_title": "Chỉ số hiển thị",
+      "total_count": "Tổng cộng",
+      "top_provinces": "Top tỉnh/thành",
+      "no_data": "Chưa có dữ liệu phân bố.",
+      "legend_low": "Thấp",
+      "legend_high": "Cao",
+      "tooltip_count": "Số lượng"
+    },
+    "timeline": {
+      "title": "Timeline tham gia hoạt động",
+      "description": "Lịch sử đăng ký và tham gia sự kiện cộng đồng của cựu chiến binh.",
+      "empty": "Chưa có hoạt động nào được ghi nhận.",
+      "registered_at": "Đăng ký lúc",
+      "event_date": "Ngày sự kiện",
+      "status_registered": "Đã đăng ký",
+      "status_attended": "Đã tham gia",
+      "status_cancelled": "Đã hủy"
     }
   },
   "common": {

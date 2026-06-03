@@ -1,26 +1,35 @@
 # Visual Studio / IDE
 .vs/
+.idea/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 *.rsuser
 
-# .NET build output
-**/bin/
-**/obj/
-**/out/
+# .NET build & publish
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+publish/
 TestResults/
 *.DotSettings.user
+*.cache
+*.nupkg
 
-# Node / frontend
-node_modules/
-dist/
-coverage/
-.vite/
+# Node / frontend (CCB_WEB)
+**/node_modules/
+**/dist/
+**/coverage/
+**/.vite/
+**/.tmp/
 *.tsbuildinfo
 .npm
 .eslintcache
+.parcel-cache
+.turbo
 
 # Environment & secrets (keep *.example if you add one)
 .env
@@ -42,6 +51,7 @@ Desktop.ini
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
 # Cursor / editor (optional local)
 .cursor/

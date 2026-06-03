@@ -1,8 +1,11 @@
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ActivityTimeline } from "@/components/shared/dashboard/ActivityTimeline";
+import { CommunityDistributionMap } from "@/components/shared/dashboard/CommunityDistributionMap";
 import { SimpleBarChart } from "@/components/shared/dashboard/SimpleBarChart";
 import { StatCard } from "@/components/shared/dashboard/StatCard";
+import { useDashboardCommunity } from "@/hooks/useDashboardCommunity";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { ChartItem } from "@/components/shared/dashboard/SimpleBarChart";
@@ -19,6 +22,16 @@ function SectionHeader({ title, description }: { title: string; description: str
 export function DashboardPage() {
   const { t, locale } = useI18n();
   const { dt1, dt2, loading, error, refresh } = useDashboardStats();
+  const {
+    metric,
+    setMetric,
+    distribution,
+    timeline,
+    loadingDistribution,
+    loadingTimeline,
+    error: communityError,
+    refresh: refreshCommunity,
+  } = useDashboardCommunity();
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN"),
     [locale]
@@ -139,21 +152,70 @@ export function DashboardPage() {
         </div>
         <Button
           variant="outline"
-          onClick={refresh}
-          disabled={loading}
+          onClick={() => {
+            void refresh();
+            void refreshCommunity();
+          }}
+          disabled={loading || loadingDistribution || loadingTimeline}
           className="self-start md:self-auto"
         >
           {t("common.refresh")}
         </Button>
       </div>
 
-      {error ? (
+      {error || communityError ? (
         <Card className="border-destructive/40">
           <CardContent className="py-4 text-sm text-destructive">
-            {error}
+            {error ?? communityError}
           </CardContent>
         </Card>
       ) : null}
+
+      <section className="flex flex-col gap-4">
+        <SectionHeader
+          title={t("dashboard.section_community_map")}
+          description={t("dashboard.section_community_map_desc")}
+        />
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <CommunityDistributionMap
+            metric={metric}
+            onMetricChange={setMetric}
+            distribution={distribution}
+            loading={loadingDistribution}
+            formatNumber={formatNumber}
+            labels={{
+              title: t("dashboard.map.title"),
+              description: t("dashboard.map.description"),
+              metricVeterans: t("dashboard.map.metric_veterans"),
+              metricEvents: t("dashboard.map.metric_events"),
+              sidebarTitle: t("dashboard.map.sidebar_title"),
+              totalCount: t("dashboard.map.total_count"),
+              topProvinces: t("dashboard.map.top_provinces"),
+              noData: t("dashboard.map.no_data"),
+              loading: t("common.loading"),
+              legendLow: t("dashboard.map.legend_low"),
+              legendHigh: t("dashboard.map.legend_high"),
+              tooltipCount: t("dashboard.map.tooltip_count"),
+            }}
+          />
+          <ActivityTimeline
+            items={timeline}
+            loading={loadingTimeline}
+            locale={locale}
+            labels={{
+              title: t("dashboard.timeline.title"),
+              description: t("dashboard.timeline.description"),
+              empty: t("dashboard.timeline.empty"),
+              loading: t("common.loading"),
+              registeredAt: t("dashboard.timeline.registered_at"),
+              eventDate: t("dashboard.timeline.event_date"),
+              statusRegistered: t("dashboard.timeline.status_registered"),
+              statusAttended: t("dashboard.timeline.status_attended"),
+              statusCancelled: t("dashboard.timeline.status_cancelled"),
+            }}
+          />
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <SectionHeader

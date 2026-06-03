@@ -39,4 +39,8 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  .leaflet-container {
+    font: inherit;
+    background: var(--muted);
+  }
 }

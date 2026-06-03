@@ -29,4 +29,18 @@ public class DashboardController : ControllerBase
         var result = await _service.GetDt2StatsAsync();
         return Ok(result);
     }
+
+    [HttpGet("province-distribution")]
+    public async Task<IActionResult> GetProvinceDistribution([FromQuery] string metric = "veterans")
+    {
+        var result = await _service.GetProvinceDistributionAsync(metric);
+        return Ok(result);
+    }
+
+    [HttpGet("activity-timeline")]
+    public async Task<IActionResult> GetActivityTimeline([FromQuery] int limit = 30)
+    {
+        var result = await _service.GetActivityTimelineAsync(limit);
+        return Ok(result);
+    }
 }

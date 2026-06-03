@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { LoginPage } from "@/pages/auth/LoginPage";
+import { LandingPage } from "@/pages/landing/LandingPage";
 import { PeriodsPage } from "@/pages/admin/catalog/PeriodsPage";
 import { RegionsPage } from "@/pages/admin/catalog/RegionsPage";
 import { TagsPage } from "@/pages/admin/catalog/TagsPage";
@@ -14,22 +15,10 @@ import { HistoricalFiguresPage } from "@/pages/admin/cms/HistoricalFiguresPage";
 import { CommunityEventsPage } from "@/pages/admin/events/CommunityEventsPage";
 import { EventRegistrationsPage } from "@/pages/admin/events/EventRegistrationsPage";
 import { VeteransPage } from "@/pages/admin/veterans/VeteransPage";
-import { getAccessToken, isAdmin } from "@/lib/authStorage";
-
-function HomeRedirect() {
-  if (getAccessToken()) {
-    if (isAdmin()) {
-      return <Navigate to="/admin/users" replace />;
-    }
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-  return <Navigate to="/login" replace />;
-}
-
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route path="/admin" element={<AdminLayout />}>

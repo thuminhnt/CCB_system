@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from "react";
+import type { Feature, GeoJsonObject } from "geojson";
+import { MapPin, Users, CalendarDays } from "lucide-react";
+import { GeoJSON, MapContainer, TileLayer } from "react-leaflet";
+import type { PathOptions, Layer } from "leaflet";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import {
+  buildProvinceCountMap,
+  getFeatureShapeName,
+  getHeatColor,
+  getProvinceCount,
+  isFeatureCollection,
+  VIETNAM_MAP_CENTER,
+  VIETNAM_MAP_ZOOM,
+} from "@/components/shared/dashboard/vietnamMapUtils";
+import type {
+  ProvinceDistribution,
+  ProvinceDistributionMetric,
+} from "@/types/dashboard";
+
+type CommunityDistributionMapProps = {
+  metric: ProvinceDistributionMetric;
+  onMetricChange: (metric: ProvinceDistributionMetric) => void;
+  distribution: ProvinceDistribution | null;
+  loading: boolean;
+  formatNumber: (value: number) => string;
+  labels: {
+    title: string;
+    description: string;
+    metricVeterans: string;
+    metricEvents: string;
+    sidebarTitle: string;
+    totalCount: string;
+    topProvinces: string;
+    noData: string;
+    loading: string;
+    legendLow: string;
+    legendHigh: string;
+    tooltipCount: string;
+  };
+};
+
+const METRIC_OPTIONS: {
+  id: ProvinceDistributionMetric;
+  icon: typeof Users;
+}[] = [
+  { id: "veterans", icon: Users },
+  { id: "events", icon: CalendarDays },
+];
+
+export function CommunityDistributionMap({
+  metric,
+  onMetricChange,
+  distribution,
+  loading,
+  formatNumber,
+  labels,
+}: CommunityDistributionMapProps) {
+  const [geoJson, setGeoJson] = useState<GeoJsonObject | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/geo/vietnam-provinces.geojson")
+      .then((res) => res.json())
+      .then((data: GeoJsonObject) => {
+        if (!cancelled) setGeoJson(data);
+      })
+      .catch(() => {
+        if (!cancelled) setGeoJson(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const countMap = useMemo(
+    () => buildProvinceCountMap(distribution?.items ?? []),
+    [distribution?.items]
+  );
+
+  const maxCount = useMemo(
+    () => Math.max(0, ...(distribution?.items.map((item) => item.count) ?? [0])),
+    [distribution?.items]
+  );
+
+  const topProvinces = useMemo(
+    () =>
+      [...(distribution?.items ?? [])]
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 8),
+    [distribution?.items]
+  );
+
+  const totalCount = useMemo(
+    () => (distribution?.items ?? []).reduce((sum, item) => sum + item.count, 0),
+    [distribution?.items]
+  );
+
+  const geoJsonStyle = useMemo(() => {
+    return (feature?: Feature): PathOptions => {
+      const count = getProvinceCount(getFeatureShapeName(feature as Feature), countMap);
+      return {
+        fillColor: getHeatColor(count, maxCount),
+        weight: 1,
+        opacity: 1,
+        color: "#ffffff",
+        fillOpacity: loading ? 0.35 : 0.82,
+      };
+    };
+  }, [countMap, loading, maxCount]);
+
+  const onEachFeature = useMemo(() => {
+    return (feature: Feature, layer: Layer) => {
+      const shapeName = getFeatureShapeName(feature);
+      const count = getProvinceCount(shapeName, countMap);
+      layer.bindTooltip(
+        `<strong>${shapeName ?? ""}</strong><br/>${labels.tooltipCount}: ${formatNumber(count)}`,
+        { sticky: true }
+      );
+    };
+  }, [countMap, formatNumber, labels.tooltipCount]);
+
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader className="border-b pb-4">
+        <div className="flex items-start gap-3">
+          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+            <MapPin className="size-5" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <CardTitle className="text-base">{labels.title}</CardTitle>
+            <p className="text-sm text-muted-foreground">{labels.description}</p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="flex min-h-[480px] flex-col lg:flex-row">
+          <aside className="flex w-full flex-col gap-4 border-b bg-muted/20 p-4 lg:w-60 lg:border-b-0 lg:border-r">
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {labels.sidebarTitle}
+              </p>
+              {METRIC_OPTIONS.map(({ id, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onMetricChange(id)}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
+                    metric === id
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-transparent bg-background hover:bg-muted"
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>
+                    {id === "veterans" ? labels.metricVeterans : labels.metricEvents}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-lg border bg-background p-3">
+              <p className="text-xs text-muted-foreground">{labels.totalCount}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {loading ? "--" : formatNumber(totalCount)}
+              </p>
+            </div>
+
+            <div className="flex flex-1 flex-col gap-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                {labels.topProvinces}
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                {loading ? (
+                  <li className="text-sm text-muted-foreground">{labels.loading}</li>
+                ) : topProvinces.length === 0 ? (
+                  <li className="text-sm text-muted-foreground">{labels.noData}</li>
+                ) : (
+                  topProvinces.map((item) => (
+                    <li
+                      key={item.regionId}
+                      className="flex items-center justify-between gap-2 text-sm"
+                    >
+                      <span className="truncate text-muted-foreground">
+                        {item.regionName}
+                      </span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {formatNumber(item.count)}
+                      </span>
+                    </li>
+                  ))
+                )}
+              </ul>
+            </div>
+
+            <div className="mt-auto flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>{labels.legendLow}</span>
+                <span>{labels.legendHigh}</span>
+              </div>
+              <div
+                className="h-2 rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(to right, hsl(152 55% 88%), hsl(152 80% 35%))",
+                }}
+              />
+            </div>
+          </aside>
+
+          <div className="relative min-h-[360px] flex-1">
+            {geoJson && isFeatureCollection(geoJson) ? (
+              <MapContainer
+                center={VIETNAM_MAP_CENTER}
+                zoom={VIETNAM_MAP_ZOOM}
+                scrollWheelZoom={false}
+                className="h-full min-h-[360px] w-full z-0"
+                attributionControl={false}
+              >
+                <TileLayer url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png" />
+                <GeoJSON
+                  key={`${metric}-${maxCount}-${loading ? "loading" : "ready"}`}
+                  data={geoJson}
+                  style={geoJsonStyle}
+                  onEachFeature={onEachFeature}
+                />
+              </MapContainer>
+            ) : (
+              <div className="flex h-full min-h-[360px] items-center justify-center text-sm text-muted-foreground">
+                {labels.loading}
+              </div>
+            )}
+            {loading ? (
+              <div className="pointer-events-none absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
+            ) : null}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
