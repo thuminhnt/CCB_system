@@ -1,5 +1,6 @@
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.Dashboard;
+using CCB_API.Helpers;
 using CCB_API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,10 +56,10 @@ public class DashboardService : IDashboardService
 
     public async Task<ApiResponse<ProvinceDistributionDto>> GetProvinceDistributionAsync(string metric)
     {
-        var normalizedMetric = metric?.Trim().ToLowerInvariant() ?? "veterans";
-        if (normalizedMetric is not ("veterans" or "events"))
+        var normalizedMetric = metric?.Trim().ToLowerInvariant() ?? "hometown";
+        if (normalizedMetric is not ("hometown" or "unit" or "events"))
         {
-            normalizedMetric = "veterans";
+            normalizedMetric = "hometown";
         }
 
         var provinces = await _context.Regions
@@ -76,13 +77,54 @@ public class DashboardService : IDashboardService
                 .Select(g => new { RegionId = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.RegionId, x => x.Count);
         }
-        else
+        else if (normalizedMetric == "unit")
         {
             counts = await _context.ServiceHistories
-                .Where(sh => sh.RegionId != null && sh.Region!.Type == "province")
-                .GroupBy(sh => sh.RegionId!.Value)
-                .Select(g => new { RegionId = g.Key, Count = g.Select(sh => sh.VeteranId).Distinct().Count() })
+                .AsNoTracking()
+                .Where(sh => sh.UnitId != null
+                    && sh.Unit!.RegionId != null
+                    && sh.Veteran.UserId != null
+                    && sh.Veteran.User!.UserRoles.Any(ur => ur.Role.Name == "veteran"))
+                .GroupBy(sh => sh.Unit!.RegionId!.Value)
+                .Select(g => new
+                {
+                    RegionId = g.Key,
+                    Count = g.Select(sh => sh.Veteran.UserId!.Value).Distinct().Count()
+                })
                 .ToDictionaryAsync(x => x.RegionId, x => x.Count);
+        }
+        else
+        {
+            var provinceByName = provinces
+                .GroupBy(p => RegionNameNormalizer.Normalize(p.Name))
+                .ToDictionary(g => g.Key, g => g.First().Id);
+
+            var veterans = await _context.Veterans
+                .AsNoTracking()
+                .Where(v => v.DeletedAt == null
+                    && v.Hometown != null
+                    && v.Hometown != ""
+                    && v.UserId != null
+                    && v.User!.UserRoles.Any(ur => ur.Role.Name == "veteran"))
+                .Select(v => new { v.UserId, v.Hometown })
+                .ToListAsync();
+
+            var hometownCounts = new Dictionary<Guid, HashSet<Guid>>();
+            foreach (var veteran in veterans)
+            {
+                if (!RegionNameNormalizer.TryResolveProvinceId(veteran.Hometown!, provinceByName, out var regionId))
+                    continue;
+
+                if (!hometownCounts.TryGetValue(regionId, out var usersInProvince))
+                {
+                    usersInProvince = new HashSet<Guid>();
+                    hometownCounts[regionId] = usersInProvince;
+                }
+
+                usersInProvince.Add(veteran.UserId!.Value);
+            }
+
+            counts = hometownCounts.ToDictionary(x => x.Key, x => x.Value.Count);
         }
 
         var dto = new ProvinceDistributionDto

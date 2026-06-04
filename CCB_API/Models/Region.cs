@@ -14,4 +14,5 @@ public class Region
     public ICollection<ServiceHistory> ServiceHistories { get; set; } = [];
     public ICollection<CommunityEvent> CommunityEvents { get; set; } = [];
     public ICollection<HistoricalEvent> HistoricalEvents { get; set; } = [];
+    public ICollection<MilitaryUnit> MilitaryUnits { get; set; } = [];
 }

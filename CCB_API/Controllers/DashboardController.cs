@@ -31,7 +31,7 @@ public class DashboardController : ControllerBase
     }
 
     [HttpGet("province-distribution")]
-    public async Task<IActionResult> GetProvinceDistribution([FromQuery] string metric = "veterans")
+    public async Task<IActionResult> GetProvinceDistribution([FromQuery] string metric = "hometown")
     {
         var result = await _service.GetProvinceDistributionAsync(metric);
         return Ok(result);

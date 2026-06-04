@@ -13,7 +13,7 @@ import type {
 
 export function useDashboardCommunity() {
   const { t } = useI18n();
-  const [metric, setMetric] = useState<ProvinceDistributionMetric>("veterans");
+  const [metric, setMetric] = useState<ProvinceDistributionMetric>("hometown");
   const [distribution, setDistribution] = useState<ProvinceDistribution | null>(
     null
   );

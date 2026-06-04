@@ -85,8 +85,9 @@
     },
     "map": {
       "title": "Bản đồ phân bố cộng đồng",
-      "description": "Theo dõi số lượng cựu chiến binh hoặc sự kiện được tổ chức trên từng tỉnh/thành.",
-      "metric_veterans": "Cựu chiến binh theo tỉnh",
+      "description": "Theo dõi số lượng cựu chiến binh (quê quán, đơn vị) hoặc sự kiện trên từng tỉnh/thành.",
+      "metric_hometown": "Cựu chiến binh theo quê quán",
+      "metric_unit": "Cựu chiến binh theo đơn vị hoạt động",
       "metric_events": "Sự kiện theo tỉnh",
       "sidebar_title": "Chỉ số hiển thị",
       "total_count": "Tổng cộng",
@@ -442,7 +443,7 @@
   },
   "units": {
     "page_title": "Đơn vị quân đội",
-    "page_description": "Cây đơn vị (tên, mã, đơn vị cha).",
+    "page_description": "Danh sách đơn vị (tên, mã, tỉnh/thành hoạt động).",
     "load_failed": "Không tải được danh sách đơn vị.",
     "create_button": "Thêm đơn vị",
     "create_title": "Thêm đơn vị",
@@ -461,8 +462,8 @@
     "fields": {
       "name": "Tên",
       "code": "Mã",
-      "parent": "Đơn vị cha",
-      "parent_none": "Không có",
+      "province": "Tỉnh / thành",
+      "province_none": "Chưa chọn",
       "description": "Mô tả"
     }
   },

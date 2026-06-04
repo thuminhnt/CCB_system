@@ -25,7 +25,7 @@ export type Dt2DashboardStats = {
   totalViewsArticles: number;
 };
 
-export type ProvinceDistributionMetric = "veterans" | "events";
+export type ProvinceDistributionMetric = "hometown" | "unit" | "events";
 
 export type ProvinceDistributionItem = {
   regionId: string;

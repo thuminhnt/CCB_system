@@ -11,9 +11,9 @@ public class MilitaryUnitConfiguration : IEntityTypeConfiguration<MilitaryUnit>
         builder.HasKey(u => u.Id);
         builder.HasIndex(u => u.Code).IsUnique();
         builder.Property(u => u.Name).IsRequired().HasMaxLength(200);
-        builder.HasOne(u => u.Parent)
-               .WithMany(u => u.Children)
-               .HasForeignKey(u => u.ParentId)
-               .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(u => u.Region)
+               .WithMany(r => r.MilitaryUnits)
+               .HasForeignKey(u => u.RegionId)
+               .OnDelete(DeleteBehavior.SetNull);
     }
 }

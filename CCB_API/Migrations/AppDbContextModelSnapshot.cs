@@ -462,7 +462,7 @@ namespace CCB_API.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<Guid?>("ParentId")
+                    b.Property<Guid?>("RegionId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -470,7 +470,7 @@ namespace CCB_API.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.HasIndex("ParentId");
+                    b.HasIndex("RegionId");
 
                     b.ToTable("MilitaryUnits");
                 });
@@ -1113,12 +1113,12 @@ namespace CCB_API.Migrations
 
             modelBuilder.Entity("CCB_API.Models.MilitaryUnit", b =>
                 {
-                    b.HasOne("CCB_API.Models.MilitaryUnit", "Parent")
-                        .WithMany("Children")
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("CCB_API.Models.Region", "Region")
+                        .WithMany("MilitaryUnits")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Navigation("Parent");
+                    b.Navigation("Region");
                 });
 
             modelBuilder.Entity("CCB_API.Models.Notification", b =>
@@ -1265,8 +1265,6 @@ namespace CCB_API.Migrations
 
             modelBuilder.Entity("CCB_API.Models.MilitaryUnit", b =>
                 {
-                    b.Navigation("Children");
-
                     b.Navigation("ServiceHistories");
                 });
 
@@ -1282,6 +1280,8 @@ namespace CCB_API.Migrations
                     b.Navigation("CommunityEvents");
 
                     b.Navigation("HistoricalEvents");
+
+                    b.Navigation("MilitaryUnits");
 
                     b.Navigation("ServiceHistories");
                 });
