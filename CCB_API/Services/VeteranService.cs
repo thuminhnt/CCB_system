@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
+using CCB_API.Constants;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
 using CCB_API.DTOs.Veterans;
@@ -60,11 +61,15 @@ public class VeteranService : IVeteranService
         return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran), ApiMessages.Created());
     }
 
-    public async Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy)
+    public async Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy, bool isAdmin)
     {
         var veteran = await _veteranRepository.GetByIdAsync(id);
         if (veteran == null)
             return ApiResponse<VeteranDto>.Fail(ApiErrors.NotFound("veteran"));
+
+        if (!isAdmin && veteran.UserId != updatedBy)
+            return ApiResponse<VeteranDto>.Fail(
+                ApiErrors.BadRequest(ErrorMessageKeys.ErrorsBadRequest, "You can only update your own veteran profile.", ErrorCodes.Forbidden));
 
         if (!string.IsNullOrWhiteSpace(request.FullName)) veteran.FullName = request.FullName;
         if (request.BirthYear.HasValue) veteran.BirthYear = request.BirthYear;

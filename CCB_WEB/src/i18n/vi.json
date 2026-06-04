@@ -8,8 +8,34 @@
   },
   "user_menu": {
     "label": "Menu tài khoản",
+    "profile": "Hồ sơ cá nhân",
     "home": "Trang công khai",
     "logout": "Đăng xuất"
+  },
+  "profile": {
+    "title": "Hồ sơ cá nhân",
+    "description": "Cập nhật thông tin tài khoản theo vai trò của bạn.",
+    "account_section": "Tài khoản",
+    "account_section_desc": "Họ tên, email đăng nhập và ảnh đại diện.",
+    "veteran_section": "Hồ sơ cựu chiến binh",
+    "veteran_section_desc": "Thông tin hiển thị trên hệ thống quản lý CCB.",
+    "veteran_not_linked": "Tài khoản có vai trò cựu chiến binh nhưng chưa có hồ sơ CCB. Liên hệ quản trị viên.",
+    "change_avatar": "Đổi ảnh đại diện",
+    "preferred_language": "Ngôn ngữ",
+    "preferred_theme": "Giao diện",
+    "load_failed": "Không tải được hồ sơ.",
+    "save_failed": "Không lưu được hồ sơ.",
+    "save_success": "Đã lưu hồ sơ.",
+    "avatar_upload_success": "Đã tải ảnh đại diện.",
+    "avatar_upload_failed": "Tải ảnh thất bại."
+  },
+  "notifications": {
+    "label": "Thông báo",
+    "title": "Thông báo",
+    "empty": "Không có thông báo nào.",
+    "unread_count": "{count} chưa đọc",
+    "load_failed": "Không tải được thông báo.",
+    "mark_read_failed": "Không đánh dấu đã đọc được."
   },
   "roles": {
     "admin": "Quản trị",
@@ -17,6 +43,7 @@
     "user": "Người dùng"
   },
   "menu": {
+    "profile": "Hồ sơ cá nhân",
     "users": "Người dùng",
     "veterans": "Cựu chiến binh",
     "dashboard": "Tổng quan",

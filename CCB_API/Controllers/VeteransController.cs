@@ -28,6 +28,18 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> GetMine()
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        if (userId == Guid.Empty)
+            return Unauthorized();
+
+        var result = await _veteranService.GetByUserIdAsync(userId);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet("user/{userId}")]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> GetByUserId(Guid userId)
@@ -58,7 +70,8 @@ public class VeteransController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateVeteranRequest request)
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);
-        var result = await _veteranService.UpdateAsync(id, request, userId);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _veteranService.UpdateAsync(id, request, userId, isAdmin);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

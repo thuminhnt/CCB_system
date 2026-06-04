@@ -1,4 +1,4 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
@@ -35,6 +35,11 @@ export async function fetchVeteranByUserId(userId: string) {
   const { data } = await apiClient.get<ApiResponse<Veteran>>(
     `/api/veterans/user/${userId}`
   );
+  return unwrapApi(data);
+}
+
+export async function fetchMyVeteranProfile() {
+  const { data } = await apiClient.get<ApiResponse<Veteran>>("/api/veterans/me");
   return unwrapApi(data);
 }
 

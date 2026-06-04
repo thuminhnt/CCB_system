@@ -1,6 +1,6 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Camera, Loader2, User as UserIcon } from "lucide-react";
+import { Camera, User as UserIcon } from "lucide-react";
 import {
   AdminListPageShell,
   CreateEditDialog,
@@ -8,6 +8,7 @@ import {
   TableRowActions,
 } from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
+import { Spinner } from "@/ui/spinner";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
 import {
@@ -471,7 +472,7 @@ export function UsersPage() {
               )}
               {avatarUploading && (
                 <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Spinner className="h-5 w-5" />
                 </div>
               )}
             </div>
