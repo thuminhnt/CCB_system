@@ -1,0 +1,80 @@
+﻿import { apiClient } from "@/core/api/apiClient";
+import { unwrapApi } from "@/core/api/unwrapApi";
+import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
+import type { Veteran } from "@/features/admin/veterans/veteran.types";
+
+export type VeteransQuery = {
+  page: number;
+  pageSize: number;
+  search?: string;
+  status?: string;
+  unitId?: string;
+  regionId?: string;
+  periodId?: string;
+};
+
+export type CreateVeteranPayload = {
+  fullName: string;
+  birthYear?: number | null;
+  deathYear?: number | null;
+  hometown?: string | null;
+  achievements?: string | null;
+  status: string;
+};
+
+export type UpdateVeteranPayload = {
+  fullName?: string;
+  birthYear?: number | null;
+  deathYear?: number | null;
+  hometown?: string | null;
+  achievements?: string | null;
+  status?: string;
+};
+
+export async function fetchVeteranByUserId(userId: string) {
+  const { data } = await apiClient.get<ApiResponse<Veteran>>(
+    `/api/veterans/user/${userId}`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchVeterans(params: VeteransQuery) {
+  const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Veteran>>>(
+    "/api/veterans",
+    {
+      params: {
+        page: params.page,
+        pageSize: params.pageSize,
+        search: params.search || undefined,
+        status: params.status || undefined,
+        unitId: params.unitId || undefined,
+        regionId: params.regionId || undefined,
+        periodId: params.periodId || undefined,
+      },
+    }
+  );
+  return unwrapApi(data);
+}
+
+export async function createVeteran(payload: CreateVeteranPayload) {
+  const { data } = await apiClient.post<ApiResponse<Veteran>>(
+    "/api/veterans",
+    payload
+  );
+  return unwrapApi(data);
+}
+
+export async function updateVeteran(id: string, payload: UpdateVeteranPayload) {
+  const { data } = await apiClient.put<ApiResponse<Veteran>>(
+    `/api/veterans/${id}`,
+    payload
+  );
+  return unwrapApi(data);
+}
+
+export async function deleteVeteran(id: string) {
+  const { data } = await apiClient.delete<ApiResponse<boolean>>(
+    `/api/veterans/${id}`
+  );
+  return unwrapApi(data);
+}

@@ -1,19 +1,19 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { RequireAuth } from "@/components/auth/RequireAuth";
-import { AdminLayout } from "@/components/layout/AdminLayout";
-import { LoginPage } from "@/pages/auth/LoginPage";
-import { LandingPage } from "@/pages/landing/LandingPage";
-import { PeriodsPage } from "@/pages/admin/catalog/PeriodsPage";
-import { RegionsPage } from "@/pages/admin/catalog/RegionsPage";
-import { TagsPage } from "@/pages/admin/catalog/TagsPage";
-import { UnitsPage } from "@/pages/admin/catalog/UnitsPage";
-import { DashboardPage } from "@/pages/admin/shared/DashboardPage";
-import { UsersPage } from "@/pages/admin/shared/UsersPage";
-import { ArticlesPage } from "@/pages/admin/cms/ArticlesPage";
-import { HistoricalEventsPage } from "@/pages/admin/cms/HistoricalEventsPage";
-import { HistoricalFiguresPage } from "@/pages/admin/cms/HistoricalFiguresPage";
-import { CommunityEventsPage } from "@/pages/admin/events/CommunityEventsPage";
-import { EventRegistrationsPage } from "@/pages/admin/events/EventRegistrationsPage";
+﻿import { Navigate, Route, Routes } from "react-router-dom";
+import { RequireAuth } from "@/shared/auth/RequireAuth";
+import { AdminLayout } from "@/layout/admin/AdminLayout";
+import { LoginPage } from "@/features/public/auth/LoginPage";
+import { LandingPage } from "@/features/public/landing/LandingPage";
+import { PeriodsPage } from "@/features/admin/periods/PeriodsPage";
+import { RegionsPage } from "@/features/admin/regions/RegionsPage";
+import { TagsPage } from "@/features/admin/tags/TagsPage";
+import { UnitsPage } from "@/features/admin/units/UnitsPage";
+import { DashboardPage } from "@/features/admin/dashboard/DashboardPage";
+import { UsersPage } from "@/features/admin/users/UsersPage";
+import { ArticlesPage } from "@/features/admin/articles/ArticlesPage";
+import { HistoricalEventsPage } from "@/features/admin/historical-events/HistoricalEventsPage";
+import { HistoricalFiguresPage } from "@/features/admin/historical-figures/HistoricalFiguresPage";
+import { CommunityEventsPage } from "@/features/admin/community-events/CommunityEventsPage";
+import { EventRegistrationsPage } from "@/features/admin/event-registrations/EventRegistrationsPage";
 export default function App() {
   return (
     <Routes>

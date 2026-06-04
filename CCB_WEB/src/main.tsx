@@ -5,8 +5,8 @@ import App from "./App";
 import { I18nProvider } from "./i18n/I18nProvider";
 import { applyThemeColors } from "./theme/applyThemeColors";
 import { ThemeProvider } from "./theme/ThemeProvider";
-import { AppToaster } from "./components/ui/sonner";
-import "./index.css";
+import { AppToaster } from "@/ui/sonner";
+import "./styles/index.css";
 import "leaflet/dist/leaflet.css";
 
 function initialResolvedTheme(): "light" | "dark" {
