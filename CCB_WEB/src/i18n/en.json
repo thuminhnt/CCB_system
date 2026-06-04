@@ -2,6 +2,20 @@
   "app": {
     "title": "CCB Admin"
   },
+  "layout": {
+    "open_menu": "Open navigation menu",
+    "footer": "© {year} {app}. All rights reserved."
+  },
+  "user_menu": {
+    "label": "Account menu",
+    "home": "Public site",
+    "logout": "Sign out"
+  },
+  "roles": {
+    "admin": "Admin",
+    "veteran": "Veteran",
+    "user": "User"
+  },
   "menu": {
     "users": "Users",
     "veterans": "Veterans",
@@ -139,6 +153,7 @@
     "invalid_reset_token": "Invalid or expired password reset token.",
     "register_success": "Registration successful.",
     "login_success": "Login successful.",
+    "logout_success": "Signed out successfully.",
     "forgot_password_hint": "If the email exists, you will receive password reset instructions.",
     "reset_password_success": "Password reset successful.",
     "register_title": "Register account",

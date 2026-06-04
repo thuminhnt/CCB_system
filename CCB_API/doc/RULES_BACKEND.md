@@ -1,6 +1,35 @@
 # Backend Code Rules — CCB_API
 
-Tài liệu này là bộ rule bắt buộc cho việc phát triển backend. Mục tiêu là giữ response ổn định, dễ đa ngôn ngữ, và không còn phụ thuộc vào text tiếng Việt hard-coded.
+Bộ rule bắt buộc cho backend: response chuẩn, `code` + `messageKey`, validation, exception mapping.
+
+## 0. Đọc file nào trước (bắt buộc cho AI)
+
+User thường đính kèm rule này cùng `CCB_WEB/doc/RULES_FRONTEND.md`. **Vẫn phải đọc thêm:**
+
+| Thứ tự | File | Nội dung |
+|--------|------|----------|
+| **1** | [`CCB_system/folder_structure.md`](../../folder_structure.md) | Cây `CCB_API/` và `CCB_WEB/src/` — **đặt Controller/Service/DTO ở đâu**, feature frontend tương ứng |
+| **2** | File này (`RULES_BACKEND.md`) | ApiResponse, lỗi, validator, checklist review |
+| 3 | `CCB_WEB/doc/RULES_FRONTEND.md` | Khi sửa contract → cập nhật `*.types.ts` + service trong `features/admin/<feature>/` |
+
+### Cấu trúc `CCB_API/` — tóm tắt
+
+| Folder | Đặt gì | Không đặt |
+|--------|--------|-----------|
+| `Controllers/` | `*Controller.cs` — HTTP, authorize, trả `ApiResponse` | Logic DB dài |
+| `Services/` + `Interfaces/` | Nghiệp vụ | |
+| `Repositories/` + `Interfaces/` | EF query | |
+| `Models/` | Entity EF | DTO public |
+| `DTOs/` | Request/response API | |
+| `Validators/<Feature>/` | FluentValidation + message key | Text VI cứng |
+| `Constants/` | `ApiErrors`, mã lỗi | |
+| `Mappings/` | Entity ↔ DTO | |
+| `Data/` | DbContext | |
+| `i18n/` | JSON backend (nếu dùng) | |
+
+**Luồng thêm API mới:** DTO → Validator → Repository → Service → Controller → key i18n (API + WEB) → feature `CCB_WEB/src/features/admin/<feature>/` (xem `folder_structure.md`).
+
+Chi tiết từng folder và checklist AI: **`CCB_system/folder_structure.md`** § CCB_API.
 
 ## 1. Mục tiêu cốt lõi
 
@@ -144,6 +173,8 @@ Nếu có xung đột giữa dễ làm và đúng chuẩn, ưu tiên theo thứ 
 
 ## 13. File liên quan
 
+- **[folder_structure.md](../../folder_structure.md)** — cấu trúc repo + checklist sinh file (đọc trước)
 - [error_message_key_guide.md](error_message_key_guide.md)
 - [multilang_theme_guide.md](multilang_theme_guide.md)
 - [prompt_backend.md](prompt_backend.md)
+- `CCB_WEB/doc/RULES_FRONTEND.md` — phía UI sau khi đổi API

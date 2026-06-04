@@ -2,6 +2,20 @@
   "app": {
     "title": "CCB Admin"
   },
+  "layout": {
+    "open_menu": "Mở menu điều hướng",
+    "footer": "© {year} {app}. Bảo lưu mọi quyền."
+  },
+  "user_menu": {
+    "label": "Menu tài khoản",
+    "home": "Trang công khai",
+    "logout": "Đăng xuất"
+  },
+  "roles": {
+    "admin": "Quản trị",
+    "veteran": "Cựu chiến binh",
+    "user": "Người dùng"
+  },
   "menu": {
     "users": "Người dùng",
     "veterans": "Cựu chiến binh",
@@ -139,6 +153,7 @@
     "invalid_reset_token": "Token không hợp lệ hoặc đã hết hạn.",
     "register_success": "Đăng ký thành công.",
     "login_success": "Đăng nhập thành công.",
+    "logout_success": "Đã đăng xuất.",
     "forgot_password_hint": "Nếu email tồn tại, bạn sẽ nhận hướng dẫn đặt lại mật khẩu.",
     "reset_password_success": "Đặt lại mật khẩu thành công.",
     "register_title": "Đăng ký tài khoản",

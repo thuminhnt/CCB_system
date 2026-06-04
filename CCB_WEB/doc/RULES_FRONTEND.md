@@ -1,8 +1,20 @@
 # RULES_FRONTEND
 
-Bộ rule này dùng cho frontend React của dự án. **Đọc file này là đủ** cho AI/dev (styling, màu, form, toast, CRUD, test) — không cần tài liệu rule frontend rời.
+Bộ rule cho frontend React (TypeScript, CRUD, toast, theme, test). **Không thay thế** tài liệu cấu trúc thư mục.
 
-Nội dung được viết để áp dụng cho TSX, hooks, component structure, styling, và UI library theo hướng dễ mở rộng.
+## 0. Đọc file nào trước (bắt buộc cho AI)
+
+User thường đính kèm rule này cùng `CCB_API/doc/RULES_BACKEND.md`. **Vẫn phải đọc thêm:**
+
+| Thứ tự | File | Nội dung |
+|--------|------|----------|
+| **1** | [`CCB_system/folder_structure.md`](../../folder_structure.md) | Đặt file ở đâu: `features/<role>/<feature>/`, `_shared`, `ui/`, `core/api/` — **không** dùng `src/pages/`, `src/hooks/`, `src/services/` gốc |
+| **2** | File này (`RULES_FRONTEND.md`) | Cách viết code: type, CRUD, toast, theme, test |
+| 3 | `CCB_API/doc/RULES_BACKEND.md` | Contract API khi làm service/types |
+
+Mọi path trong doc này dùng **cấu trúc đã migrate** (ví dụ `@/features/admin/_shared/crud`, không `@/components/shared/admin-crud`).
+
+Nội dung áp dụng cho TSX, hooks, component structure, styling, và UI library theo hướng dễ mở rộng.
 
 ## 1. Mục tiêu
 
@@ -86,7 +98,7 @@ AdminCrudDialogs + adminActionsColumn    ← JSX lặp (3 dialog + cột actions
 - **Page = điều phối**, không chứa logic API dài trong JSX.
 - **Không lặp** layout / submit / toast / 3 dialog; chỉ viết **field form + cột + rule validate**.
 - CRUD chuẩn: `useAdminCrudForm` + `AdminCrudDialogs` + `adminActionsColumn` (lô A: `TagsPage`, `PeriodsPage`, `RegionsPage`, `UnitsPage`).
-- Type list: `PaginatedResult` (`admin-crud/types.ts`); query list: `AdminListQuery` (`useAdminList.ts`) — không duplicate `CrudQuery`.
+- Type list: `PaginatedResult` (`features/admin/_shared/crud/types.ts`); query list: `AdminListQuery` (`useAdminList.ts`) — không duplicate `CrudQuery`.
 - Trang đặc biệt: giữ shell + hook list; CRUD tùy biến (không ép vào config base).
 - File CRUD đơn giản: **~120–180 dòng** sau khi dùng đủ lớp; entity phức tạp có thể dài hơn.
 
@@ -94,24 +106,25 @@ AdminCrudDialogs + adminActionsColumn    ← JSX lặp (3 dialog + cột actions
 
 | Lớp | File |
 |-----|------|
-| Page CRUD gọn | `catalog/TagsPage.tsx` |
-| CRUD hook | `hooks/useAdminCrudForm.ts` |
-| Dialog bundle | `admin-crud/AdminCrudDialogs.tsx` |
-| Cột actions | `admin-crud/adminActionsColumn.tsx` |
-| Layout list | `admin-crud/AdminListPageShell.tsx` |
-| Page đặc biệt | `shared/UsersPage.tsx` |
-| List hooks | `hooks/useAdminList.ts`, `use*List.ts` |
+| Page CRUD gọn | `features/admin/tags/TagsPage.tsx` |
+| CRUD hook | `features/admin/_shared/crud/useAdminCrudForm.ts` |
+| Dialog bundle | `features/admin/_shared/crud/AdminCrudDialogs.tsx` |
+| Cột actions | `features/admin/_shared/crud/adminActionsColumn.tsx` |
+| Layout list | `features/admin/_shared/crud/AdminListPageShell.tsx` |
+| Page đặc biệt | `features/admin/users/UsersPage.tsx` |
+| List hooks | `features/admin/_shared/crud/useAdminList.ts`, `features/admin/<feature>/use*List.ts` |
 | Clone trang | `doc/admin/clone_crud_page_checklist.md` |
+| Cấu trúc folder | `CCB_system/folder_structure.md` |
 
-### Trang CRUD mới — chỉ thêm
+### Trang CRUD mới — chỉ thêm (trong `features/admin/<feature>/`)
 
-1. `services/<entity>Service.ts`
-2. Hook list (1 dòng config `fetchPage` / `fetchAll`)
-3. `pages/admin/.../<Entity>Page.tsx` — columns + dialogs
-4. i18n keys
-5. Route + 1 mục menu
+1. `<entity>Service.ts` — cùng folder feature
+2. `use<Entity>List.ts` — bọc `useAdminList` / client list
+3. `<Entity>Page.tsx` — columns + dialogs
+4. `<entity>.types.ts` — khớp backend DTO
+5. i18n keys + route trong `App.tsx` + mục `layout/admin/adminNav.ts`
 
-Phần còn lại **gọi lại** component/hook đã có; không viết lại từ đầu.
+Phần còn lại **import** `@/features/admin/_shared/crud` — không copy kit bảng vào feature.
 
 ## 5. Quy tắc hooks và async flow
 
@@ -175,7 +188,7 @@ Màu **không** nằm rải rác trong component hay page. Quy trình:
 1. **Khai báo** → `src/theme/colors.json` (`light`, `dark`, `radius`).
 2. **Áp biến CSS** → `applyThemeColors()` trong `src/theme/applyThemeColors.ts`.
 3. **Đổi theme** → `ThemeProvider` gọi `applyThemeColors(resolvedTheme)`; `main.tsx` gọi lần đầu khi load.
-4. **Dùng UI** → class Tailwind semantic (`bg-primary`, …) map qua `src/index.css` `@theme inline`.
+4. **Dùng UI** → class Tailwind semantic (`bg-primary`, …) map qua `src/styles/index.css` `@theme inline`.
 
 Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(...)` / `#hex` / `rgb()` trong component.
 
@@ -197,7 +210,7 @@ Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(..
 ### Thêm token màu mới
 
 1. Thêm key trong `colors.json` (cả `light` và `dark`).
-2. Thêm trong `src/index.css` → `@theme inline`:
+2. Thêm trong `src/styles/index.css` → `@theme inline`:
    ```css
    --color-ten-token: var(--ten-token);
    ```
@@ -217,7 +230,7 @@ import { getThemePalette, themeColors } from "@/theme/applyThemeColors";
 | `src/theme/applyThemeColors.ts` | Ghi `--primary`, … lên `:root` |
 | `src/theme/ThemeProvider.tsx` | Light/dark + gọi `applyThemeColors` |
 | `src/main.tsx` | Áp màu trước render |
-| `src/index.css` | Map token → Tailwind |
+| `src/styles/index.css` | Map token → Tailwind |
 
 ## 8. Quy tắc UI library
 
@@ -290,14 +303,14 @@ Mọi page/form **bắt buộc** tuân theo bảng dưới. Không dùng banner 
 
 ### Validation dưới ô input — `FormField`
 
-- Component: `src/components/shared/admin-crud/FormField.tsx` (export từ `@/components/shared/admin-crud`).
+- Component: `features/admin/_shared/crud/FormField.tsx` (export từ `@/features/admin/_shared/crud`).
 - Mỗi ô: `label` + `children` (Input/Select) + prop `error` (chuỗi i18n, hiển thị `text-destructive` dưới input).
 - Validate **client** trước khi submit; gán lỗi theo tên field (`fullName`, `email`, `password`, …).
 - Lỗi **API theo field**: dùng `parseApiFieldErrors()` từ `@/lib/apiError` — map `Password` → `password`, `Email` → `email`, v.v.
 - Khi user sửa ô đó → xóa lỗi field tương ứng (không giữ lỗi cũ).
 
 ```tsx
-import { FormField } from "@/components/shared/admin-crud";
+import { FormField } from "@/features/admin/_shared/crud";
 
 <FormField
   label={t("users.fields.email")}
@@ -317,7 +330,7 @@ import { FormField } from "@/components/shared/admin-crud";
 
 - Thư viện: [sonner](https://sonner.emilkowal.ski/) (`richColors` → success xanh, error đỏ).
 - API: `src/lib/appToast.ts`
-- Host: `src/components/ui/sonner.tsx` — `<AppToaster />` mount trong `src/main.tsx` (theo theme light/dark).
+- Host: `src/ui/sonner.tsx` — `<AppToaster />` mount trong `src/main.tsx` (theo theme light/dark).
 
 ```ts
 import { appToast } from "@/lib/appToast";
@@ -347,10 +360,10 @@ appToast.info(t("common.some_hint")); // tùy chọn
 
 | File | Vai trò |
 |------|---------|
-| `src/pages/admin/shared/UsersPage.tsx` | FormField + toast (users CRUD) |
-| `src/pages/auth/LoginPage.tsx` | Toast lỗi đăng nhập |
-| `src/hooks/useUsersList.ts` | Toast khi tải danh sách lỗi |
-| `src/lib/apiError.ts` | `formatApiError`, `parseApiFieldErrors` |
+| `features/admin/users/UsersPage.tsx` | FormField + toast (users CRUD) |
+| `features/public/auth/LoginPage.tsx` | Toast lỗi đăng nhập |
+| `features/admin/users/useUsersList.ts` | Toast khi tải danh sách lỗi |
+| `lib/apiError.ts` | `formatApiError`, `parseApiFieldErrors` |
 
 ## 10. Quy tắc đặt tên
 
@@ -430,7 +443,9 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 
 ## 14. Ghi chú cho dự án này
 
-- Backend của hệ thống đã có rule riêng ở `CCB_API/doc/backend_code_rules.md`.
-- Frontend nên đọc `messageKey` để hiển thị message theo locale.
-- Với admin UI, nên ưu tiên pattern table + toolbar + dialog + icon actions.
+- **Cấu trúc thư mục:** `CCB_system/folder_structure.md` — đọc trước khi tạo file mới.
+- Backend: `CCB_API/doc/RULES_BACKEND.md` (+ `error_message_key_guide.md` khi cần).
+- Frontend đọc `messageKey` từ API → `src/i18n/vi.json`, `en.json`.
+- Admin UI: table + toolbar + dialog + icon actions; kit tại `features/admin/_shared/crud/`.
 - Theme colors: §7.1 — `src/theme/colors.json`.
+- shadcn alias: `@/ui` (xem `components.json`).

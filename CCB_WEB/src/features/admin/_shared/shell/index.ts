@@ -1,0 +1,13 @@
+﻿export { AdminLayout } from "@/layout/admin/AdminLayout";
+export { AppShellLayout } from "@/features/admin/_shared/shell/AppShellLayout";
+export type { AppShellLayoutProps } from "@/features/admin/_shared/shell/AppShellLayout";
+export { AppHeader } from "@/features/admin/_shared/shell/AppHeader";
+export { AppFooter } from "@/features/admin/_shared/shell/AppFooter";
+export { AppSidebar } from "@/features/admin/_shared/shell/AppSidebar";
+export { AppSidebarDrawer } from "@/features/admin/_shared/shell/AppSidebarDrawer";
+export { AppSidebarNav } from "@/features/admin/_shared/shell/AppSidebarNav";
+export { UserMenuDropdown } from "@/features/admin/_shared/shell/UserMenuDropdown";
+export { LanguageSwitcher } from "@/features/admin/_shared/shell/LanguageSwitcher";
+export { ThemeToggle } from "@/features/admin/_shared/shell/ThemeToggle";
+export { ADMIN_NAV_ITEMS } from "@/layout/admin/adminNav";
+export type { NavItem } from "@/features/admin/_shared/shell/types";
