@@ -186,7 +186,8 @@ export function DashboardPage() {
             labels={{
               title: t("dashboard.map.title"),
               description: t("dashboard.map.description"),
-              metricVeterans: t("dashboard.map.metric_veterans"),
+              metricHometown: t("dashboard.map.metric_hometown"),
+              metricUnit: t("dashboard.map.metric_unit"),
               metricEvents: t("dashboard.map.metric_events"),
               sidebarTitle: t("dashboard.map.sidebar_title"),
               totalCount: t("dashboard.map.total_count"),

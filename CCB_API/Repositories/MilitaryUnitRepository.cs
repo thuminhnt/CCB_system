@@ -9,8 +9,8 @@ public class MilitaryUnitRepository : GenericRepository<MilitaryUnit>, IMilitary
 {
     public MilitaryUnitRepository(AppDbContext context) : base(context) { }
 
-    public async Task<List<MilitaryUnit>> GetWithChildrenAsync()
+    public async Task<List<MilitaryUnit>> GetAllWithRegionAsync()
     {
-        return await _dbSet.Include(u => u.Children).OrderBy(u => u.Name).ToListAsync();
+        return await _dbSet.Include(u => u.Region).OrderBy(u => u.Name).ToListAsync();
     }
 }

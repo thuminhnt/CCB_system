@@ -22,7 +22,7 @@ public class MilitaryUnitsController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GetAll()
     {
-        var units = await _repo.GetWithChildrenAsync();
+        var units = await _repo.GetAllWithRegionAsync();
         return Ok(ApiResponse<List<MilitaryUnit>>.Ok(units));
     }
 
@@ -55,7 +55,7 @@ public class MilitaryUnitsController : ControllerBase
         unit.Name = updated.Name;
         unit.Code = updated.Code;
         unit.Description = updated.Description;
-        unit.ParentId = updated.ParentId;
+        unit.RegionId = updated.RegionId;
 
         await _repo.UpdateAsync(unit);
         return Ok(ApiResponse<MilitaryUnit>.Ok(unit, ApiMessages.Updated()));

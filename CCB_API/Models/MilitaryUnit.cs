@@ -6,11 +6,10 @@ public class MilitaryUnit
     public string Name { get; set; } = string.Empty;
     public string? Code { get; set; }
     public string? Description { get; set; }
-    public Guid? ParentId { get; set; }
+    public Guid? RegionId { get; set; }
     public DateTime CreatedAt { get; set; }
 
     // Navigation
-    public MilitaryUnit? Parent { get; set; }
-    public ICollection<MilitaryUnit> Children { get; set; } = [];
+    public Region? Region { get; set; }
     public ICollection<ServiceHistory> ServiceHistories { get; set; } = [];
 }

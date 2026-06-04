@@ -85,8 +85,9 @@
     },
     "map": {
       "title": "Community distribution map",
-      "description": "Track veteran counts or community events organized by province.",
-      "metric_veterans": "Veterans by province",
+      "description": "Track veterans by hometown or unit province, or community events by province.",
+      "metric_hometown": "Veterans by hometown",
+      "metric_unit": "Veterans by active unit",
       "metric_events": "Events by province",
       "sidebar_title": "Display metric",
       "total_count": "Total",
@@ -442,7 +443,7 @@
   },
   "units": {
     "page_title": "Military units",
-    "page_description": "Unit hierarchy (name, code, parent).",
+    "page_description": "Unit list (name, code, operating province/city).",
     "load_failed": "Could not load units.",
     "create_button": "Add unit",
     "create_title": "Add unit",
@@ -461,8 +462,8 @@
     "fields": {
       "name": "Name",
       "code": "Code",
-      "parent": "Parent unit",
-      "parent_none": "None",
+      "province": "Province / city",
+      "province_none": "Not selected",
       "description": "Description"
     }
   },

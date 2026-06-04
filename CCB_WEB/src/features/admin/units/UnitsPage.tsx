@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminCrudDialogs,
@@ -23,22 +23,24 @@ import {
   deleteMilitaryUnit,
   updateMilitaryUnit,
 } from "@/features/admin/units/militaryUnitsService";
+import { fetchRegions } from "@/features/admin/regions/regionsService";
+import type { Region } from "@/features/admin/regions/region.types";
 import type { MilitaryUnit } from "@/features/admin/units/militaryUnit.types";
 
-const NO_PARENT = "__none__";
+const NO_REGION = "__none__";
 
 type UnitForm = {
   name: string;
   code: string;
   description: string;
-  parentId: string;
+  regionId: string;
 };
 
 const emptyForm: UnitForm = {
   name: "",
   code: "",
   description: "",
-  parentId: NO_PARENT,
+  regionId: NO_REGION,
 };
 
 function toPayload(form: UnitForm) {
@@ -46,13 +48,36 @@ function toPayload(form: UnitForm) {
     name: form.name.trim(),
     code: form.code.trim() || null,
     description: form.description.trim() || null,
-    parentId: form.parentId === NO_PARENT ? null : form.parentId,
+    regionId: form.regionId === NO_REGION ? null : form.regionId,
   };
 }
 
 export function UnitsPage() {
   const { t } = useI18n();
   const list = useMilitaryUnitsList();
+  const [regions, setRegions] = useState<Region[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchRegions()
+      .then((data) => {
+        if (!cancelled) setRegions(data);
+      })
+      .catch(() => {
+        if (!cancelled) setRegions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const provinceOptions = useMemo(
+    () =>
+      regions
+        .filter((r) => r.type === "province")
+        .sort((a, b) => a.name.localeCompare(b.name, "vi")),
+    [regions]
+  );
 
   const crud = useAdminCrudForm<UnitForm, MilitaryUnit>({
     emptyForm,
@@ -65,7 +90,7 @@ export function UnitsPage() {
       name: unit.name,
       code: unit.code ?? "",
       description: unit.description ?? "",
-      parentId: unit.parentId ?? NO_PARENT,
+      regionId: unit.regionId ?? NO_REGION,
     }),
     onCreate: async (form) => {
       await createMilitaryUnit(toPayload(form));
@@ -87,17 +112,9 @@ export function UnitsPage() {
     refresh: list.refresh,
   });
 
-  const parentOptions = useMemo(
-    () =>
-      list.allItems.filter(
-        (u) => u.id !== crud.editingId && u.id !== crud.deleteTarget?.id
-      ),
-    [list.allItems, crud.editingId, crud.deleteTarget?.id]
-  );
-
-  const parentName = (id: string | null | undefined) => {
+  const regionName = (id: string | null | undefined) => {
     if (!id) return "—";
-    return list.allItems.find((u) => u.id === id)?.name ?? id;
+    return provinceOptions.find((r) => r.id === id)?.name ?? id;
   };
 
   const renderForm = (idPrefix: string) => (
@@ -121,21 +138,21 @@ export function UnitsPage() {
           onChange={(e) => crud.patchForm({ code: e.target.value })}
         />
       </FormField>
-      <FormField label={t("units.fields.parent")} htmlFor={`${idPrefix}-parent`}>
+      <FormField label={t("units.fields.province")} htmlFor={`${idPrefix}-region`}>
         <Select
-          value={crud.form.parentId}
-          onValueChange={(parentId) => crud.patchForm({ parentId })}
+          value={crud.form.regionId}
+          onValueChange={(regionId) => crud.patchForm({ regionId })}
         >
-          <SelectTrigger id={`${idPrefix}-parent`}>
-            <SelectValue placeholder={t("units.fields.parent_none")} />
+          <SelectTrigger id={`${idPrefix}-region`}>
+            <SelectValue placeholder={t("units.fields.province_none")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NO_PARENT}>
-              {t("units.fields.parent_none")}
+            <SelectItem value={NO_REGION}>
+              {t("units.fields.province_none")}
             </SelectItem>
-            {parentOptions.map((u) => (
-              <SelectItem key={u.id} value={u.id}>
-                {u.name}
+            {provinceOptions.map((r) => (
+              <SelectItem key={r.id} value={r.id}>
+                {r.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -164,9 +181,9 @@ export function UnitsPage() {
         cell: ({ row }) => row.original.code ?? "—",
       },
       {
-        id: "parent",
-        header: t("units.fields.parent"),
-        cell: ({ row }) => parentName(row.original.parentId),
+        id: "region",
+        header: t("units.fields.province"),
+        cell: ({ row }) => regionName(row.original.regionId),
       },
       adminActionsColumn<MilitaryUnit>({
         t,
@@ -175,7 +192,7 @@ export function UnitsPage() {
         onDelete: crud.setDeleteTarget,
       }),
     ],
-    [t, list.allItems, crud.openEdit]
+    [t, provinceOptions, crud.openEdit]
   );
 
   return (

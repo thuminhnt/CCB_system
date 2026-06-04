@@ -1,6 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import type { Feature, GeoJsonObject } from "geojson";
-import { MapPin, Users, CalendarDays } from "lucide-react";
+import { MapPin, Users, Building2, CalendarDays } from "lucide-react";
 import { GeoJSON, MapContainer, TileLayer } from "react-leaflet";
 import type { PathOptions, Layer } from "leaflet";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -28,7 +28,8 @@ type CommunityDistributionMapProps = {
   labels: {
     title: string;
     description: string;
-    metricVeterans: string;
+    metricHometown: string;
+    metricUnit: string;
     metricEvents: string;
     sidebarTitle: string;
     totalCount: string;
@@ -44,9 +45,11 @@ type CommunityDistributionMapProps = {
 const METRIC_OPTIONS: {
   id: ProvinceDistributionMetric;
   icon: typeof Users;
+  labelKey: "metricHometown" | "metricUnit" | "metricEvents";
 }[] = [
-  { id: "veterans", icon: Users },
-  { id: "events", icon: CalendarDays },
+  { id: "hometown", icon: Users, labelKey: "metricHometown" },
+  { id: "unit", icon: Building2, labelKey: "metricUnit" },
+  { id: "events", icon: CalendarDays, labelKey: "metricEvents" },
 ];
 
 export function CommunityDistributionMap({
@@ -141,7 +144,7 @@ export function CommunityDistributionMap({
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {labels.sidebarTitle}
               </p>
-              {METRIC_OPTIONS.map(({ id, icon: Icon }) => (
+              {METRIC_OPTIONS.map(({ id, icon: Icon, labelKey }) => (
                 <button
                   key={id}
                   type="button"
@@ -154,9 +157,7 @@ export function CommunityDistributionMap({
                   )}
                 >
                   <Icon className="size-4 shrink-0" />
-                  <span>
-                    {id === "veterans" ? labels.metricVeterans : labels.metricEvents}
-                  </span>
+                  <span>{labels[labelKey]}</span>
                 </button>
               ))}
             </div>

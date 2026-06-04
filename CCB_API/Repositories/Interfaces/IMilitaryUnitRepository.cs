@@ -4,5 +4,5 @@ namespace CCB_API.Repositories.Interfaces;
 
 public interface IMilitaryUnitRepository : IGenericRepository<MilitaryUnit>
 {
-    Task<List<MilitaryUnit>> GetWithChildrenAsync();
+    Task<List<MilitaryUnit>> GetAllWithRegionAsync();
 }
