@@ -232,9 +232,61 @@ import { getThemePalette, themeColors } from "@/theme/applyThemeColors";
 | `src/main.tsx` | Áp màu trước render |
 | `src/styles/index.css` | Map token → Tailwind |
 
+## 7.2 Spinner trong nút submit (Lưu, Đăng nhập, …)
+
+Loading trên **nút hành động chính** (đăng nhập, đăng ký, Lưu, Tạo, Cập nhật trong dialog/form) dùng `@/ui/spinner` — **không** tự `Loader2` / `animate-spin` rải rác trong page.
+
+### Khi nào dùng
+
+| Vị trí | Spinner | Ghi chú |
+|--------|---------|---------|
+| Nút submit form / auth (`LoginPage`, dialog CRUD) | **Có** — đặt **cạnh** nhãn nút | `disabled={loading}` khi đang gọi API |
+| Bảng list đang tải | **Không** | Dùng `LoadingState` (skeleton) trong `AdminListPageShell` — §9.2 |
+| Vùng nội dung / map / overlay | Tùy chọn | `<Spinner />` giữa khung, không nhét vào `Button` |
+
+### Quy tắc bắt buộc
+
+- Spinner nằm **trong** `<Button>`, **trước** chữ nhãn (bên trái trong LTR), dùng `data-icon="inline-start"` (khớp gap của `Button` shadcn).
+- **Giữ** text nút khi loading (ví dụ `Đang đăng nhập…`, `Đang lưu…`) — **không** chỉ hiện spinner, **không** ẩn nhãn.
+- Chỉ render spinner khi `loading === true`; nút luôn `disabled` khi đang submit.
+- **Không** dùng `Loader2` trực tiếp trong feature — import `Spinner` từ `@/ui/spinner`.
+
+### Mẫu chuẩn
+
+```tsx
+import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
+
+<Button type="submit" disabled={loading} className="w-full">
+  {loading && <Spinner data-icon="inline-start" />}
+  {loading ? t("auth.logging_in") : t("auth.login_button")}
+</Button>
+```
+
+Dialog Lưu / Tạo (trong `AdminCrudDialogs` hoặc footer form tương tự):
+
+```tsx
+<Button type="submit" disabled={crud.isSubmitting}>
+  {crud.isSubmitting && <Spinner data-icon="inline-start" />}
+  {crud.isSubmitting ? t("common.loading") : t("common.save")}
+</Button>
+```
+
+Kích thước mặc định `size-4`; đổi bằng `className` trên `Spinner` nếu nút `size="lg"`.
+
+### File liên quan
+
+| File | Vai trò |
+|------|---------|
+| `src/ui/spinner.tsx` | Spinner tái sử dụng toàn app |
+| `src/ui/button.tsx` | Nút shadcn (`gap-2`, hỗ trợ icon inline) |
+| `features/public/auth/LoginPage.tsx` | Đăng nhập / đăng ký |
+| `features/admin/_shared/crud/AdminCrudDialogs.tsx` | Nút Lưu dialog CRUD |
+
 ## 8. Quy tắc UI library
 
 - Nếu dự án đang dùng shadcn/ui, ưu tiên component của shadcn cho form, dialog, dropdown, button, input, table helpers.
+- Spinner submit: **§7.2** — `@/ui/spinner` trong nút, cạnh nhãn.
 - Nếu dự án có thư viện UI khác, giữ nhất quán theo stack hiện tại.
 - Không kết hợp quá nhiều UI library trong cùng một màn hình nếu không cần thiết.
 - Action trong table nên ưu tiên icon + tooltip/aria-label.
@@ -390,6 +442,7 @@ Khi review frontend code, kiểm tra:
 - form/dialog/table có tái sử dụng được không
 - lỗi validation có nằm dưới input (`FormField`) đúng §9.1 không
 - lỗi/thành công chung có dùng `appToast` thay vì banner trang không
+- nút submit (login, lưu dialog) có `Spinner` cạnh nhãn đúng §7.2, không `Loader2` inline
 - page CRUD có dùng `AdminListPageShell` + hook list chung, không copy nguyên khối layout từ Users
 - file page có gọn không (~service + hook + shell + form), tránh trùng code không cần thiết
 
@@ -441,7 +494,17 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 3. Giữ UI nhất quán.
 4. Sau đó mới tối ưu refactor.
 
-## 14. Ghi chú cho dự án này
+## 14. Layout admin, profile và phân quyền route
+
+- Mọi user đã đăng nhập dùng **một shell** `AdminLayout` (`AppShellLayout`: sidebar + header + footer).
+- **Profile:** route `/admin/profile`, code tại `features/profile/ProfilePage.tsx` — **không** layout riêng ngoài admin.
+- Menu sidebar: chỉ **admin** thấy `ADMIN_NAV_ITEMS` (`getAdminNavItems`) — **không** đặt Hồ sơ cá nhân trên sidebar.
+- Dropdown user (header): **Hồ sơ cá nhân** → `/admin/profile` và **Đăng xuất**; sau upload avatar gọi `updateStoredUser({ avatarUrl })` để header đổi ảnh ngay.
+- Route CRUD bọc `RequireAdmin`; `veteran` / `user` vào `/admin/*` không admin thì redirect `/admin/profile`.
+- Đăng nhập: admin → `/admin/users`; veteran/user → `/admin/profile`. Alias `/profile` → redirect `/admin/profile`.
+- Profile form: `FormField` + validate client (§9.1) — họ tên, **email** (`PUT /api/auth/me`), avatar; **không** ngôn ngữ/giao diện trên profile (dùng switcher header). Veteran role thêm block CCB (`PUT /api/veterans/{id}`, `GET /api/veterans/me`).
+
+## 15. Ghi chú cho dự án này
 
 - **Cấu trúc thư mục:** `CCB_system/folder_structure.md` — đọc trước khi tạo file mới.
 - Backend: `CCB_API/doc/RULES_BACKEND.md` (+ `error_message_key_guide.md` khi cần).
@@ -449,3 +512,5 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 - Admin UI: table + toolbar + dialog + icon actions; kit tại `features/admin/_shared/crud/`.
 - Theme colors: §7.1 — `src/theme/colors.json`.
 - shadcn alias: `@/ui` (xem `components.json`).
+- Spinner nút submit: §7.2 — `src/ui/spinner.tsx`.
+- Profile + routing: §14.

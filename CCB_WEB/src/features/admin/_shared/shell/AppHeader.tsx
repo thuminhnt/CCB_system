@@ -1,8 +1,9 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { MenuIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import { LanguageSwitcher } from "@/features/admin/_shared/shell/LanguageSwitcher";
 import { ThemeToggle } from "@/features/admin/_shared/shell/ThemeToggle";
+import { NotificationDropdown } from "@/features/admin/_shared/shell/NotificationDropdown";
 import { UserMenuDropdown } from "@/features/admin/_shared/shell/UserMenuDropdown";
 import { getAccessToken } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -42,6 +43,7 @@ export function AppHeader({
         </span>
       )}
       <div className="ml-auto flex items-center gap-1">
+        {isLoggedIn && <NotificationDropdown />}
         <LanguageSwitcher />
         <ThemeToggle />
         {isLoggedIn && <UserMenuDropdown />}

@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using AutoMapper;
 using CCB_API.DTOs.Auth;
 using CCB_API.DTOs.Common;
@@ -163,7 +163,20 @@ public class AuthService : IAuthService
             return ApiResponse<UserDto>.Fail(ApiErrors.NotFound("user"));
 
         if (!string.IsNullOrWhiteSpace(request.FullName))
-            user.FullName = request.FullName;
+            user.FullName = request.FullName.Trim();
+
+        if (!string.IsNullOrWhiteSpace(request.Email))
+        {
+            var email = request.Email.Trim();
+            if (!string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+            {
+                var existing = await _userRepository.GetByEmailAsync(email);
+                if (existing != null && existing.Id != userId)
+                    return ApiResponse<UserDto>.Fail(ApiErrors.EmailAlreadyUsed());
+                user.Email = email;
+            }
+        }
+
         if (request.AvatarUrl != null)
             user.AvatarUrl = request.AvatarUrl;
         if (!string.IsNullOrWhiteSpace(request.PreferredLanguage))

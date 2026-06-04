@@ -9,7 +9,7 @@ public interface IVeteranService
     Task<ApiResponse<VeteranDto>> GetByIdAsync(Guid id);
     Task<ApiResponse<VeteranDto>> GetByUserIdAsync(Guid userId);
     Task<ApiResponse<VeteranDto>> CreateAsync(CreateVeteranRequest request, Guid createdBy);
-    Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy);
+    Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy, bool isAdmin);
     Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy);
     Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId);
     Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync();

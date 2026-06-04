@@ -8,8 +8,34 @@
   },
   "user_menu": {
     "label": "Account menu",
+    "profile": "My profile",
     "home": "Public site",
     "logout": "Sign out"
+  },
+  "profile": {
+    "title": "My profile",
+    "description": "Update your account details based on your role.",
+    "account_section": "Account",
+    "account_section_desc": "Display name, login email, and avatar.",
+    "veteran_section": "Veteran profile",
+    "veteran_section_desc": "Information shown in the CCB management system.",
+    "veteran_not_linked": "Your account has the veteran role but no CCB profile yet. Contact an administrator.",
+    "change_avatar": "Change avatar",
+    "preferred_language": "Language",
+    "preferred_theme": "Theme",
+    "load_failed": "Could not load profile.",
+    "save_failed": "Could not save profile.",
+    "save_success": "Profile saved.",
+    "avatar_upload_success": "Avatar uploaded.",
+    "avatar_upload_failed": "Avatar upload failed."
+  },
+  "notifications": {
+    "label": "Notifications",
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "unread_count": "{count} unread",
+    "load_failed": "Could not load notifications.",
+    "mark_read_failed": "Could not mark as read."
   },
   "roles": {
     "admin": "Admin",
@@ -17,6 +43,7 @@
     "user": "User"
   },
   "menu": {
+    "profile": "My profile",
     "users": "Users",
     "veterans": "Veterans",
     "dashboard": "Dashboard",

@@ -1,5 +1,6 @@
-﻿import type { NavItem } from "@/features/admin/_shared/shell/types";
+import type { NavItem } from "@/features/admin/_shared/shell/types";
 
+/** Menu CRUD — chỉ role admin (profile chỉ vào dropdown user, không sidebar). */
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { to: "/admin/users", labelKey: "menu.users" },
   { to: "/admin/tags", labelKey: "menu.tags" },
@@ -13,3 +14,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { to: "/admin/articles", labelKey: "menu.articles" },
   { to: "/admin/dashboard", labelKey: "menu.dashboard" },
 ];
+
+export function getAdminNavItems(isAdminUser: boolean): NavItem[] {
+  return isAdminUser ? ADMIN_NAV_ITEMS : [];
+}

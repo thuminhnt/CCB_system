@@ -1,5 +1,6 @@
-﻿import { useNavigate } from "react-router-dom";
-import { LogOutIcon, UserIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { LogOutIcon, User as UserIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -9,9 +10,16 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 import { Badge } from "@/ui/badge";
-import { clearAuth, getStoredUser } from "@/lib/authStorage";
+import {
+  clearAuth,
+  getStoredUserSnapshot,
+  subscribeStoredUser,
+  type StoredUser,
+} from "@/lib/authStorage";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { cn } from "@/lib/utils";
 
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -20,10 +28,48 @@ function getInitials(fullName: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function UserAvatar({
+  fullName,
+  avatarUrl,
+  className,
+}: {
+  fullName: string;
+  avatarUrl?: string | null;
+  className?: string;
+}) {
+  const src = resolveMediaUrl(avatarUrl);
+  if (src) {
+    return (
+      <img
+        key={src}
+        src={src}
+        alt=""
+        className={cn("rounded-full object-cover", className)}
+      />
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "flex items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground",
+        className
+      )}
+    >
+      {getInitials(fullName)}
+    </span>
+  );
+}
+
 export function UserMenuDropdown() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const user = getStoredUser();
+  const [user, setUser] = useState<StoredUser | null>(() => getStoredUserSnapshot());
+
+  useEffect(() => {
+    return subscribeStoredUser((next) => {
+      setUser(next ? { ...next } : null);
+    });
+  }, []);
 
   if (!user) return null;
 
@@ -37,37 +83,47 @@ export function UserMenuDropdown() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          key={user.avatarUrl ?? "no-avatar"}
           variant="ghost"
           size="sm"
           className="gap-2 px-2"
           aria-label={t("user_menu.label")}
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-            {getInitials(user.fullName)}
-          </span>
+          <UserAvatar
+            fullName={user.fullName}
+            avatarUrl={user.avatarUrl}
+            className="size-8"
+          />
           <span className="hidden max-w-[10rem] truncate sm:inline">
             {user.fullName}
           </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <div className="px-2 py-2">
-          <p className="truncate text-sm font-medium">{user.fullName}</p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          {user.roles.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1">
-              {user.roles.map((role) => (
-                <Badge key={role} variant="secondary" className="text-xs">
-                  {t(`roles.${role}`)}
-                </Badge>
-              ))}
-            </div>
-          )}
+        <div className="flex items-center gap-3 px-2 py-2">
+          <UserAvatar
+            fullName={user.fullName}
+            avatarUrl={user.avatarUrl}
+            className="size-10 shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{user.fullName}</p>
+            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          </div>
         </div>
+        {user.roles.length > 0 && (
+          <div className="flex flex-wrap gap-1 px-2 pb-2">
+            {user.roles.map((role) => (
+              <Badge key={role} variant="secondary" className="text-xs">
+                {t(`roles.${role}`)}
+              </Badge>
+            ))}
+          </div>
+        )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate("/")}>
+        <DropdownMenuItem onClick={() => navigate("/admin/profile")}>
           <UserIcon className="size-4" />
-          {t("user_menu.home")}
+          {t("user_menu.profile")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -1,4 +1,4 @@
-﻿import {
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -8,6 +8,7 @@
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/ui/alert-dialog";
+import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type DeleteConfirmDialogProps = {
@@ -49,6 +50,7 @@ export function DeleteConfirmDialog({
             disabled={isDeleting}
             className="bg-destructive text-white hover:bg-destructive/90"
           >
+            {isDeleting && <Spinner data-icon="inline-start" />}
             {isDeleting ? t("common.deleting") : t("common.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>

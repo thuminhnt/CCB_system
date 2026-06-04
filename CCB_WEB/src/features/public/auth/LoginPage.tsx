@@ -1,6 +1,7 @@
-﻿import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -12,7 +13,7 @@ import { appToast } from "@/lib/appToast";
 
 const getRedirectPath = (roles: string[]) => {
   if (roles.includes("admin")) return "/admin/users";
-  return "/admin/dashboard";
+  return "/admin/profile";
 };
 
 export function LoginPage() {
@@ -136,15 +137,16 @@ export function LoginPage() {
             )}
 
             <Button type="submit" disabled={loading} className="w-full">
+              {loading && <Spinner data-icon="inline-start" />}
               {loading
                 ? mode === "login"
                   ? t("auth.logging_in")
                   : t("auth.saving")
                 : mode === "login"
-                ? t("auth.login_button")
-                : mode === "register"
-                ? t("auth.register_button")
-                : t("auth.forgot_password_button")}
+                  ? t("auth.login_button")
+                  : mode === "register"
+                    ? t("auth.register_button")
+                    : t("auth.forgot_password_button")}
             </Button>
           </form>
 

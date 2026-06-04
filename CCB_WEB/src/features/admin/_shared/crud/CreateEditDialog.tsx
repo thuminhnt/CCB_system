@@ -1,5 +1,6 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
 import {
   Dialog,
   DialogContent,
@@ -52,7 +53,8 @@ export function CreateEditDialog({
             {t("common.cancel")}
           </Button>
           <Button onClick={onSubmit} disabled={isSubmitting}>
-            {submitLabel ?? defaultSubmit}
+            {isSubmitting && <Spinner data-icon="inline-start" />}
+            {isSubmitting ? t("common.loading") : (submitLabel ?? defaultSubmit)}
           </Button>
         </DialogFooter>
       </DialogContent>
