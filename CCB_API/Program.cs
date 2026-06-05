@@ -108,6 +108,7 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IVeteranService, VeteranService>();
+builder.Services.AddScoped<IVeteranConnectionService, VeteranConnectionService>();
 builder.Services.AddScoped<IServiceHistoryService, ServiceHistoryService>();
 builder.Services.AddScoped<ICommunityEventService, CommunityEventService>();
 builder.Services.AddScoped<IHistoricalEventService, HistoricalEventService>();
@@ -117,6 +118,7 @@ builder.Services.AddScoped<IMediaService, MediaService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<ISearchService, SearchService>();
 
 // ============================================================
 // PIPELINE
@@ -136,6 +138,22 @@ if (app.Environment.IsDevelopment() &&
             user.PasswordHash = seedPasswordHash;
     }
     await db.SaveChangesAsync();
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+    await DbSeeder.SeedDemoDataAsync(db, env, logger);
+}
+
+// Ensure every veteran-role user has a persisted veteran profile so that
+// read endpoints stay side-effect free.
+using (var scope = app.Services.CreateScope())
+{
+    var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
+    await veteranRepo.BackfillMissingProfilesAsync();
 }
 
 if (app.Environment.IsDevelopment())

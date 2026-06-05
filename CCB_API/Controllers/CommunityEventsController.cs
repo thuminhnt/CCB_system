@@ -68,14 +68,26 @@ public class CommunityEventsController : ControllerBase
 
     [HttpPost("{id}/register")]
     [Authorize]
-    public async Task<IActionResult> Register(Guid id, [FromBody] RegisterEventRequest request)
+    public async Task<IActionResult> Register(Guid id, [FromBody] RegisterEventRequest? request = null)
     {
-        var result = await _service.RegisterAsync(id, request.VeteranId);
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _service.RegisterAsync(id, userId, isAdmin, request?.VeteranId);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpDelete("{id}/register")]
+    [Authorize]
+    public async Task<IActionResult> CancelRegistration(Guid id, [FromQuery] Guid? veteranId = null)
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _service.CancelRegistrationAsync(id, userId, isAdmin, veteranId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }
 
 public class RegisterEventRequest
 {
-    public Guid VeteranId { get; set; }
+    public Guid? VeteranId { get; set; }
 }

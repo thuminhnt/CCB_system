@@ -15,13 +15,20 @@ public class CommunityEventService : ICommunityEventService
     private readonly IEventRegistrationRepository _regRepo;
     private readonly IMapper _mapper;
     private readonly Data.AppDbContext _context;
+    private readonly INotificationService _notificationService;
 
-    public CommunityEventService(ICommunityEventRepository eventRepo, IEventRegistrationRepository regRepo, IMapper mapper, Data.AppDbContext context)
+    public CommunityEventService(
+        ICommunityEventRepository eventRepo,
+        IEventRegistrationRepository regRepo,
+        IMapper mapper,
+        Data.AppDbContext context,
+        INotificationService notificationService)
     {
         _eventRepo = eventRepo;
         _regRepo = regRepo;
         _mapper = mapper;
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<ApiResponse<PaginatedResponse<CommunityEventDto>>> GetAllAsync(int page, int pageSize, string? type, string? status, Guid? regionId)
@@ -100,28 +107,74 @@ public class CommunityEventService : ICommunityEventService
         return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
-    public async Task<ApiResponse<bool>> RegisterAsync(Guid eventId, Guid veteranId)
+    public async Task<ApiResponse<bool>> RegisterAsync(Guid eventId, Guid currentUserId, bool isAdmin, Guid? requestedVeteranId)
     {
-        if (await _regRepo.IsAlreadyRegisteredAsync(eventId, veteranId))
-            return ApiResponse<bool>.Fail(ApiErrors.EventAlreadyRegistered());
+        var (veteranId, ownershipError) = await ResolveVeteranIdAsync(currentUserId, isAdmin, requestedVeteranId);
+        if (ownershipError != null) return ApiResponse<bool>.Fail(ownershipError);
 
         var ev = await _eventRepo.GetWithDetailsAsync(eventId);
         if (ev == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("community_event"));
 
+        var existing = await _regRepo.GetByEventAndVeteranAsync(eventId, veteranId!.Value);
+        if (existing != null && existing.Status != "cancelled")
+            return ApiResponse<bool>.Fail(ApiErrors.EventAlreadyRegistered());
+
         if (ev.MaxParticipants.HasValue && ev.EventRegistrations.Count(r => r.Status != "cancelled") >= ev.MaxParticipants)
             return ApiResponse<bool>.Fail(ApiErrors.EventFull());
 
-        var reg = new EventRegistration
+        if (existing != null)
         {
-            Id = Guid.NewGuid(),
-            EventId = eventId,
-            VeteranId = veteranId,
-            Status = "registered",
-            RegisteredAt = DateTime.UtcNow
-        };
+            existing.Status = "registered";
+            existing.RegisteredAt = DateTime.UtcNow;
+            await _regRepo.UpdateAsync(existing);
+        }
+        else
+        {
+            await _regRepo.CreateAsync(new EventRegistration
+            {
+                Id = Guid.NewGuid(),
+                EventId = eventId,
+                VeteranId = veteranId.Value,
+                Status = "registered",
+                RegisteredAt = DateTime.UtcNow
+            });
+        }
 
-        await _regRepo.CreateAsync(reg);
+        await _notificationService.CreateAsync(
+            ev.CreatedBy,
+            "event_registration",
+            "New event registration",
+            $"A veteran registered for the event: {ev.Title}.");
+
         return ApiResponse<bool>.Ok(true, ApiMessages.EventRegistered());
+    }
+
+    public async Task<ApiResponse<bool>> CancelRegistrationAsync(Guid eventId, Guid currentUserId, bool isAdmin, Guid? requestedVeteranId)
+    {
+        var (veteranId, ownershipError) = await ResolveVeteranIdAsync(currentUserId, isAdmin, requestedVeteranId);
+        if (ownershipError != null) return ApiResponse<bool>.Fail(ownershipError);
+
+        var registration = await _regRepo.GetByEventAndVeteranAsync(eventId, veteranId!.Value);
+        if (registration == null || registration.Status == "cancelled")
+            return ApiResponse<bool>.Fail(ApiErrors.EventNotRegistered());
+
+        registration.Status = "cancelled";
+        await _regRepo.UpdateAsync(registration);
+        return ApiResponse<bool>.Ok(true, ApiMessages.EventRegistrationCancelled());
+    }
+
+    private async Task<(Guid? veteranId, ApiErrorDetail? error)> ResolveVeteranIdAsync(Guid currentUserId, bool isAdmin, Guid? requestedVeteranId)
+    {
+        // Admins may act on behalf of a specific veteran; everyone else only on their own profile.
+        if (isAdmin && requestedVeteranId.HasValue && requestedVeteranId.Value != Guid.Empty)
+            return (requestedVeteranId.Value, null);
+
+        var veteran = await _context.Veterans
+            .FirstOrDefaultAsync(v => v.UserId == currentUserId && v.DeletedAt == null);
+
+        return veteran == null
+            ? (null, ApiErrors.VeteranProfileRequired())
+            : (veteran.Id, null);
     }
 
     public async Task<ApiResponse<List<EventRegistrationDto>>> GetRegistrationsAsync(Guid eventId)
@@ -138,6 +191,24 @@ public class CommunityEventService : ICommunityEventService
         }).ToList();
 
         return ApiResponse<List<EventRegistrationDto>>.Ok(dtos);
+    }
+
+    public async Task<ApiResponse<List<VeteranParticipationDto>>> GetVeteranParticipationAsync(Guid veteranId)
+    {
+        var registrations = await _regRepo.GetByVeteranIdAsync(veteranId);
+        var dtos = registrations.Select(r => new VeteranParticipationDto
+        {
+            Id = r.Id,
+            EventId = r.EventId,
+            EventTitle = r.Event.Title,
+            EventType = r.Event.EventType,
+            EventDate = r.Event.EventDate,
+            Location = r.Event.Location,
+            Status = r.Status,
+            RegisteredAt = r.RegisteredAt
+        }).ToList();
+
+        return ApiResponse<List<VeteranParticipationDto>>.Ok(dtos);
     }
 
     public async Task<ApiResponse<bool>> UpdateRegistrationStatusAsync(Guid registrationId, string status)

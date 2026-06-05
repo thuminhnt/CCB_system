@@ -44,4 +44,20 @@ public class HistoricalEventRepository : GenericRepository<HistoricalEvent>, IHi
             .Include(he => he.HistoricalFigures)
             .FirstOrDefaultAsync(he => he.Id == id);
     }
+
+    public async Task<List<HistoricalEvent>> GetTimelineAsync(Guid? periodId)
+    {
+        var query = _dbSet
+            .Include(he => he.Period)
+            .Include(he => he.Region)
+            .Where(he => he.Status == "published");
+
+        if (periodId.HasValue)
+            query = query.Where(he => he.PeriodId == periodId);
+
+        return await query
+            .OrderBy(he => he.YearStart)
+            .ThenBy(he => he.YearEnd)
+            .ToListAsync();
+    }
 }

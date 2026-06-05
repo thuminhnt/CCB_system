@@ -6,6 +6,7 @@
     "foreign_key_conflict": "Cannot delete because this item is referenced by other records.",
     "unique_conflict": "A record with the same value already exists.",
     "bad_request": "The request is invalid.",
+    "forbidden": "You do not have permission to perform this action.",
     "validation_failed": "One or more validation errors occurred."
   },
   "auth": {
@@ -46,6 +47,9 @@
     "user_activated": "Account activated.",
     "user_deactivated": "Account deactivated."
   },
+  "veterans": {
+    "profile_required": "A veteran profile is required to perform this action."
+  },
   "veteran_connections": {
     "already_exists": "This connection already exists.",
     "self_not_allowed": "Cannot create a connection with the same veteran.",
@@ -54,7 +58,12 @@
   "community_events": {
     "already_registered": "You have already registered for this event.",
     "event_full": "This event has reached maximum capacity.",
-    "registered": "Event registration successful."
+    "not_registered": "You have not registered for this event.",
+    "registered": "Event registration successful.",
+    "registration_cancelled": "Event registration cancelled."
+  },
+  "notifications": {
+    "sent": "Notification sent."
   },
   "media": {
     "upload_failed": "File upload failed."

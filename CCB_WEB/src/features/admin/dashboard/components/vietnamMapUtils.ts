@@ -21,13 +21,19 @@ export function buildProvinceCountMap(items: ProvinceDistributionItem[]) {
   return map;
 }
 
+export function getProvinceItem(
+  shapeName: string | undefined,
+  countMap: Map<string, ProvinceDistributionItem>
+) {
+  if (!shapeName) return undefined;
+  return countMap.get(normalizeRegionName(shapeName));
+}
+
 export function getProvinceCount(
   shapeName: string | undefined,
   countMap: Map<string, ProvinceDistributionItem>
 ) {
-  if (!shapeName) return 0;
-  const normalized = normalizeRegionName(shapeName);
-  return countMap.get(normalized)?.count ?? 0;
+  return getProvinceItem(shapeName, countMap)?.count ?? 0;
 }
 
 export function getHeatColor(value: number, max: number): string {

@@ -104,6 +104,18 @@ Done.
 | `veteran@ccb.vn` | `123456` | **veteran** |
 | `user@ccb.vn` | `123456` | **user** |
 
+### 3.5. Dữ liệu demo tự động (lần chạy đầu)
+
+Sau migration, khi chạy `dotnet run` lần đầu (môi trường Development), hệ thống tự nạp dữ liệu demo từ `CCB_API/Data/Seed/demo_data.json` nếu database chưa có dữ liệu vùng miền (`Regions` trống).
+
+Dữ liệu demo gồm: tỉnh/thành, đơn vị quân sự, thời kỳ lịch sử, cựu chiến binh, sự kiện cộng đồng, sự kiện lịch sử, bài viết, tags, v.v.
+
+> **Cập nhật seed từ DB hiện tại** (khi bạn thêm/sửa dữ liệu test trên máy dev):
+> ```bash
+> dotnet run --project tools/SeedExporter
+> ```
+> File `demo_data.json` sẽ được ghi lại — commit file này để máy khác có cùng dữ liệu test.
+
 ---
 
 ## Bước 4 — Chạy Backend
@@ -230,10 +242,9 @@ Mở: `http://localhost:5173`
 ```
 1. pgAdmin → tạo DB "ccb_system"
 2. Sửa appsettings → đúng port + password postgres
-3. dotnet ef migrations add InitialCreate
-4. dotnet ef database update → tự tạo 22 bảng + 3 tài khoản
-5. dotnet run → backend chạy
-6. Swagger/Postman → login admin@ccb.vn / 123456 → test API
+3. dotnet ef database update → tạo 22 bảng + 3 tài khoản
+4. dotnet run → tự nạp dữ liệu demo (lần đầu)
+5. Swagger/Postman → login admin@ccb.vn / 123456 → test API
 ```
 
 ---

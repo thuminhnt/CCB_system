@@ -31,7 +31,19 @@ public class NotificationsController : ControllerBase
     [HttpPut("{id}/read")]
     public async Task<IActionResult> MarkAsRead(Guid id)
     {
-        var result = await _service.MarkAsReadAsync(id);
-        return result.Success ? Ok(result) : NotFound(result);
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        if (userId == Guid.Empty)
+            return Unauthorized();
+
+        var result = await _service.MarkAsReadAsync(id, userId);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Send([FromBody] SendNotificationRequest request)
+    {
+        var result = await _service.SendAsync(request);
+        return result.Success ? Ok(result) : BadRequest(result);
     }
 }

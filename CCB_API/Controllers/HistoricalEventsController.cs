@@ -40,6 +40,14 @@ public class HistoricalEventsController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
+    [HttpGet("timeline")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetTimeline([FromQuery] Guid? periodId = null)
+    {
+        var result = await _service.GetTimelineAsync(periodId);
+        return Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> Create([FromBody] CreateHistoricalEventRequest request)
