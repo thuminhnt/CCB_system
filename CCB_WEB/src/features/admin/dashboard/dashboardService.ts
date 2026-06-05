@@ -5,6 +5,8 @@ import type {
   ActivityTimelineItem,
   Dt1DashboardStats,
   Dt2DashboardStats,
+  ProvinceDetail,
+  ProvinceDetailQuery,
   ProvinceDistribution,
   ProvinceDistributionMetric,
 } from "@/features/admin/dashboard/dashboard.types";
@@ -35,6 +37,14 @@ export async function fetchActivityTimeline(limit = 30) {
   const { data } = await apiClient.get<ApiResponse<ActivityTimelineItem[]>>(
     "/api/dashboard/activity-timeline",
     { params: { limit } }
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchProvinceDetail(query: ProvinceDetailQuery) {
+  const { data } = await apiClient.get<ApiResponse<ProvinceDetail>>(
+    "/api/dashboard/province-detail",
+    { params: query }
   );
   return unwrapApi(data);
 }

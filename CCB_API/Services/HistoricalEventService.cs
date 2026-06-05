@@ -174,6 +174,12 @@ public class HistoricalEventService : IHistoricalEventService
         return ApiResponse<List<HistoricalEventDto>>.Ok(_mapper.Map<List<HistoricalEventDto>>(related));
     }
 
+    public async Task<ApiResponse<List<HistoricalEventDto>>> GetTimelineAsync(Guid? periodId)
+    {
+        var events = await _repo.GetTimelineAsync(periodId);
+        return ApiResponse<List<HistoricalEventDto>>.Ok(_mapper.Map<List<HistoricalEventDto>>(events));
+    }
+
     private Task<string> GenerateUniqueEventSlugAsync(string title, Guid? excludeId = null)
     {
         return SlugHelper.GenerateUniqueSlugAsync(

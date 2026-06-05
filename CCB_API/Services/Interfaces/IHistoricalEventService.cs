@@ -14,4 +14,5 @@ public interface IHistoricalEventService
     Task<ApiResponse<bool>> PublishAsync(Guid id);
     Task<ApiResponse<List<HistoricalFigureDto>>> GetFiguresAsync(Guid eventId);
     Task<ApiResponse<List<HistoricalEventDto>>> GetRelatedAsync(Guid id);
+    Task<ApiResponse<List<HistoricalEventDto>>> GetTimelineAsync(Guid? periodId);
 }

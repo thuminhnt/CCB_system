@@ -32,6 +32,19 @@ public class NotificationService : INotificationService
         await _context.SaveChangesAsync();
     }
 
+    public async Task<ApiResponse<bool>> SendAsync(SendNotificationRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title))
+            return ApiResponse<bool>.Fail(ApiErrors.RequiredField("title"));
+
+        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId);
+        if (!userExists)
+            return ApiResponse<bool>.Fail(ApiErrors.NotFound("user"));
+
+        await CreateAsync(request.UserId, request.Type, request.Title, request.Content);
+        return ApiResponse<bool>.Ok(true, ApiMessages.NotificationSent());
+    }
+
     public async Task<ApiResponse<List<NotificationDto>>> GetByUserAsync(Guid userId)
     {
         var notifications = await _context.Notifications
@@ -52,13 +65,17 @@ public class NotificationService : INotificationService
         return ApiResponse<List<NotificationDto>>.Ok(notifications);
     }
 
-    public async Task<ApiResponse<bool>> MarkAsReadAsync(Guid id)
+    public async Task<ApiResponse<bool>> MarkAsReadAsync(Guid id, Guid currentUserId)
     {
         var notification = await _context.Notifications.FindAsync(id);
         if (notification == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("notification"));
 
+        // A user may only mark their own notifications as read.
+        if (notification.UserId != currentUserId)
+            return ApiResponse<bool>.Fail(ApiErrors.Forbidden());
+
         notification.IsRead = true;
         await _context.SaveChangesAsync();
-        return ApiResponse<bool>.Ok(true);
+        return ApiResponse<bool>.Ok(true, ApiMessages.StatusUpdated());
     }
 }

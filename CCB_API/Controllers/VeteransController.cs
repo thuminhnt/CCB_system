@@ -13,18 +13,23 @@ public class VeteransController : ControllerBase
 {
     private readonly IVeteranService _veteranService;
     private readonly IServiceHistoryService _serviceHistoryService;
+    private readonly ICommunityEventService _communityEventService;
 
-    public VeteransController(IVeteranService veteranService, IServiceHistoryService serviceHistoryService)
+    public VeteransController(
+        IVeteranService veteranService,
+        IServiceHistoryService serviceHistoryService,
+        ICommunityEventService communityEventService)
     {
         _veteranService = veteranService;
         _serviceHistoryService = serviceHistoryService;
+        _communityEventService = communityEventService;
     }
 
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetAll([FromQuery] VeteranSearchRequest request)
     {
-        var result = await _veteranService.SearchAsync(request);
+        var result = await _veteranService.SearchAsync(request, User.Identity?.IsAuthenticated == true);
         return Ok(result);
     }
 
@@ -52,7 +57,7 @@ public class VeteransController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _veteranService.GetByIdAsync(id);
+        var result = await _veteranService.GetByIdAsync(id, User.Identity?.IsAuthenticated == true);
         return result.Success ? Ok(result) : NotFound(result);
     }
 
@@ -89,6 +94,14 @@ public class VeteransController : ControllerBase
     public async Task<IActionResult> GetServiceHistory(Guid id)
     {
         var result = await _serviceHistoryService.GetByVeteranIdAsync(id);
+        return Ok(result);
+    }
+
+    [HttpGet("{id}/registrations")]
+    [Authorize]
+    public async Task<IActionResult> GetParticipation(Guid id)
+    {
+        var result = await _communityEventService.GetVeteranParticipationAsync(id);
         return Ok(result);
     }
 

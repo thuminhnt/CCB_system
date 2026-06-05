@@ -1,8 +1,8 @@
 ﻿import { useMemo } from "react";
 import { Button } from "@/ui/button";
 import { Card, CardContent } from "@/ui/card";
-import { ActivityTimeline } from "@/features/admin/dashboard/components/ActivityTimeline";
 import { CommunityDistributionMap } from "@/features/admin/dashboard/components/CommunityDistributionMap";
+import { ProvinceDetailPanel } from "@/features/admin/dashboard/components/ProvinceDetailPanel";
 import { SimpleBarChart } from "@/features/admin/dashboard/components/SimpleBarChart";
 import { StatCard } from "@/features/admin/dashboard/components/StatCard";
 import { useDashboardCommunity } from "@/features/admin/dashboard/useDashboardCommunity";
@@ -26,9 +26,13 @@ export function DashboardPage() {
     metric,
     setMetric,
     distribution,
-    timeline,
+    selectedProvince,
+    selectProvince,
+    provinceDetail,
+    filters,
+    updateFilters,
     loadingDistribution,
-    loadingTimeline,
+    loadingDetail,
     error: communityError,
     refresh: refreshCommunity,
   } = useDashboardCommunity();
@@ -156,7 +160,7 @@ export function DashboardPage() {
             void refresh();
             void refreshCommunity();
           }}
-          disabled={loading || loadingDistribution || loadingTimeline}
+          disabled={loading || loadingDistribution || loadingDetail}
           className="self-start md:self-auto"
         >
           {t("common.refresh")}
@@ -180,6 +184,8 @@ export function DashboardPage() {
           <CommunityDistributionMap
             metric={metric}
             onMetricChange={setMetric}
+            selectedProvince={selectedProvince}
+            onProvinceSelect={selectProvince}
             distribution={distribution}
             loading={loadingDistribution}
             formatNumber={formatNumber}
@@ -197,22 +203,47 @@ export function DashboardPage() {
               legendLow: t("dashboard.map.legend_low"),
               legendHigh: t("dashboard.map.legend_high"),
               tooltipCount: t("dashboard.map.tooltip_count"),
+              clickHint: t("dashboard.map.click_hint"),
             }}
           />
-          <ActivityTimeline
-            items={timeline}
-            loading={loadingTimeline}
+          <ProvinceDetailPanel
+            metric={metric}
+            selectedProvince={selectedProvince}
+            detail={provinceDetail}
+            filters={filters}
+            onFiltersChange={updateFilters}
+            loading={loadingDetail}
             locale={locale}
+            formatNumber={formatNumber}
             labels={{
-              title: t("dashboard.timeline.title"),
-              description: t("dashboard.timeline.description"),
-              empty: t("dashboard.timeline.empty"),
+              titleHometown: t("dashboard.detail.title_hometown"),
+              titleUnit: t("dashboard.detail.title_unit"),
+              titleEvents: t("dashboard.detail.title_events"),
+              description: t("dashboard.detail.description"),
+              selectProvince: t("dashboard.detail.select_province"),
+              empty: t("dashboard.detail.empty"),
               loading: t("common.loading"),
-              registeredAt: t("dashboard.timeline.registered_at"),
-              eventDate: t("dashboard.timeline.event_date"),
-              statusRegistered: t("dashboard.timeline.status_registered"),
-              statusAttended: t("dashboard.timeline.status_attended"),
-              statusCancelled: t("dashboard.timeline.status_cancelled"),
+              totalRecords: t("dashboard.detail.total_records"),
+              filterName: t("dashboard.detail.filter_name"),
+              filterNamePlaceholder: t("dashboard.detail.filter_name_placeholder"),
+              filterUnit: t("dashboard.detail.filter_unit"),
+              filterStatus: t("dashboard.detail.filter_status"),
+              filterEventDate: t("dashboard.detail.filter_event_date"),
+              filterEventDatePlaceholder: t("dashboard.detail.filter_event_date_placeholder"),
+              hometown: t("dashboard.detail.hometown"),
+              unit: t("dashboard.detail.unit"),
+              region: t("dashboard.detail.region"),
+              period: t("dashboard.detail.period"),
+              years: t("dashboard.detail.years"),
+              role: t("dashboard.detail.role"),
+              eventDate: t("dashboard.detail.event_date"),
+              location: t("dashboard.detail.location"),
+              participants: t("dashboard.detail.participants"),
+              statusUpcoming: t("dashboard.detail.status_upcoming"),
+              statusOngoing: t("dashboard.detail.status_ongoing"),
+              statusCompleted: t("dashboard.detail.status_completed"),
+              statusCancelled: t("dashboard.detail.status_cancelled"),
+              all: t("common.all"),
             }}
           />
         </div>

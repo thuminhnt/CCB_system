@@ -30,4 +30,6 @@ public static class ApiMessages
 
     public static ApiMessage ConnectionRequestSent() => new(SuccessMessageKeys.ConnectionRequestSent, "Connection request sent.");
     public static ApiMessage EventRegistered() => new(SuccessMessageKeys.EventRegistered, "Event registration successful.");
+    public static ApiMessage EventRegistrationCancelled() => new(SuccessMessageKeys.EventRegistrationCancelled, "Event registration cancelled.");
+    public static ApiMessage NotificationSent() => new(SuccessMessageKeys.NotificationSent, "Notification sent.");
 }

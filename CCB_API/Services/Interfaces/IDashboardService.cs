@@ -9,4 +9,5 @@ public interface IDashboardService
     Task<ApiResponse<Dt2DashboardDto>> GetDt2StatsAsync();
     Task<ApiResponse<ProvinceDistributionDto>> GetProvinceDistributionAsync(string metric);
     Task<ApiResponse<List<ActivityTimelineItemDto>>> GetActivityTimelineAsync(int limit);
+    Task<ApiResponse<ProvinceDetailDto>> GetProvinceDetailAsync(ProvinceDetailRequest request);
 }

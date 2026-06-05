@@ -40,13 +40,27 @@ public class MediaService : IMediaService
         if (_cloudinary != null)
         {
             using var stream = file.OpenReadStream();
-            var uploadParams = new ImageUploadParams
+            var fileDescription = new FileDescription(file.FileName, stream);
+
+            RawUploadResult result = fileType switch
             {
-                File = new FileDescription(file.FileName, stream),
-                Folder = "veteran-system"
+                "image" => await _cloudinary.UploadAsync(new ImageUploadParams
+                {
+                    File = fileDescription,
+                    Folder = "veteran-system"
+                }),
+                "video" => await _cloudinary.UploadAsync(new VideoUploadParams
+                {
+                    File = fileDescription,
+                    Folder = "veteran-system"
+                }),
+                _ => await _cloudinary.UploadAsync(new RawUploadParams
+                {
+                    File = fileDescription,
+                    Folder = "veteran-system"
+                })
             };
 
-            var result = await _cloudinary.UploadAsync(uploadParams);
             if (result.Error != null)
                 return ApiResponse<MediaFileDto>.Fail(ApiErrors.MediaUploadFailed(result.Error.Message));
 

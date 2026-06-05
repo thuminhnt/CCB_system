@@ -20,12 +20,16 @@ public class VeteranService : IVeteranService
         _mapper = mapper;
     }
 
-    public async Task<ApiResponse<PaginatedResponse<VeteranDto>>> SearchAsync(VeteranSearchRequest request)
+    public async Task<ApiResponse<PaginatedResponse<VeteranDto>>> SearchAsync(VeteranSearchRequest request, bool includeSensitive)
     {
         var result = await _veteranRepository.SearchAsync(request);
+        var data = _mapper.Map<List<VeteranDto>>(result.Data);
+        if (!includeSensitive)
+            data.ForEach(RemoveSensitiveData);
+
         var dto = new PaginatedResponse<VeteranDto>
         {
-            Data = _mapper.Map<List<VeteranDto>>(result.Data),
+            Data = data,
             Total = result.Total,
             Page = result.Page,
             PageSize = result.PageSize
@@ -33,13 +37,23 @@ public class VeteranService : IVeteranService
         return ApiResponse<PaginatedResponse<VeteranDto>>.Ok(dto);
     }
 
-    public async Task<ApiResponse<VeteranDto>> GetByIdAsync(Guid id)
+    public async Task<ApiResponse<VeteranDto>> GetByIdAsync(Guid id, bool includeSensitive)
     {
         var veteran = await _veteranRepository.GetWithDetailsAsync(id);
         if (veteran == null)
             return ApiResponse<VeteranDto>.Fail(ApiErrors.NotFound("veteran"));
 
-        return ApiResponse<VeteranDto>.Ok(_mapper.Map<VeteranDto>(veteran));
+        var dto = _mapper.Map<VeteranDto>(veteran);
+        if (!includeSensitive)
+            RemoveSensitiveData(dto);
+
+        return ApiResponse<VeteranDto>.Ok(dto);
+    }
+
+    private static void RemoveSensitiveData(VeteranDto dto)
+    {
+        // Personal contact info is only exposed to authenticated users.
+        dto.Email = null;
     }
 
     public async Task<ApiResponse<VeteranDto>> GetByUserIdAsync(Guid userId)
