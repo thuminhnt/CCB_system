@@ -21,5 +21,7 @@ public static class ErrorCodes
     public const string SelfConnectionNotAllowed = "SELF_CONNECTION_NOT_ALLOWED";
     public const string EventAlreadyRegistered = "EVENT_ALREADY_REGISTERED";
     public const string EventFull = "EVENT_FULL";
+    public const string EventNotRegistered = "EVENT_NOT_REGISTERED";
     public const string MediaUploadFailed = "MEDIA_UPLOAD_FAILED";
+    public const string VeteranProfileRequired = "VETERAN_PROFILE_REQUIRED";
 }

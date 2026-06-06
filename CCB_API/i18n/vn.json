@@ -6,6 +6,7 @@
     "foreign_key_conflict": "Không thể xóa vì dữ liệu đang được sử dụng ở bản ghi khác.",
     "unique_conflict": "Dữ liệu đã tồn tại (trùng giá trị duy nhất).",
     "bad_request": "Yêu cầu không hợp lệ.",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
     "validation_failed": "Dữ liệu không hợp lệ."
   },
   "auth": {
@@ -46,6 +47,9 @@
     "user_activated": "Đã kích hoạt tài khoản.",
     "user_deactivated": "Đã khóa tài khoản."
   },
+  "veterans": {
+    "profile_required": "Cần có hồ sơ cựu chiến binh để thực hiện thao tác này."
+  },
   "veteran_connections": {
     "already_exists": "Kết nối đã tồn tại.",
     "self_not_allowed": "Không thể tạo kết nối với chính mình.",
@@ -54,7 +58,12 @@
   "community_events": {
     "already_registered": "Đã đăng ký sự kiện này.",
     "event_full": "Sự kiện đã đầy.",
-    "registered": "Đăng ký sự kiện thành công."
+    "not_registered": "Bạn chưa đăng ký sự kiện này.",
+    "registered": "Đăng ký sự kiện thành công.",
+    "registration_cancelled": "Đã hủy đăng ký sự kiện."
+  },
+  "notifications": {
+    "sent": "Đã gửi thông báo."
   },
   "media": {
     "upload_failed": "Upload thất bại."

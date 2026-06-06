@@ -81,11 +81,11 @@ public class DashboardService : IDashboardService
         {
             counts = await _context.ServiceHistories
                 .AsNoTracking()
-                .Where(sh => sh.UnitId != null
-                    && sh.Unit!.RegionId != null
+                .Where(sh => sh.RegionId != null
+                    && sh.Veteran.DeletedAt == null
                     && sh.Veteran.UserId != null
                     && sh.Veteran.User!.UserRoles.Any(ur => ur.Role.Name == "veteran"))
-                .GroupBy(sh => sh.Unit!.RegionId!.Value)
+                .GroupBy(sh => sh.RegionId!.Value)
                 .Select(g => new
                 {
                     RegionId = g.Key,
@@ -168,5 +168,201 @@ public class DashboardService : IDashboardService
             .ToListAsync();
 
         return ApiResponse<List<ActivityTimelineItemDto>>.Ok(items);
+    }
+
+    public async Task<ApiResponse<ProvinceDetailDto>> GetProvinceDetailAsync(ProvinceDetailRequest request)
+    {
+        var metric = request.Metric?.Trim().ToLowerInvariant() ?? "hometown";
+        if (metric is not ("hometown" or "unit" or "events"))
+            metric = "hometown";
+
+        var region = await _context.Regions
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == request.RegionId && r.Type == "province");
+
+        if (region == null)
+            return ApiResponse<ProvinceDetailDto>.Fail(ApiErrors.NotFound("region"));
+
+        var page = Math.Max(1, request.Page);
+        var pageSize = Math.Clamp(request.PageSize, 1, 100);
+
+        var dto = new ProvinceDetailDto
+        {
+            Metric = metric,
+            RegionId = region.Id,
+            RegionName = region.Name,
+            Page = page,
+            PageSize = pageSize
+        };
+
+        if (metric == "events")
+        {
+            var query = _context.CommunityEvents
+                .AsNoTracking()
+                .Include(e => e.Region)
+                .Where(e => e.DeletedAt == null && e.RegionId == request.RegionId);
+
+            if (!string.IsNullOrWhiteSpace(request.Status))
+                query = query.Where(e => e.Status == request.Status);
+
+            if (request.EventDate.HasValue)
+            {
+                var day = request.EventDate.Value.Date;
+                var endOfDay = day.AddDays(1).AddTicks(-1);
+                query = query.Where(e => e.EventDate >= day && e.EventDate <= endOfDay);
+            }
+
+            query = query.OrderByDescending(e => e.EventDate);
+
+            dto.Total = await query.CountAsync();
+            var events = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(e => new ProvinceDetailEventDto
+                {
+                    Id = e.Id,
+                    Title = e.Title,
+                    Status = e.Status,
+                    EventDate = e.EventDate,
+                    Location = e.Location,
+                    RegionName = e.Region != null ? e.Region.Name : null,
+                    EventType = e.EventType,
+                    CurrentParticipants = e.EventRegistrations.Count
+                })
+                .ToListAsync();
+
+            dto.Events = events;
+            return ApiResponse<ProvinceDetailDto>.Ok(dto);
+        }
+
+        if (metric == "unit")
+        {
+            dto.AvailableUnits = await _context.ServiceHistories
+                .AsNoTracking()
+                .Where(sh => sh.RegionId == request.RegionId && sh.UnitId != null && sh.Unit != null)
+                .Select(sh => new { sh.UnitId, sh.Unit!.Name })
+                .Distinct()
+                .OrderBy(x => x.Name)
+                .Select(x => new ProvinceDetailUnitOptionDto
+                {
+                    Id = x.UnitId!.Value,
+                    Name = x.Name
+                })
+                .ToListAsync();
+
+            var veteranQuery = _context.Veterans
+                .AsNoTracking()
+                .Include(v => v.User)
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Unit)
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Region)
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Period)
+                .Where(v => v.DeletedAt == null
+                    && v.UserId != null
+                    && v.User!.UserRoles.Any(ur => ur.Role.Name == "veteran")
+                    && v.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
+
+            if (request.UnitId.HasValue)
+            {
+                veteranQuery = veteranQuery.Where(v =>
+                    v.ServiceHistories.Any(sh =>
+                        sh.RegionId == request.RegionId && sh.UnitId == request.UnitId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var search = request.Search.Trim();
+                veteranQuery = veteranQuery.Where(v =>
+                    v.FullName.Contains(search) ||
+                    (v.User != null && v.User.Email.Contains(search)));
+            }
+
+            veteranQuery = veteranQuery.OrderBy(v => v.FullName);
+
+            dto.Total = await veteranQuery.CountAsync();
+            var veterans = await veteranQuery
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            dto.Veterans = veterans.Select(v => new ProvinceDetailVeteranDto
+            {
+                Id = v.Id,
+                FullName = v.FullName,
+                Hometown = v.Hometown,
+                Status = v.Status,
+                Email = v.User?.Email,
+                ServiceRecords = v.ServiceHistories
+                    .Where(sh => sh.RegionId == request.RegionId
+                        && (!request.UnitId.HasValue || sh.UnitId == request.UnitId))
+                    .OrderByDescending(sh => sh.StartYear)
+                    .Select(sh => new ProvinceDetailServiceRecordDto
+                    {
+                        Id = sh.Id,
+                        UnitName = sh.Unit?.Name,
+                        RegionName = sh.Region?.Name,
+                        PeriodName = sh.Period?.Name,
+                        StartYear = sh.StartYear,
+                        EndYear = sh.EndYear,
+                        RoleTitle = sh.RoleTitle
+                    })
+                    .ToList()
+            }).ToList();
+
+            return ApiResponse<ProvinceDetailDto>.Ok(dto);
+        }
+
+        // hometown metric
+        var provinces = await _context.Regions
+            .AsNoTracking()
+            .Where(r => r.Type == "province")
+            .ToListAsync();
+
+        var provinceByName = provinces
+            .GroupBy(p => RegionNameNormalizer.Normalize(p.Name))
+            .ToDictionary(g => g.Key, g => g.First().Id);
+
+        var allVeterans = await _context.Veterans
+            .AsNoTracking()
+            .Include(v => v.User)
+            .Where(v => v.DeletedAt == null
+                && v.Hometown != null
+                && v.Hometown != ""
+                && v.UserId != null
+                && v.User!.UserRoles.Any(ur => ur.Role.Name == "veteran"))
+            .ToListAsync();
+
+        var matched = allVeterans
+            .Where(v => RegionNameNormalizer.TryResolveProvinceId(v.Hometown!, provinceByName, out var rid)
+                && rid == request.RegionId)
+            .ToList();
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = request.Search.Trim();
+            matched = matched
+                .Where(v =>
+                    v.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    (v.User?.Email?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (v.Hometown?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
+        }
+
+        matched = matched.OrderBy(v => v.FullName).ToList();
+
+        dto.Total = matched.Count;
+        dto.Veterans = matched
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(v => new ProvinceDetailVeteranDto
+            {
+                Id = v.Id,
+                FullName = v.FullName,
+                Hometown = v.Hometown,
+                Status = v.Status,
+                Email = v.User?.Email
+            })
+            .ToList();
+
+        return ApiResponse<ProvinceDetailDto>.Ok(dto);
     }
 }

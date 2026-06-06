@@ -8,6 +8,7 @@ public static class ErrorMessageKeys
     public const string ErrorsForeignKeyConflict = "errors.foreign_key_conflict";
     public const string ErrorsUniqueConflict = "errors.unique_conflict";
     public const string ErrorsBadRequest = "errors.bad_request";
+    public const string ErrorsForbidden = "errors.forbidden";
 
     public const string AuthEmailAlreadyUsed = "auth.email_already_used";
     public const string AuthInvalidCredentials = "auth.invalid_credentials";
@@ -22,6 +23,9 @@ public static class ErrorMessageKeys
 
     public const string CommunityEventAlreadyRegistered = "community_events.already_registered";
     public const string CommunityEventFull = "community_events.event_full";
+    public const string CommunityEventNotRegistered = "community_events.not_registered";
 
     public const string MediaUploadFailed = "media.upload_failed";
+
+    public const string VeteranProfileRequired = "veterans.profile_required";
 }

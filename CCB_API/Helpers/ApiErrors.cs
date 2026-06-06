@@ -120,6 +120,28 @@ public static class ApiErrors
         Message = "This event has reached maximum capacity."
     };
 
+    public static ApiErrorDetail EventNotRegistered() => new()
+    {
+        Code = ErrorCodes.EventNotRegistered,
+        MessageKey = ErrorMessageKeys.CommunityEventNotRegistered,
+        Message = "You have not registered for this event."
+    };
+
+    public static ApiErrorDetail Forbidden(string? detail = null) => new()
+    {
+        Code = ErrorCodes.Forbidden,
+        MessageKey = ErrorMessageKeys.ErrorsForbidden,
+        Message = "You do not have permission to perform this action.",
+        Params = detail is null ? null : new Dictionary<string, object> { ["detail"] = detail }
+    };
+
+    public static ApiErrorDetail VeteranProfileRequired() => new()
+    {
+        Code = ErrorCodes.VeteranProfileRequired,
+        MessageKey = ErrorMessageKeys.VeteranProfileRequired,
+        Message = "A veteran profile is required to perform this action."
+    };
+
     public static ApiErrorDetail ValidationFailed() => new()
     {
         Code = ErrorCodes.ValidationFailed,

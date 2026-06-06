@@ -55,15 +55,15 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
             .Take(request.PageSize)
             .ToListAsync();
 
+        // Pure read: do NOT create/persist profiles here. Veteran profiles are
+        // provisioned on role assignment (UserService) and backfilled at startup.
         var veterans = new List<Veteran>();
         foreach (var user in users)
         {
-            var veteran = EnsureVeteranProfile(user);
+            var veteran = user.Veteran ?? BuildTransientProfile(user);
             veteran.User = user;
             veterans.Add(veteran);
         }
-
-        await _context.SaveChangesAsync();
 
         return new PaginatedResponse<Veteran>
         {
@@ -73,6 +73,15 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
             PageSize = request.PageSize
         };
     }
+
+    private static Veteran BuildTransientProfile(User user) => new()
+    {
+        Id = Guid.Empty,
+        UserId = user.Id,
+        FullName = user.FullName,
+        Status = "active",
+        CreatedAt = user.CreatedAt
+    };
 
     private Veteran EnsureVeteranProfile(User user)
     {
@@ -94,6 +103,21 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
         _dbSet.Add(veteran);
         user.Veteran = veteran;
         return veteran;
+    }
+
+    public async Task<int> BackfillMissingProfilesAsync()
+    {
+        var missingUsers = await _context.Users
+            .Where(u => u.UserRoles.Any(ur => ur.Role.Name == "veteran") && u.Veteran == null)
+            .ToListAsync();
+
+        foreach (var user in missingUsers)
+            EnsureVeteranProfile(user);
+
+        if (missingUsers.Count > 0)
+            await _context.SaveChangesAsync();
+
+        return missingUsers.Count;
     }
 
     public async Task<List<Veteran>> GetSuggestionsAsync(Guid veteranId)

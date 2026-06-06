@@ -1,4 +1,5 @@
 using CCB_API.DTOs.ServiceHistory;
+using CCB_API.Helpers;
 using CCB_API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,26 +27,32 @@ public class ServiceHistoryController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,veteran")]
     public async Task<IActionResult> Create([FromBody] CreateServiceHistoryRequest request)
     {
-        var result = await _service.CreateAsync(request);
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _service.CreateAsync(request, userId, isAdmin);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,veteran")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateServiceHistoryRequest request)
     {
-        var result = await _service.UpdateAsync(id, request);
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _service.UpdateAsync(id, request, userId, isAdmin);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin,veteran")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var result = await _service.DeleteAsync(id);
-        return result.Success ? Ok(result) : NotFound(result);
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        var result = await _service.DeleteAsync(id, userId, isAdmin);
+        return result.Success ? Ok(result) : BadRequest(result);
     }
 }

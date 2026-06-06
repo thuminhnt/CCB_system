@@ -11,4 +11,5 @@ public interface IVeteranRepository : IGenericRepository<Veteran>
     Task<List<Veteran>> GetForMapAsync();
     Task<Veteran?> GetWithDetailsAsync(Guid id);
     Task<Veteran?> GetByUserIdAsync(Guid userId);
+    Task<int> BackfillMissingProfilesAsync();
 }

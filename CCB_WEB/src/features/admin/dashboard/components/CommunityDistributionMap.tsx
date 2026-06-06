@@ -10,18 +10,23 @@ import {
   getFeatureShapeName,
   getHeatColor,
   getProvinceCount,
+  getProvinceItem,
   isFeatureCollection,
+  normalizeRegionName,
   VIETNAM_MAP_CENTER,
   VIETNAM_MAP_ZOOM,
 } from "@/features/admin/dashboard/components/vietnamMapUtils";
 import type {
   ProvinceDistribution,
   ProvinceDistributionMetric,
+  SelectedProvince,
 } from "@/features/admin/dashboard/dashboard.types";
 
 type CommunityDistributionMapProps = {
   metric: ProvinceDistributionMetric;
   onMetricChange: (metric: ProvinceDistributionMetric) => void;
+  selectedProvince: SelectedProvince | null;
+  onProvinceSelect: (province: SelectedProvince | null) => void;
   distribution: ProvinceDistribution | null;
   loading: boolean;
   formatNumber: (value: number) => string;
@@ -39,6 +44,7 @@ type CommunityDistributionMapProps = {
     legendLow: string;
     legendHigh: string;
     tooltipCount: string;
+    clickHint: string;
   };
 };
 
@@ -55,6 +61,8 @@ const METRIC_OPTIONS: {
 export function CommunityDistributionMap({
   metric,
   onMetricChange,
+  selectedProvince,
+  onProvinceSelect,
   distribution,
   loading,
   formatNumber,
@@ -100,29 +108,55 @@ export function CommunityDistributionMap({
     [distribution?.items]
   );
 
+  const selectedNormalizedName = useMemo(
+    () =>
+      selectedProvince ? normalizeRegionName(selectedProvince.regionName) : null,
+    [selectedProvince]
+  );
+
   const geoJsonStyle = useMemo(() => {
     return (feature?: Feature): PathOptions => {
-      const count = getProvinceCount(getFeatureShapeName(feature as Feature), countMap);
+      const shapeName = getFeatureShapeName(feature as Feature);
+      const count = getProvinceCount(shapeName, countMap);
+      const isSelected =
+        selectedNormalizedName != null &&
+        shapeName != null &&
+        normalizeRegionName(shapeName) === selectedNormalizedName;
       return {
         fillColor: getHeatColor(count, maxCount),
-        weight: 1,
+        weight: isSelected ? 3 : 1,
         opacity: 1,
-        color: "#ffffff",
-        fillOpacity: loading ? 0.35 : 0.82,
+        color: isSelected ? "hsl(152 80% 35%)" : "#ffffff",
+        fillOpacity: loading ? 0.35 : isSelected ? 0.95 : 0.82,
       };
     };
-  }, [countMap, loading, maxCount]);
+  }, [countMap, loading, maxCount, selectedNormalizedName]);
+
+  const handleProvinceClick = useMemo(() => {
+    return (shapeName: string | undefined) => {
+      const item = getProvinceItem(shapeName, countMap);
+      if (!item) return;
+      const isSame =
+        selectedProvince?.regionId === item.regionId;
+      onProvinceSelect(
+        isSame
+          ? null
+          : { regionId: item.regionId, regionName: item.regionName }
+      );
+    };
+  }, [countMap, onProvinceSelect, selectedProvince?.regionId]);
 
   const onEachFeature = useMemo(() => {
     return (feature: Feature, layer: Layer) => {
       const shapeName = getFeatureShapeName(feature);
       const count = getProvinceCount(shapeName, countMap);
       layer.bindTooltip(
-        `<strong>${shapeName ?? ""}</strong><br/>${labels.tooltipCount}: ${formatNumber(count)}`,
+        `<strong>${shapeName ?? ""}</strong><br/>${labels.tooltipCount}: ${formatNumber(count)}<br/><span style="opacity:0.8;font-size:11px">${labels.clickHint}</span>`,
         { sticky: true }
       );
+      layer.on("click", () => handleProvinceClick(shapeName));
     };
-  }, [countMap, formatNumber, labels.tooltipCount]);
+  }, [countMap, formatNumber, handleProvinceClick, labels.clickHint, labels.tooltipCount]);
 
   return (
     <Card className="overflow-hidden">
@@ -180,16 +214,32 @@ export function CommunityDistributionMap({
                   <li className="text-sm text-muted-foreground">{labels.noData}</li>
                 ) : (
                   topProvinces.map((item) => (
-                    <li
-                      key={item.regionId}
-                      className="flex items-center justify-between gap-2 text-sm"
-                    >
-                      <span className="truncate text-muted-foreground">
-                        {item.regionName}
-                      </span>
-                      <span className="shrink-0 font-medium tabular-nums">
-                        {formatNumber(item.count)}
-                      </span>
+                    <li key={item.regionId}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onProvinceSelect(
+                            selectedProvince?.regionId === item.regionId
+                              ? null
+                              : {
+                                  regionId: item.regionId,
+                                  regionName: item.regionName,
+                                }
+                          )
+                        }
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 rounded-md px-1 py-0.5 text-sm transition-colors hover:bg-muted",
+                          selectedProvince?.regionId === item.regionId &&
+                            "bg-primary/10 text-primary"
+                        )}
+                      >
+                        <span className="truncate text-left">
+                          {item.regionName}
+                        </span>
+                        <span className="shrink-0 font-medium tabular-nums">
+                          {formatNumber(item.count)}
+                        </span>
+                      </button>
                     </li>
                   ))
                 )}
@@ -222,7 +272,7 @@ export function CommunityDistributionMap({
               >
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png" />
                 <GeoJSON
-                  key={`${metric}-${maxCount}-${loading ? "loading" : "ready"}`}
+                  key={`${metric}-${maxCount}-${selectedProvince?.regionId ?? "none"}-${loading ? "loading" : "ready"}`}
                   data={geoJson}
                   style={geoJsonStyle}
                   onEachFeature={onEachFeature}

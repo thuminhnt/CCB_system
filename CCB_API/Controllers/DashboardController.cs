@@ -1,3 +1,4 @@
+using CCB_API.DTOs.Dashboard;
 using CCB_API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,7 @@ namespace CCB_API.Controllers;
 
 [ApiController]
 [Route("api/dashboard")]
-[Authorize]
+[Authorize(Roles = "admin")]
 public class DashboardController : ControllerBase
 {
     private readonly IDashboardService _service;
@@ -41,6 +42,13 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> GetActivityTimeline([FromQuery] int limit = 30)
     {
         var result = await _service.GetActivityTimelineAsync(limit);
+        return Ok(result);
+    }
+
+    [HttpGet("province-detail")]
+    public async Task<IActionResult> GetProvinceDetail([FromQuery] ProvinceDetailRequest request)
+    {
+        var result = await _service.GetProvinceDetailAsync(request);
         return Ok(result);
     }
 }

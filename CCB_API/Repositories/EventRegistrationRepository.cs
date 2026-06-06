@@ -11,7 +11,13 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
 
     public async Task<bool> IsAlreadyRegisteredAsync(Guid eventId, Guid veteranId)
     {
-        return await _dbSet.AnyAsync(er => er.EventId == eventId && er.VeteranId == veteranId);
+        return await _dbSet.AnyAsync(er =>
+            er.EventId == eventId && er.VeteranId == veteranId && er.Status != "cancelled");
+    }
+
+    public async Task<EventRegistration?> GetByEventAndVeteranAsync(Guid eventId, Guid veteranId)
+    {
+        return await _dbSet.FirstOrDefaultAsync(er => er.EventId == eventId && er.VeteranId == veteranId);
     }
 
     public async Task<List<EventRegistration>> GetByEventIdAsync(Guid eventId)
@@ -19,6 +25,15 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
         return await _dbSet
             .Include(er => er.Veteran)
             .Where(er => er.EventId == eventId)
+            .OrderByDescending(er => er.RegisteredAt)
+            .ToListAsync();
+    }
+
+    public async Task<List<EventRegistration>> GetByVeteranIdAsync(Guid veteranId)
+    {
+        return await _dbSet
+            .Include(er => er.Event)
+            .Where(er => er.VeteranId == veteranId)
             .OrderByDescending(er => er.RegisteredAt)
             .ToListAsync();
     }
