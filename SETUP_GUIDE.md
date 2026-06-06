@@ -62,6 +62,9 @@ cd CCB_API
 dotnet tool install --global dotnet-ef --version 10.0.0
 ```
 
+```bash
+dotnet ef database update
+```
 > ⚠️ **Phải dùng version 10.0.0** để khớp với packages trong project. Nếu đã cài version khác:
 > ```bash
 > dotnet tool uninstall --global dotnet-ef
