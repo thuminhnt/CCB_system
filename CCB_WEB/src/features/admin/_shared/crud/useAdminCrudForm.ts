@@ -18,7 +18,10 @@ type UseAdminCrudFormOptions<
   TEntity extends { id: string },
 > = {
   emptyForm: TForm;
-  validate: (form: TForm) => Partial<Record<keyof TForm & string, string>>;
+  validate: (
+    form: TForm,
+    mode?: "create" | "edit"
+  ) => Partial<Record<keyof TForm & string, string>>;
   mapEntityToForm: (entity: TEntity) => TForm;
   onCreate: (form: TForm) => Promise<void>;
   onUpdate: (id: string, form: TForm) => Promise<void>;
@@ -92,7 +95,7 @@ export function useAdminCrudForm<
   );
 
   const submitCreate = useCallback(async () => {
-    const clientErrors = validate(form);
+    const clientErrors = validate(form, "create");
     if (hasFieldErrors(clientErrors)) {
       setFieldErrors(clientErrors);
       return;
@@ -104,7 +107,7 @@ export function useAdminCrudForm<
       setCreateOpen(false);
       appToast.success(toastKeys.createSuccess);
       await refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       applyApiError(e, toastKeys.createFailed);
     } finally {
       setSubmitting(false);
@@ -113,7 +116,7 @@ export function useAdminCrudForm<
 
   const submitEdit = useCallback(async () => {
     if (!editingId) return;
-    const clientErrors = validate(form);
+    const clientErrors = validate(form, "edit");
     if (hasFieldErrors(clientErrors)) {
       setFieldErrors(clientErrors);
       return;
@@ -125,7 +128,7 @@ export function useAdminCrudForm<
       setEditOpen(false);
       appToast.success(toastKeys.saveSuccess);
       await refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       applyApiError(e, toastKeys.saveFailed);
     } finally {
       setSubmitting(false);
@@ -140,7 +143,7 @@ export function useAdminCrudForm<
       setDeleteTarget(null);
       appToast.success(toastKeys.deleteSuccess);
       await refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, toastKeys.deleteFailed));
     } finally {
       setDeleting(false);

@@ -1,4 +1,4 @@
-# 📘 Hướng Dẫn Chạy Hệ Thống CCB
+# CCB System - Hướng dẫn cài đặt và chạy hệ thống.
 
 ---
 

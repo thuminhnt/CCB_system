@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
+import { appToast } from "@/lib/appToast";
 import {
   fetchProvinceDetail,
   fetchProvinceDistribution,
@@ -56,7 +57,6 @@ export function useDashboardCommunity() {
   const [filters, setFilters] = useState<ProvinceDetailFilters>(DEFAULT_FILTERS);
   const [loadingDistribution, setLoadingDistribution] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadDistribution = useCallback(
@@ -65,9 +65,9 @@ export function useDashboardCommunity() {
       try {
         const data = await fetchProvinceDistribution(nextMetric);
         setDistribution(data);
-      } catch (reason) {
+      } catch (reason: unknown) {
         setDistribution(null);
-        setError(formatApiError(reason, t, "dashboard.community_load_failed"));
+        appToast.error(formatApiError(reason, t, "dashboard.community_load_failed"));
       } finally {
         setLoadingDistribution(false);
       }
@@ -94,9 +94,9 @@ export function useDashboardCommunity() {
           eventDate: parseDdMmYyyy(nextFilters.eventDate),
         });
         setProvinceDetail(data);
-      } catch (reason) {
+      } catch (reason: unknown) {
         setProvinceDetail(null);
-        setError(formatApiError(reason, t, "dashboard.community_load_failed"));
+        appToast.error(formatApiError(reason, t, "dashboard.community_load_failed"));
       } finally {
         setLoadingDetail(false);
       }
@@ -147,7 +147,6 @@ export function useDashboardCommunity() {
   }, [filters, loadProvinceDetail, metric, selectedProvince]);
 
   const refresh = useCallback(async () => {
-    setError(null);
     await loadDistribution(metric);
     if (selectedProvince) {
       await loadProvinceDetail(metric, selectedProvince, filters);
@@ -166,7 +165,6 @@ export function useDashboardCommunity() {
     loadingDistribution,
     loadingDetail,
     loading: loadingDistribution || loadingDetail,
-    error,
     refresh,
   };
 }

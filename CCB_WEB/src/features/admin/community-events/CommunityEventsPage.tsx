@@ -2,12 +2,12 @@
 import { useNavigate } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
-  CreateEditDialog,
-  DeleteConfirmDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import { Input } from "@/ui/input";
 import {
@@ -25,9 +25,6 @@ import {
   fromDatetimeLocalValue,
   toDatetimeLocalValue,
 } from "@/lib/dateTimeForm";
-import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { patchFieldErrors } from "@/lib/crudForm";
-import { appToast } from "@/lib/appToast";
 import {
   createCommunityEvent,
   deleteCommunityEvent,
@@ -54,18 +51,37 @@ type EventForm = {
   status: string;
 };
 
-type FieldErrors = Partial<Record<keyof EventForm, string>>;
-
-const emptyCreateForm = (): EventForm => ({
+const emptyForm: EventForm = {
   title: "",
   description: "",
   eventType: "meeting",
   location: "",
   regionId: NONE,
-  eventDate: defaultFutureDatetimeLocal(),
+  eventDate: "",
   maxParticipants: "",
   status: "upcoming",
-});
+};
+
+function toCreatePayload(form: EventForm) {
+  return {
+    title: form.title.trim(),
+    description: form.description.trim() || null,
+    eventType: form.eventType,
+    location: form.location.trim() || null,
+    regionId: form.regionId === NONE ? null : form.regionId,
+    eventDate: fromDatetimeLocalValue(form.eventDate),
+    maxParticipants: form.maxParticipants.trim()
+      ? Number(form.maxParticipants)
+      : null,
+  };
+}
+
+function toUpdatePayload(form: EventForm) {
+  return {
+    ...toCreatePayload(form),
+    status: form.status,
+  };
+}
 
 export function CommunityEventsPage() {
   const { t, locale } = useI18n();
@@ -74,20 +90,72 @@ export function CommunityEventsPage() {
   const localeTag = locale === "en" ? "en-US" : "vi-VN";
 
   const [regions, setRegions] = useState<Region[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<EventForm>(emptyCreateForm());
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<CommunityEvent | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    fetchRegions()
-      .then(setRegions)
-      .catch(() => setRegions([]));
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const data = await fetchRegions();
+        if (!cancelled) setRegions(data);
+      } catch {
+        if (!cancelled) setRegions([]);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const crud = useAdminCrudForm<EventForm, CommunityEvent>({
+    emptyForm,
+    validate: (form, mode = "create") => {
+      const errs: Partial<Record<keyof EventForm, string>> = {};
+      if (!form.title.trim()) errs.title = t("validation.title_required");
+      if (!form.eventType) errs.eventType = t("validation.required");
+      if (!form.eventDate) errs.eventDate = t("validation.required");
+      if (mode === "create" && form.eventDate) {
+        if (new Date(fromDatetimeLocalValue(form.eventDate)) <= new Date()) {
+          errs.eventDate = t("validation.event_date_future");
+        }
+      }
+      return errs;
+    },
+    mapEntityToForm: (ev) => ({
+      title: ev.title,
+      description: ev.description ?? "",
+      eventType: ev.eventType,
+      location: ev.location ?? "",
+      regionId: ev.regionId ?? NONE,
+      eventDate: toDatetimeLocalValue(ev.eventDate),
+      maxParticipants:
+        ev.maxParticipants != null ? String(ev.maxParticipants) : "",
+      status: ev.status,
+    }),
+    onCreate: async (form) => {
+      await createCommunityEvent(toCreatePayload(form));
+    },
+    onUpdate: async (id, form) => {
+      await updateCommunityEvent(id, toUpdatePayload(form));
+    },
+    onDelete: async (id) => {
+      await deleteCommunityEvent(id);
+    },
+    toastKeys: {
+      createSuccess: "community_events.create_success",
+      saveSuccess: "community_events.save_success",
+      deleteSuccess: "community_events.delete_success",
+      createFailed: "community_events.create_failed",
+      saveFailed: "community_events.save_failed",
+      deleteFailed: "community_events.delete_failed",
+    },
+    refresh: list.refresh,
+  });
+
+  const openCreate = () => {
+    crud.openCreate();
+    crud.patchForm({ eventDate: defaultFutureDatetimeLocal() });
+  };
 
   const typeLabel = (type: string) => {
     const key = `community_events.types.${type}`;
@@ -107,255 +175,142 @@ export function CommunityEventsPage() {
       timeStyle: "short",
     });
 
-  const patchForm = (patch: Partial<EventForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setFieldErrors((errs) => patchFieldErrors(errs, patch));
-  };
-
-  const validate = (isCreate: boolean): FieldErrors => {
-    const errs: FieldErrors = {};
-    if (!form.title.trim()) errs.title = t("validation.title_required");
-    if (!form.eventType) errs.eventType = t("validation.required");
-    if (!form.eventDate) errs.eventDate = t("validation.required");
-    if (isCreate && form.eventDate) {
-      if (new Date(fromDatetimeLocalValue(form.eventDate)) <= new Date()) {
-        errs.eventDate = t("validation.event_date_future");
-      }
-    }
-    return errs;
-  };
-
-  const toCreatePayload = () => ({
-    title: form.title.trim(),
-    description: form.description.trim() || null,
-    eventType: form.eventType,
-    location: form.location.trim() || null,
-    regionId: form.regionId === NONE ? null : form.regionId,
-    eventDate: fromDatetimeLocalValue(form.eventDate),
-    maxParticipants: form.maxParticipants.trim()
-      ? Number(form.maxParticipants)
-      : null,
-  });
-
-  const toUpdatePayload = () => ({
-    title: form.title.trim(),
-    description: form.description.trim() || null,
-    eventType: form.eventType,
-    location: form.location.trim() || null,
-    regionId: form.regionId === NONE ? null : form.regionId,
-    eventDate: fromDatetimeLocalValue(form.eventDate),
-    maxParticipants: form.maxParticipants.trim()
-      ? Number(form.maxParticipants)
-      : null,
-    status: form.status,
-  });
-
-  const openCreate = () => {
-    setForm(emptyCreateForm());
-    setFieldErrors({});
-    setCreateOpen(true);
-  };
-
-  const openEdit = (ev: CommunityEvent) => {
-    setEditingId(ev.id);
-    setForm({
-      title: ev.title,
-      description: ev.description ?? "",
-      eventType: ev.eventType,
-      location: ev.location ?? "",
-      regionId: ev.regionId ?? NONE,
-      eventDate: toDatetimeLocalValue(ev.eventDate),
-      maxParticipants:
-        ev.maxParticipants != null ? String(ev.maxParticipants) : "",
-      status: ev.status,
-    });
-    setFieldErrors({});
-    setEditOpen(true);
-  };
-
-  const submitCreate = async () => {
-    const clientErrors = validate(true);
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setFieldErrors({});
-    try {
-      await createCommunityEvent(toCreatePayload());
-      setCreateOpen(false);
-      appToast.success("community_events.create_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "community_events.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const submitEdit = async () => {
-    if (!editingId) return;
-    const clientErrors = validate(false);
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setFieldErrors({});
-    try {
-      await updateCommunityEvent(editingId, toUpdatePayload());
-      setEditOpen(false);
-      appToast.success("community_events.save_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "community_events.save_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteCommunityEvent(deleteTarget.id);
-      setDeleteTarget(null);
-      appToast.success("community_events.delete_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "community_events.delete_failed"));
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const formFields = (idPrefix: string, showStatus: boolean) => (
-    <>
-      <FormField
-        label={t("community_events.fields.title")}
-        htmlFor={`${idPrefix}-title`}
-        error={fieldErrors.title}
-      >
-        <Input
-          id={`${idPrefix}-title`}
-          aria-invalid={!!fieldErrors.title}
-          value={form.title}
-          onChange={(e) => patchForm({ title: e.target.value })}
-        />
-      </FormField>
-      <FormField
-        label={t("community_events.fields.event_type")}
-        htmlFor={`${idPrefix}-type`}
-        error={fieldErrors.eventType}
-      >
-        <Select
-          value={form.eventType}
-          onValueChange={(eventType) => patchForm({ eventType })}
+  const renderForm = (idPrefix: string) => {
+    const showStatus = idPrefix.startsWith("edit");
+    return (
+      <>
+        <FormField
+          label={t("community_events.fields.title")}
+          htmlFor={`${idPrefix}-title`}
+          error={crud.fieldErrors.title}
         >
-          <SelectTrigger id={`${idPrefix}-type`} aria-invalid={!!fieldErrors.eventType}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {EVENT_TYPES.map((type) => (
-              <SelectItem key={type} value={type}>
-                {typeLabel(type)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
-      <FormField
-        label={t("community_events.fields.event_date")}
-        htmlFor={`${idPrefix}-date`}
-        error={fieldErrors.eventDate}
-      >
-        <Input
-          id={`${idPrefix}-date`}
-          type="datetime-local"
-          aria-invalid={!!fieldErrors.eventDate}
-          value={form.eventDate}
-          onChange={(e) => patchForm({ eventDate: e.target.value })}
-        />
-      </FormField>
-      <FormField label={t("community_events.fields.location")} htmlFor={`${idPrefix}-loc`}>
-        <Input
-          id={`${idPrefix}-loc`}
-          value={form.location}
-          onChange={(e) => patchForm({ location: e.target.value })}
-        />
-      </FormField>
-      <FormField label={t("community_events.fields.region")} htmlFor={`${idPrefix}-region`}>
-        <Select
-          value={form.regionId}
-          onValueChange={(regionId) => patchForm({ regionId })}
+          <Input
+            id={`${idPrefix}-title`}
+            aria-invalid={!!crud.fieldErrors.title}
+            value={crud.form.title}
+            onChange={(e) => crud.patchForm({ title: e.target.value })}
+          />
+        </FormField>
+        <FormField
+          label={t("community_events.fields.event_type")}
+          htmlFor={`${idPrefix}-type`}
+          error={crud.fieldErrors.eventType}
         >
-          <SelectTrigger id={`${idPrefix}-region`}>
-            <SelectValue placeholder={t("community_events.fields.region_none")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>{t("community_events.fields.region_none")}</SelectItem>
-            {regions.map((r) => (
-              <SelectItem key={r.id} value={r.id}>
-                {r.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
-      <FormField
-        label={t("community_events.fields.max_participants")}
-        htmlFor={`${idPrefix}-max`}
-      >
-        <Input
-          id={`${idPrefix}-max`}
-          type="number"
-          min={1}
-          value={form.maxParticipants}
-          onChange={(e) => patchForm({ maxParticipants: e.target.value })}
-        />
-      </FormField>
-      <FormField
-        label={t("community_events.fields.description")}
-        htmlFor={`${idPrefix}-desc`}
-      >
-        <Textarea
-          id={`${idPrefix}-desc`}
-          rows={3}
-          value={form.description}
-          onChange={(e) => patchForm({ description: e.target.value })}
-        />
-      </FormField>
-      {showStatus ? (
-        <FormField label={t("community_events.fields.status")} htmlFor={`${idPrefix}-status`}>
           <Select
-            value={form.status}
-            onValueChange={(status) => patchForm({ status })}
+            value={crud.form.eventType}
+            onValueChange={(eventType) => crud.patchForm({ eventType })}
           >
-            <SelectTrigger id={`${idPrefix}-status`}>
+            <SelectTrigger
+              id={`${idPrefix}-type`}
+              aria-invalid={!!crud.fieldErrors.eventType}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {EVENT_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {statusLabel(s)}
+              {EVENT_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {typeLabel(type)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </FormField>
-      ) : null}
-    </>
-  );
+        <FormField
+          label={t("community_events.fields.event_date")}
+          htmlFor={`${idPrefix}-date`}
+          error={crud.fieldErrors.eventDate}
+        >
+          <Input
+            id={`${idPrefix}-date`}
+            type="datetime-local"
+            aria-invalid={!!crud.fieldErrors.eventDate}
+            value={crud.form.eventDate}
+            onChange={(e) => crud.patchForm({ eventDate: e.target.value })}
+          />
+        </FormField>
+        <FormField
+          label={t("community_events.fields.location")}
+          htmlFor={`${idPrefix}-loc`}
+        >
+          <Input
+            id={`${idPrefix}-loc`}
+            value={crud.form.location}
+            onChange={(e) => crud.patchForm({ location: e.target.value })}
+          />
+        </FormField>
+        <FormField
+          label={t("community_events.fields.region")}
+          htmlFor={`${idPrefix}-region`}
+        >
+          <Select
+            value={crud.form.regionId}
+            onValueChange={(regionId) => crud.patchForm({ regionId })}
+          >
+            <SelectTrigger id={`${idPrefix}-region`}>
+              <SelectValue placeholder={t("community_events.fields.region_none")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>
+                {t("community_events.fields.region_none")}
+              </SelectItem>
+              {regions.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {r.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+        <FormField
+          label={t("community_events.fields.max_participants")}
+          htmlFor={`${idPrefix}-max`}
+        >
+          <Input
+            id={`${idPrefix}-max`}
+            type="number"
+            min={1}
+            value={crud.form.maxParticipants}
+            onChange={(e) =>
+              crud.patchForm({ maxParticipants: e.target.value })
+            }
+          />
+        </FormField>
+        <FormField
+          label={t("community_events.fields.description")}
+          htmlFor={`${idPrefix}-desc`}
+        >
+          <Textarea
+            id={`${idPrefix}-desc`}
+            rows={3}
+            value={crud.form.description}
+            onChange={(e) => crud.patchForm({ description: e.target.value })}
+          />
+        </FormField>
+        {showStatus ? (
+          <FormField
+            label={t("community_events.fields.status")}
+            htmlFor={`${idPrefix}-status`}
+          >
+            <Select
+              value={crud.form.status}
+              onValueChange={(status) => crud.patchForm({ status })}
+            >
+              <SelectTrigger id={`${idPrefix}-status`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EVENT_STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {statusLabel(s)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
+        ) : null}
+      </>
+    );
+  };
 
   const columns = useMemo<ColumnDef<CommunityEvent, unknown>[]>(
     () => [
@@ -392,28 +347,21 @@ export function CommunityEventsPage() {
           <Badge variant="secondary">{statusLabel(row.original.status)}</Badge>
         ),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("community_events.entity_name")}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleteTarget(row.original)}
-            moreActions={[
-              {
-                label: t("community_events.actions.registrations"),
-                onClick: () =>
-                  navigate(
-                    `/admin/event-registrations?eventId=${row.original.id}`
-                  ),
-              },
-            ]}
-          />
-        ),
-      },
+      adminActionsColumn<CommunityEvent>({
+        t,
+        entityName: t("community_events.entity_name"),
+        onEdit: crud.openEdit,
+        onDelete: crud.setDeleteTarget,
+        moreActions: (row) => [
+          {
+            label: t("community_events.actions.registrations"),
+            onClick: () =>
+              navigate(`/admin/event-registrations?eventId=${row.id}`),
+          },
+        ],
+      }),
     ],
-    [t, localeTag, navigate]
+    [t, localeTag, navigate, crud.openEdit]
   );
 
   return (
@@ -433,40 +381,16 @@ export function CommunityEventsPage() {
       }))}
       loadingColumns={5}
     >
-      <CreateEditDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        mode="create"
-        title={t("community_events.create_title")}
-        onSubmit={() => void submitCreate()}
-        isSubmitting={submitting}
-      >
-        {formFields("create-event", false)}
-      </CreateEditDialog>
-
-      <CreateEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        mode="edit"
-        title={t("community_events.edit_title")}
-        onSubmit={() => void submitEdit()}
-        isSubmitting={submitting}
-      >
-        {formFields("edit-event", true)}
-      </CreateEditDialog>
-
-      <DeleteConfirmDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        description={
-          deleteTarget
-            ? t("community_events.delete_description", {
-                name: deleteTarget.title,
-              })
-            : undefined
+      <AdminCrudDialogs
+        crud={crud}
+        createTitle={t("community_events.create_title")}
+        editTitle={t("community_events.edit_title")}
+        renderForm={renderForm}
+        formIdPrefix={{ create: "create-event", edit: "edit-event" }}
+        deleteDescription={(row) =>
+          t("community_events.delete_description", { name: row.title })
         }
-        onConfirm={() => void confirmDelete()}
-        isDeleting={deleting}
+        contentClassName="sm:max-w-lg"
       />
     </AdminListPageShell>
   );

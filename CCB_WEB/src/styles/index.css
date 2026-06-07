@@ -28,6 +28,16 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-warm: var(--brand-warm);
+  --color-brand-red: var(--brand-red);
+  --color-brand-red-dark: var(--brand-red-dark);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-muted: var(--brand-gold-muted);
+  --color-brand-brown: var(--brand-brown);
+  --color-brand-maroon: var(--brand-maroon);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-bronze: var(--brand-bronze);
 }
 
 /* Giá trị màu: src/theme/colors.json — applyThemeColors() ghi lên :root */

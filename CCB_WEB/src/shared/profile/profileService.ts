@@ -4,7 +4,7 @@ import type { ApiResponse } from "@/core/api/api.types";
 import type {
   ProfileUser,
   UpdateProfilePayload,
-} from "@/features/profile/profile.types";
+} from "@/shared/profile/profile.types";
 
 export async function fetchProfile() {
   const { data } = await apiClient.get<ApiResponse<ProfileUser>>("/api/auth/me");

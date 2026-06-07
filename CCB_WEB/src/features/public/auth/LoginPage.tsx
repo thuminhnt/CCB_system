@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
@@ -6,21 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
 import { forgotPassword, login, registerUser } from "@/features/public/auth/authService";
+import { resolvePostLoginPath } from "@/shared/auth/authRouting";
 import { setAuth } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 
-const getRedirectPath = (roles: string[]) => {
-  if (roles.includes("admin")) return "/admin/users";
-  return "/admin/profile";
-};
-
 export function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
-  const stateError = (location.state as { error?: string } | null)?.error;
+  const redirectFrom = (location.state as { from?: string } | null)?.from;
 
   const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
   const [fullName, setFullName] = useState("");
@@ -28,12 +24,6 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (stateError === "admin_required") {
-      appToast.error(t("auth.admin_required"));
-    }
-  }, [stateError, t]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -43,7 +33,9 @@ export function LoginPage() {
       if (mode === "login") {
         const result = await login(email, password);
         setAuth(result.accessToken, result.user);
-        navigate(getRedirectPath(result.user.roles), { replace: true });
+        navigate(resolvePostLoginPath(result.user.roles, redirectFrom), {
+          replace: true,
+        });
       } else if (mode === "register") {
         await registerUser({ fullName, email, password, confirmPassword });
         appToast.success(t("auth.register_success"));

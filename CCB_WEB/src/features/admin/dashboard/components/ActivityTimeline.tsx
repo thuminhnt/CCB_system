@@ -83,8 +83,8 @@ export function ActivityTimeline({
                     className="absolute left-[11px] top-6 h-[calc(100%-12px)] w-px bg-border"
                   />
                 ) : null}
-                <span className="relative z-10 mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-background">
-                  <span className="size-2 rounded-full bg-primary" />
+                <span className="relative z-10 mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-background">
+                  <span className="size-1.5 rounded-full bg-primary" />
                 </span>
                 <div className="min-w-0 flex-1 rounded-lg border bg-muted/20 p-3">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -103,16 +103,16 @@ export function ActivityTimeline({
                   <p className="font-medium leading-snug">{item.eventTitle}</p>
                   <div className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      <UserRound className="size-3.5 shrink-0" />
+                      <UserRound className="size-3 shrink-0" />
                       {item.veteranName}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="size-3.5 shrink-0" />
+                      <Calendar className="size-3 shrink-0" />
                       {labels.eventDate}: {formatDate(item.eventDate, locale)}
                     </span>
                     {item.eventLocation ? (
                       <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="size-3.5 shrink-0" />
+                        <MapPin className="size-3 shrink-0" />
                         {item.eventLocation}
                       </span>
                     ) : null}

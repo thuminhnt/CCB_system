@@ -32,8 +32,13 @@
   "notifications": {
     "label": "Thông báo",
     "title": "Thông báo",
+    "page_title": "Thông báo",
+    "page_description": "Toàn bộ thông báo hệ thống — bấm một mục để đánh dấu đã đọc.",
     "empty": "Không có thông báo nào.",
     "unread_count": "{count} chưa đọc",
+    "refresh": "Làm mới",
+    "view_all": "Xem tất cả",
+    "back_to_dashboard": "Về tổng quan",
     "load_failed": "Không tải được thông báo.",
     "mark_read_failed": "Không đánh dấu đã đọc được."
   },
@@ -43,9 +48,7 @@
     "user": "Người dùng"
   },
   "menu": {
-    "profile": "Hồ sơ cá nhân",
     "users": "Người dùng",
-    "veterans": "Cựu chiến binh",
     "dashboard": "Tổng quan",
     "tags": "Thẻ",
     "periods": "Giai đoạn lịch sử",
@@ -202,7 +205,6 @@
     "login_button": "Đăng nhập",
     "logging_in": "Đang đăng nhập...",
     "login_failed": "Đăng nhập thất bại.",
-    "admin_required": "Cần tài khoản có quyền admin.",
     "password": "Mật khẩu",
     "email_already_used": "Email đã được sử dụng.",
     "invalid_credentials": "Email hoặc mật khẩu không đúng.",
@@ -226,6 +228,11 @@
     "full_name": "Họ tên",
     "confirm_password": "Xác nhận mật khẩu",
     "saving": "Đang xử lý..."
+  },
+  "forbidden": {
+    "title": "Bạn không có quyền truy cập",
+    "description": "Tài khoản của bạn không được phép xem trang này.",
+    "back_home": "Về trang chủ"
   },
   "errors": {
     "unknown": "Có lỗi xảy ra. Vui lòng thử lại sau.",
@@ -683,6 +690,181 @@
     "veteran_id_required": "Cần chọn cựu chiến binh.",
     "role_required": "Vai trò là bắt buộc.",
     "role_invalid": "Vai trò phải là admin, veteran hoặc user."
+  },
+  "user_sidebar": {
+    "search_section": "Tìm kiếm thông tin",
+    "search_placeholder": "Từ khóa, nhân vật...",
+    "period_label": "GIAI ĐOẠN",
+    "event_label": "SỰ KIỆN",
+    "filter_all": "Tất cả",
+    "search_button": "Tra cứu",
+    "media_section": "Quản lý truyền thông",
+    "media": {
+      "articles": "Bài viết",
+      "images": "Hình ảnh",
+      "videos": "Video",
+      "documents": "Tư liệu"
+    },
+    "media_count": "{count} mục",
+    "featured_section": "Sự kiện tiêu biểu",
+    "no_events": "Chưa có sự kiện nào.",
+    "load_failed": "Không tải được dữ liệu sidebar."
+  },
+  "user_header": {
+    "portal_title": "CỔNG LỊCH SỬ SỐ · HỘI CỰU CHIẾN BINH VIỆT NAM",
+    "motto": "Đoàn kết — Trung thành — Gương mẫu",
+    "nav_label": "Điều hướng chính",
+    "login": "Đăng nhập",
+    "nav": {
+      "home": "Trang chủ",
+      "history": "Cổng lịch sử",
+      "library": "Thư viện số"
+    }
+  },
+  "user_explore": {
+    "title": "Khám phá lịch sử",
+    "description": "Dùng sidebar bên trái để tra cứu giai đoạn, sự kiện và tư liệu truyền thông."
+  },
+  "user_home": {
+    "loading": "Đang tải trang chủ…",
+    "error": "Không thể tải nội dung trang chủ. Vui lòng thử lại sau.",
+    "hero": {
+      "aria": "Banner trang chủ",
+      "eyebrow": "— HỘI CCB VIỆT NAM —",
+      "title": "Gìn giữ ký ức, kết nối đồng đội",
+      "description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh — tra cứu lịch sử, tham gia hoạt động và lan tỏa giá trị truyền thống."
+    },
+    "stats": {
+      "eyebrow": "— CON SỐ THỐNG KÊ —",
+      "title": "Sức mạnh của khối đại đoàn kết",
+      "veterans": {
+        "label": "Cựu chiến binh đã đăng ký",
+        "hint": "Hội viên đang hoạt động trên hệ thống"
+      },
+      "activities": {
+        "label": "Hoạt động trong năm {year}",
+        "hint": "Hội nghị · Tri ân · Gặp mặt"
+      },
+      "units": {
+        "label": "Đơn vị trên toàn quốc",
+        "hint": "Cấp xã, huyện, tỉnh"
+      },
+      "archives": {
+        "label": "Tư liệu lịch sử số hóa",
+        "hint": "Hình ảnh, văn bản, video"
+      }
+    },
+    "dividers": {
+      "mission": "Sứ mệnh",
+      "events": "Sự kiện"
+    },
+    "features": {
+      "eyebrow": "— TÍNH NĂNG HỆ THỐNG —",
+      "title": "Mọi điều cần thiết để gìn giữ và lan tỏa giá trị",
+      "description": "Hệ thống được thiết kế đa tầng, bảo mật, thân thiện với hội viên mọi lứa tuổi.",
+      "items": {
+        "profile": {
+          "title": "Hồ sơ Cựu chiến binh",
+          "description": "Quản lý thông tin cá nhân, đơn vị phục vụ, thời gian chiến đấu và huy hiệu trên một nền tảng thống nhất."
+        },
+        "lookup": {
+          "title": "Tra cứu đồng đội",
+          "description": "Tìm kiếm theo đơn vị, địa phương, giai đoạn lịch sử và kết nối lại với đồng đội sau nhiều năm."
+        },
+        "events": {
+          "title": "Tổ chức hoạt động",
+          "description": "Tạo sự kiện, hội nghị, lễ tri ân, đăng ký tham gia và quản lý danh sách hội viên."
+        },
+        "community": {
+          "title": "Kết nối cộng đồng",
+          "description": "Gợi ý kết nối thông minh dựa trên đơn vị, địa phương và kinh nghiệm chiến đấu chung."
+        },
+        "map": {
+          "title": "Bản đồ phân bố",
+          "description": "Trực quan hóa cộng đồng cựu chiến binh trên toàn quốc theo tỉnh thành và đơn vị."
+        },
+        "history": {
+          "title": "Lịch sử cá nhân",
+          "description": "Lưu trữ dòng thời gian hoạt động, kỷ niệm chương, hình ảnh và tư liệu gia đình."
+        }
+      }
+    },
+    "timeline": {
+      "eyebrow": "— DÒNG CHẢY LỊCH SỬ —",
+      "title": "Hành trình 1890 — 1975",
+      "description": "Cổng thông tin số hóa các sự kiện lịch sử trọng đại của dân tộc.",
+      "cta": "Vào cổng lịch sử",
+      "empty": "Chưa có sự kiện lịch sử được xuất bản."
+    },
+    "events": {
+      "eyebrow": "— HOẠT ĐỘNG SẮP DIỄN RA —",
+      "title": "Sự kiện cộng đồng nổi bật",
+      "description": "Các hoạt động tri ân, gặp gỡ và đền ơn đáp nghĩa trên toàn quốc.",
+      "view_all": "Xem tất cả",
+      "register": "Đăng ký tham gia",
+      "registered": "{count} người đã đăng ký",
+      "empty": "Chưa có sự kiện sắp diễn ra.",
+      "types": {
+        "meeting": "Hội nghị",
+        "commemoration": "Lễ tri ân",
+        "conference": "Hội nghị",
+        "social": "Hoạt động xã hội"
+      }
+    },
+    "veterans": {
+      "eyebrow": "— TIẾNG NÓI ĐỒNG ĐỘI —",
+      "title": "Lời kể từ những người đã đi qua khói lửa",
+      "fallback_quote": "Mỗi ký ức được lưu giữ là một phần lịch sử sống động của dân tộc.",
+      "empty": "Chưa có hội viên tiêu biểu để hiển thị."
+    }
+  },
+  "user_history": {
+    "title": "Cổng lịch sử",
+    "description": "Tra cứu sự kiện và nhân vật lịch sử qua bộ lọc trên sidebar."
+  },
+  "user_library": {
+    "title": "Thư viện số",
+    "description": "Duyệt bài viết, hình ảnh, video và tư liệu từ sidebar bên trái."
+  },
+  "user_footer": {
+    "brand_title": "HỘI CCB VIỆT NAM",
+    "brand_subtitle": "EST. 1989",
+    "description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế hệ, lan tỏa truyền thống cách mạng.",
+    "quick_links": "LIÊN KẾT NHANH",
+    "services_heading": "DỊCH VỤ",
+    "contact": "LIÊN HỆ",
+    "address": "34 Lý Nam Đế, Hoàn Kiếm, Hà Nội",
+    "phone": "(+84) 24 3825 3789",
+    "email": "lienhe@hoiccb.vn",
+    "hotline_label": "Đường dây nóng tri ân",
+    "hotline_number": "1800 1080",
+    "copyright": "© {year} Hội Cựu chiến binh Việt Nam. Bản quyền thuộc Trung ương Hội.",
+    "links": {
+      "intro": "Giới thiệu",
+      "community": "Cộng đồng",
+      "activities": "Hoạt động",
+      "lookup": "Tra cứu CCB",
+      "archives": "Tư liệu lịch sử",
+      "news": "Tin tức"
+    },
+    "services": {
+      "profile": "Hồ sơ điện tử",
+      "events": "Đăng ký sự kiện",
+      "housing": "Tặng nhà tình nghĩa",
+      "library": "Thư viện số",
+      "map": "Bản đồ cộng đồng",
+      "legal": "Hỗ trợ pháp lý"
+    },
+    "legal": {
+      "terms": "Điều khoản",
+      "privacy": "Bảo mật",
+      "sitemap": "Sơ đồ trang"
+    },
+    "social": {
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "email": "Email"
+    }
   },
   "theme": {
     "label": "Giao diện",

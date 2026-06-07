@@ -11,13 +11,11 @@ import type { Dt1DashboardStats, Dt2DashboardStats } from "@/features/admin/dash
 export function useDashboardStats() {
   const { t } = useI18n();
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [dt1, setDt1] = useState<Dt1DashboardStats | null>(null);
   const [dt2, setDt2] = useState<Dt2DashboardStats | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
     const [dt1Result, dt2Result] = await Promise.allSettled([
       fetchDt1Dashboard(),
       fetchDt2Dashboard(),
@@ -43,9 +41,7 @@ export function useDashboardStats() {
           : null;
 
     if (firstError) {
-      const message = formatApiError(firstError, t, "dashboard.load_failed");
-      setError(message);
-      appToast.error(message);
+      appToast.error(formatApiError(firstError, t, "dashboard.load_failed"));
     }
 
     setLoading(false);
@@ -59,7 +55,6 @@ export function useDashboardStats() {
     dt1,
     dt2,
     loading,
-    error,
     refresh: load,
   };
 }

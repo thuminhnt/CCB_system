@@ -59,13 +59,15 @@ export function UnitsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchRegions()
-      .then((data) => {
+    const load = async () => {
+      try {
+        const data = await fetchRegions();
         if (!cancelled) setRegions(data);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setRegions([]);
-      });
+      }
+    };
+    void load();
     return () => {
       cancelled = true;
     };

@@ -1,16 +1,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap");
 
 .landing-page {
-  --ccb-cream: #fdf6ec;
-  --ccb-red: #c4302b;
-  --ccb-red-dark: #8b1a1a;
-  --ccb-gold: #f4d03f;
-  --ccb-brown: #3a2a1a;
-  --ccb-footer: #3a1010;
+  --ccb-cream: var(--brand-cream);
+  --ccb-red: var(--brand-red);
+  --ccb-red-dark: var(--brand-red-dark);
+  --ccb-gold: var(--brand-gold);
+  --ccb-brown: var(--brand-brown);
+  --ccb-footer: var(--brand-maroon);
 
   font-family: "Inter", system-ui, sans-serif;
-  color: var(--ccb-brown);
-  background: var(--ccb-cream);
+  color: var(--brand-brown);
+  background: var(--brand-cream);
 }
 
 .landing-page .font-display {

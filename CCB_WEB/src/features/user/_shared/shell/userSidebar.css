@@ -1,0 +1,307 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+.user-sidebar {
+  --usb-gold: var(--brand-gold);
+  --usb-cream: var(--brand-cream);
+  --usb-red: var(--brand-red);
+  --usb-red-dark: var(--brand-red-dark);
+  --usb-gradient: linear-gradient(
+    180deg,
+    var(--brand-maroon) 0%,
+    #3e1111 7.14%,
+    #431212 14.29%,
+    #471313 21.43%,
+    #4c1515 28.57%,
+    #511616 35.71%,
+    #551717 42.86%,
+    #5a1818 50%,
+    #551717 57.14%,
+    #511616 64.29%,
+    #4c1515 71.43%,
+    #471313 78.57%,
+    #431212 85.71%,
+    #3e1111 92.86%,
+    var(--brand-maroon) 100%
+  );
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  min-height: 100%;
+  background: var(--usb-gradient);
+  border-right: 1.6px solid rgba(244, 208, 63, 0.4);
+  color: var(--brand-cream);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.user-sidebar *,
+.user-sidebar *::before,
+.user-sidebar *::after {
+  box-sizing: border-box;
+}
+
+.user-sidebar__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 16px 12px;
+}
+
+.user-sidebar__section {
+  border: 0.8px solid rgba(244, 208, 63, 0.15);
+  border-radius: 14px;
+  background: rgba(253, 246, 236, 0.03);
+}
+
+.user-sidebar__section-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--brand-gold);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.user-sidebar__section-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.user-sidebar__section-toggle[data-open="true"] svg {
+  transform: rotate(180deg);
+}
+
+.user-sidebar__section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.user-sidebar__search-wrap {
+  position: relative;
+}
+
+.user-sidebar__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--brand-gold);
+  pointer-events: none;
+}
+
+.user-sidebar__search-input {
+  width: 100%;
+  height: 37.6px;
+  padding: 8px 12px 8px 36px;
+  border: 0.8px solid rgba(244, 208, 63, 0.2);
+  border-radius: 10px;
+  background: rgba(253, 246, 236, 0.1);
+  color: var(--brand-cream);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.user-sidebar__search-input::placeholder {
+  color: rgba(253, 246, 236, 0.4);
+}
+
+.user-sidebar__search-input:focus {
+  border-color: rgba(244, 208, 63, 0.45);
+}
+
+.user-sidebar__filter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.user-sidebar__filter-block:first-of-type {
+  padding-top: 0;
+}
+
+.user-sidebar__filter-label {
+  font-size: 10px;
+  line-height: 15px;
+  letter-spacing: 1px;
+  color: rgba(244, 208, 63, 0.7);
+}
+
+.user-sidebar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.user-sidebar__chip {
+  border: none;
+  border-radius: 8px;
+  padding: 3.8px 7px;
+  background: rgba(253, 246, 236, 0.05);
+  color: rgba(253, 246, 236, 0.7);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.user-sidebar__chip:hover {
+  background: rgba(253, 246, 236, 0.1);
+}
+
+.user-sidebar__chip[data-active="true"] {
+  background: var(--brand-gold);
+  color: var(--brand-red-dark);
+}
+
+.user-sidebar__search-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--brand-red);
+  color: var(--brand-cream);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.user-sidebar__search-btn:hover {
+  filter: brightness(1.05);
+}
+
+.user-sidebar__media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.user-sidebar__media-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 12px;
+  border: 0.8px solid rgba(244, 208, 63, 0.15);
+  border-radius: 10px;
+  background: rgba(253, 246, 236, 0.05);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.user-sidebar__media-card:hover {
+  background: rgba(253, 246, 236, 0.08);
+}
+
+.user-sidebar__media-icon {
+  margin-bottom: 6px;
+  color: var(--brand-gold);
+}
+
+.user-sidebar__media-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--brand-cream);
+}
+
+.user-sidebar__media-count {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--brand-cream);
+  opacity: 0.6;
+}
+
+.user-sidebar__events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.user-sidebar__event-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10.8px;
+  border: 0.8px solid rgba(244, 208, 63, 0.1);
+  border-radius: 10px;
+  background: rgba(253, 246, 236, 0.05);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.user-sidebar__event-item:hover {
+  background: rgba(253, 246, 236, 0.08);
+}
+
+.user-sidebar__event-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-sidebar__event-year {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.5px;
+  color: var(--brand-gold);
+}
+
+.user-sidebar__event-title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  color: var(--brand-cream);
+}
+
+.user-sidebar__empty {
+  padding: 8px 0;
+  font-size: 11px;
+  color: rgba(253, 246, 236, 0.5);
+}
+
+.user-sidebar__skeleton {
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(253, 246, 236, 0.08);
+  animation: user-sidebar-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes user-sidebar-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

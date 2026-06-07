@@ -2,12 +2,12 @@
 import { useNavigate } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
-  CreateEditDialog,
-  DeleteConfirmDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import { Input } from "@/ui/input";
 import {
@@ -20,8 +20,7 @@ import {
 import { Textarea } from "@/ui/textarea";
 import { useHistoricalEventsList } from "@/features/admin/historical-events/useHistoricalEventsList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { patchFieldErrors } from "@/lib/crudForm";
+import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import {
   createHistoricalEvent,
@@ -51,8 +50,6 @@ type EventForm = {
   regionId: string;
 };
 
-type FieldErrors = Partial<Record<keyof EventForm, string>>;
-
 const emptyForm: EventForm = {
   title: "",
   overview: "",
@@ -64,69 +61,8 @@ const emptyForm: EventForm = {
   regionId: NONE,
 };
 
-export function HistoricalEventsPage() {
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const list = useHistoricalEventsList();
-
-  const [periods, setPeriods] = useState<HistoricalPeriod[]>([]);
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<EventForm>(emptyForm);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<HistoricalEvent | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    Promise.all([fetchHistoricalPeriods(), fetchRegions()])
-      .then(([p, r]) => {
-        setPeriods(p);
-        setRegions(r);
-      })
-      .catch(() => {
-        setPeriods([]);
-        setRegions([]);
-      });
-  }, []);
-
-  const statusLabel = (status: string) => {
-    const key = `historical_events.status.${status}`;
-    const label = t(key);
-    return label === key ? status : label;
-  };
-
-  const patchForm = (patch: Partial<EventForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setFieldErrors((errs) => patchFieldErrors(errs, patch));
-  };
-
-  const validate = (): FieldErrors => {
-    const errs: FieldErrors = {};
-    if (!form.title.trim()) errs.title = t("validation.title_required");
-    const start = Number(form.yearStart);
-    const end = form.yearEnd.trim() ? Number(form.yearEnd) : null;
-    if (!form.yearStart.trim() || Number.isNaN(start)) {
-      errs.yearStart = t("validation.year_invalid");
-    }
-    if (form.yearEnd.trim() && Number.isNaN(end)) {
-      errs.yearEnd = t("validation.year_invalid");
-    }
-    if (
-      !errs.yearStart &&
-      !errs.yearEnd &&
-      end !== null &&
-      !Number.isNaN(start) &&
-      start > end
-    ) {
-      errs.yearEnd = t("validation.year_range");
-    }
-    return errs;
-  };
-
-  const toPayload = () => ({
+function toPayload(form: EventForm) {
+  return {
     title: form.title.trim(),
     overview: form.overview.trim() || null,
     historicalContext: form.historicalContext.trim() || null,
@@ -135,17 +71,64 @@ export function HistoricalEventsPage() {
     yearEnd: form.yearEnd.trim() ? Number(form.yearEnd) : null,
     periodId: form.periodId === NONE ? null : form.periodId,
     regionId: form.regionId === NONE ? null : form.regionId,
-  });
-
-  const openCreate = () => {
-    setForm(emptyForm);
-    setFieldErrors({});
-    setCreateOpen(true);
   };
+}
 
-  const openEdit = (row: HistoricalEvent) => {
-    setEditingId(row.id);
-    setForm({
+export function HistoricalEventsPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const list = useHistoricalEventsList();
+
+  const [periods, setPeriods] = useState<HistoricalPeriod[]>([]);
+  const [regions, setRegions] = useState<Region[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const [p, r] = await Promise.all([fetchHistoricalPeriods(), fetchRegions()]);
+        if (!cancelled) {
+          setPeriods(p);
+          setRegions(r);
+        }
+      } catch {
+        if (!cancelled) {
+          setPeriods([]);
+          setRegions([]);
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const crud = useAdminCrudForm<EventForm, HistoricalEvent>({
+    emptyForm,
+    validate: (form) => {
+      const errs: Partial<Record<keyof EventForm, string>> = {};
+      if (!form.title.trim()) errs.title = t("validation.title_required");
+      const start = Number(form.yearStart);
+      const end = form.yearEnd.trim() ? Number(form.yearEnd) : null;
+      if (!form.yearStart.trim() || Number.isNaN(start)) {
+        errs.yearStart = t("validation.year_invalid");
+      }
+      if (form.yearEnd.trim() && Number.isNaN(end)) {
+        errs.yearEnd = t("validation.year_invalid");
+      }
+      if (
+        !errs.yearStart &&
+        !errs.yearEnd &&
+        end !== null &&
+        !Number.isNaN(start) &&
+        start > end
+      ) {
+        errs.yearEnd = t("validation.year_range");
+      }
+      return errs;
+    },
+    mapEntityToForm: (row) => ({
       title: row.title,
       overview: row.overview ?? "",
       historicalContext: row.historicalContext ?? "",
@@ -154,60 +137,31 @@ export function HistoricalEventsPage() {
       yearEnd: row.yearEnd != null ? String(row.yearEnd) : "",
       periodId: row.periodId ?? NONE,
       regionId: row.regionId ?? NONE,
-    });
-    setFieldErrors({});
-    setEditOpen(true);
-  };
+    }),
+    onCreate: async (form) => {
+      await createHistoricalEvent(toPayload(form));
+    },
+    onUpdate: async (id, form) => {
+      await updateHistoricalEvent(id, toPayload(form));
+    },
+    onDelete: async (id) => {
+      await deleteHistoricalEvent(id);
+    },
+    toastKeys: {
+      createSuccess: "historical_events.create_success",
+      saveSuccess: "historical_events.save_success",
+      deleteSuccess: "historical_events.delete_success",
+      createFailed: "historical_events.create_failed",
+      saveFailed: "historical_events.save_failed",
+      deleteFailed: "historical_events.delete_failed",
+    },
+    refresh: list.refresh,
+  });
 
-  const submitCreate = async () => {
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setFieldErrors({});
-    try {
-      await createHistoricalEvent(toPayload());
-      setCreateOpen(false);
-      appToast.success("historical_events.create_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "historical_events.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const submitEdit = async () => {
-    if (!editingId) return;
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setFieldErrors({});
-    try {
-      await updateHistoricalEvent(editingId, toPayload());
-      setEditOpen(false);
-      appToast.success("historical_events.save_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "historical_events.save_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
+  const statusLabel = (status: string) => {
+    const key = `historical_events.status.${status}`;
+    const label = t(key);
+    return label === key ? status : label;
   };
 
   const handlePublish = async (row: HistoricalEvent) => {
@@ -215,68 +169,59 @@ export function HistoricalEventsPage() {
       await publishHistoricalEvent(row.id);
       appToast.success("historical_events.publish_success");
       await list.refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "historical_events.publish_failed"));
     }
   };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteHistoricalEvent(deleteTarget.id);
-      setDeleteTarget(null);
-      appToast.success("historical_events.delete_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "historical_events.delete_failed"));
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const formFields = (idPrefix: string) => (
+  const renderForm = (idPrefix: string) => (
     <>
       <FormField
         label={t("historical_events.fields.title")}
         htmlFor={`${idPrefix}-title`}
-        error={fieldErrors.title}
+        error={crud.fieldErrors.title}
       >
         <Input
           id={`${idPrefix}-title`}
-          aria-invalid={!!fieldErrors.title}
-          value={form.title}
-          onChange={(e) => patchForm({ title: e.target.value })}
+          aria-invalid={!!crud.fieldErrors.title}
+          value={crud.form.title}
+          onChange={(e) => crud.patchForm({ title: e.target.value })}
         />
       </FormField>
       <div className="grid grid-cols-2 gap-4">
         <FormField
           label={t("historical_events.fields.year_start")}
           htmlFor={`${idPrefix}-yearStart`}
-          error={fieldErrors.yearStart}
+          error={crud.fieldErrors.yearStart}
         >
           <Input
             id={`${idPrefix}-yearStart`}
             type="number"
-            value={form.yearStart}
-            onChange={(e) => patchForm({ yearStart: e.target.value })}
+            value={crud.form.yearStart}
+            onChange={(e) => crud.patchForm({ yearStart: e.target.value })}
           />
         </FormField>
         <FormField
           label={t("historical_events.fields.year_end")}
           htmlFor={`${idPrefix}-yearEnd`}
-          error={fieldErrors.yearEnd}
+          error={crud.fieldErrors.yearEnd}
         >
           <Input
             id={`${idPrefix}-yearEnd`}
             type="number"
-            value={form.yearEnd}
-            onChange={(e) => patchForm({ yearEnd: e.target.value })}
+            value={crud.form.yearEnd}
+            onChange={(e) => crud.patchForm({ yearEnd: e.target.value })}
           />
         </FormField>
       </div>
-      <FormField label={t("historical_events.fields.period")} htmlFor={`${idPrefix}-period`}>
-        <Select value={form.periodId} onValueChange={(periodId) => patchForm({ periodId })}>
+      <FormField
+        label={t("historical_events.fields.period")}
+        htmlFor={`${idPrefix}-period`}
+      >
+        <Select
+          value={crud.form.periodId}
+          onValueChange={(periodId) => crud.patchForm({ periodId })}
+        >
           <SelectTrigger id={`${idPrefix}-period`}>
             <SelectValue placeholder={t("historical_events.fields.none")} />
           </SelectTrigger>
@@ -290,8 +235,14 @@ export function HistoricalEventsPage() {
           </SelectContent>
         </Select>
       </FormField>
-      <FormField label={t("historical_events.fields.region")} htmlFor={`${idPrefix}-region`}>
-        <Select value={form.regionId} onValueChange={(regionId) => patchForm({ regionId })}>
+      <FormField
+        label={t("historical_events.fields.region")}
+        htmlFor={`${idPrefix}-region`}
+      >
+        <Select
+          value={crud.form.regionId}
+          onValueChange={(regionId) => crud.patchForm({ regionId })}
+        >
           <SelectTrigger id={`${idPrefix}-region`}>
             <SelectValue placeholder={t("historical_events.fields.none")} />
           </SelectTrigger>
@@ -305,12 +256,15 @@ export function HistoricalEventsPage() {
           </SelectContent>
         </Select>
       </FormField>
-      <FormField label={t("historical_events.fields.overview")} htmlFor={`${idPrefix}-overview`}>
+      <FormField
+        label={t("historical_events.fields.overview")}
+        htmlFor={`${idPrefix}-overview`}
+      >
         <Textarea
           id={`${idPrefix}-overview`}
           rows={2}
-          value={form.overview}
-          onChange={(e) => patchForm({ overview: e.target.value })}
+          value={crud.form.overview}
+          onChange={(e) => crud.patchForm({ overview: e.target.value })}
         />
       </FormField>
       <FormField
@@ -320,8 +274,8 @@ export function HistoricalEventsPage() {
         <Textarea
           id={`${idPrefix}-context`}
           rows={2}
-          value={form.historicalContext}
-          onChange={(e) => patchForm({ historicalContext: e.target.value })}
+          value={crud.form.historicalContext}
+          onChange={(e) => crud.patchForm({ historicalContext: e.target.value })}
         />
       </FormField>
       <FormField
@@ -331,8 +285,8 @@ export function HistoricalEventsPage() {
         <Textarea
           id={`${idPrefix}-key`}
           rows={2}
-          value={form.keyDevelopments}
-          onChange={(e) => patchForm({ keyDevelopments: e.target.value })}
+          value={crud.form.keyDevelopments}
+          onChange={(e) => crud.patchForm({ keyDevelopments: e.target.value })}
         />
       </FormField>
     </>
@@ -369,43 +323,36 @@ export function HistoricalEventsPage() {
           </Badge>
         ),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("historical_events.entity_name")}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleteTarget(row.original)}
-            moreActions={[
-              ...(row.original.status !== "published"
-                ? [
-                    {
-                      label: t("historical_events.actions.publish"),
-                      onClick: () => void handlePublish(row.original),
-                    },
-                  ]
-                : []),
-              {
-                label: t("historical_events.actions.figures"),
-                onClick: () =>
-                  navigate(
-                    `/admin/historical-figures?eventId=${row.original.id}`
-                  ),
-              },
-            ]}
-          />
-        ),
-      },
+      adminActionsColumn<HistoricalEvent>({
+        t,
+        entityName: t("historical_events.entity_name"),
+        onEdit: crud.openEdit,
+        onDelete: crud.setDeleteTarget,
+        moreActions: (row) => [
+          ...(row.status !== "published"
+            ? [
+                {
+                  label: t("historical_events.actions.publish"),
+                  onClick: () => void handlePublish(row),
+                },
+              ]
+            : []),
+          {
+            label: t("historical_events.actions.figures"),
+            onClick: () =>
+              navigate(`/admin/historical-figures?eventId=${row.id}`),
+          },
+        ],
+      }),
     ],
-    [t, navigate]
+    [t, navigate, crud.openEdit]
   );
 
   return (
     <AdminListPageShell
       title={t("historical_events.page_title")}
       description={t("historical_events.page_description")}
-      onCreate={openCreate}
+      onCreate={crud.openCreate}
       createLabel={t("historical_events.create_button")}
       searchPlaceholder={t("historical_events.search_placeholder")}
       list={list}
@@ -418,38 +365,16 @@ export function HistoricalEventsPage() {
       }))}
       loadingColumns={4}
     >
-      <CreateEditDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        mode="create"
-        title={t("historical_events.create_title")}
-        onSubmit={() => void submitCreate()}
-        isSubmitting={submitting}
-      >
-        {formFields("create-he")}
-      </CreateEditDialog>
-
-      <CreateEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        mode="edit"
-        title={t("historical_events.edit_title")}
-        onSubmit={() => void submitEdit()}
-        isSubmitting={submitting}
-      >
-        {formFields("edit-he")}
-      </CreateEditDialog>
-
-      <DeleteConfirmDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        description={
-          deleteTarget
-            ? t("historical_events.delete_description", { name: deleteTarget.title })
-            : undefined
+      <AdminCrudDialogs
+        crud={crud}
+        createTitle={t("historical_events.create_title")}
+        editTitle={t("historical_events.edit_title")}
+        renderForm={renderForm}
+        formIdPrefix={{ create: "create-he", edit: "edit-he" }}
+        deleteDescription={(row) =>
+          t("historical_events.delete_description", { name: row.title })
         }
-        onConfirm={() => void confirmDelete()}
-        isDeleting={deleting}
+        contentClassName="sm:max-w-lg"
       />
     </AdminListPageShell>
   );

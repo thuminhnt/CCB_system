@@ -2,15 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Camera, User as UserIcon } from "lucide-react";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
   CreateEditDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import { Spinner } from "@/ui/spinner";
 import { Input } from "@/ui/input";
-import { Label } from "@/ui/label";
 import {
   Select,
   SelectContent,
@@ -20,8 +21,7 @@ import {
 } from "@/ui/select";
 import { useUsersList } from "@/features/admin/users/useUsersList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { patchFieldErrors } from "@/lib/crudForm";
+import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { VeteranProfileDialog } from "@/features/admin/veterans/VeteranProfileDialog";
 import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
@@ -51,11 +51,7 @@ const emptyCreateForm: CreateUserForm = {
   role: "user",
 };
 
-type CreateFieldErrors = Partial<
-  Record<keyof CreateUserForm | "_form", string>
->;
-
-const emptyForm: UserFormValues = {
+const emptyEditForm: UserFormValues = {
   fullName: "",
   email: "",
   isActive: true,
@@ -70,19 +66,9 @@ export function UsersPage() {
     new Date(iso).toLocaleDateString(localeTag);
 
   const list = useUsersList();
-
-  const [createOpen, setCreateOpen] = useState(false);
-  const [createForm, setCreateForm] = useState<CreateUserForm>(emptyCreateForm);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<UserFormValues>(emptyForm);
-  const [viewUser, setViewUser] = useState<User | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [createFieldErrors, setCreateFieldErrors] = useState<CreateFieldErrors>(
-    {}
-  );
   const [roleOptions, setRoleOptions] = useState<Role[]>([]);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [viewUser, setViewUser] = useState<User | null>(null);
   const [veteranProfileUserId, setVeteranProfileUserId] = useState<string | null>(
     null
   );
@@ -91,136 +77,116 @@ export function UsersPage() {
     veteranName: string;
   } | null>(null);
 
-  const patchCreateForm = (patch: Partial<CreateUserForm>) => {
-    setCreateForm((f) => ({ ...f, ...patch }));
-    setCreateFieldErrors((errs) => {
-      const next: CreateFieldErrors = patchFieldErrors(
-        errs,
-        patch as Partial<Record<keyof CreateUserForm, unknown>>
-      );
-      delete next._form;
-      return next;
-    });
-  };
-
-  const validateCreateForm = (): CreateFieldErrors => {
-    const errs: CreateFieldErrors = {};
-    if (!createForm.fullName.trim()) {
-      errs.fullName = t("validation.full_name_required");
-    }
-    if (!createForm.email.trim()) {
-      errs.email = t("validation.required");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(createForm.email.trim())) {
-      errs.email = t("validation.email_invalid");
-    }
-    if (!createForm.password) {
-      errs.password = t("validation.password_required");
-    } else if (createForm.password.length < 6) {
-      errs.password = t("validation.password_min_length");
-    }
-    if (createForm.password !== createForm.confirmPassword) {
-      errs.confirmPassword = t("validation.password_confirm_mismatch");
-    }
-    if (!createForm.role) {
-      errs.role = t("validation.role_required");
-    }
-    return errs;
-  };
-
   useEffect(() => {
     let cancelled = false;
-    fetchRoles()
-      .then((roles) => {
+    const loadRoles = async () => {
+      try {
+        const roles = await fetchRoles();
         if (!cancelled) setRoleOptions(roles);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setRoleOptions([]);
-      });
+      }
+    };
+    void loadRoles();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const openCreate = () => {
-    setCreateForm(emptyCreateForm);
-    setCreateFieldErrors({});
-    setCreateOpen(true);
-  };
-
-  const handleCreate = async () => {
-    const clientErrors = validateCreateForm();
-    if (Object.keys(clientErrors).length > 0) {
-      setCreateFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    setCreateFieldErrors({});
-    try {
+  const createCrud = useAdminCrudForm<CreateUserForm, User>({
+    emptyForm: emptyCreateForm,
+    validate: (form) => {
+      const errs: Partial<Record<keyof CreateUserForm, string>> = {};
+      if (!form.fullName.trim()) {
+        errs.fullName = t("validation.full_name_required");
+      }
+      if (!form.email.trim()) {
+        errs.email = t("validation.required");
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        errs.email = t("validation.email_invalid");
+      }
+      if (!form.password) {
+        errs.password = t("validation.password_required");
+      } else if (form.password.length < 6) {
+        errs.password = t("validation.password_min_length");
+      }
+      if (form.password !== form.confirmPassword) {
+        errs.confirmPassword = t("validation.password_confirm_mismatch");
+      }
+      if (!form.role) {
+        errs.role = t("validation.role_required");
+      }
+      return errs;
+    },
+    mapEntityToForm: () => emptyCreateForm,
+    onCreate: async (form) => {
       await createUser({
-        fullName: createForm.fullName.trim(),
-        email: createForm.email.trim(),
-        password: createForm.password,
-        confirmPassword: createForm.confirmPassword,
-        role: createForm.role,
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        confirmPassword: form.confirmPassword,
+        role: form.role,
       });
-      setCreateOpen(false);
-      appToast.success(t("users.create_success"));
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fieldOnly } = parsed;
-      if (Object.keys(fieldOnly).length > 0) {
-        setCreateFieldErrors(fieldOnly);
-      }
-      if (_form || Object.keys(fieldOnly).length === 0) {
-        appToast.error(_form ?? formatApiError(e, t, "users.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    },
+    onUpdate: async () => {},
+    onDelete: async () => {},
+    toastKeys: {
+      createSuccess: "users.create_success",
+      saveSuccess: "users.save_success",
+      deleteSuccess: "users.save_success",
+      createFailed: "users.create_failed",
+      saveFailed: "users.save_failed",
+      deleteFailed: "users.save_failed",
+    },
+    refresh: list.refresh,
+  });
 
-  const openEdit = (user: User) => {
-    setEditingId(user.id);
-    setForm({
+  const editCrud = useAdminCrudForm<UserFormValues, User>({
+    emptyForm: emptyEditForm,
+    validate: (form) => {
+      const errs: Partial<Record<keyof UserFormValues, string>> = {};
+      if (!form.fullName.trim()) {
+        errs.fullName = t("validation.full_name_required");
+      }
+      return errs;
+    },
+    mapEntityToForm: (user) => ({
       fullName: user.fullName,
       email: user.email,
       isActive: user.isActive,
       role: user.roles.join(", ") || "—",
       avatarUrl: user.avatarUrl,
-    });
-    setDialogOpen(true);
-  };
-
-  const handleSubmit = async () => {
-    if (!editingId) return;
-    setSubmitting(true);
-    try {
-      await updateUser(editingId, {
+    }),
+    onCreate: async () => {},
+    onUpdate: async (id, form) => {
+      await updateUser(id, {
         fullName: form.fullName,
         avatarUrl: form.avatarUrl,
         isActive: form.isActive,
       });
-      setDialogOpen(false);
-      appToast.success(t("users.save_success"));
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "users.save_failed"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    },
+    onDelete: async () => {},
+    toastKeys: {
+      createSuccess: "users.save_success",
+      saveSuccess: "users.save_success",
+      deleteSuccess: "users.save_success",
+      createFailed: "users.save_failed",
+      saveFailed: "users.save_failed",
+      deleteFailed: "users.save_failed",
+    },
+    refresh: list.refresh,
+  });
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setAvatarUploading(true);
     try {
-      const res = await uploadMedia(file, "user", editingId || undefined);
-      setForm((f) => ({ ...f, avatarUrl: res.fileUrl }));
-      appToast.success("Upload ảnh đại diện thành công!");
-    } catch (err) {
-      appToast.error("Upload ảnh thất bại!");
+      const res = await uploadMedia(file, "user", editCrud.editingId || undefined);
+      editCrud.patchForm({ avatarUrl: res.fileUrl });
+      appToast.success(t("profile.avatar_upload_success"));
+    } catch {
+      appToast.error(t("profile.avatar_upload_failed"));
     } finally {
       setAvatarUploading(false);
     }
@@ -233,7 +199,7 @@ export function UsersPage() {
         veteranId: veteran.id,
         veteranName: veteran.fullName,
       });
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "veterans.load_failed"));
     }
   };
@@ -245,10 +211,173 @@ export function UsersPage() {
         user.isActive ? t("users.lock_success") : t("users.activate_success")
       );
       await list.refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "users.save_failed"));
     }
   };
+
+  const renderCreateForm = (idPrefix: string) => (
+    <>
+      <FormField
+        label={t("users.fields.full_name")}
+        htmlFor={`${idPrefix}-fullName`}
+        error={createCrud.fieldErrors.fullName}
+      >
+        <Input
+          id={`${idPrefix}-fullName`}
+          aria-invalid={!!createCrud.fieldErrors.fullName}
+          value={createCrud.form.fullName}
+          onChange={(e) => createCrud.patchForm({ fullName: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("users.fields.email")}
+        htmlFor={`${idPrefix}-email`}
+        error={createCrud.fieldErrors.email}
+      >
+        <Input
+          id={`${idPrefix}-email`}
+          type="email"
+          aria-invalid={!!createCrud.fieldErrors.email}
+          value={createCrud.form.email}
+          onChange={(e) => createCrud.patchForm({ email: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("users.fields.roles")}
+        htmlFor={`${idPrefix}-role`}
+        error={createCrud.fieldErrors.role}
+      >
+        <Select
+          value={createCrud.form.role}
+          onValueChange={(role) => createCrud.patchForm({ role })}
+          disabled={roleOptions.length === 0}
+        >
+          <SelectTrigger
+            id={`${idPrefix}-role`}
+            aria-invalid={!!createCrud.fieldErrors.role}
+          >
+            <SelectValue placeholder={t("users.fields.role_select")} />
+          </SelectTrigger>
+          <SelectContent>
+            {roleOptions.map((r) => (
+              <SelectItem key={r.id} value={r.name}>
+                {r.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField
+        label={t("users.fields.password")}
+        htmlFor={`${idPrefix}-password`}
+        error={createCrud.fieldErrors.password}
+      >
+        <Input
+          id={`${idPrefix}-password`}
+          type="password"
+          autoComplete="new-password"
+          aria-invalid={!!createCrud.fieldErrors.password}
+          value={createCrud.form.password}
+          onChange={(e) => createCrud.patchForm({ password: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("users.fields.confirm_password")}
+        htmlFor={`${idPrefix}-confirm`}
+        error={createCrud.fieldErrors.confirmPassword}
+      >
+        <Input
+          id={`${idPrefix}-confirm`}
+          type="password"
+          autoComplete="new-password"
+          aria-invalid={!!createCrud.fieldErrors.confirmPassword}
+          value={createCrud.form.confirmPassword}
+          onChange={(e) =>
+            createCrud.patchForm({ confirmPassword: e.target.value })
+          }
+        />
+      </FormField>
+    </>
+  );
+
+  const renderEditForm = (_idPrefix: string) => (
+    <>
+      <div className="mb-2 flex flex-col items-center gap-4">
+        <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-secondary">
+          {editCrud.form.avatarUrl ? (
+            <img
+              src={editCrud.form.avatarUrl}
+              alt=""
+              className="aspect-square h-full w-full object-cover"
+            />
+          ) : (
+            <UserIcon className="h-10 w-10 text-muted-foreground" />
+          )}
+          {avatarUploading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/50">
+              <Spinner className="h-5 w-5" />
+            </div>
+          )}
+        </div>
+        <div className="relative">
+          <Input
+            type="file"
+            accept="image/*"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            onChange={handleAvatarUpload}
+            disabled={avatarUploading}
+          />
+          <Badge
+            variant="outline"
+            className="pointer-events-none gap-2 px-3 py-1 text-sm font-normal"
+          >
+            <Camera className="h-4 w-4" />
+            {t("profile.change_avatar")}
+          </Badge>
+        </div>
+      </div>
+      <FormField
+        label={t("users.fields.full_name")}
+        htmlFor="edit-fullName"
+        error={editCrud.fieldErrors.fullName}
+      >
+        <Input
+          id="edit-fullName"
+          aria-invalid={!!editCrud.fieldErrors.fullName}
+          value={editCrud.form.fullName}
+          onChange={(e) => editCrud.patchForm({ fullName: e.target.value })}
+        />
+      </FormField>
+      <FormField label={t("users.fields.email")} htmlFor="edit-email">
+        <Input
+          id="edit-email"
+          type="email"
+          value={editCrud.form.email}
+          disabled
+        />
+      </FormField>
+      <FormField label={t("users.fields.roles")} htmlFor="edit-role">
+        <Input id="edit-role" value={editCrud.form.role} disabled />
+      </FormField>
+      <FormField label={t("users.fields.status")} htmlFor="edit-status">
+        <Select
+          value={editCrud.form.isActive ? "active" : "inactive"}
+          onValueChange={(v) =>
+            editCrud.patchForm({ isActive: v === "active" })
+          }
+        >
+          <SelectTrigger id="edit-status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">{t("users.status.active")}</SelectItem>
+            <SelectItem value="inactive">{t("users.status.inactive")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+    </>
+  );
 
   const columns = useMemo<ColumnDef<User, unknown>[]>(
     () => [
@@ -257,9 +386,13 @@ export function UsersPage() {
         header: t("users.fields.full_name"),
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full bg-secondary items-center justify-center">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
               {row.original.avatarUrl ? (
-                <img src={row.original.avatarUrl} alt="Avatar" className="aspect-square h-full w-full object-cover" />
+                <img
+                  src={row.original.avatarUrl}
+                  alt=""
+                  className="aspect-square h-full w-full object-cover"
+                />
               ) : (
                 <UserIcon className="h-5 w-5 text-muted-foreground" />
               )}
@@ -302,50 +435,44 @@ export function UsersPage() {
         header: t("users.fields.created_at"),
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => {
-          const isVeteran = userHasVeteranRole(row.original);
-          const moreActions = [
+      adminActionsColumn<User>({
+        t,
+        entityName: t("users.entity_name"),
+        onView: (row) => setViewUser(row),
+        onEdit: editCrud.openEdit,
+        moreActions: (row) => {
+          const isVeteran = userHasVeteranRole(row);
+          return [
             ...(isVeteran
               ? [
                   {
                     label: t("users.actions.edit_veteran_profile"),
-                    onClick: () => setVeteranProfileUserId(row.original.id),
+                    onClick: () => setVeteranProfileUserId(row.id),
                   },
                   {
                     label: t("veterans.actions.service_history"),
-                    onClick: () => void openServiceHistory(row.original),
+                    onClick: () => void openServiceHistory(row),
                   },
                 ]
               : []),
             {
-              label: row.original.isActive
+              label: row.isActive
                 ? t("users.actions.lock")
                 : t("users.actions.activate"),
-              onClick: () => void toggleStatus(row.original),
+              onClick: () => void toggleStatus(row),
             },
           ];
-          return (
-            <TableRowActions
-              entityName={t("users.entity_name")}
-              onView={() => setViewUser(row.original)}
-              onEdit={() => openEdit(row.original)}
-              moreActions={moreActions}
-            />
-          );
         },
-      },
+      }),
     ],
-    [t, localeTag]
+    [t, localeTag, editCrud.openEdit]
   );
 
   return (
     <AdminListPageShell
       title={t("users.page_title")}
       description={t("users.page_description")}
-      onCreate={openCreate}
+      onCreate={createCrud.openCreate}
       createLabel={t("users.create_button")}
       searchPlaceholder={t("users.search_placeholder")}
       list={list}
@@ -363,207 +490,71 @@ export function UsersPage() {
         label: r.name,
       }))}
     >
-        <CreateEditDialog
-          open={createOpen}
-          onOpenChange={setCreateOpen}
-          mode="create"
-          title={t("users.create_title")}
-          description={t("users.create_hint")}
-          onSubmit={() => void handleCreate()}
-          isSubmitting={submitting}
-        >
-          <FormField
-            label={t("users.fields.full_name")}
-            htmlFor="create-fullName"
-            error={createFieldErrors.fullName}
-          >
-            <Input
-              id="create-fullName"
-              aria-invalid={!!createFieldErrors.fullName}
-              value={createForm.fullName}
-              onChange={(e) => patchCreateForm({ fullName: e.target.value })}
-            />
-          </FormField>
-          <FormField
-            label={t("users.fields.email")}
-            htmlFor="create-email"
-            error={createFieldErrors.email}
-          >
-            <Input
-              id="create-email"
-              type="email"
-              aria-invalid={!!createFieldErrors.email}
-              value={createForm.email}
-              onChange={(e) => patchCreateForm({ email: e.target.value })}
-            />
-          </FormField>
-          <FormField
-            label={t("users.fields.roles")}
-            htmlFor="create-role"
-            error={createFieldErrors.role}
-          >
-            <Select
-              value={createForm.role}
-              onValueChange={(role) => patchCreateForm({ role })}
-              disabled={roleOptions.length === 0}
-            >
-              <SelectTrigger
-                id="create-role"
-                aria-invalid={!!createFieldErrors.role}
-              >
-                <SelectValue placeholder={t("users.fields.role_select")} />
-              </SelectTrigger>
-              <SelectContent>
-                {roleOptions.map((r) => (
-                  <SelectItem key={r.id} value={r.name}>
-                    {r.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormField>
-          <FormField
-            label={t("users.fields.password")}
-            htmlFor="create-password"
-            error={createFieldErrors.password}
-          >
-            <Input
-              id="create-password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!createFieldErrors.password}
-              value={createForm.password}
-              onChange={(e) => patchCreateForm({ password: e.target.value })}
-            />
-          </FormField>
-          <FormField
-            label={t("users.fields.confirm_password")}
-            htmlFor="create-confirm"
-            error={createFieldErrors.confirmPassword}
-          >
-            <Input
-              id="create-confirm"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!createFieldErrors.confirmPassword}
-              value={createForm.confirmPassword}
-              onChange={(e) =>
-                patchCreateForm({ confirmPassword: e.target.value })
-              }
-            />
-          </FormField>
-        </CreateEditDialog>
+      <AdminCrudDialogs
+        crud={createCrud}
+        createTitle={t("users.create_title")}
+        editTitle={t("users.create_title")}
+        createDescription={t("users.create_hint")}
+        renderForm={renderCreateForm}
+        formIdPrefix={{ create: "create-user", edit: "create-user" }}
+        showEdit={false}
+        showDelete={false}
+      />
 
-        <CreateEditDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          mode="edit"
-          title={t("users.edit_title")}
-          description={t("users.edit_hint")}
-          onSubmit={() => void handleSubmit()}
-          isSubmitting={submitting}
-        >
-          <div className="flex flex-col gap-4 items-center mb-2">
-            <div className="relative h-20 w-20 overflow-hidden rounded-full bg-secondary flex items-center justify-center">
-              {form.avatarUrl ? (
-                <img src={form.avatarUrl} alt="Avatar" className="aspect-square h-full w-full object-cover" />
-              ) : (
-                <UserIcon className="h-10 w-10 text-muted-foreground" />
-              )}
-              {avatarUploading && (
-                <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
-                  <Spinner className="h-5 w-5" />
-                </div>
-              )}
-            </div>
-            <div className="relative">
-              <Input
-                type="file"
-                accept="image/*"
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                onChange={handleAvatarUpload}
-                disabled={avatarUploading}
-              />
-              <Badge variant="outline" className="pointer-events-none gap-2 px-3 py-1 text-sm font-normal">
-                <Camera className="h-4 w-4" />
-                Đổi ảnh đại diện
-              </Badge>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="fullName">{t("users.fields.full_name")}</Label>
-            <Input id="fullName" value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">{t("users.fields.email")}</Label>
-            <Input id="email" type="email" value={form.email} disabled />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="role">{t("users.fields.roles")}</Label>
-            <Input id="role" value={form.role} disabled />
-          </div>
-          <FormField label={t("users.fields.status")} htmlFor="edit-status">
-            <Select
-              value={form.isActive ? "active" : "inactive"}
-              onValueChange={(v) =>
-                setForm((f) => ({ ...f, isActive: v === "active" }))
-              }
-            >
-              <SelectTrigger id="edit-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">{t("users.status.active")}</SelectItem>
-                <SelectItem value="inactive">
-                  {t("users.status.inactive")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FormField>
-        </CreateEditDialog>
+      <AdminCrudDialogs
+        crud={editCrud}
+        createTitle={t("users.edit_title")}
+        editTitle={t("users.edit_title")}
+        editDescription={t("users.edit_hint")}
+        renderForm={renderEditForm}
+        formIdPrefix={{ create: "edit-user", edit: "edit-user" }}
+        showCreate={false}
+        showDelete={false}
+        contentClassName="sm:max-w-lg"
+      />
 
-        <CreateEditDialog
-          open={!!viewUser}
-          onOpenChange={(open) => !open && setViewUser(null)}
-          mode="edit"
-          title={t("users.detail_title")}
-          description={viewUser?.email}
-          onSubmit={() => setViewUser(null)}
-          submitLabel={t("common.close")}
-        >
-          {viewUser ? (
-            <dl className="flex flex-col gap-3 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">{t("users.fields.id")}</dt>
-                <dd className="font-mono text-xs">{viewUser.id}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">
-                  {t("users.fields.full_name")}
-                </dt>
-                <dd>{viewUser.fullName}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">{t("users.fields.roles")}</dt>
-                <dd>{viewUser.roles.join(", ")}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">{t("users.fields.status")}</dt>
-                <dd>
-                  {viewUser.isActive
-                    ? t("users.status.active")
-                    : t("users.status.inactive")}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">
-                  {t("users.fields.created_at")}
-                </dt>
-                <dd>{formatDate(viewUser.createdAt)}</dd>
-              </div>
-            </dl>
-          ) : null}
-        </CreateEditDialog>
+      <CreateEditDialog
+        open={!!viewUser}
+        onOpenChange={(open) => !open && setViewUser(null)}
+        mode="edit"
+        title={t("users.detail_title")}
+        description={viewUser?.email}
+        onSubmit={() => setViewUser(null)}
+        submitLabel={t("common.close")}
+      >
+        {viewUser ? (
+          <dl className="flex flex-col gap-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{t("users.fields.id")}</dt>
+              <dd className="font-mono text-xs">{viewUser.id}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">
+                {t("users.fields.full_name")}
+              </dt>
+              <dd>{viewUser.fullName}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{t("users.fields.roles")}</dt>
+              <dd>{viewUser.roles.join(", ")}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">{t("users.fields.status")}</dt>
+              <dd>
+                {viewUser.isActive
+                  ? t("users.status.active")
+                  : t("users.status.inactive")}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted-foreground">
+                {t("users.fields.created_at")}
+              </dt>
+              <dd>{formatDate(viewUser.createdAt)}</dd>
+            </div>
+          </dl>
+        ) : null}
+      </CreateEditDialog>
 
       <VeteranProfileDialog
         open={!!veteranProfileUserId}

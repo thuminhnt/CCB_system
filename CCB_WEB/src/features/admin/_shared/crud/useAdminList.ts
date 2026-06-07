@@ -68,7 +68,7 @@ export function useApiAdminList<T>({
     try {
       const result = await fetchPage(q, debouncedSearch);
       setData(result);
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, loadFailedKey));
       setData({
         data: [],
@@ -147,7 +147,7 @@ export function useClientAdminList<T extends { id: string }>({
     try {
       const list = await fetchAll();
       setItems(list);
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, loadFailedKey));
       setItems([]);
     } finally {

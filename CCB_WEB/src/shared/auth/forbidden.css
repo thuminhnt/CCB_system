@@ -1,0 +1,36 @@
+/* Placeholder — custom theme sau */
+.forbidden-page {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.forbidden-page__card {
+  display: flex;
+  max-width: 28rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.forbidden-page__icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--destructive);
+}
+
+.forbidden-page__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.forbidden-page__description {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}

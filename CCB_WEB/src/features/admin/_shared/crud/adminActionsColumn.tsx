@@ -5,7 +5,7 @@ type AdminActionsColumnOptions<T> = {
   t: (key: string) => string;
   entityName: string;
   onEdit: (row: T) => void;
-  onDelete: (row: T) => void;
+  onDelete?: (row: T) => void;
   onView?: (row: T) => void;
   moreActions?: (row: T) => RowAction[];
 };
@@ -27,7 +27,7 @@ export function adminActionsColumn<T>({
         entityName={entityName}
         onView={onView ? () => onView(row.original) : undefined}
         onEdit={() => onEdit(row.original)}
-        onDelete={() => onDelete(row.original)}
+        onDelete={onDelete ? () => onDelete(row.original) : undefined}
         moreActions={moreActions?.(row.original)}
       />
     ),

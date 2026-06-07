@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { BellIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
@@ -18,7 +19,11 @@ function formatNotificationDate(iso: string, locale: (typeof LOCALES)[number]) {
   }).format(new Date(iso));
 }
 
-export function NotificationDropdown() {
+export function NotificationDropdown({
+  viewAllPath = "/admin/notifications",
+}: {
+  viewAllPath?: string;
+}) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const { items, loading, unreadCount, refresh, markAsRead } = useNotifications();
@@ -103,6 +108,15 @@ export function NotificationDropdown() {
               ))}
             </ul>
           )}
+        </div>
+        <div className="flex justify-center border-t px-3 py-2">
+          <Link
+            to={viewAllPath}
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+            onClick={() => setOpen(false)}
+          >
+            {t("notifications.view_all")}
+          </Link>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,6 +1,7 @@
 ﻿import { useMemo } from "react";
+import { RefreshCwIcon } from "lucide-react";
 import { Button } from "@/ui/button";
-import { Card, CardContent } from "@/ui/card";
+import { Spinner } from "@/ui/spinner";
 import { CommunityDistributionMap } from "@/features/admin/dashboard/components/CommunityDistributionMap";
 import { ProvinceDetailPanel } from "@/features/admin/dashboard/components/ProvinceDetailPanel";
 import { SimpleBarChart } from "@/features/admin/dashboard/components/SimpleBarChart";
@@ -21,7 +22,7 @@ function SectionHeader({ title, description }: { title: string; description: str
 
 export function DashboardPage() {
   const { t, locale } = useI18n();
-  const { dt1, dt2, loading, error, refresh } = useDashboardStats();
+  const { dt1, dt2, loading, refresh } = useDashboardStats();
   const {
     metric,
     setMetric,
@@ -33,7 +34,6 @@ export function DashboardPage() {
     updateFilters,
     loadingDistribution,
     loadingDetail,
-    error: communityError,
     refresh: refreshCommunity,
   } = useDashboardCommunity();
   const numberFormat = useMemo(
@@ -41,6 +41,7 @@ export function DashboardPage() {
     [locale]
   );
   const formatNumber = (value: number) => numberFormat.format(value);
+  const isRefreshing = loading || loadingDistribution || loadingDetail;
 
   const unknownVeterans = dt1
     ? Math.max(0, dt1.totalVeterans - dt1.activeVeterans - dt1.deceasedVeterans)
@@ -156,24 +157,23 @@ export function DashboardPage() {
         </div>
         <Button
           variant="outline"
+          size="sm"
           onClick={() => {
             void refresh();
             void refreshCommunity();
           }}
-          disabled={loading || loadingDistribution || loadingDetail}
+          disabled={isRefreshing}
           className="self-start md:self-auto"
+          aria-label={t("common.refresh")}
         >
+          {isRefreshing ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <RefreshCwIcon data-icon="inline-start" />
+          )}
           {t("common.refresh")}
         </Button>
       </div>
-
-      {error || communityError ? (
-        <Card className="border-destructive/40">
-          <CardContent className="py-4 text-sm text-destructive">
-            {error ?? communityError}
-          </CardContent>
-        </Card>
-      ) : null}
 
       <section className="flex flex-col gap-4">
         <SectionHeader

@@ -2,12 +2,12 @@
 import { useSearchParams } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
-  CreateEditDialog,
-  DeleteConfirmDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Label } from "@/ui/label";
 import { Input } from "@/ui/input";
 import {
@@ -20,9 +20,6 @@ import {
 import { Textarea } from "@/ui/textarea";
 import { useHistoricalFiguresList } from "@/features/admin/historical-figures/useHistoricalFiguresList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { patchFieldErrors } from "@/lib/crudForm";
-import { appToast } from "@/lib/appToast";
 import { fetchHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
 import {
   createHistoricalFigure,
@@ -38,9 +35,15 @@ type FigureForm = {
   roleInEvent: string;
 };
 
-type FieldErrors = Partial<Record<keyof FigureForm, string>>;
-
 const emptyForm: FigureForm = { name: "", biography: "", roleInEvent: "" };
+
+function toPayload(form: FigureForm) {
+  return {
+    name: form.name.trim(),
+    biography: form.biography.trim() || null,
+    roleInEvent: form.roleInEvent.trim() || null,
+  };
+}
 
 export function HistoricalFiguresPage() {
   const { t } = useI18n();
@@ -49,143 +52,82 @@ export function HistoricalFiguresPage() {
   const [eventId, setEventId] = useState(searchParams.get("eventId") ?? "");
   const list = useHistoricalFiguresList(eventId);
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<FigureForm>(emptyForm);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<HistoricalFigure | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
   useEffect(() => {
+    let cancelled = false;
     const fromUrl = searchParams.get("eventId");
-    fetchHistoricalEvents({ page: 1, pageSize: 200 })
-      .then((res) => {
+    const load = async () => {
+      try {
+        const res = await fetchHistoricalEvents({ page: 1, pageSize: 200 });
+        if (cancelled) return;
         setEvents(res.data);
         if (fromUrl && res.data.some((e) => e.id === fromUrl)) {
           setEventId(fromUrl);
         } else {
           setEventId((current) => current || res.data[0]?.id || "");
         }
-      })
-      .catch(() => setEvents([]));
+      } catch {
+        if (!cancelled) setEvents([]);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
 
-  const patchForm = (patch: Partial<FigureForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setFieldErrors((errs) => patchFieldErrors(errs, patch));
-  };
-
-  const validate = (): FieldErrors => {
-    const errs: FieldErrors = {};
-    if (!form.name.trim()) errs.name = t("validation.name_required");
-    return errs;
-  };
-
-  const openCreate = () => {
-    if (!eventId) return;
-    setForm(emptyForm);
-    setFieldErrors({});
-    setCreateOpen(true);
-  };
-
-  const openEdit = (row: HistoricalFigure) => {
-    setEditingId(row.id);
-    setForm({
+  const crud = useAdminCrudForm<FigureForm, HistoricalFigure>({
+    emptyForm,
+    validate: (form) => {
+      const errs: Partial<Record<keyof FigureForm, string>> = {};
+      if (!form.name.trim()) errs.name = t("validation.name_required");
+      return errs;
+    },
+    mapEntityToForm: (row) => ({
       name: row.name,
       biography: row.biography ?? "",
       roleInEvent: row.roleInEvent ?? "",
-    });
-    setFieldErrors({});
-    setEditOpen(true);
-  };
-
-  const submitCreate = async () => {
-    if (!eventId) return;
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    try {
+    }),
+    onCreate: async (form) => {
+      if (!eventId) return;
       await createHistoricalFigure({
         historicalEventId: eventId,
-        name: form.name.trim(),
-        biography: form.biography.trim() || null,
-        roleInEvent: form.roleInEvent.trim() || null,
+        ...toPayload(form),
       });
-      setCreateOpen(false);
-      appToast.success("historical_figures.create_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "historical_figures.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
+    },
+    onUpdate: async (id, form) => {
+      await updateHistoricalFigure(id, toPayload(form));
+    },
+    onDelete: async (id) => {
+      await deleteHistoricalFigure(id);
+    },
+    toastKeys: {
+      createSuccess: "historical_figures.create_success",
+      saveSuccess: "historical_figures.save_success",
+      deleteSuccess: "historical_figures.delete_success",
+      createFailed: "historical_figures.create_failed",
+      saveFailed: "historical_figures.save_failed",
+      deleteFailed: "historical_figures.delete_failed",
+    },
+    refresh: list.refresh,
+  });
+
+  const openCreate = () => {
+    if (!eventId) return;
+    crud.openCreate();
   };
 
-  const submitEdit = async () => {
-    if (!editingId) return;
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await updateHistoricalFigure(editingId, {
-        name: form.name.trim(),
-        biography: form.biography.trim() || null,
-        roleInEvent: form.roleInEvent.trim() || null,
-      });
-      setEditOpen(false);
-      appToast.success("historical_figures.save_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "historical_figures.save_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteHistoricalFigure(deleteTarget.id);
-      setDeleteTarget(null);
-      appToast.success("historical_figures.delete_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "historical_figures.delete_failed"));
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const formFields = (idPrefix: string) => (
+  const renderForm = (idPrefix: string) => (
     <>
       <FormField
         label={t("historical_figures.fields.name")}
         htmlFor={`${idPrefix}-name`}
-        error={fieldErrors.name}
+        error={crud.fieldErrors.name}
       >
         <Input
           id={`${idPrefix}-name`}
-          value={form.name}
-          onChange={(e) => patchForm({ name: e.target.value })}
+          aria-invalid={!!crud.fieldErrors.name}
+          value={crud.form.name}
+          onChange={(e) => crud.patchForm({ name: e.target.value })}
         />
       </FormField>
       <FormField
@@ -194,8 +136,8 @@ export function HistoricalFiguresPage() {
       >
         <Input
           id={`${idPrefix}-role`}
-          value={form.roleInEvent}
-          onChange={(e) => patchForm({ roleInEvent: e.target.value })}
+          value={crud.form.roleInEvent}
+          onChange={(e) => crud.patchForm({ roleInEvent: e.target.value })}
         />
       </FormField>
       <FormField
@@ -205,8 +147,8 @@ export function HistoricalFiguresPage() {
         <Textarea
           id={`${idPrefix}-bio`}
           rows={4}
-          value={form.biography}
-          onChange={(e) => patchForm({ biography: e.target.value })}
+          value={crud.form.biography}
+          onChange={(e) => crud.patchForm({ biography: e.target.value })}
         />
       </FormField>
     </>
@@ -220,19 +162,14 @@ export function HistoricalFiguresPage() {
         header: t("historical_figures.fields.role"),
         cell: ({ row }) => row.original.roleInEvent ?? "—",
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("historical_figures.entity_name")}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleteTarget(row.original)}
-          />
-        ),
-      },
+      adminActionsColumn<HistoricalFigure>({
+        t,
+        entityName: t("historical_figures.entity_name"),
+        onEdit: crud.openEdit,
+        onDelete: crud.setDeleteTarget,
+      }),
     ],
-    [t]
+    [t, crud.openEdit]
   );
 
   const eventSelector = (
@@ -277,38 +214,15 @@ export function HistoricalFiguresPage() {
       toolbarExtra={eventSelector}
       loadingColumns={3}
     >
-      <CreateEditDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        mode="create"
-        title={t("historical_figures.create_title")}
-        onSubmit={() => void submitCreate()}
-        isSubmitting={submitting}
-      >
-        {formFields("create-figure")}
-      </CreateEditDialog>
-
-      <CreateEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        mode="edit"
-        title={t("historical_figures.edit_title")}
-        onSubmit={() => void submitEdit()}
-        isSubmitting={submitting}
-      >
-        {formFields("edit-figure")}
-      </CreateEditDialog>
-
-      <DeleteConfirmDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        description={
-          deleteTarget
-            ? t("historical_figures.delete_description", { name: deleteTarget.name })
-            : undefined
+      <AdminCrudDialogs
+        crud={crud}
+        createTitle={t("historical_figures.create_title")}
+        editTitle={t("historical_figures.edit_title")}
+        renderForm={renderForm}
+        formIdPrefix={{ create: "create-figure", edit: "edit-figure" }}
+        deleteDescription={(row) =>
+          t("historical_figures.delete_description", { name: row.name })
         }
-        onConfirm={() => void confirmDelete()}
-        isDeleting={deleting}
       />
     </AdminListPageShell>
   );

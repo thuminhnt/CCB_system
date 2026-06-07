@@ -7,7 +7,7 @@ import {
   updateVeteran,
 } from "@/features/admin/veterans/veteransService";
 import { VETERAN_STATUSES } from "@/features/admin/veterans/veteran.types";
-import { fetchProfile, updateProfile } from "@/features/profile/profileService";
+import { fetchProfile, updateProfile } from "@/shared/profile/profileService";
 import {
   toOptionalYear,
   validateAccountForm,
@@ -16,7 +16,7 @@ import {
   type AccountForm,
   type VeteranFieldErrors,
   type VeteranProfileForm,
-} from "@/features/profile/profileValidation";
+} from "@/shared/profile/profileValidation";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui/card";

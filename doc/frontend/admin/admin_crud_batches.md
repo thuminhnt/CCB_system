@@ -87,8 +87,8 @@ API: `GET` full list, admin `POST/PUT/DELETE`. Ưu tiên làm **một lô / mộ
 | E1 | Media | `/admin/media` | Upload + library | ⬜ |
 | E2 | Connections | `/admin/connections` | Duyệt / từ chối | ⬜ |
 | E3 | Audit logs | `/admin/audit-logs` | Read-only list | ⬜ |
-| E4 | Notifications | `/admin/notifications` | List + mark read | ⬜ |
-| E5 | Dashboard | `/admin/dashboard` | DT1/DT2 stats | ⬜ placeholder |
+| E4 | Notifications | `/admin/notifications`, `/user/notifications` | Cross-role, header — §14.1 | ✅ |
+| E5 | Dashboard | `/admin/dashboard` | DT1/DT2 stats + map | ✅ |
 
 `Users` — ✅ xong (ngoài lô, case đặc biệt).
 

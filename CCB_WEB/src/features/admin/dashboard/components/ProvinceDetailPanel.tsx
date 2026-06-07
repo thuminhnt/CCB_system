@@ -135,7 +135,7 @@ export function ProvinceDetailPanel({
             <div className="flex flex-col gap-3">
               {metric === "hometown" ? (
                 <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={filters.search}
                     onChange={(e) => onFiltersChange({ search: e.target.value })}
@@ -229,12 +229,12 @@ export function ProvinceDetailPanel({
                         <p className="font-medium leading-snug">{event.title}</p>
                         <div className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5">
-                            <Calendar className="size-3.5 shrink-0" />
+                            <Calendar className="size-3 shrink-0" />
                             {labels.eventDate}: {formatDate(event.eventDate, locale)}
                           </span>
                           {event.location ? (
                             <span className="inline-flex items-center gap-1.5">
-                              <MapPin className="size-3.5 shrink-0" />
+                              <MapPin className="size-3 shrink-0" />
                               {event.location}
                             </span>
                           ) : null}
@@ -258,7 +258,7 @@ export function ProvinceDetailPanel({
                       className="rounded-lg border bg-muted/20 p-3"
                     >
                       <p className="inline-flex items-center gap-1.5 font-medium">
-                        <UserRound className="size-4 shrink-0 text-muted-foreground" />
+                        <UserRound className="size-3.5 shrink-0 text-muted-foreground" />
                         {veteran.fullName}
                       </p>
                       {metric === "hometown" && veteran.hometown ? (
@@ -276,13 +276,13 @@ export function ProvinceDetailPanel({
                               <div className="flex flex-col gap-1 text-muted-foreground">
                                 {record.unitName ? (
                                   <span className="inline-flex items-center gap-1.5">
-                                    <Building2 className="size-3.5 shrink-0" />
+                                    <Building2 className="size-3 shrink-0" />
                                     {labels.unit}: {record.unitName}
                                   </span>
                                 ) : null}
                                 {record.regionName ? (
                                   <span className="inline-flex items-center gap-1.5">
-                                    <MapPin className="size-3.5 shrink-0" />
+                                    <MapPin className="size-3 shrink-0" />
                                     {labels.region}: {record.regionName}
                                   </span>
                                 ) : null}

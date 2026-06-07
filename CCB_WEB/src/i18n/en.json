@@ -32,8 +32,13 @@
   "notifications": {
     "label": "Notifications",
     "title": "Notifications",
+    "page_title": "Notifications",
+    "page_description": "All system notifications — click an item to mark as read.",
     "empty": "No notifications yet.",
     "unread_count": "{count} unread",
+    "refresh": "Refresh",
+    "view_all": "View all",
+    "back_to_dashboard": "Back to dashboard",
     "load_failed": "Could not load notifications.",
     "mark_read_failed": "Could not mark as read."
   },
@@ -43,9 +48,7 @@
     "user": "User"
   },
   "menu": {
-    "profile": "My profile",
     "users": "Users",
-    "veterans": "Veterans",
     "dashboard": "Dashboard",
     "tags": "Tags",
     "periods": "Historical periods",
@@ -202,7 +205,6 @@
     "login_button": "Sign in",
     "logging_in": "Signing in...",
     "login_failed": "Sign in failed.",
-    "admin_required": "An admin account is required.",
     "password": "Password",
     "email_already_used": "Email is already in use.",
     "invalid_credentials": "Invalid email or password.",
@@ -226,6 +228,11 @@
     "full_name": "Full name",
     "confirm_password": "Confirm password",
     "saving": "Processing..."
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "Your account does not have permission to view this page.",
+    "back_home": "Back to home"
   },
   "errors": {
     "unknown": "An unexpected error occurred. Please try again later.",
@@ -683,6 +690,181 @@
     "veteran_id_required": "Veteran is required.",
     "role_required": "Role is required.",
     "role_invalid": "Role must be admin, veteran, or user."
+  },
+  "user_sidebar": {
+    "search_section": "Information search",
+    "search_placeholder": "Keywords, figures...",
+    "period_label": "PERIOD",
+    "event_label": "EVENT",
+    "filter_all": "All",
+    "search_button": "Search",
+    "media_section": "Media library",
+    "media": {
+      "articles": "Articles",
+      "images": "Images",
+      "videos": "Videos",
+      "documents": "Resources"
+    },
+    "media_count": "{count} items",
+    "featured_section": "Featured events",
+    "no_events": "No events yet.",
+    "load_failed": "Could not load sidebar data."
+  },
+  "user_header": {
+    "portal_title": "DIGITAL HISTORY PORTAL · VIETNAM VETERANS ASSOCIATION",
+    "motto": "Unity — Loyalty — Exemplary conduct",
+    "nav_label": "Main navigation",
+    "login": "Sign in",
+    "nav": {
+      "home": "Home",
+      "history": "History portal",
+      "library": "Digital library"
+    }
+  },
+  "user_explore": {
+    "title": "Explore history",
+    "description": "Use the sidebar to search periods, events, and media resources."
+  },
+  "user_home": {
+    "loading": "Loading home page…",
+    "error": "Could not load the home page. Please try again later.",
+    "hero": {
+      "aria": "Home banner",
+      "eyebrow": "— VIETNAM VETERANS ASSOCIATION —",
+      "title": "Preserving memories, connecting comrades",
+      "description": "Official portal for the veteran community — explore history, join activities, and honor revolutionary traditions."
+    },
+    "stats": {
+      "eyebrow": "— KEY FIGURES —",
+      "title": "The strength of national unity",
+      "veterans": {
+        "label": "Registered veterans",
+        "hint": "Active members on the platform"
+      },
+      "activities": {
+        "label": "Activities in {year}",
+        "hint": "Conferences · Commemorations · Reunions"
+      },
+      "units": {
+        "label": "Units nationwide",
+        "hint": "Commune, district, and provincial levels"
+      },
+      "archives": {
+        "label": "Digitized historical materials",
+        "hint": "Images, documents, and videos"
+      }
+    },
+    "dividers": {
+      "mission": "Mission",
+      "events": "Events"
+    },
+    "features": {
+      "eyebrow": "— PLATFORM FEATURES —",
+      "title": "Everything needed to preserve and share our values",
+      "description": "A secure, multi-layer platform designed for members of every generation.",
+      "items": {
+        "profile": {
+          "title": "Veteran profiles",
+          "description": "Manage personal information, service units, years of service, and honors in one unified platform."
+        },
+        "lookup": {
+          "title": "Comrade lookup",
+          "description": "Search by unit, region, historical period, and reconnect with comrades after many years."
+        },
+        "events": {
+          "title": "Activity management",
+          "description": "Create events, conferences, commemorations, registrations, and member lists."
+        },
+        "community": {
+          "title": "Community connections",
+          "description": "Smart connection suggestions based on unit, region, and shared service experience."
+        },
+        "map": {
+          "title": "Distribution map",
+          "description": "Visualize the veteran community nationwide by province and military unit."
+        },
+        "history": {
+          "title": "Personal history",
+          "description": "Store activity timelines, medals, photos, and family archives."
+        }
+      }
+    },
+    "timeline": {
+      "eyebrow": "— HISTORICAL FLOW —",
+      "title": "The journey 1890 — 1975",
+      "description": "A digital gateway to the nation's landmark historical events.",
+      "cta": "Open history portal",
+      "empty": "No published historical events yet."
+    },
+    "events": {
+      "eyebrow": "— UPCOMING ACTIVITIES —",
+      "title": "Featured community events",
+      "description": "Commemorations, reunions, and gratitude programs across the country.",
+      "view_all": "View all",
+      "register": "Register to join",
+      "registered": "{count} people registered",
+      "empty": "No upcoming events yet.",
+      "types": {
+        "meeting": "Meeting",
+        "commemoration": "Commemoration",
+        "conference": "Conference",
+        "social": "Social activity"
+      }
+    },
+    "veterans": {
+      "eyebrow": "— VOICES OF COMRADES —",
+      "title": "Stories from those who went through the smoke and fire",
+      "fallback_quote": "Every preserved memory is a living part of our nation's history.",
+      "empty": "No featured members to display yet."
+    }
+  },
+  "user_history": {
+    "title": "History portal",
+    "description": "Search historical events and figures using the sidebar filters."
+  },
+  "user_library": {
+    "title": "Digital library",
+    "description": "Browse articles, images, videos, and documents from the sidebar."
+  },
+  "user_footer": {
+    "brand_title": "VIETNAM VETERANS ASSOCIATION",
+    "brand_subtitle": "EST. 1989",
+    "description": "Official information portal for Vietnam's veteran community — preserving memories, connecting generations, and honoring revolutionary traditions.",
+    "quick_links": "QUICK LINKS",
+    "services_heading": "SERVICES",
+    "contact": "CONTACT",
+    "address": "34 Ly Nam De, Hoan Kiem, Hanoi",
+    "phone": "(+84) 24 3825 3789",
+    "email": "lienhe@hoiccb.vn",
+    "hotline_label": "Gratitude hotline",
+    "hotline_number": "1800 1080",
+    "copyright": "© {year} Vietnam Veterans Association. All rights reserved by the Central Committee.",
+    "links": {
+      "intro": "About",
+      "community": "Community",
+      "activities": "Activities",
+      "lookup": "Veteran lookup",
+      "archives": "Historical archives",
+      "news": "News"
+    },
+    "services": {
+      "profile": "Digital profile",
+      "events": "Event registration",
+      "housing": "Charity housing",
+      "library": "Digital library",
+      "map": "Community map",
+      "legal": "Legal support"
+    },
+    "legal": {
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "sitemap": "Sitemap"
+    },
+    "social": {
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "email": "Email"
+    }
   },
   "theme": {
     "label": "Theme",

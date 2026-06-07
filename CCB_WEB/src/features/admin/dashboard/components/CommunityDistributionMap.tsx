@@ -5,10 +5,13 @@ import { GeoJSON, MapContainer, TileLayer } from "react-leaflet";
 import type { PathOptions, Layer } from "leaflet";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/theme/ThemeProvider";
 import {
   buildProvinceCountMap,
   getFeatureShapeName,
   getHeatColor,
+  getMapLegendGradient,
+  getMapStrokeColor,
   getProvinceCount,
   getProvinceItem,
   isFeatureCollection,
@@ -68,18 +71,21 @@ export function CommunityDistributionMap({
   formatNumber,
   labels,
 }: CommunityDistributionMapProps) {
+  const { resolvedTheme } = useTheme();
   const [geoJson, setGeoJson] = useState<GeoJsonObject | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void fetch("/geo/vietnam-provinces.geojson")
-      .then((res) => res.json())
-      .then((data: GeoJsonObject) => {
+    const load = async () => {
+      try {
+        const res = await fetch("/geo/vietnam-provinces.geojson");
+        const data = (await res.json()) as GeoJsonObject;
         if (!cancelled) setGeoJson(data);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setGeoJson(null);
-      });
+      }
+    };
+    void load();
     return () => {
       cancelled = true;
     };
@@ -123,14 +129,14 @@ export function CommunityDistributionMap({
         shapeName != null &&
         normalizeRegionName(shapeName) === selectedNormalizedName;
       return {
-        fillColor: getHeatColor(count, maxCount),
+        fillColor: getHeatColor(count, maxCount, resolvedTheme),
         weight: isSelected ? 3 : 1,
         opacity: 1,
-        color: isSelected ? "hsl(152 80% 35%)" : "#ffffff",
+        color: getMapStrokeColor(isSelected, resolvedTheme),
         fillOpacity: loading ? 0.35 : isSelected ? 0.95 : 0.82,
       };
     };
-  }, [countMap, loading, maxCount, selectedNormalizedName]);
+  }, [countMap, loading, maxCount, resolvedTheme, selectedNormalizedName]);
 
   const handleProvinceClick = useMemo(() => {
     return (shapeName: string | undefined) => {
@@ -162,8 +168,8 @@ export function CommunityDistributionMap({
     <Card className="overflow-hidden">
       <CardHeader className="border-b pb-4">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
-            <MapPin className="size-5" />
+          <div className="rounded-lg bg-primary/10 p-1.5 text-primary">
+            <MapPin className="size-4" />
           </div>
           <div className="flex flex-col gap-1">
             <CardTitle className="text-base">{labels.title}</CardTitle>
@@ -190,7 +196,7 @@ export function CommunityDistributionMap({
                       : "border-transparent bg-background hover:bg-muted"
                   )}
                 >
-                  <Icon className="size-4 shrink-0" />
+                  <Icon className="size-3.5 shrink-0" />
                   <span>{labels[labelKey]}</span>
                 </button>
               ))}
@@ -253,10 +259,7 @@ export function CommunityDistributionMap({
               </div>
               <div
                 className="h-2 rounded-full"
-                style={{
-                  background:
-                    "linear-gradient(to right, hsl(152 55% 88%), hsl(152 80% 35%))",
-                }}
+                style={{ background: getMapLegendGradient(resolvedTheme) }}
               />
             </div>
           </aside>

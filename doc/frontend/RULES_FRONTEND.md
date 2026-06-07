@@ -4,13 +4,14 @@ Bộ rule cho frontend React (TypeScript, CRUD, toast, theme, test). **Không th
 
 ## 0. Đọc file nào trước (bắt buộc cho AI)
 
-User thường đính kèm rule này cùng `CCB_API/doc/RULES_BACKEND.md`. **Vẫn phải đọc thêm:**
+User thường đính kèm rule này cùng `doc/backend/RULES_BACKEND.md`. **Vẫn phải đọc thêm:**
 
 | Thứ tự | File | Nội dung |
 |--------|------|----------|
 | **1** | [`CCB_system/folder_structure.md`](../../folder_structure.md) | Đặt file ở đâu: `features/<role>/<feature>/`, `_shared`, `ui/`, `core/api/` — **không** dùng `src/pages/`, `src/hooks/`, `src/services/` gốc |
 | **2** | File này (`RULES_FRONTEND.md`) | Cách viết code: type, CRUD, toast, theme, test |
-| 3 | `CCB_API/doc/RULES_BACKEND.md` | Contract API khi làm service/types |
+| 3 | `doc/backend/RULES_BACKEND.md` | Contract API khi làm service/types |
+| 4 | `CCB_WEB/.agents/skills/` | Skill UI/design — **đọc SKILL.md liên quan** trước khi làm giao diện (§17) |
 
 Mọi path trong doc này dùng **cấu trúc đã migrate** (ví dụ `@/features/admin/_shared/crud`, không `@/components/shared/admin-crud`).
 
@@ -35,16 +36,52 @@ Dùng tài liệu này khi:
 - tạo CRUD page, table, form, dialog, pagination, filter
 - chuẩn hóa style cho React + TypeScript + SCSS/Tailwind/shadcn
 
-## 3. Quy tắc TypeScript
+## 3. Quy tắc TypeScript (bắt buộc)
 
-- Dùng `const` mặc định; chỉ dùng `let` khi thật sự cần.
-- Tránh `any`.
-- Khai báo type rõ ràng cho props, state, API response, DTO và function return khi cần.
-- Ưu tiên `interface` cho contract public, `type` cho union hoặc utility type.
-- Không dùng biến hoặc hàm không cần thiết.
-- Không để logic phức tạp nằm trong JSX nếu có thể tách ra helper/hook.
-- Tên biến và hàm phải rõ nghĩa, action-oriented.
-- Không tạo file hay function quá lớn nếu có thể tách nhỏ hơn.
+Dự án bật `strict`, `noUnusedLocals`, `noUnusedParameters` (`tsconfig.app.json`). Code mới **phải** pass build không warning.
+
+### 3.1 Cấm tuyệt đối
+
+- **`any`** — kể cả `as any`, generic mặc định `any`, hoặc bỏ qua type API response.
+- **`@ts-ignore`** — không dùng.
+- **Non-null assertion `!`** — trừ khi vừa narrow bằng guard/`if` ngay trước đó (ví dụ sau `if (!user) return`).
+- **`.then()` / `.catch()` chain** — dùng `async/await` + `try/catch`.
+- **Import / biến / tham số không dùng** — xóa; tham số bắt buộc nhưng không dùng → prefix `_` (ví dụ `_event`).
+- **Hard-code secret** — dùng biến môi trường (`VITE_*`), không nhét token/key vào source.
+
+### 3.2 `null`, `undefined`, `unknown` — dùng có quy ước, không rải rác
+
+CCB_System cấm hoàn toàn; React + contract API CCB **cho phép có điều kiện**. Mục tiêu: type rõ, ít chỗ phải đoán `null`/`undefined`.
+
+| Tình huống | Làm đúng | Tránh |
+|------------|----------|--------|
+| Field optional trong type/props | `description?: string` | `description: string \| undefined` hoặc gán `undefined` thủ công |
+| Field nullable từ backend DTO | Khớp đúng DTO (`string \| null`) — xử lý tại service/map, không ép `!` | Tự thêm `\| null` khi API không nullable |
+| State “chưa có dữ liệu” | Union rõ: `'idle' \| 'loading' \| 'error' \| Data` hoặc tách `data` + `isLoading` | `useState<T \| null>(null)` khi có thể dùng union/flag |
+| Filter “Tất cả” (sidebar chip) | Sentinel có document: `{ id: null, label: 'all' }` + type `string \| null` | Trộn `''`, `undefined`, `null` cho cùng một ý nghĩa |
+| JSX khi không render | `{condition && <Block />}` hoặc tách component con | Chuỗi dài `) : null}` lặp lại — tách `EmptySlot` / early return |
+| Prop optional không truyền | **Bỏ prop** | `prop={undefined}` |
+| Giá trị mặc định | `value ?? fallback` hoặc default param | `value \|\| fallback` (nuốt `0`, `''`) |
+| Kiểm tra tồn tại | `item?.field`, `if (x == null) return` | Truthy lỏng `if (!x)` khi `0`/`''` hợp lệ |
+| `catch (err)` | `catch (err: unknown)` + narrow (`instanceof Error`, type guard) | `catch (err: any)` hoặc dùng `err.message` không check |
+
+**Quy tắc ngắn:** mirror nullable **đúng contract backend**; còn lại ưu tiên optional (`?`), union, default — **một ý nghĩa “trống” = một biểu diễn**, không trộn `null`/`undefined`/`''` tùy file.
+
+### 3.3 Khai báo type và style
+
+- Dùng `const` mặc định; chỉ `let` khi gán lại; không `var`.
+- Khai báo type rõ cho props, state, API response, DTO, return type hàm public/export.
+- Export contract public → **`interface`**; union / mapped / utility → **`type`**.
+- Không ghi `: void` trên hàm — TypeScript suy ra mặc định.
+- Tên function mô tả hành động: `fetchUsers`, `openEditDialog` — không `fetchFromApi`, `handleStuff`.
+- Không logic phức tạp trong JSX — tách helper/hook/component con.
+- Không file/function quá lớn nếu có thể tách.
+- Tránh duplicate code — gom vào hook/service/`_shared` (§4.1).
+
+### 3.4 i18n — không inline text UI
+
+- Mọi chuỗi hiển thị user-facing qua `t('...')` — không hard-code tiếng Việt/Anh trong JSX/toast/label.
+- Lỗi API: `messageKey` → key trong `src/i18n/vi.json`, `en.json` (§5.2, §9.1).
 
 ## 4. Quy tắc React component
 
@@ -101,6 +138,33 @@ AdminCrudDialogs + adminActionsColumn    ← JSX lặp (3 dialog + cột actions
 - Type list: `PaginatedResult` (`features/admin/_shared/crud/types.ts`); query list: `AdminListQuery` (`useAdminList.ts`) — không duplicate `CrudQuery`.
 - Trang đặc biệt: giữ shell + hook list; CRUD tùy biến (không ép vào config base).
 - File CRUD đơn giản: **~120–180 dòng** sau khi dùng đủ lớp; entity phức tạp có thể dài hơn.
+
+### Dò trước — tái sử dụng có sẵn (cross-role)
+
+**Trước khi** tạo component, hook, layout, service UI hoặc pattern mới — **dò** trong repo xem đã có chưa. **Nếu có → import và dùng lại**, kể cả file nằm dưới role/feature khác (`admin`, `user`, `public`).
+
+| Thứ tự dò | Nơi tìm | Ví dụ |
+|-----------|---------|--------|
+| 1 | `@/ui` | `Button`, `Dialog`, `Spinner` |
+| 2 | `src/shared/` | `auth/RequireAuth`, `auth/ForbiddenPage`, `auth/authRouting`, `profile/ProfilePage` (§14) |
+| 3 | `features/<role>/_shared/` | `admin/_shared/crud`, `user/_shared/shell` |
+| 4 | Feature đã làm cùng pattern | `TagsPage`, `UserHomePage` |
+
+**Quy tắc:**
+
+- **Không** duplicate chỉ vì path nằm trong `features/admin/` hay `features/user/` — import cross-role được phép và **nên** làm.
+- **Không** copy-paste block JSX/hook từ page khác nếu đã có lớp `_shared` hoặc `@/ui` tương đương.
+- Chỉ viết bản riêng trong feature khi hành vi **thật sự khác**; sau đó cân nhắc **nâng** lên `_shared` hoặc `src/shared/` cho lần sau.
+
+**Ví dụ import cross-role (đúng):**
+
+```ts
+import { FormField } from "@/features/admin/_shared/crud"; // profile, user form
+import { RequireAuth } from "@/shared/auth/RequireAuth";     // mọi layout
+import { Spinner } from "@/ui/spinner";                        // mọi nút submit
+```
+
+**Sai:** tạo `features/user/_shared/FormField.tsx` trùng admin; tạo dialog CRUD mới trong user khi `AdminCrudDialogs` đã đủ (hoặc mở rộng kit admin thay vì fork).
 
 ### Mẫu tham chiếu
 
@@ -201,10 +265,12 @@ Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(..
 | Lỗi / xóa | `bg-destructive`, `text-destructive` |
 | Thành công (toast, badge) | `bg-success`, `text-success` |
 | Viền, input | `border-border`, `bg-input` |
+| **Thương hiệu CCB** (landing, user) | `text-brand-gold`, `bg-brand-cream`, `text-brand-red-dark`, … — xem [`brand_palette.md`](brand_palette.md) |
 
 ```tsx
 <Button className="bg-primary text-primary-foreground">Lưu</Button>
 <p className="text-destructive">Lỗi field</p>
+<h1 className="text-brand-red-dark">Tiêu đề landing</h1>
 ```
 
 ### Thêm token màu mới
@@ -215,6 +281,8 @@ Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(..
    --color-ten-token: var(--ten-token);
    ```
 3. Dùng `bg-ten-token` / `text-ten-token` trong component.
+
+Token **`brand*`** (cream, red, gold, …): bảng đầy đủ + quy trình thêm màu → [`brand_palette.md`](brand_palette.md).
 
 ### Đọc màu trong TypeScript (hiếm khi cần)
 
@@ -283,14 +351,83 @@ Kích thước mặc định `size-4`; đổi bằng `className` trên `Spinner`
 | `features/public/auth/LoginPage.tsx` | Đăng nhập / đăng ký |
 | `features/admin/_shared/crud/AdminCrudDialogs.tsx` | Nút Lưu dialog CRUD |
 
-## 8. Quy tắc UI library
+## 8. Quy tắc UI library — tận dụng `@/ui` (`CCB_WEB/src/ui`)
 
-- Nếu dự án đang dùng shadcn/ui, ưu tiên component của shadcn cho form, dialog, dropdown, button, input, table helpers.
-- Spinner submit: **§7.2** — `@/ui/spinner` trong nút, cạnh nhãn.
-- Nếu dự án có thư viện UI khác, giữ nhất quán theo stack hiện tại.
-- Không kết hợp quá nhiều UI library trong cùng một màn hình nếu không cần thiết.
-- Action trong table nên ưu tiên icon + tooltip/aria-label.
-- Các hành động nguy hiểm như delete phải có confirm dialog.
+Mọi primitive UI dùng chung nằm tại **`CCB_WEB/src/ui/`**, import qua alias **`@/ui/...`** (cấu hình `components.json`).
+
+### Nguyên tắc
+
+- **Luôn dùng lại `@/ui` trước** — button, input, dialog, table, select, badge, tooltip, …; **không** tự viết HTML/CSS tương đương trong `features/`.
+- **Không** copy component từ `src/ui` vào feature rồi chỉnh — import trực tiếp; custom bằng `className` / composition.
+- Thiếu component shadcn → thêm vào `src/ui` bằng CLI shadcn (`npx shadcn@latest add …`), **không** tạo bản duplicate trong feature.
+- Spinner submit: **§7.2** — `@/ui/spinner`; toast host: `@/ui/sonner`.
+- Không thêm UI library khác (MUI, Ant, PrimeNG…) trên cùng màn hình nếu `@/ui` đã đủ.
+- Action trong table: icon + `@/ui/tooltip` hoặc `aria-label`.
+- Delete / hành động nguy hiểm: `@/ui/alert-dialog` hoặc `@/ui/dialog` confirm.
+
+### Component có sẵn (tham khảo)
+
+| Import | File | Dùng cho |
+|--------|------|----------|
+| `@/ui/button` | `button.tsx` | Nút, submit, icon inline |
+| `@/ui/input`, `@/ui/textarea`, `@/ui/label` | form field cơ bản | |
+| `@/ui/select` | dropdown chọn | |
+| `@/ui/dialog`, `@/ui/alert-dialog` | modal, xác nhận xóa | |
+| `@/ui/sheet` | drawer mobile | |
+| `@/ui/table` | bảng admin | |
+| `@/ui/card`, `@/ui/badge`, `@/ui/separator` | layout, tag, chia block | |
+| `@/ui/dropdown-menu` | menu header, actions | |
+| `@/ui/tooltip` | gợi ý icon | |
+| `@/ui/skeleton` | loading placeholder | |
+| `@/ui/spinner` | loading trong nút (§7.2) | |
+| `@/ui/sonner` | toast host (`AppToaster`) | |
+
+```tsx
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/ui/dialog";
+```
+
+CRUD admin: kết hợp `@/ui` với kit feature `@/features/admin/_shared/crud` — shell/dialog dùng sẵn `@/ui`, page **không** tự dựng lại bộ dialog/table từ đầu.
+
+**Dialog dài (form nhiều field):** `CreateEditDialog` đã giới hạn `max-h-[90vh]` — header/footer cố định, **body form có scrollbar**. Dialog custom: `flex max-h-[90vh] flex-col overflow-hidden` + vùng nội dung `overflow-y-auto` (tham chiếu `ServiceHistoryDialog`).
+
+### 8.1 Kích thước icon (Lucide) — chuẩn dự án
+
+Lucide mặc định **24px** nếu không ghi class — **quá lớn** cho admin/dashboard. Dự án dùng bậc **nhỏ, gọn**; **không** cần `size-5` / `size-6` trừ hero marketing (landing/user).
+
+| Ngữ cảnh | Cách làm | Kích thước |
+|----------|----------|------------|
+| Icon **trong** `@/ui/button` (Tạo, Refresh, Lưu…) | Không ghi `size-*` trên SVG — `button.tsx` tự `[&_svg:not([class*='size-'])]:size-4`; icon + chữ: `data-icon="inline-start"` | **16px** (`size-4`) |
+| Nút toolbar `size="sm"` (Refresh CRUD, dashboard) | Cùng quy tắc Button; ưu tiên `size="sm"` | **16px** |
+| `Spinner` trong nút submit | `@/ui/spinner` — mặc định `size-4` | **16px** |
+| Cột action bảng (`TableRowActions`, `size="icon-sm"`) | Icon trong `Button` → kế thừa **16px** | **16px** |
+| Ô search / filter (icon prefix) | `className="size-3.5"` trên Lucide | **14px** |
+| Card header / block accent (MapPin, v.v.) | `size-4`; wrapper `p-1.5` (không `p-2`) | **16px** |
+| Meta inline (ngày, địa điểm, list chi tiết) | `size-3` | **12px** |
+| Sidebar metric / chip nhỏ | `size-3.5` | **14px** |
+
+**Quy tắc ngắn:**
+
+- **Đủ dùng:** `size-4` (button, accent), `size-3.5` (search, chip), `size-3` (meta dòng phụ).
+- **Tránh:** `size-5`, `size-6`+ trong admin CRUD, dashboard, dialog — trừ empty state / marketing.
+- Icon **ngoài** `Button` → **bắt buộc** ghi `size-3` / `size-3.5` / `size-4` — không để Lucide default 24px.
+- Refresh: `RefreshCwIcon` + `t("common.refresh")`; đang load → `Spinner` thay icon (dashboard, `TableToolbar`).
+
+**Mẫu:**
+
+```tsx
+<Button size="sm" variant="outline" aria-label={t("common.refresh")}>
+  {loading ? <Spinner data-icon="inline-start" /> : <RefreshCwIcon data-icon="inline-start" />}
+  {t("common.refresh")}
+</Button>
+
+<SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+<MapPin className="size-4" />
+<Calendar className="size-3 shrink-0" />
+```
+
+**Tham chiếu:** `src/ui/button.tsx`, `src/ui/spinner.tsx`, `features/admin/dashboard/**`, `features/admin/_shared/crud/TableToolbar.tsx`.
 
 ## 9. Quy tắc cho page admin CRUD
 
@@ -311,6 +448,7 @@ Nguyên tắc:
 - Data fetching và state điều khiển page phải rõ ràng.
 - Table không nên tự ôm toàn bộ business logic.
 - Dialog tạo/sửa nên tái sử dụng được.
+- **Dialog/modal dài:** header + footer cố định, **phần form scroll** (`max-h-[90vh]`, `overflow-y-auto` trên body) — mặc định trong `CreateEditDialog`; dialog tùy biến làm tương tự (`ServiceHistoryDialog`).
 - Phân chia lỗi / thành công: xem **§9.1** (`FormField` + `appToast`).
 - Kế hoạch trang admin theo lô: `doc/admin/admin_crud_batches.md` — checklist clone: `doc/admin/clone_crud_page_checklist.md`.
 - Code gọn, tái sử dụng: **§4.1** — lô A: `TagsPage`; server/đặc biệt: `UsersPage` + `AdminListPageShell`.
@@ -430,6 +568,8 @@ appToast.info(t("common.some_hint")); // tùy chọn
 
 Khi review frontend code, kiểm tra:
 
+- không có `any`, `as any`, `@ts-ignore`, `!` không cần thiết (§3.1)
+- `null`/`undefined` có quy ước rõ, không trộn sentinel (§3.2)
 - type đã rõ chưa
 - model/service có khớp backend không (DTO, field, status, paging)
 - component có bị quá lớn không
@@ -439,7 +579,13 @@ Khi review frontend code, kiểm tra:
 - có hard-code màu/text không
 - có mock data hoặc data giả trong luồng frontend không
 - action icon đã có tooltip hoặc aria-label chưa
+- icon Lucide đúng bậc **§8.1** (không để default 24px; admin không `size-5`+)
 - form/dialog/table có tái sử dụng được không
+- đã **dò** và import lại code có sẵn (§4.1 cross-role) thay vì duplicate trong feature mới
+- notifications đúng **§14.1** (cross-role, không sidebar, không route admin-only)
+- thiếu quyền admin → **`/forbidden`**, không lẫn với profile (§14)
+- đã dùng `@/ui` (`src/ui`) thay vì tự viết primitive UI trong feature (§8)
+- UI mới đã đọc skill phù hợp trong `CCB_WEB/.agents/skills/` nếu không phải CRUD admin thuần (§17)
 - lỗi validation có nằm dưới input (`FormField`) đúng §9.1 không
 - lỗi/thành công chung có dùng `appToast` thay vì banner trang không
 - nút submit (login, lưu dialog) có `Spinner` cạnh nhãn đúng §7.2, không `Loader2` inline
@@ -494,23 +640,116 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 3. Giữ UI nhất quán.
 4. Sau đó mới tối ưu refactor.
 
-## 14. Layout admin, profile và phân quyền route
+## 14. Layout admin, profile, forbidden và phân quyền route
 
-- Mọi user đã đăng nhập dùng **một shell** `AdminLayout` (`AppShellLayout`: sidebar + header + footer).
-- **Profile:** route `/admin/profile`, code tại `features/profile/ProfilePage.tsx` — **không** layout riêng ngoài admin.
-- Menu sidebar: chỉ **admin** thấy `ADMIN_NAV_ITEMS` (`getAdminNavItems`) — **không** đặt Hồ sơ cá nhân trên sidebar.
-- Dropdown user (header): **Hồ sơ cá nhân** → `/admin/profile` và **Đăng xuất**; sau upload avatar gọi `updateStoredUser({ avatarUrl })` để header đổi ảnh ngay.
-- Route CRUD bọc `RequireAdmin`; `veteran` / `user` vào `/admin/*` không admin thì redirect `/admin/profile`.
-- Đăng nhập: admin → `/admin/users`; veteran/user → `/admin/profile`. Alias `/profile` → redirect `/admin/profile`.
-- Profile form: `FormField` + validate client (§9.1) — họ tên, **email** (`PUT /api/auth/me`), avatar; **không** ngôn ngữ/giao diện trên profile (dùng switcher header). Veteran role thêm block CCB (`PUT /api/veterans/{id}`, `GET /api/veterans/me`).
+- Mọi user đã đăng nhập dùng **một shell** `AdminLayout` (`AppShellLayout`: sidebar + header + footer) cho khu `/admin/*`; khu `/user/*` dùng `UserLayout`.
+- **Profile:** route `/admin/profile`, code tại `shared/profile/ProfilePage.tsx` — **chỉ** sửa hồ sơ cá nhân; **không** dùng làm trang thiếu quyền.
+- **Forbidden:** route `/forbidden`, `shared/auth/ForbiddenPage.tsx` — user **đã login** nhưng **không đủ role** (vd. veteran vào CRUD admin). CSS tạm `forbidden.css` (custom sau).
+- Menu sidebar admin: chỉ **admin** thấy `ADMIN_NAV_ITEMS` (`getAdminNavItems`); mục đầu **Dashboard**.
+- **Trang mặc định admin:** `/admin` → `AdminHomeRedirect` → `/admin/dashboard`; non-admin vào `/admin` → `/forbidden`.
+- Dropdown user (header): **Hồ sơ cá nhân** → `/admin/profile` và **Đăng xuất**.
+- Route CRUD bọc `<RequireAuth roles={["admin"]} />`; thiếu quyền → **`/forbidden`** (không redirect profile).
+- **Routing helper:** `shared/auth/authRouting.ts` — `getDefaultHomePath`, `resolvePostLoginPath`, `canAccessPath`, `FORBIDDEN_PATH`.
+- **Đăng nhập:** admin → `/admin/dashboard`; veteran/user → `/user/explore`; tôn trọng `state.from` nếu `canAccessPath` cho phép.
+- Profile form: `FormField` + validate client (§9.1); veteran role thêm block CCB.
 
-## 15. Ghi chú cho dự án này
+### 14.1 Notifications (cross-role — không phải admin)
+
+Thông báo in-app **dùng chung mọi role** đã đăng nhập. **Nguồn chuẩn duy nhất** cho quy tắc UI/routing — không ghi lại ở doc backlog tạm.
+
+| | Quy tắc |
+|---|--------|
+| **API** | `GET /api/notifications`, `PUT /api/notifications/{id}/read` — data theo `user_id` session |
+| **Phạm vi** | Admin, veteran, user — **không** phải tính năng admin |
+| **Sidebar** | **Cấm** mục Notifications trong `ADMIN_NAV_ITEMS`, `userNav`, hay sidebar role nào |
+| **Vào trang** | Chuông header → dropdown → **View all** (footer căn giữa) |
+| **Route** | `/admin/notifications` (shell admin), `/user/notifications` (shell user) — **cùng** `NotificationsPage` |
+| **Guard route** | **Ngoài** `<RequireAuth roles={["admin"]} />` (giống `/admin/profile`) |
+| **Shell** | `NotificationDropdown` trên `AppHeader` (admin) **và** `UserHeader` (user/veteran) |
+| **`viewAllPath`** | Admin: mặc định `/admin/notifications`; user shell: `/user/notifications` |
+| **Quay lại** | Từ page: `/user/explore` nếu pathname `/user/*`; admin shell → `/admin/dashboard` |
+
+**Code (§4.1 — import cross-role, không duplicate theo role):**
+
+| File / folder | Vai trò |
+|---------------|---------|
+| `features/admin/notifications/` | Hook, service, types, `NotificationsPage` (tạm — target `src/shared/notifications/`) |
+| `features/admin/_shared/shell/NotificationDropdown.tsx` | Dropdown chuông — dùng chung cả admin + user header |
+| `src/i18n/*.json` | Namespace `notifications.*` |
+
+**Sai:** coi notifications là admin-only; thêm sidebar; route chỉ trong block admin; tạo `features/user/notifications/` trùng logic; View all lệch trái.
+
+**Tham chiếu:** `App.tsx` (route), `AppHeader.tsx`, `UserHeader.tsx`, `NotificationDropdown.tsx`.
+
+## 15. Rule bất khả xâm phạm (AI / dev)
+
+Áp dụng mọi task — không ngoại lệ trừ khi user yêu cầu rõ:
+
+1. **Không sửa file ngoài phạm vi task** — không “dọn dẹp” refactor lan man.
+2. **Không đổi public API** (export, route, endpoint contract) nếu chưa được duyệt.
+3. **Không xóa test hiện có.**
+4. **Không hard-code secret** — `.env` / cấu hình, không commit credential.
+5. **Một task một lần** — không gom thay đổi không liên quan.
+6. **Đọc file trước khi sửa** — không đoán nội dung file hay shape API.
+7. **Backend chưa có API** — liệt kê contract cần thêm và hỏi/ chờ backend; không mock data production (§5.1).
+8. **Nêu plan ngắn** trước khi code thay đổi lớn.
+9. **Sửa backend khi làm frontend** — chỉ khi task yêu cầu; nếu cần đổi contract, nêu rõ và đồng bộ `RULES_BACKEND.md` + types/service frontend.
+10. **UI mới / layout lớn** — đọc skill liên quan trong `CCB_WEB/.agents/skills/` trước khi code (§17).
+
+UI stack dự án: **shadcn/ui** tại `@/ui` (`CCB_WEB/src/ui`) — tận dụng component có sẵn; không thêm UI library khác nếu không cần (§8).
+
+## 16. Ghi chú cho dự án này
 
 - **Cấu trúc thư mục:** `CCB_system/folder_structure.md` — đọc trước khi tạo file mới.
-- Backend: `CCB_API/doc/RULES_BACKEND.md` (+ `error_message_key_guide.md` khi cần).
+- Backend: `doc/backend/RULES_BACKEND.md` (+ `error_message_key_guide.md` khi cần).
 - Frontend đọc `messageKey` từ API → `src/i18n/vi.json`, `en.json`.
-- Admin UI: table + toolbar + dialog + icon actions; kit tại `features/admin/_shared/crud/`.
+- Admin UI: table + toolbar + dialog + icon actions; kit tại `features/admin/_shared/crud/` — **user/public được import** nếu đủ dùng (§4.1).
+- **Dò trước khi tạo mới:** `@/ui` → `src/shared/` → `features/*/_shared/` → page mẫu cùng pattern (§4.1).
+- **UI dùng chung:** `@/ui` → `CCB_WEB/src/ui/` — tận dụng trước khi tạo component mới (§8).
+- **Icon Lucide:** bậc `size-4` / `size-3.5` / `size-3` — §8.1; đủ cho admin/dashboard.
 - Theme colors: §7.1 — `src/theme/colors.json`.
 - shadcn alias: `@/ui` (xem `components.json`).
 - Spinner nút submit: §7.2 — `src/ui/spinner.tsx`.
 - Profile + routing: §14.
+- **Agent skills:** `CCB_WEB/.agents/skills/` — catalog tại `skills-lock.json` (§17).
+
+## 17. Agent skills UI (`CCB_WEB/.agents/`)
+
+Skill bổ sung hướng dẫn **làm UI đẹp, có chủ đích** — AI **phải đọc** file `SKILL.md` liên quan **trước** khi code giao diện mới hoặc refactor layout lớn.
+
+### Vị trí file
+
+| Path | Vai trò |
+|------|---------|
+| `CCB_WEB/.agents/skills/<tên>/SKILL.md` | Nội dung skill |
+| `CCB_WEB/.agents/skills-lock.json` | **Một file duy nhất** — danh sách skill đã cài (không duplicate ở `doc/`) |
+
+### Thứ tự ưu tiên khi skill mâu thuẫn RULES
+
+1. **`RULES_FRONTEND.md`** (type, API, i18n, CRUD, test)
+2. **Theme §7.1** — màu từ `colors.json` / token Tailwind; không hard-code hex trong feature
+3. **`@/ui` §8** — component shadcn có sẵn; admin CRUD giữ Lucide + kit `_shared/crud`
+4. **Skill aesthetic** — layout, spacing, typography, motion trong phạm vi trên
+
+### Skill nào — khi nào đọc
+
+| Skill | Đọc khi |
+|-------|---------|
+| **`shadcn`** | Thêm/sửa `@/ui`, form, dialog, table, CLI shadcn, `className`/composition |
+| **`frontend-design`** | Trang/component cần **hướng visual rõ** (landing, user home, marketing) — tránh UI generic |
+| **`minimalist-ui`** | Giao diện editorial/tối giản (user area, content-heavy) — **vẫn** dùng token theme + `@/ui` làm nền |
+| **`imagegen-frontend-web`** | User cần **mockup/reference ảnh** từng section web (1 section = 1 ảnh) trước khi code |
+| **`imagegen-frontend-mobile`** | Tương tự cho mobile |
+| **`industrial-brutalist-ui`** | Chủ đích brutal/industrial (khi skill đã cài đủ file) |
+
+### Quy trình gợi ý (AI)
+
+1. Xác định loại màn: **admin CRUD** → §4.1 + `shadcn`; **user/public đẹp** → thêm `frontend-design` hoặc `minimalist-ui`.
+2. **Đọc** `CCB_WEB/.agents/skills/<skill>/SKILL.md` tương ứng (không đoán nội dung).
+3. Code trong `features/`, reuse `@/ui` + theme; không copy nguyên palette/font skill nếu trái §7.1/§8.
+4. Cần hình minh họa section → `imagegen-frontend-web` / `mobile` **trước**, rồi implement theo reference.
+
+### Cài thêm skill
+
+- Chỉ cài vào `CCB_WEB/.agents/skills/`; cập nhật **`CCB_WEB/.agents/skills-lock.json`** (một nguồn).
+- Không tạo lại `doc/frontend/skills-lock.json`.

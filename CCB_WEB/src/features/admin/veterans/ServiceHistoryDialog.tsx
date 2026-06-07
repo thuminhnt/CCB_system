@@ -123,7 +123,7 @@ export function ServiceHistoryDialog({
     try {
       const list = await fetchServiceHistoryByVeteran(veteranId);
       setItems(list);
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "service_history.load_failed"));
       setItems([]);
     } finally {
@@ -215,7 +215,7 @@ export function ServiceHistoryDialog({
       }
       setFormOpen(false);
       await loadHistory();
-    } catch (e) {
+    } catch (e: unknown) {
       const parsed = parseApiFieldErrors(e, t);
       const { _form, ...fields } = parsed;
       if (Object.keys(fields).length > 0) setFieldErrors(fields);
@@ -244,7 +244,7 @@ export function ServiceHistoryDialog({
       setDeleteTarget(null);
       appToast.success("service_history.delete_success");
       await loadHistory();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "service_history.delete_failed"));
     } finally {
       setDeleting(false);

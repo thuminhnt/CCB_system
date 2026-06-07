@@ -1,5 +1,6 @@
 ﻿import type { ProvinceDistributionItem } from "@/features/admin/dashboard/dashboard.types";
 import type { Feature, FeatureCollection, GeoJsonObject } from "geojson";
+import { getThemePalette, type ResolvedTheme } from "@/theme/applyThemeColors";
 
 export function normalizeRegionName(name: string): string {
   return name
@@ -36,14 +37,26 @@ export function getProvinceCount(
   return getProvinceItem(shapeName, countMap)?.count ?? 0;
 }
 
-export function getHeatColor(value: number, max: number): string {
-  if (value <= 0) return "#e2e8f0";
-  if (max <= 0) return "#e2e8f0";
+export function getHeatColor(
+  value: number,
+  max: number,
+  theme: ResolvedTheme
+): string {
+  const palette = getThemePalette(theme);
+  if (value <= 0 || max <= 0) return palette.muted;
   const ratio = Math.min(1, value / max);
-  const hue = 152;
-  const saturation = 55 + ratio * 25;
-  const lightness = 88 - ratio * 38;
-  return `hsl(${hue} ${saturation}% ${lightness}%)`;
+  const mix = Math.round(35 + ratio * 65);
+  return `color-mix(in oklch, ${palette.primary} ${mix}%, ${palette.muted})`;
+}
+
+export function getMapStrokeColor(isSelected: boolean, theme: ResolvedTheme): string {
+  const palette = getThemePalette(theme);
+  return isSelected ? palette.primary : palette.card;
+}
+
+export function getMapLegendGradient(theme: ResolvedTheme): string {
+  const palette = getThemePalette(theme);
+  return `linear-gradient(to right, ${palette.muted}, ${palette.primary})`;
 }
 
 export function getFeatureShapeName(feature: Feature): string | undefined {

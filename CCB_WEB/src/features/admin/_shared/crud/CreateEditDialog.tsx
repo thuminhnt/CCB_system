@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/dialog";
+import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type CreateEditDialogProps = {
@@ -21,6 +22,8 @@ type CreateEditDialogProps = {
   onSubmit: () => void;
   isSubmitting?: boolean;
   submitLabel?: string;
+  /** Mặc định `sm:max-w-md` — form dài có thể truyền `sm:max-w-lg`. */
+  contentClassName?: string;
 };
 
 export function CreateEditDialog({
@@ -33,6 +36,7 @@ export function CreateEditDialog({
   onSubmit,
   isSubmitting,
   submitLabel,
+  contentClassName,
 }: CreateEditDialogProps) {
   const { t } = useI18n();
   const defaultTitle = mode === "create" ? t("common.create") : t("common.edit");
@@ -40,15 +44,22 @@ export function CreateEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent
+        className={cn(
+          "flex max-h-[90vh] flex-col gap-0 overflow-hidden sm:max-w-md",
+          contentClassName
+        )}
+      >
+        <DialogHeader className="shrink-0">
           <DialogTitle>{title ?? defaultTitle}</DialogTitle>
           {description ? (
             <DialogDescription>{description}</DialogDescription>
           ) : null}
         </DialogHeader>
-        <div className="flex flex-col gap-4 py-2">{children}</div>
-        <DialogFooter>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-2 pr-1">
+          {children}
+        </div>
+        <DialogFooter className="shrink-0 border-t pt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>

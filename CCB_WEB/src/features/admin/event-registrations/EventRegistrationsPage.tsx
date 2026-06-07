@@ -2,11 +2,12 @@
 import { useSearchParams } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
-  CreateEditDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import { Label } from "@/ui/label";
 import {
@@ -18,8 +19,6 @@ import {
 } from "@/ui/select";
 import { useEventRegistrationsList } from "@/features/admin/event-registrations/useEventRegistrationsList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError } from "@/lib/apiError";
-import { appToast } from "@/lib/appToast";
 import { fetchCommunityEvents } from "@/features/admin/community-events/communityEventsService";
 import { updateEventRegistrationStatus } from "@/features/admin/event-registrations/eventRegistrationsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
@@ -28,35 +27,67 @@ import {
   type EventRegistration,
 } from "@/features/admin/event-registrations/eventRegistration.types";
 
+type StatusForm = {
+  status: string;
+  veteranName: string;
+};
+
+const emptyForm: StatusForm = { status: "registered", veteranName: "" };
+
 export function EventRegistrationsPage() {
   const { t, locale } = useI18n();
   const [searchParams] = useSearchParams();
   const localeTag = locale === "en" ? "en-US" : "vi-VN";
 
   const [events, setEvents] = useState<CommunityEvent[]>([]);
-  const [eventId, setEventId] = useState(
-    searchParams.get("eventId") ?? ""
-  );
+  const [eventId, setEventId] = useState(searchParams.get("eventId") ?? "");
   const list = useEventRegistrationsList(eventId);
 
-  const [editOpen, setEditOpen] = useState(false);
-  const [editing, setEditing] = useState<EventRegistration | null>(null);
-  const [status, setStatus] = useState("registered");
-  const [submitting, setSubmitting] = useState(false);
-
   useEffect(() => {
+    let cancelled = false;
     const fromUrl = searchParams.get("eventId");
-    fetchCommunityEvents({ page: 1, pageSize: 200 })
-      .then((res) => {
+    const load = async () => {
+      try {
+        const res = await fetchCommunityEvents({ page: 1, pageSize: 200 });
+        if (cancelled) return;
         setEvents(res.data);
         if (fromUrl && res.data.some((e) => e.id === fromUrl)) {
           setEventId(fromUrl);
         } else {
           setEventId((current) => current || res.data[0]?.id || "");
         }
-      })
-      .catch(() => setEvents([]));
+      } catch {
+        if (!cancelled) setEvents([]);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
+
+  const crud = useAdminCrudForm<StatusForm, EventRegistration>({
+    emptyForm,
+    validate: () => ({}),
+    mapEntityToForm: (row) => ({
+      status: row.status,
+      veteranName: row.veteranName,
+    }),
+    onCreate: async () => {},
+    onUpdate: async (id, form) => {
+      await updateEventRegistrationStatus(id, form.status);
+    },
+    onDelete: async () => {},
+    toastKeys: {
+      createSuccess: "event_registrations.save_success",
+      saveSuccess: "event_registrations.save_success",
+      deleteSuccess: "event_registrations.save_success",
+      createFailed: "event_registrations.save_failed",
+      saveFailed: "event_registrations.save_failed",
+      deleteFailed: "event_registrations.save_failed",
+    },
+    refresh: list.refresh,
+  });
 
   const regStatusLabel = (s: string) => {
     const key = `event_registrations.status.${s}`;
@@ -70,26 +101,38 @@ export function EventRegistrationsPage() {
       timeStyle: "short",
     });
 
-  const openEdit = (row: EventRegistration) => {
-    setEditing(row);
-    setStatus(row.status);
-    setEditOpen(true);
-  };
-
-  const submitStatus = async () => {
-    if (!editing) return;
-    setSubmitting(true);
-    try {
-      await updateEventRegistrationStatus(editing.id, status);
-      setEditOpen(false);
-      appToast.success("event_registrations.save_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "event_registrations.save_failed"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const renderForm = (idPrefix: string) => (
+    <>
+      <FormField
+        label={t("event_registrations.fields.veteran")}
+        htmlFor={`${idPrefix}-veteran`}
+      >
+        <p id={`${idPrefix}-veteran`} className="text-sm text-muted-foreground">
+          {crud.form.veteranName}
+        </p>
+      </FormField>
+      <FormField
+        label={t("event_registrations.fields.status")}
+        htmlFor={`${idPrefix}-status`}
+      >
+        <Select
+          value={crud.form.status}
+          onValueChange={(status) => crud.patchForm({ status })}
+        >
+          <SelectTrigger id={`${idPrefix}-status`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {REGISTRATION_STATUSES.map((s) => (
+              <SelectItem key={s} value={s}>
+                {regStatusLabel(s)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+    </>
+  );
 
   const columns = useMemo<ColumnDef<EventRegistration, unknown>[]>(
     () => [
@@ -109,18 +152,13 @@ export function EventRegistrationsPage() {
         header: t("event_registrations.fields.registered_at"),
         cell: ({ row }) => formatDate(row.original.registeredAt),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("event_registrations.entity_name")}
-            onEdit={() => openEdit(row.original)}
-          />
-        ),
-      },
+      adminActionsColumn<EventRegistration>({
+        t,
+        entityName: t("event_registrations.entity_name"),
+        onEdit: crud.openEdit,
+      }),
     ],
-    [t, localeTag]
+    [t, localeTag, crud.openEdit]
   );
 
   const eventSelector = (
@@ -167,33 +205,15 @@ export function EventRegistrationsPage() {
       toolbarExtra={eventSelector}
       loadingColumns={3}
     >
-      <CreateEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        mode="edit"
-        title={t("event_registrations.edit_title")}
-        description={editing?.veteranName}
-        onSubmit={() => void submitStatus()}
-        isSubmitting={submitting}
-      >
-        <FormField
-          label={t("event_registrations.fields.status")}
-          htmlFor="reg-status"
-        >
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger id="reg-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {REGISTRATION_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {regStatusLabel(s)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-      </CreateEditDialog>
+      <AdminCrudDialogs
+        crud={crud}
+        createTitle={t("event_registrations.edit_title")}
+        editTitle={t("event_registrations.edit_title")}
+        renderForm={renderForm}
+        formIdPrefix={{ create: "create-reg", edit: "edit-reg" }}
+        showCreate={false}
+        showDelete={false}
+      />
     </AdminListPageShell>
   );
 }

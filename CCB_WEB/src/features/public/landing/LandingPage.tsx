@@ -30,7 +30,7 @@ import "./landing.css";
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm tracking-[0.3em] text-[#c4302b]">{children}</p>
+    <p className="text-sm tracking-[0.3em] text-brand-red">{children}</p>
   );
 }
 
@@ -59,21 +59,21 @@ export function LandingPage() {
       <LandingHeader />
 
       {/* Hero */}
-      <section className="bg-[#fdf6ec] py-16 lg:py-24">
+      <section className="bg-brand-cream py-16 lg:py-24">
         <div className="container-ccb grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#c4302b]/40 bg-[#c4302b]/5 px-4 py-1.5 text-sm text-[#8b1a1a]">
-              <span className="size-2 rounded-full bg-[#c4302b]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-red/40 bg-brand-red/5 px-4 py-1.5 text-sm text-brand-red-dark">
+              <span className="size-2 rounded-full bg-brand-red" />
               Kỷ niệm 80 năm thành lập QĐND Việt Nam
             </span>
-            <h1 className="font-display text-4xl font-bold leading-tight text-[#8b1a1a] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.1]">
+            <h1 className="font-display text-4xl font-bold leading-tight text-brand-red-dark sm:text-5xl lg:text-[3.6rem] lg:leading-[1.1]">
               Gìn giữ ký ức,
               <br />
               kết nối thế hệ
               <br />
               người lính Cụ Hồ
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[#3a2a1a]/80">
+            <p className="max-w-xl text-base leading-relaxed text-brand-brown/80">
               Hệ thống quản lý thông tin và kết nối cộng đồng Cựu chiến binh
               Việt Nam — nơi lưu giữ lịch sử, tri ân đồng đội và lan tỏa giá
               trị anh hùng.
@@ -81,41 +81,41 @@ export function LandingPage() {
             <div className="flex flex-wrap gap-4">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-full bg-[#c4302b] px-6 py-3.5 text-base font-medium text-[#fdf6ec] shadow-lg shadow-[#c4302b]/30 transition-colors hover:bg-[#8b1a1a]"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-red px-6 py-3.5 text-base font-medium text-brand-cream shadow-lg shadow-brand-red/30 transition-colors hover:bg-brand-red-dark"
               >
                 Tham gia cộng đồng
                 <ArrowRight className="size-4" />
               </Link>
               <a
                 href="#tra-cuu"
-                className="inline-flex items-center rounded-full border-2 border-[#8b1a1a] px-6 py-3.5 text-base font-medium text-[#8b1a1a] transition-colors hover:bg-[#8b1a1a]/5"
+                className="inline-flex items-center rounded-full border-2 border-brand-red-dark px-6 py-3.5 text-base font-medium text-brand-red-dark transition-colors hover:bg-brand-red-dark/5"
               >
                 Tra cứu cựu chiến binh
               </a>
             </div>
-            <div className="flex flex-wrap gap-8 border-t border-[#8b1a1a]/15 pt-6">
+            <div className="flex flex-wrap gap-8 border-t border-brand-red-dark/15 pt-6">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#c4302b]/10">
-                  <Users className="size-5 text-[#c4302b]" />
+                <div className="flex size-10 items-center justify-center rounded-full bg-brand-red/10">
+                  <Users className="size-5 text-brand-red" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl font-bold text-[#8b1a1a]">
+                  <p className="font-display text-2xl font-bold text-brand-red-dark">
                     2.4M+
                   </p>
-                  <p className="text-xs uppercase tracking-wider text-[#3a2a1a]/60">
+                  <p className="text-xs uppercase tracking-wider text-brand-brown/60">
                     Hội viên
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#c4302b]/10">
-                  <MapPin className="size-5 text-[#c4302b]" />
+                <div className="flex size-10 items-center justify-center rounded-full bg-brand-red/10">
+                  <MapPin className="size-5 text-brand-red" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl font-bold text-[#8b1a1a]">
+                  <p className="font-display text-2xl font-bold text-brand-red-dark">
                     63
                   </p>
-                  <p className="text-xs uppercase tracking-wider text-[#3a2a1a]/60">
+                  <p className="text-xs uppercase tracking-wider text-brand-brown/60">
                     Tỉnh thành
                   </p>
                 </div>
@@ -123,7 +123,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="relative">
-            <div className="overflow-hidden rounded-3xl shadow-2xl shadow-[#8b1a1a]/30">
+            <div className="overflow-hidden rounded-3xl shadow-2xl shadow-brand-red-dark/30">
               <img
                 src={LANDING_IMAGES.hero}
                 alt="Cựu chiến binh Việt Nam"
@@ -135,13 +135,13 @@ export function LandingPage() {
       </section>
 
       {/* Stats */}
-      <section className="bg-[#8b1a1a] py-16">
+      <section className="bg-brand-red-dark py-16">
         <div className="container-ccb space-y-12">
           <div className="text-center">
-            <p className="text-sm tracking-[0.35em] text-[#f4d03f]">
+            <p className="text-sm tracking-[0.35em] text-brand-gold">
               — CON SỐ THỐNG KÊ —
             </p>
-            <h2 className="font-display mt-2 text-3xl font-bold text-[#fdf6ec]">
+            <h2 className="font-display mt-2 text-3xl font-bold text-brand-cream">
               Sức mạnh của khối đại đoàn kết
             </h2>
           </div>
@@ -151,16 +151,16 @@ export function LandingPage() {
               return (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#f4d03f]/20 bg-[#fdf6ec]/5 p-6"
+                  className="rounded-2xl border border-brand-gold/20 bg-brand-cream/5 p-6"
                 >
-                  <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-[#f4d03f]/30 bg-[#f4d03f]/10">
-                    <Icon className="size-5 text-[#f4d03f]" />
+                  <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-brand-gold/30 bg-brand-gold/10">
+                    <Icon className="size-5 text-brand-gold" />
                   </div>
-                  <p className="font-display text-3xl font-bold text-[#fdf6ec]">
+                  <p className="font-display text-3xl font-bold text-brand-cream">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-sm text-[#fdf6ec]/90">{stat.label}</p>
-                  <p className="mt-2 text-xs text-[#f4d03f]/70">{stat.hint}</p>
+                  <p className="mt-1 text-sm text-brand-cream/90">{stat.label}</p>
+                  <p className="mt-2 text-xs text-brand-gold/70">{stat.hint}</p>
                 </div>
               );
             })}
@@ -169,14 +169,14 @@ export function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="section-pad bg-[#fdf6ec]">
+      <section className="section-pad bg-brand-cream">
         <div className="container-ccb space-y-12">
           <div className="max-w-2xl">
             <SectionLabel>— TÍNH NĂNG HỆ THỐNG —</SectionLabel>
-            <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a]">
+            <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark">
               Mọi điều cần thiết để gìn giữ và lan tỏa giá trị
             </h2>
-            <p className="mt-4 text-[#3a2a1a]/70">
+            <p className="mt-4 text-brand-brown/70">
               Hệ thống được thiết kế đa tầng, bảo mật, thân thiện với hội viên
               mọi lứa tuổi.
             </p>
@@ -187,15 +187,15 @@ export function LandingPage() {
               return (
                 <div
                   key={feature.title}
-                  className="rounded-2xl border border-[#c4302b]/15 bg-white p-7 shadow-sm"
+                  className="rounded-2xl border border-brand-red/15 bg-white p-7 shadow-sm"
                 >
-                  <div className="mb-5 flex size-14 items-center justify-center rounded-xl bg-gradient-to-br from-[#c4302b] to-[#8b1a1a] shadow-md shadow-[#c4302b]/20">
-                    <Icon className="size-6 text-[#f4d03f]" />
+                  <div className="mb-5 flex size-14 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-brand-red-dark shadow-md shadow-brand-red/20">
+                    <Icon className="size-6 text-brand-gold" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-[#8b1a1a]">
+                  <h3 className="font-display text-xl font-bold text-brand-red-dark">
                     {feature.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#3a2a1a]/70">
+                  <p className="mt-3 text-sm leading-relaxed text-brand-brown/70">
                     {feature.description}
                   </p>
                 </div>
@@ -206,36 +206,36 @@ export function LandingPage() {
       </section>
 
       {/* History portal */}
-      <section id="lich-su" className="section-pad bg-[#fdf6ec]">
+      <section id="lich-su" className="section-pad bg-brand-cream">
         <div className="container-ccb space-y-10">
           <div className="mx-auto max-w-3xl text-center">
             <SectionLabel>— CỔNG LỊCH SỬ SỐ —</SectionLabel>
-            <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a] sm:text-5xl">
+            <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark sm:text-5xl">
               Kho tư liệu các sự kiện lịch sử
               <br />
               1890 — 1975
             </h2>
-            <p className="mt-4 text-[#3a2a1a]/70">
+            <p className="mt-4 text-brand-brown/70">
               Tra cứu, khám phá và lan tỏa những trang sử oanh liệt của dân tộc.
             </p>
           </div>
 
           <div
             id="tra-cuu"
-            className="rounded-3xl border border-[#c4302b]/15 bg-white p-8 shadow-lg shadow-[#c4302b]/5"
+            className="rounded-3xl border border-brand-red/15 bg-white p-8 shadow-lg shadow-brand-red/5"
           >
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#3a2a1a]/40" />
+                <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-brown/40" />
                 <input
                   type="search"
                   placeholder="Tìm kiếm theo từ khóa, sự kiện, nhân vật..."
-                  className="w-full rounded-full border border-[#c4302b]/20 bg-[#fdf6ec] py-3.5 pr-4 pl-12 text-base outline-none focus:border-[#c4302b]/50"
+                  className="w-full rounded-full border border-brand-red/20 bg-brand-cream py-3.5 pr-4 pl-12 text-base outline-none focus:border-brand-red/50"
                 />
               </div>
               <button
                 type="button"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#c4302b] px-6 py-3.5 font-medium text-[#fdf6ec] shadow-md"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-red px-6 py-3.5 font-medium text-brand-cream shadow-md"
               >
                 <Search className="size-4" />
                 Tra cứu
@@ -267,7 +267,7 @@ export function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-[#3a2a1a]/70">
+            <p className="text-sm text-brand-brown/70">
               Hiển thị 6 sự kiện lịch sử tiêu biểu
             </p>
             <div className="flex gap-2">
@@ -278,8 +278,8 @@ export function LandingPage() {
                   className={cn(
                     "rounded-lg px-4 py-2 text-sm font-medium",
                     i === 0
-                      ? "bg-[#8b1a1a] text-[#fdf6ec]"
-                      : "text-[#3a2a1a]/60 hover:text-[#8b1a1a]"
+                      ? "bg-brand-red-dark text-brand-cream"
+                      : "text-brand-brown/60 hover:text-brand-red-dark"
                   )}
                 >
                   {tab}
@@ -290,17 +290,17 @@ export function LandingPage() {
 
           <div className="grid gap-6 lg:grid-cols-3">
             {featuredHistory && (
-              <article className="overflow-hidden rounded-2xl border border-[#c4302b]/15 bg-white lg:row-span-2">
+              <article className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:row-span-2">
                 <img
                   src={featuredHistory.image}
                   alt=""
                   className="h-64 w-full object-cover lg:h-full lg:min-h-[280px]"
                 />
                 <div className="p-5">
-                  <h3 className="font-display text-xl font-bold text-[#8b1a1a]">
+                  <h3 className="font-display text-xl font-bold text-brand-red-dark">
                     {featuredHistory.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3a2a1a]/75">
+                  <p className="mt-2 text-sm text-brand-brown/75">
                     {featuredHistory.excerpt}
                   </p>
                   <TagRow tags={[...featuredHistory.tags]} />
@@ -311,7 +311,7 @@ export function LandingPage() {
             {gridHistory.slice(0, 1).map((event) => (
               <article
                 key={event.title}
-                className="overflow-hidden rounded-2xl border border-[#c4302b]/15 bg-white lg:col-span-2"
+                className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:col-span-2"
               >
                 <img
                   src={event.image}
@@ -319,10 +319,10 @@ export function LandingPage() {
                   className="h-48 w-full object-cover"
                 />
                 <div className="p-5">
-                  <h3 className="font-display text-lg font-bold text-[#8b1a1a]">
+                  <h3 className="font-display text-lg font-bold text-brand-red-dark">
                     {event.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3a2a1a]/75">
+                  <p className="mt-2 text-sm text-brand-brown/75">
                     {event.excerpt}
                   </p>
                   <TagRow tags={[...event.tags]} />
@@ -333,7 +333,7 @@ export function LandingPage() {
             {gridHistory.slice(1).map((event) => (
               <article
                 key={event.title}
-                className="overflow-hidden rounded-2xl border border-[#c4302b]/15 bg-white"
+                className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
               >
                 <img
                   src={event.image}
@@ -341,10 +341,10 @@ export function LandingPage() {
                   className="h-48 w-full object-cover"
                 />
                 <div className="p-5">
-                  <h3 className="font-display text-lg font-bold text-[#8b1a1a]">
+                  <h3 className="font-display text-lg font-bold text-brand-red-dark">
                     {event.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3a2a1a]/75">
+                  <p className="mt-2 text-sm text-brand-brown/75">
                     {event.excerpt}
                   </p>
                   <TagRow tags={[...event.tags]} />
@@ -357,50 +357,50 @@ export function LandingPage() {
       </section>
 
       {/* Event landing sample — Điện Biên Phủ */}
-      <section className="section-pad bg-gradient-to-b from-[#fdf6ec] via-[#f5e6cc] to-[#fdf6ec]">
+      <section className="section-pad bg-gradient-to-b from-brand-cream via-brand-warm to-brand-cream">
         <div className="container-ccb space-y-8">
-          <p className="text-center text-sm tracking-[0.3em] text-[#c4302b]">
+          <p className="text-center text-sm tracking-[0.3em] text-brand-red">
             — LANDING PAGE MẪU —
           </p>
-          <div className="relative overflow-hidden rounded-3xl shadow-2xl shadow-[#8b1a1a]/30">
+          <div className="relative overflow-hidden rounded-3xl shadow-2xl shadow-brand-red-dark/30">
             <img
               src={LANDING_IMAGES.dienBienPhu}
               alt="Chiến dịch Điện Biên Phủ"
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#3a1010]/95 via-[#3a1010]/70 to-[#3a1010]/30" />
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-maroon/95 via-brand-maroon/70 to-brand-maroon/30" />
             <div className="relative px-8 py-16 sm:px-12 lg:py-24">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#f4d03f]/40 bg-[#f4d03f]/20 px-4 py-1.5 text-sm text-[#f4d03f]">
-                <span className="size-2 rounded-full bg-[#f4d03f]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-brand-gold/20 px-4 py-1.5 text-sm text-brand-gold">
+                <span className="size-2 rounded-full bg-brand-gold" />
                 Sự kiện tiêu điểm · 1954
               </span>
-              <h2 className="font-display mt-6 max-w-lg text-4xl font-bold leading-tight text-[#fdf6ec] sm:text-5xl">
+              <h2 className="font-display mt-6 max-w-lg text-4xl font-bold leading-tight text-brand-cream sm:text-5xl">
                 Chiến dịch
                 <br />
                 Điện Biên Phủ
               </h2>
-              <p className="mt-4 max-w-xl text-[#fdf6ec]/85">
+              <p className="mt-4 max-w-xl text-brand-cream/85">
                 &ldquo;Lừng lẫy năm châu, chấn động địa cầu&rdquo; — 56 ngày
                 đêm quyết chiến quyết thắng.
               </p>
-              <div className="mt-6 flex flex-wrap gap-6 text-sm text-[#fdf6ec]">
+              <div className="mt-6 flex flex-wrap gap-6 text-sm text-brand-cream">
                 <span className="flex items-center gap-2">
-                  <Calendar className="size-4 text-[#f4d03f]" />
+                  <Calendar className="size-4 text-brand-gold" />
                   13/3 – 7/5/1954
                 </span>
                 <span className="flex items-center gap-2">
-                  <MapPin className="size-4 text-[#f4d03f]" />
+                  <MapPin className="size-4 text-brand-gold" />
                   Mường Thanh, Điện Biên
                 </span>
                 <span className="flex items-center gap-2">
-                  <Archive className="size-4 text-[#f4d03f]" />
+                  <Archive className="size-4 text-brand-gold" />
                   318 tư liệu
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c4302b]/15 bg-white px-4 py-2 shadow-sm">
+          <div className="rounded-2xl border border-brand-red/15 bg-white px-4 py-2 shadow-sm">
             <nav className="flex flex-wrap justify-center gap-1">
               {[
                 "Giới thiệu tổng quan",
@@ -412,7 +412,7 @@ export function LandingPage() {
                 <a
                   key={tab}
                   href="#"
-                  className="rounded-full px-4 py-2 text-sm text-[#3a2a1a] hover:bg-[#fdf6ec]"
+                  className="rounded-full px-4 py-2 text-sm text-brand-brown hover:bg-brand-cream"
                 >
                   {tab}
                 </a>
@@ -421,34 +421,34 @@ export function LandingPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-5">
-            <div className="space-y-4 rounded-2xl border border-[#c4302b]/15 bg-white p-8 lg:col-span-3">
+            <div className="space-y-4 rounded-2xl border border-brand-red/15 bg-white p-8 lg:col-span-3">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-[#c4302b] text-sm font-bold text-[#f4d03f]">
+                <span className="flex size-10 items-center justify-center rounded-full bg-brand-red text-sm font-bold text-brand-gold">
                   I
                 </span>
-                <h3 className="font-display text-2xl font-bold text-[#8b1a1a]">
+                <h3 className="font-display text-2xl font-bold text-brand-red-dark">
                   Giới thiệu tổng quan
                 </h3>
               </div>
-              <p className="text-[#3a2a1a] leading-relaxed">
+              <p className="text-brand-brown leading-relaxed">
                 Chiến dịch Điện Biên Phủ là trận quyết chiến chiến lược quyết
                 định thắng lợi của cuộc kháng chiến chống thực dân Pháp.
               </p>
-              <p className="text-[#3a2a1a] leading-relaxed">
+              <p className="text-brand-brown leading-relaxed">
                 Chiến thắng Điện Biên Phủ đã trực tiếp dẫn tới việc ký Hiệp
                 định Geneva, chấm dứt chiến tranh, lập lại hòa bình.
               </p>
             </div>
-            <div className="rounded-2xl bg-[#8b1a1a] p-8 lg:col-span-2">
+            <div className="rounded-2xl bg-brand-red-dark p-8 lg:col-span-2">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-[#f4d03f] text-sm font-bold text-[#8b1a1a]">
+                <span className="flex size-10 items-center justify-center rounded-full bg-brand-gold text-sm font-bold text-brand-red-dark">
                   II
                 </span>
-                <h3 className="font-display text-2xl font-bold text-[#fdf6ec]">
+                <h3 className="font-display text-2xl font-bold text-brand-cream">
                   Bối cảnh
                 </h3>
               </div>
-              <ul className="mt-6 space-y-4 text-sm text-[#fdf6ec]">
+              <ul className="mt-6 space-y-4 text-sm text-brand-cream">
                 {[
                   "Sau 8 năm kháng chiến, quân Pháp ngày càng sa lầy vào thế bị động.",
                   "Pháp xây dựng tập đoàn cứ điểm Điện Biên Phủ thành pháo đài vững chắc.",
@@ -456,7 +456,7 @@ export function LandingPage() {
                   "Hơn 261.000 dân công cùng bộ đội chủ lực tham gia chiến dịch.",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
-                    <span className="text-[#f4d03f]">★</span>
+                    <span className="text-brand-gold">★</span>
                     {item}
                   </li>
                 ))}
@@ -466,10 +466,10 @@ export function LandingPage() {
 
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-[#c4302b] text-sm font-bold text-[#f4d03f]">
+              <span className="flex size-10 items-center justify-center rounded-full bg-brand-red text-sm font-bold text-brand-gold">
                 III
               </span>
-              <h3 className="font-display text-2xl font-bold text-[#8b1a1a]">
+              <h3 className="font-display text-2xl font-bold text-brand-red-dark">
                 Diễn biến chính
               </h3>
             </div>
@@ -496,18 +496,18 @@ export function LandingPage() {
               ].map((phase) => (
                 <div
                   key={phase.step}
-                  className="relative rounded-2xl border border-[#c4302b]/15 bg-white p-8 pt-10"
+                  className="relative rounded-2xl border border-brand-red/15 bg-white p-8 pt-10"
                 >
-                  <span className="absolute -top-5 left-8 flex size-12 items-center justify-center rounded-full bg-[#c4302b] font-display text-2xl font-bold text-[#f4d03f] shadow-lg">
+                  <span className="absolute -top-5 left-8 flex size-12 items-center justify-center rounded-full bg-brand-red font-display text-2xl font-bold text-brand-gold shadow-lg">
                     {phase.step}
                   </span>
-                  <p className="text-sm font-semibold tracking-wide text-[#c4302b]">
+                  <p className="text-sm font-semibold tracking-wide text-brand-red">
                     {phase.date}
                   </p>
-                  <h4 className="font-display mt-2 text-lg font-bold text-[#8b1a1a]">
+                  <h4 className="font-display mt-2 text-lg font-bold text-brand-red-dark">
                     {phase.title}
                   </h4>
-                  <p className="mt-2 text-sm text-[#3a2a1a]/75">{phase.desc}</p>
+                  <p className="mt-2 text-sm text-brand-brown/75">{phase.desc}</p>
                 </div>
               ))}
             </div>
@@ -515,10 +515,10 @@ export function LandingPage() {
 
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-[#c4302b] text-sm font-bold text-[#f4d03f]">
+              <span className="flex size-10 items-center justify-center rounded-full bg-brand-red text-sm font-bold text-brand-gold">
                 IV
               </span>
-              <h3 className="font-display text-2xl font-bold text-[#8b1a1a]">
+              <h3 className="font-display text-2xl font-bold text-brand-red-dark">
                 Nhân vật tiêu biểu
               </h3>
             </div>
@@ -547,19 +547,19 @@ export function LandingPage() {
               ].map((person) => (
                 <div
                   key={person.name}
-                  className="group relative overflow-hidden rounded-2xl border-4 border-[#fdf6ec] shadow-lg"
+                  className="group relative overflow-hidden rounded-2xl border-4 border-brand-cream shadow-lg"
                 >
                   <img
                     src={person.image}
                     alt={person.name}
                     className="aspect-[3/4] w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3a1010]/80 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-maroon/80 to-transparent" />
                   <div className="absolute right-0 bottom-0 left-0 p-4">
-                    <p className="font-display font-bold text-[#fdf6ec]">
+                    <p className="font-display font-bold text-brand-cream">
                       {person.name}
                     </p>
-                    <p className="text-xs text-[#f4d03f]">{person.role}</p>
+                    <p className="text-xs text-brand-gold">{person.role}</p>
                   </div>
                 </div>
               ))}
@@ -571,11 +571,11 @@ export function LandingPage() {
       {/* Witnesses */}
       <section
         id="cong-dong"
-        className="section-pad bg-gradient-to-br from-[#8b1a1a] to-[#3a1010] text-[#fdf6ec]"
+        className="section-pad bg-gradient-to-br from-brand-red-dark to-brand-maroon text-brand-cream"
       >
         <div className="container-ccb space-y-12">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm tracking-[0.3em] text-[#f4d03f]">
+            <p className="text-sm tracking-[0.3em] text-brand-gold">
               — NHÂN CHỨNG SỐNG —
             </p>
             <h2 className="font-display mt-3 text-4xl font-bold">
@@ -583,7 +583,7 @@ export function LandingPage() {
               <br />
               lịch sử và hiện tại
             </h2>
-            <p className="mt-4 text-[#fdf6ec]/80">
+            <p className="mt-4 text-brand-cream/80">
               Mỗi sự kiện lịch sử được làm sống dậy qua hồi ức, tiếng nói và
               tư liệu của những người đã đi qua khói lửa.
             </p>
@@ -611,30 +611,30 @@ export function LandingPage() {
             ].map((w) => (
               <div
                 key={w.name}
-                className="rounded-2xl border border-[#f4d03f]/20 bg-[#fdf6ec]/5 p-8"
+                className="rounded-2xl border border-brand-gold/20 bg-brand-cream/5 p-8"
               >
-                <Quote className="size-10 text-[#f4d03f]/40" />
+                <Quote className="size-10 text-brand-gold/40" />
                 <p className="font-display mt-4 text-lg italic leading-relaxed">
                   {w.quote}
                 </p>
-                <div className="mt-6 flex items-center gap-4 border-t border-[#f4d03f]/20 pt-6">
+                <div className="mt-6 flex items-center gap-4 border-t border-brand-gold/20 pt-6">
                   <img
                     src={w.image}
                     alt=""
-                    className="size-16 rounded-full border-2 border-[#f4d03f] object-cover"
+                    className="size-16 rounded-full border-2 border-brand-gold object-cover"
                   />
                   <div className="flex-1">
-                    <p className="font-display font-bold text-[#f4d03f]">
+                    <p className="font-display font-bold text-brand-gold">
                       {w.name}
                     </p>
-                    <p className="text-xs text-[#fdf6ec]/80">{w.role}</p>
-                    <p className="text-xs text-[#fdf6ec]/60">{w.meta}</p>
+                    <p className="text-xs text-brand-cream/80">{w.role}</p>
+                    <p className="text-xs text-brand-cream/60">{w.meta}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-semibold text-[#f4d03f]">
+                    <p className="text-lg font-semibold text-brand-gold">
                       {w.materials}
                     </p>
-                    <p className="text-xs text-[#fdf6ec]/60">tư liệu</p>
+                    <p className="text-xs text-brand-cream/60">tư liệu</p>
                   </div>
                 </div>
               </div>
@@ -645,22 +645,22 @@ export function LandingPage() {
       </section>
 
       {/* Media library */}
-      <section className="section-pad bg-[#fdf6ec]">
+      <section className="section-pad bg-brand-cream">
         <div className="container-ccb space-y-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-xl">
               <SectionLabel>— THƯ VIỆN SỐ —</SectionLabel>
-              <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a]">
+              <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark">
                 Quản lý nội dung truyền thông
               </h2>
-              <p className="mt-3 text-[#3a2a1a]/70">
+              <p className="mt-3 text-brand-brown/70">
                 Hệ thống CMS cho phép biên tập, gắn thẻ, liên kết sự kiện và
                 xuất bản đa kênh.
               </p>
             </div>
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-[#8b1a1a] px-6 py-3 font-medium text-[#fdf6ec]"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-red-dark px-6 py-3 font-medium text-brand-cream"
             >
               <Archive className="size-4" />
               Vào trang quản trị CMS
@@ -679,14 +679,14 @@ export function LandingPage() {
                 className={cn(
                   "rounded-2xl border p-6 text-left transition-colors",
                   item.active
-                    ? "border-[#8b1a1a] bg-[#8b1a1a] text-[#fdf6ec]"
-                    : "border-[#c4302b]/15 bg-white text-[#3a2a1a]"
+                    ? "border-brand-red-dark bg-brand-red-dark text-brand-cream"
+                    : "border-brand-red/15 bg-white text-brand-brown"
                 )}
               >
                 <item.icon
                   className={cn(
                     "size-6",
-                    item.active ? "text-[#f4d03f]" : "text-[#c4302b]"
+                    item.active ? "text-brand-gold" : "text-brand-red"
                   )}
                 />
                 <p className="font-display mt-4 text-lg font-bold">
@@ -695,7 +695,7 @@ export function LandingPage() {
                 <p
                   className={cn(
                     "mt-1 text-xs font-medium",
-                    item.active ? "text-[#fdf6ec]/70" : "text-[#3a2a1a]/60"
+                    item.active ? "text-brand-cream/70" : "text-brand-brown/60"
                   )}
                 >
                   {item.count}
@@ -703,24 +703,24 @@ export function LandingPage() {
               </button>
             ))}
           </div>
-          <div className="rounded-3xl border border-[#c4302b]/15 bg-white p-8 shadow-lg">
+          <div className="rounded-3xl border border-brand-red/15 bg-white p-8 shadow-lg">
             <ArticlePreviewList />
           </div>
         </div>
       </section>
 
       {/* Timeline */}
-      <section className="section-pad bg-gradient-to-b from-[#fdf6ec] to-[#f5e6cc]">
+      <section className="section-pad bg-gradient-to-b from-brand-cream to-brand-warm">
         <div className="container-ccb grid gap-12 lg:grid-cols-2">
           <div>
             <SectionLabel>— DÒNG CHẢY LỊCH SỬ —</SectionLabel>
-            <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a]">
+            <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark">
               Hành trình 1890 — 1975
             </h2>
-            <p className="mt-4 text-[#3a2a1a]/70">
+            <p className="mt-4 text-brand-brown/70">
               Cổng thông tin số hóa các sự kiện lịch sử trọng đại của dân tộc.
             </p>
-            <div className="mt-8 overflow-hidden rounded-2xl border-4 border-[#fdf6ec] shadow-xl">
+            <div className="mt-8 overflow-hidden rounded-2xl border-4 border-brand-cream shadow-xl">
               <img
                 src={LANDING_IMAGES.timeline}
                 alt="Lịch sử Việt Nam"
@@ -729,20 +729,20 @@ export function LandingPage() {
             </div>
           </div>
           <div className="relative space-y-10 pl-0 lg:pl-8">
-            <div className="absolute top-0 bottom-0 left-6 hidden w-px bg-gradient-to-b from-[#c4302b] via-[#f4d03f] to-[#c4302b] lg:block" />
+            <div className="absolute top-0 bottom-0 left-6 hidden w-px bg-gradient-to-b from-brand-red via-brand-gold to-brand-red lg:block" />
             {TIMELINE_PERIODS.map((item) => (
               <div key={item.period} className="relative flex gap-6">
-                <div className="relative z-10 hidden size-12 shrink-0 items-center justify-center rounded-full border-4 border-[#c4302b] bg-[#fdf6ec] lg:flex">
-                  <span className="size-3 rounded-full bg-[#c4302b]" />
+                <div className="relative z-10 hidden size-12 shrink-0 items-center justify-center rounded-full border-4 border-brand-red bg-brand-cream lg:flex">
+                  <span className="size-3 rounded-full bg-brand-red" />
                 </div>
-                <div className="flex-1 rounded-2xl border border-[#c4302b]/15 bg-white/80 p-6 backdrop-blur-sm">
-                  <p className="text-base font-semibold tracking-wide text-[#c4302b]">
+                <div className="flex-1 rounded-2xl border border-brand-red/15 bg-white/80 p-6 backdrop-blur-sm">
+                  <p className="text-base font-semibold tracking-wide text-brand-red">
                     {item.period}
                   </p>
-                  <h3 className="font-display mt-1 text-xl font-bold text-[#8b1a1a]">
+                  <h3 className="font-display mt-1 text-xl font-bold text-brand-red-dark">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#3a2a1a]/70">
+                  <p className="mt-2 text-sm text-brand-brown/70">
                     {item.description}
                   </p>
                 </div>
@@ -753,18 +753,18 @@ export function LandingPage() {
       </section>
 
       {/* Events */}
-      <section id="hoat-dong" className="section-pad bg-[#fdf6ec]">
+      <section id="hoat-dong" className="section-pad bg-brand-cream">
         <div className="container-ccb space-y-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <SectionLabel>— HOẠT ĐỘNG SẮP DIỄN RA —</SectionLabel>
-              <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a]">
+              <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark">
                 Sự kiện cộng đồng nổi bật
               </h2>
             </div>
             <a
               href="#"
-              className="rounded-full border-2 border-[#8b1a1a] px-5 py-2.5 text-sm font-medium text-[#8b1a1a] hover:bg-[#8b1a1a]/5"
+              className="rounded-full border-2 border-brand-red-dark px-5 py-2.5 text-sm font-medium text-brand-red-dark hover:bg-brand-red-dark/5"
             >
               Xem tất cả sự kiện →
             </a>
@@ -773,7 +773,7 @@ export function LandingPage() {
             {UPCOMING_EVENTS.map((event) => (
               <article
                 key={event.title}
-                className="overflow-hidden rounded-2xl border border-[#c4302b]/15 bg-white"
+                className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
               >
                 <div className="relative">
                   <img
@@ -781,37 +781,37 @@ export function LandingPage() {
                     alt=""
                     className="h-52 w-full object-cover"
                   />
-                  <span className="absolute top-4 left-4 rounded-full bg-[#c4302b] px-3 py-1 text-xs uppercase tracking-wide text-[#fdf6ec]">
+                  <span className="absolute top-4 left-4 rounded-full bg-brand-red px-3 py-1 text-xs uppercase tracking-wide text-brand-cream">
                     {event.tag}
                   </span>
-                  <div className="absolute top-4 right-4 rounded-lg bg-[#fdf6ec] px-3 py-2 text-center shadow-lg">
-                    <p className="text-xs text-[#c4302b]">{event.month}</p>
-                    <p className="text-xl font-bold text-[#8b1a1a]">
+                  <div className="absolute top-4 right-4 rounded-lg bg-brand-cream px-3 py-2 text-center shadow-lg">
+                    <p className="text-xs text-brand-red">{event.month}</p>
+                    <p className="text-xl font-bold text-brand-red-dark">
                       {event.day}
                     </p>
                   </div>
                 </div>
                 <div className="p-6">
-                  <h3 className="font-display text-lg font-bold text-[#8b1a1a]">
+                  <h3 className="font-display text-lg font-bold text-brand-red-dark">
                     {event.title}
                   </h3>
-                  <ul className="mt-4 space-y-2 text-sm text-[#3a2a1a]/70">
+                  <ul className="mt-4 space-y-2 text-sm text-brand-brown/70">
                     <li className="flex items-center gap-2">
-                      <Calendar className="size-4 shrink-0 text-[#c4302b]" />
+                      <Calendar className="size-4 shrink-0 text-brand-red" />
                       {event.date}
                     </li>
                     <li className="flex items-center gap-2">
-                      <MapPin className="size-4 shrink-0 text-[#c4302b]" />
+                      <MapPin className="size-4 shrink-0 text-brand-red" />
                       {event.location}
                     </li>
                     <li className="flex items-center gap-2">
-                      <Users className="size-4 shrink-0 text-[#c4302b]" />
+                      <Users className="size-4 shrink-0 text-brand-red" />
                       {event.registered}
                     </li>
                   </ul>
                   <button
                     type="button"
-                    className="mt-6 w-full rounded-full border border-[#c4302b]/30 bg-[#fdf6ec] py-2.5 text-sm font-medium text-[#8b1a1a] hover:border-[#c4302b]"
+                    className="mt-6 w-full rounded-full border border-brand-red/30 bg-brand-cream py-2.5 text-sm font-medium text-brand-red-dark hover:border-brand-red"
                   >
                     Đăng ký tham gia
                   </button>
@@ -823,14 +823,14 @@ export function LandingPage() {
       </section>
 
       {/* Veteran quotes */}
-      <section className="relative overflow-hidden bg-[#f5e6cc] py-24">
-        <span className="font-display pointer-events-none absolute top-8 left-8 text-[12rem] leading-none text-[#c4302b]/10">
+      <section className="relative overflow-hidden bg-brand-warm py-24">
+        <span className="font-display pointer-events-none absolute top-8 left-8 text-[12rem] leading-none text-brand-red/10">
           &ldquo;
         </span>
         <div className="container-ccb relative space-y-12">
           <div className="text-center">
             <SectionLabel>— TIẾNG NÓI ĐỒNG ĐỘI —</SectionLabel>
-            <h2 className="font-display mt-3 text-4xl font-bold text-[#8b1a1a]">
+            <h2 className="font-display mt-3 text-4xl font-bold text-brand-red-dark">
               Lời kể từ những người đã đi qua khói lửa
             </h2>
           </div>
@@ -839,24 +839,24 @@ export function LandingPage() {
               <div
                 key={v.name}
                 className={cn(
-                  "rounded-2xl border border-[#c4302b]/10 bg-[#fdf6ec] p-7 shadow-lg",
+                  "rounded-2xl border border-brand-red/10 bg-brand-cream p-7 shadow-lg",
                   v.elevated && "md:-translate-y-6"
                 )}
               >
-                <Quote className="size-8 text-[#c4302b]" />
-                <p className="font-display mt-4 text-base italic leading-relaxed text-[#3a2a1a]">
+                <Quote className="size-8 text-brand-red" />
+                <p className="font-display mt-4 text-base italic leading-relaxed text-brand-brown">
                   {v.quote}
                 </p>
-                <div className="mt-6 flex items-center gap-4 border-t border-[#c4302b]/15 pt-6">
+                <div className="mt-6 flex items-center gap-4 border-t border-brand-red/15 pt-6">
                   <img
                     src={v.image}
                     alt=""
-                    className="size-14 rounded-full border-2 border-[#c4302b] object-cover"
+                    className="size-14 rounded-full border-2 border-brand-red object-cover"
                   />
                   <div>
-                    <p className="font-semibold text-[#8b1a1a]">{v.name}</p>
-                    <p className="text-xs text-[#3a2a1a]/70">{v.unit}</p>
-                    <p className="text-xs text-[#c4302b]">{v.years}</p>
+                    <p className="font-semibold text-brand-red-dark">{v.name}</p>
+                    <p className="text-xs text-brand-brown/70">{v.unit}</p>
+                    <p className="text-xs text-brand-red">{v.years}</p>
                   </div>
                 </div>
               </div>
@@ -866,29 +866,29 @@ export function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative overflow-hidden bg-[#8b1a1a] py-24">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,#c4302b_0%,transparent_50%),radial-gradient(ellipse_at_80%_50%,#f4d03f_0%,transparent_40%)] opacity-20" />
+      <section className="relative overflow-hidden bg-brand-red-dark py-24">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,var(--brand-red)_0%,transparent_50%),radial-gradient(ellipse_at_80%_50%,var(--brand-gold)_0%,transparent_40%)] opacity-20" />
         <div className="container-ccb relative mx-auto max-w-4xl text-center">
-          <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border-2 border-[#f4d03f] bg-[#f4d03f]/10">
-            <Users className="size-8 text-[#f4d03f]" />
+          <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border-2 border-brand-gold bg-brand-gold/10">
+            <Users className="size-8 text-brand-gold" />
           </div>
-          <h2 className="font-display text-4xl font-bold text-[#fdf6ec] sm:text-5xl">
+          <h2 className="font-display text-4xl font-bold text-brand-cream sm:text-5xl">
             Cùng góp sức xây dựng kho tư liệu sống của dân tộc
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[#fdf6ec]/80">
+          <p className="mx-auto mt-4 max-w-xl text-brand-cream/80">
             Đăng ký tài khoản để chia sẻ kỷ niệm, đóng góp tư liệu và kết nối
             với cộng đồng Cựu chiến binh trên toàn quốc.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               to="/login"
-              className="rounded-full bg-[#f4d03f] px-8 py-3.5 font-medium text-[#8b1a1a] shadow-lg hover:bg-[#f4d03f]/90"
+              className="rounded-full bg-brand-gold px-8 py-3.5 font-medium text-brand-red-dark shadow-lg hover:bg-brand-gold/90"
             >
               Đăng ký miễn phí
             </Link>
             <button
               type="button"
-              className="rounded-full border-2 border-[#fdf6ec]/50 px-8 py-3.5 font-medium text-[#fdf6ec] hover:bg-[#fdf6ec]/10"
+              className="rounded-full border-2 border-brand-cream/50 px-8 py-3.5 font-medium text-brand-cream hover:bg-brand-cream/10"
             >
               Tải ứng dụng di động
             </button>
@@ -910,7 +910,7 @@ function FilterRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-xs uppercase tracking-wider text-[#3a2a1a]/60">
+      <span className="text-xs uppercase tracking-wider text-brand-brown/60">
         {label}
       </span>
       {options.map((opt, i) => (
@@ -920,8 +920,8 @@ function FilterRow({
           className={cn(
             "rounded-full px-4 py-1.5 text-sm font-medium",
             i === 0
-              ? "bg-[#8b1a1a] text-[#fdf6ec] shadow-sm"
-              : "border border-[#c4302b]/20 bg-[#fdf6ec] text-[#3a2a1a]"
+              ? "bg-brand-red-dark text-brand-cream shadow-sm"
+              : "border border-brand-red/20 bg-brand-cream text-brand-brown"
           )}
         >
           {opt}
@@ -937,7 +937,7 @@ function TagRow({ tags }: { tags: string[] }) {
       {tags.map((tag) => (
         <span
           key={tag}
-          className="rounded-full border border-[#c4302b]/20 bg-[#fdf6ec] px-3 py-1 text-xs text-[#8b1a1a]"
+          className="rounded-full border border-brand-red/20 bg-brand-cream px-3 py-1 text-xs text-brand-red-dark"
         >
           {tag}
         </span>
@@ -948,11 +948,11 @@ function TagRow({ tags }: { tags: string[] }) {
 
 function HistoryCardFooter({ materials }: { materials: string }) {
   return (
-    <div className="mt-4 flex items-center justify-between border-t border-[#c4302b]/10 pt-4">
-      <span className="text-xs text-[#3a2a1a]/60">{materials}</span>
+    <div className="mt-4 flex items-center justify-between border-t border-brand-red/10 pt-4">
+      <span className="text-xs text-brand-brown/60">{materials}</span>
       <a
         href="#"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-[#c4302b]"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red"
       >
         Xem chi tiết
         <ChevronRight className="size-4" />
@@ -980,17 +980,17 @@ function CommunityActivitiesBlock() {
     },
   ];
   return (
-    <div className="rounded-2xl border border-[#f4d03f]/20 bg-[#fdf6ec]/5 p-8">
+    <div className="rounded-2xl border border-brand-gold/20 bg-brand-cream/5 p-8">
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Users className="size-5 text-[#f4d03f]" />
-          <h3 className="font-display text-xl font-bold text-[#fdf6ec]">
+          <Users className="size-5 text-brand-gold" />
+          <h3 className="font-display text-xl font-bold text-brand-cream">
             Hoạt động cộng đồng liên kết
           </h3>
         </div>
         <a
           href="#hoat-dong"
-          className="inline-flex items-center gap-1 text-sm font-medium text-[#f4d03f]"
+          className="inline-flex items-center gap-1 text-sm font-medium text-brand-gold"
         >
           Xem tất cả
           <ArrowRight className="size-4" />
@@ -1000,14 +1000,14 @@ function CommunityActivitiesBlock() {
         {activities.map((a) => (
           <div
             key={a.title}
-            className="rounded-xl border border-[#f4d03f]/10 bg-[#3a1010]/40 p-4"
+            className="rounded-xl border border-brand-gold/10 bg-brand-maroon/40 p-4"
           >
-            <p className="flex items-center gap-2 text-xs text-[#f4d03f]">
+            <p className="flex items-center gap-2 text-xs text-brand-gold">
               <Calendar className="size-3" />
               {a.date}
             </p>
-            <p className="mt-2 text-sm font-medium text-[#fdf6ec]">{a.title}</p>
-            <p className="mt-2 text-xs text-[#fdf6ec]/60">{a.count}</p>
+            <p className="mt-2 text-sm font-medium text-brand-cream">{a.title}</p>
+            <p className="mt-2 text-xs text-brand-cream/60">{a.count}</p>
           </div>
         ))}
       </div>
@@ -1042,35 +1042,35 @@ function ArticlePreviewList() {
     },
   ];
   return (
-    <div className="divide-y divide-[#c4302b]/10">
+    <div className="divide-y divide-[var(--brand-red)]/10">
       {articles.map((article) => (
         <div
           key={article.title}
           className="flex flex-wrap items-center gap-4 py-5 first:pt-0 last:pb-0"
         >
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#c4302b]/10">
-            <FileText className="size-7 text-[#c4302b]" />
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
+            <FileText className="size-7 text-brand-red" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#f4d03f]/30 px-2 py-0.5 text-xs text-[#8b1a1a]">
+              <span className="rounded-full bg-brand-gold/30 px-2 py-0.5 text-xs text-brand-red-dark">
                 {article.tag}
               </span>
-              <span className="text-xs text-[#3a2a1a]/50">{article.date}</span>
+              <span className="text-xs text-brand-brown/50">{article.date}</span>
             </div>
-            <h3 className="font-display mt-1 font-bold text-[#8b1a1a]">
+            <h3 className="font-display mt-1 font-bold text-brand-red-dark">
               {article.title}
             </h3>
-            <p className="text-sm text-[#3a2a1a]/70">{article.author}</p>
+            <p className="text-sm text-brand-brown/70">{article.author}</p>
           </div>
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1 text-sm text-[#3a2a1a]/70">
+            <span className="flex items-center gap-1 text-sm text-brand-brown/70">
               <Eye className="size-4" />
               {article.views}
             </span>
             <button
               type="button"
-              className="rounded-full border border-[#c4302b]/30 px-4 py-2 text-sm font-medium text-[#8b1a1a]"
+              className="rounded-full border border-brand-red/30 px-4 py-2 text-sm font-medium text-brand-red-dark"
             >
               Đọc
             </button>

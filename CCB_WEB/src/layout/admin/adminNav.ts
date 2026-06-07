@@ -2,6 +2,7 @@ import type { NavItem } from "@/features/admin/_shared/shell/types";
 
 /** Menu CRUD — chỉ role admin (profile chỉ vào dropdown user, không sidebar). */
 export const ADMIN_NAV_ITEMS: NavItem[] = [
+  { to: "/admin/dashboard", labelKey: "menu.dashboard" },
   { to: "/admin/users", labelKey: "menu.users" },
   { to: "/admin/tags", labelKey: "menu.tags" },
   { to: "/admin/periods", labelKey: "menu.periods" },
@@ -12,7 +13,6 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { to: "/admin/historical-events", labelKey: "menu.historical_events" },
   { to: "/admin/historical-figures", labelKey: "menu.historical_figures" },
   { to: "/admin/articles", labelKey: "menu.articles" },
-  { to: "/admin/dashboard", labelKey: "menu.dashboard" },
 ];
 
 export function getAdminNavItems(isAdminUser: boolean): NavItem[] {

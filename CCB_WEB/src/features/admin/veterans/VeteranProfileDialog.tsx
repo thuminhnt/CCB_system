@@ -89,9 +89,10 @@ export function VeteranProfileDialog({
     }
 
     let cancelled = false;
-    setLoading(true);
-    fetchVeteranByUserId(userId)
-      .then((v) => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const v = await fetchVeteranByUserId(userId);
         if (cancelled) return;
         setVeteranId(v.id);
         setForm({
@@ -103,16 +104,16 @@ export function VeteranProfileDialog({
           status: v.status,
         });
         setFieldErrors({});
-      })
-      .catch((e) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           appToast.error(formatApiError(e, t, "veterans.load_failed"));
           onOpenChange(false);
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+    void load();
 
     return () => {
       cancelled = true;
@@ -149,7 +150,7 @@ export function VeteranProfileDialog({
       onOpenChange(false);
       appToast.success(t("veterans.save_success"));
       onSaved?.();
-    } catch (e) {
+    } catch (e: unknown) {
       const parsed = parseApiFieldErrors(e, t);
       const { _form, ...fields } = parsed;
       if (Object.keys(fields).length > 0) setFieldErrors(fields);

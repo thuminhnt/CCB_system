@@ -1,4 +1,12 @@
-# MASTER PROMPT — Hệ thống Cựu Chiến Binh (Đề tài tốt nghiệp)
+# PROJECT SPEC — Hệ thống Cựu Chiến Binh (Đề tài tốt nghiệp)
+
+> **Lưu ý cho AI / dev:** Đây là đặc tả nghiệp vụ và thiết kế ban đầu. Phần **schema, API, feature, routing** vẫn có giá trị tham chiếu.
+>
+> Cấu trúc code **hiện tại** (đã migrate) — đọc **`doc/folder_structure.md`**. Quy ước implement — đọc `doc/frontend/RULES_FRONTEND.md`, `doc/backend/RULES_BACKEND.md`.
+>
+> Một số chi tiết trong file này có thể lệch so với code thực tế (ví dụ: frontend `src/pages/` → `features/<role>/<feature>/`, backend tên project `CCB_API`, upload local thay Cloudinary).
+
+---
 
 ## 1. TỔNG QUAN DỰ ÁN
 
@@ -197,7 +205,9 @@ PUT    /api/notifications/{id}/read
 
 ## 6. CẤU TRÚC FRONTEND (React)
 
-### Folder structure
+> **Legacy — thiết kế ban đầu.** Cấu trúc thực tế: `CCB_WEB/src/features/<role>/<feature>/` — xem `doc/folder_structure.md`.
+
+### Folder structure (ban đầu)
 ```
 src/
 ├── components/
@@ -223,7 +233,7 @@ src/
 └── lib/                       ← utils, zod schemas
 ```
 
-### Routing
+### Routing (mục tiêu sản phẩm)
 ```
 /login, /register, /forgot-password
 
@@ -262,7 +272,9 @@ src/
 
 ## 7. CẤU TRÚC BACKEND (ASP.NET Core 8)
 
-### Folder structure
+> **Legacy tên project** (`VeteranSystem.API`). Code thực tế: `CCB_API/` — xem `doc/folder_structure.md`.
+
+### Folder structure (ban đầu)
 ```
 VeteranSystem.API/
 ├── Controllers/

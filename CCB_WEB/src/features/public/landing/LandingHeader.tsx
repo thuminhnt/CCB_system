@@ -5,9 +5,9 @@ import { NAV_LINKS } from "./landingContent";
 
 export function LandingHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-[#c4302b]/20 bg-[#fdf6ec]/95 backdrop-blur-md">
-      <div className="bg-[#8b1a1a] px-6 py-1.5">
-        <div className="container-ccb flex flex-wrap items-center justify-between gap-2 text-sm text-[#fdf6ec]">
+    <header className="sticky top-0 z-50 border-b border-brand-red/20 bg-brand-cream/95 backdrop-blur-md">
+      <div className="bg-brand-red-dark px-6 py-1.5">
+        <div className="container-ccb flex flex-wrap items-center justify-between gap-2 text-sm text-brand-cream">
           <span className="tracking-wide">
             CỔNG THÔNG TIN CỘNG ĐỒNG CỰU CHIẾN BINH VIỆT NAM
           </span>
@@ -25,7 +25,7 @@ export function LandingHeader() {
             <a
               key={link.label}
               href={link.href}
-              className="text-base text-[#3a2a1a] transition-colors hover:text-[#c4302b]"
+              className="text-base text-brand-brown transition-colors hover:text-brand-red"
             >
               {link.label}
             </a>
@@ -35,13 +35,13 @@ export function LandingHeader() {
           <button
             type="button"
             aria-label="Tìm kiếm"
-            className="flex size-10 items-center justify-center rounded-full border border-[#c4302b]/30 text-[#8b1a1a] transition-colors hover:bg-[#c4302b]/5"
+            className="flex size-10 items-center justify-center rounded-full border border-brand-red/30 text-brand-red-dark transition-colors hover:bg-brand-red/5"
           >
             <Search className="size-4" />
           </button>
           <Link
             to="/login"
-            className="rounded-full bg-[#c4302b] px-5 py-2.5 text-sm font-medium text-[#fdf6ec] shadow-md shadow-[#c4302b]/25 transition-colors hover:bg-[#8b1a1a]"
+            className="rounded-full bg-brand-red px-5 py-2.5 text-sm font-medium text-brand-cream shadow-md shadow-brand-red/25 transition-colors hover:bg-brand-red-dark"
           >
             Đăng nhập
           </Link>

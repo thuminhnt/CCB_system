@@ -1,12 +1,12 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  AdminCrudDialogs,
   AdminListPageShell,
-  CreateEditDialog,
-  DeleteConfirmDialog,
   FormField,
-  TableRowActions,
+  adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import { Input } from "@/ui/input";
 import {
@@ -19,8 +19,7 @@ import {
 import { Textarea } from "@/ui/textarea";
 import { useArticlesList } from "@/features/admin/articles/useArticlesList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { patchFieldErrors } from "@/lib/crudForm";
+import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import {
   createArticle,
@@ -43,8 +42,6 @@ type ArticleForm = {
   communityEventId: string;
 };
 
-type FieldErrors = Partial<Record<keyof ArticleForm, string>>;
-
 const emptyForm: ArticleForm = {
   title: "",
   content: "",
@@ -52,35 +49,82 @@ const emptyForm: ArticleForm = {
   communityEventId: NONE,
 };
 
+function toPayload(form: ArticleForm) {
+  return {
+    title: form.title.trim(),
+    content: form.content.trim() || null,
+    historicalEventId:
+      form.historicalEventId === NONE ? null : form.historicalEventId,
+    communityEventId:
+      form.communityEventId === NONE ? null : form.communityEventId,
+  };
+}
+
 export function ArticlesPage() {
   const { t } = useI18n();
   const list = useArticlesList();
 
   const [historicalEvents, setHistoricalEvents] = useState<HistoricalEvent[]>([]);
   const [communityEvents, setCommunityEvents] = useState<CommunityEvent[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<ArticleForm>(emptyForm);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      fetchHistoricalEvents({ page: 1, pageSize: 200 }),
-      fetchCommunityEvents({ page: 1, pageSize: 200 }),
-    ])
-      .then(([he, ce]) => {
-        setHistoricalEvents(he.data);
-        setCommunityEvents(ce.data);
-      })
-      .catch(() => {
-        setHistoricalEvents([]);
-        setCommunityEvents([]);
-      });
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const [he, ce] = await Promise.all([
+          fetchHistoricalEvents({ page: 1, pageSize: 200 }),
+          fetchCommunityEvents({ page: 1, pageSize: 200 }),
+        ]);
+        if (!cancelled) {
+          setHistoricalEvents(he.data);
+          setCommunityEvents(ce.data);
+        }
+      } catch {
+        if (!cancelled) {
+          setHistoricalEvents([]);
+          setCommunityEvents([]);
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const crud = useAdminCrudForm<ArticleForm, Article>({
+    emptyForm,
+    validate: (form) => {
+      const errs: Partial<Record<keyof ArticleForm, string>> = {};
+      if (!form.title.trim()) errs.title = t("validation.title_required");
+      if (!form.content.trim()) errs.content = t("validation.content_required");
+      return errs;
+    },
+    mapEntityToForm: (row) => ({
+      title: row.title,
+      content: row.content ?? "",
+      historicalEventId: row.historicalEventId ?? NONE,
+      communityEventId: row.communityEventId ?? NONE,
+    }),
+    onCreate: async (form) => {
+      await createArticle(toPayload(form));
+    },
+    onUpdate: async (id, form) => {
+      await updateArticle(id, toPayload(form));
+    },
+    onDelete: async (id) => {
+      await deleteArticle(id);
+    },
+    toastKeys: {
+      createSuccess: "articles.create_success",
+      saveSuccess: "articles.save_success",
+      deleteSuccess: "articles.delete_success",
+      createFailed: "articles.create_failed",
+      saveFailed: "articles.save_failed",
+      deleteFailed: "articles.delete_failed",
+    },
+    refresh: list.refresh,
+  });
 
   const statusLabel = (status: string) => {
     const key = `articles.status.${status}`;
@@ -88,100 +132,12 @@ export function ArticlesPage() {
     return label === key ? status : label;
   };
 
-  const patchForm = (patch: Partial<ArticleForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
-    setFieldErrors((errs) => patchFieldErrors(errs, patch));
-  };
-
-  const validate = (): FieldErrors => {
-    const errs: FieldErrors = {};
-    if (!form.title.trim()) errs.title = t("validation.title_required");
-    if (!form.content.trim()) errs.content = t("validation.content_required");
-    return errs;
-  };
-
-  const toPayload = () => ({
-    title: form.title.trim(),
-    content: form.content.trim() || null,
-    historicalEventId:
-      form.historicalEventId === NONE ? null : form.historicalEventId,
-    communityEventId:
-      form.communityEventId === NONE ? null : form.communityEventId,
-  });
-
-  const openCreate = () => {
-    setForm(emptyForm);
-    setFieldErrors({});
-    setCreateOpen(true);
-  };
-
-  const openEdit = (row: Article) => {
-    setEditingId(row.id);
-    setForm({
-      title: row.title,
-      content: row.content ?? "",
-      historicalEventId: row.historicalEventId ?? NONE,
-      communityEventId: row.communityEventId ?? NONE,
-    });
-    setFieldErrors({});
-    setEditOpen(true);
-  };
-
-  const submitCreate = async () => {
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await createArticle(toPayload());
-      setCreateOpen(false);
-      appToast.success("articles.create_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "articles.create_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const submitEdit = async () => {
-    if (!editingId) return;
-    const clientErrors = validate();
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await updateArticle(editingId, toPayload());
-      setEditOpen(false);
-      appToast.success("articles.save_success");
-      await list.refresh();
-    } catch (e) {
-      const parsed = parseApiFieldErrors(e, t);
-      const { _form, ...fields } = parsed;
-      if (Object.keys(fields).length > 0) setFieldErrors(fields);
-      if (_form || Object.keys(fields).length === 0) {
-        appToast.error(formatApiError(e, t, "articles.save_failed"));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const handlePublish = async (row: Article) => {
     try {
       await publishArticle(row.id);
       appToast.success("articles.publish_success");
       await list.refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "articles.publish_failed"));
     }
   };
@@ -197,35 +153,47 @@ export function ArticlesPage() {
       });
       appToast.success("articles.unpublish_success");
       await list.refresh();
-    } catch (e) {
+    } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "articles.unpublish_failed"));
     }
   };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteArticle(deleteTarget.id);
-      setDeleteTarget(null);
-      appToast.success("articles.delete_success");
-      await list.refresh();
-    } catch (e) {
-      appToast.error(formatApiError(e, t, "articles.delete_failed"));
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const linkSelects = (idPrefix: string) => (
+  const renderForm = (idPrefix: string) => (
     <>
+      <FormField
+        label={t("articles.fields.title")}
+        htmlFor={`${idPrefix}-title`}
+        error={crud.fieldErrors.title}
+      >
+        <Input
+          id={`${idPrefix}-title`}
+          aria-invalid={!!crud.fieldErrors.title}
+          value={crud.form.title}
+          onChange={(e) => crud.patchForm({ title: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("articles.fields.content")}
+        htmlFor={`${idPrefix}-content`}
+        error={crud.fieldErrors.content}
+      >
+        <Textarea
+          id={`${idPrefix}-content`}
+          rows={6}
+          aria-invalid={!!crud.fieldErrors.content}
+          value={crud.form.content}
+          onChange={(e) => crud.patchForm({ content: e.target.value })}
+        />
+      </FormField>
       <FormField
         label={t("articles.fields.historical_event")}
         htmlFor={`${idPrefix}-he`}
       >
         <Select
-          value={form.historicalEventId}
-          onValueChange={(historicalEventId) => patchForm({ historicalEventId })}
+          value={crud.form.historicalEventId}
+          onValueChange={(historicalEventId) =>
+            crud.patchForm({ historicalEventId })
+          }
         >
           <SelectTrigger id={`${idPrefix}-he`}>
             <SelectValue placeholder={t("articles.fields.none")} />
@@ -245,8 +213,10 @@ export function ArticlesPage() {
         htmlFor={`${idPrefix}-ce`}
       >
         <Select
-          value={form.communityEventId}
-          onValueChange={(communityEventId) => patchForm({ communityEventId })}
+          value={crud.form.communityEventId}
+          onValueChange={(communityEventId) =>
+            crud.patchForm({ communityEventId })
+          }
         >
           <SelectTrigger id={`${idPrefix}-ce`}>
             <SelectValue placeholder={t("articles.fields.none")} />
@@ -289,41 +259,35 @@ export function ArticlesPage() {
           </Badge>
         ),
       },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.more_actions")}</span>,
-        cell: ({ row }) => (
-          <TableRowActions
-            entityName={t("articles.entity_name")}
-            onEdit={() => openEdit(row.original)}
-            onDelete={() => setDeleteTarget(row.original)}
-            moreActions={[
-              ...(row.original.status !== "published"
-                ? [
-                    {
-                      label: t("articles.actions.publish"),
-                      onClick: () => void handlePublish(row.original),
-                    },
-                  ]
-                : [
-                    {
-                      label: t("articles.actions.unpublish"),
-                      onClick: () => void handleUnpublish(row.original),
-                    },
-                  ]),
-            ]}
-          />
-        ),
-      },
+      adminActionsColumn<Article>({
+        t,
+        entityName: t("articles.entity_name"),
+        onEdit: crud.openEdit,
+        onDelete: crud.setDeleteTarget,
+        moreActions: (row) =>
+          row.status !== "published"
+            ? [
+                {
+                  label: t("articles.actions.publish"),
+                  onClick: () => void handlePublish(row),
+                },
+              ]
+            : [
+                {
+                  label: t("articles.actions.unpublish"),
+                  onClick: () => void handleUnpublish(row),
+                },
+              ],
+      }),
     ],
-    [t]
+    [t, crud.openEdit]
   );
 
   return (
     <AdminListPageShell
       title={t("articles.page_title")}
       description={t("articles.page_description")}
-      onCreate={openCreate}
+      onCreate={crud.openCreate}
       createLabel={t("articles.create_button")}
       searchPlaceholder={t("articles.search_placeholder")}
       list={list}
@@ -336,84 +300,16 @@ export function ArticlesPage() {
       }))}
       loadingColumns={3}
     >
-      <CreateEditDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        mode="create"
-        title={t("articles.create_title")}
-        onSubmit={() => void submitCreate()}
-        isSubmitting={submitting}
-      >
-        <FormField
-          label={t("articles.fields.title")}
-          htmlFor="create-article-title"
-          error={fieldErrors.title}
-        >
-          <Input
-            id="create-article-title"
-            value={form.title}
-            onChange={(e) => patchForm({ title: e.target.value })}
-          />
-        </FormField>
-        <FormField
-          label={t("articles.fields.content")}
-          htmlFor="create-article-content"
-          error={fieldErrors.content}
-        >
-          <Textarea
-            id="create-article-content"
-            rows={6}
-            value={form.content}
-            onChange={(e) => patchForm({ content: e.target.value })}
-          />
-        </FormField>
-        {linkSelects("create-article")}
-      </CreateEditDialog>
-
-      <CreateEditDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        mode="edit"
-        title={t("articles.edit_title")}
-        onSubmit={() => void submitEdit()}
-        isSubmitting={submitting}
-      >
-        <FormField
-          label={t("articles.fields.title")}
-          htmlFor="edit-article-title"
-          error={fieldErrors.title}
-        >
-          <Input
-            id="edit-article-title"
-            value={form.title}
-            onChange={(e) => patchForm({ title: e.target.value })}
-          />
-        </FormField>
-        <FormField
-          label={t("articles.fields.content")}
-          htmlFor="edit-article-content"
-          error={fieldErrors.content}
-        >
-          <Textarea
-            id="edit-article-content"
-            rows={6}
-            value={form.content}
-            onChange={(e) => patchForm({ content: e.target.value })}
-          />
-        </FormField>
-        {linkSelects("edit-article")}
-      </CreateEditDialog>
-
-      <DeleteConfirmDialog
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        description={
-          deleteTarget
-            ? t("articles.delete_description", { name: deleteTarget.title })
-            : undefined
+      <AdminCrudDialogs
+        crud={crud}
+        createTitle={t("articles.create_title")}
+        editTitle={t("articles.edit_title")}
+        renderForm={renderForm}
+        formIdPrefix={{ create: "create-article", edit: "edit-article" }}
+        deleteDescription={(row) =>
+          t("articles.delete_description", { name: row.title })
         }
-        onConfirm={() => void confirmDelete()}
-        isDeleting={deleting}
+        contentClassName="sm:max-w-lg"
       />
     </AdminListPageShell>
   );

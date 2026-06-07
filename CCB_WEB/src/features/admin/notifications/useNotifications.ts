@@ -32,7 +32,7 @@ export function useNotifications() {
     try {
       const list = await fetchNotifications();
       setItems(list);
-    } catch (err) {
+    } catch (err: unknown) {
       if (!silent) {
         appToast.error(formatApiError(err, t, "notifications.load_failed"));
       }
@@ -52,7 +52,7 @@ export function useNotifications() {
 
       try {
         await markNotificationRead(id);
-      } catch (err) {
+      } catch (err: unknown) {
         setItems((prev) =>
           prev.map((n) => (n.id === id ? { ...n, isRead: false } : n))
         );

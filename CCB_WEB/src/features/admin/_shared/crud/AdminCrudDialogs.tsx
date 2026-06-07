@@ -27,6 +27,14 @@ type AdminCrudDialogsProps<TEntity extends { id: string }> = {
   renderForm: (idPrefix: string) => ReactNode;
   formIdPrefix: { create: string; edit: string };
   deleteDescription?: (entity: TEntity) => string;
+  /** Mặc định true — tắt khi trang chỉ sửa (không create/delete). */
+  showCreate?: boolean;
+  showEdit?: boolean;
+  showDelete?: boolean;
+  /** Truyền xuống `CreateEditDialog` — form dài dùng `sm:max-w-lg`. */
+  contentClassName?: string;
+  createDescription?: string;
+  editDescription?: string;
 };
 
 /** Gom 3 dialog create / edit / delete — wiring giống nhau mọi trang CRUD. */
@@ -37,42 +45,58 @@ export function AdminCrudDialogs<TEntity extends { id: string }>({
   renderForm,
   formIdPrefix,
   deleteDescription,
+  showCreate = true,
+  showEdit = true,
+  showDelete = true,
+  contentClassName,
+  createDescription,
+  editDescription,
 }: AdminCrudDialogsProps<TEntity>) {
   return (
     <>
-      <CreateEditDialog
-        open={crud.createOpen}
-        onOpenChange={crud.setCreateOpen}
-        mode="create"
-        title={createTitle}
-        onSubmit={() => void crud.submitCreate()}
-        isSubmitting={crud.submitting}
-      >
-        {renderForm(formIdPrefix.create)}
-      </CreateEditDialog>
+      {showCreate ? (
+        <CreateEditDialog
+          open={crud.createOpen}
+          onOpenChange={crud.setCreateOpen}
+          mode="create"
+          title={createTitle}
+          description={createDescription}
+          onSubmit={() => void crud.submitCreate()}
+          isSubmitting={crud.submitting}
+          contentClassName={contentClassName}
+        >
+          {renderForm(formIdPrefix.create)}
+        </CreateEditDialog>
+      ) : null}
 
-      <CreateEditDialog
-        open={crud.editOpen}
-        onOpenChange={crud.setEditOpen}
-        mode="edit"
-        title={editTitle}
-        onSubmit={() => void crud.submitEdit()}
-        isSubmitting={crud.submitting}
-      >
-        {renderForm(formIdPrefix.edit)}
-      </CreateEditDialog>
+      {showEdit ? (
+        <CreateEditDialog
+          open={crud.editOpen}
+          onOpenChange={crud.setEditOpen}
+          mode="edit"
+          title={editTitle}
+          description={editDescription}
+          onSubmit={() => void crud.submitEdit()}
+          isSubmitting={crud.submitting}
+          contentClassName={contentClassName}
+        >
+          {renderForm(formIdPrefix.edit)}
+        </CreateEditDialog>
+      ) : null}
 
-      <DeleteConfirmDialog
-        open={!!crud.deleteTarget}
-        onOpenChange={(open) => !open && crud.setDeleteTarget(null)}
-        description={
-          crud.deleteTarget && deleteDescription
-            ? deleteDescription(crud.deleteTarget)
-            : undefined
-        }
-        onConfirm={() => void crud.confirmDelete()}
-        isDeleting={crud.deleting}
-      />
+      {showDelete ? (
+        <DeleteConfirmDialog
+          open={!!crud.deleteTarget}
+          onOpenChange={(open) => !open && crud.setDeleteTarget(null)}
+          description={
+            crud.deleteTarget && deleteDescription
+              ? deleteDescription(crud.deleteTarget)
+              : undefined
+          }
+          onConfirm={() => void crud.confirmDelete()}
+          isDeleting={crud.deleting}
+        />
+      ) : null}
     </>
   );
 }
