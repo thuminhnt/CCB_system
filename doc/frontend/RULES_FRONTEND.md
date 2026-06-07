@@ -175,6 +175,7 @@ import { Spinner } from "@/ui/spinner";                        // mọi nút sub
 | Dialog bundle | `features/admin/_shared/crud/AdminCrudDialogs.tsx` |
 | Cột actions | `features/admin/_shared/crud/adminActionsColumn.tsx` |
 | Layout list | `features/admin/_shared/crud/AdminListPageShell.tsx` |
+| Toolbar filter | `features/admin/_shared/crud/TableToolbar.tsx` |
 | Page đặc biệt | `features/admin/users/UsersPage.tsx` |
 | List hooks | `features/admin/_shared/crud/useAdminList.ts`, `features/admin/<feature>/use*List.ts` |
 | Clone trang | `doc/admin/clone_crud_page_checklist.md` |
@@ -479,6 +480,45 @@ return (
 - Submit/toast/API errors: trong `useAdminCrudForm` — page không copy handlers.
 - Validation field: `FormField` + `validate` callback; API field errors qua hook.
 
+## 9.3 Filter toolbar (`TableToolbar` / `AdminListPageShell`)
+
+**Trước khi** truyền `filterOptions` hoặc `roleFilterOptions` — **đọc** `features/admin/_shared/crud/TableToolbar.tsx`. Toolbar **đã tự render** option `"all"` (`t("common.all")`) làm mục đầu tiên.
+
+### Quy tắc bắt buộc
+
+| Việc | Đúng | Sai |
+|------|------|-----|
+| `filterOptions` từ page | Chỉ các giá trị **ngoài** `"all"` | `{ value: "all", label: t("common.all") }` trong mảng |
+| Constant filter (entity, status…) | Không gồm `"all"` trong array dùng cho `filterOptions` | `["all", "user", "veteran"]` rồi map sang options |
+| Giá trị mặc định list | `useAdminList` / hook bọc — `statusFilter: "all"` | Đổi default thành giá trị khác khi chưa cần |
+| Filter thứ hai (`roleFilterOptions`) | Cùng quy tắc — **không** thêm `"all"` | Duplicate `"all"` ở cả hai dropdown |
+
+**Hậu quả nếu sai:** dropdown có **2 option cùng `value="all"`** → label ghép **"Tất cảTất cả"**, checkmark kép (Radix Select).
+
+### Mẫu đúng
+
+```tsx
+// UsersPage — chỉ status cụ thể; "Tất cả" do TableToolbar lo
+filterOptions={[
+  { value: "active", label: t("users.status.active") },
+  { value: "inactive", label: t("users.status.inactive") },
+]}
+
+// Media / audit — entity types; không có "all" trong constant
+filterOptions={MEDIA_ENTITY_FILTER_VALUES.map((value) => ({
+  value,
+  label: adminEntityLabel(t, value),
+}))}
+```
+
+**Tham chiếu:** `UsersPage`, `ArticlesPage` (status filter); **sai từng gặp:** Media, Audit logs, Connections (đã sửa).
+
+### Checklist khi thêm filter mới
+
+1. Đọc `TableToolbar` — có prepend `"all"` không?
+2. `filterOptions` **không** chứa `value: "all"`.
+3. Test tay: mở dropdown → đúng **một** dòng "Tất cả", label trigger không bị lặp chữ.
+
 ## 9.1 Phân chia hiển thị lỗi và thành công (FormField + Toast)
 
 Mọi page/form **bắt buộc** tuân theo bảng dưới. Không dùng banner đỏ trên cả trang cho lỗi API hoặc thông báo thành công.
@@ -590,6 +630,7 @@ Khi review frontend code, kiểm tra:
 - lỗi/thành công chung có dùng `appToast` thay vì banner trang không
 - nút submit (login, lưu dialog) có `Spinner` cạnh nhãn đúng §7.2, không `Loader2` inline
 - page CRUD có dùng `AdminListPageShell` + hook list chung, không copy nguyên khối layout từ Users
+- filter list: `filterOptions` **không** duplicate `"all"` — xem **§9.3** (`TableToolbar` đã có sẵn)
 - file page có gọn không (~service + hook + shell + form), tránh trùng code không cần thiết
 
 ## 12. Quy tắc kiểm thử bắt buộc sau khi sửa code
@@ -619,6 +660,7 @@ Sau **mỗi lần** sửa code frontend (component, hook, service, i18n, config)
    - Mở page đã sửa (ví dụ `/admin/users`), bấm **Làm mới**
    - Bảng có dữ liệu thật từ API; **không** hiện `Network Error` hoặc danh sách trống chỉ vì API chưa chạy
    - Thử thao tác CRUD/dialog/filter/pagination nếu có thay đổi ở đó
+   - Filter dropdown: **một** option "Tất cả", label trigger không lặp (§9.3)
    - Console trình duyệt không có lỗi chưa xử lý
 
 4. **Thay đổi gọi API mới**
@@ -653,6 +695,21 @@ Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
 - **Đăng nhập:** admin → `/admin/dashboard`; veteran/user → `/user/explore`; tôn trọng `state.from` nếu `canAccessPath` cho phép.
 - Profile form: `FormField` + validate client (§9.1); veteran role thêm block CCB.
 
+### 14.0 Shell scroll (sidebar cố định)
+
+Admin (`AppShellLayout`) và user (`UserShellLayout`) **cùng pattern**:
+
+| Vùng | Scroll |
+|------|--------|
+| **Root shell** | `h-svh overflow-hidden` — **không** scroll cả trang |
+| **Sidebar desktop** | `h-svh`, header sidebar `shrink-0`, nav/body `flex-1 overflow-y-auto` |
+| **Cột phải** | Header + footer `shrink-0`; **`main` `overflow-y-auto`** — chỉ nội dung page scroll |
+| **Mobile** | Sidebar ẩn (`md:`); menu drawer — không áp dụng fixed sidebar |
+
+**Code:** `AppShellLayout.tsx`, `AppSidebar.tsx`, `UserShellLayout.tsx`, `userSidebar.css` (`.user-sidebar__body`).
+
+**Sai:** `min-h-svh` trên root khiến sidebar + main scroll chung; sidebar không `overflow-y-auto` khi nav dài; thiếu `min-h-0` trên flex child (scroll không hoạt động).
+
 ### 14.1 Notifications (cross-role — không phải admin)
 
 Thông báo in-app **dùng chung mọi role** đã đăng nhập. **Nguồn chuẩn duy nhất** cho quy tắc UI/routing — không ghi lại ở doc backlog tạm.
@@ -663,18 +720,19 @@ Thông báo in-app **dùng chung mọi role** đã đăng nhập. **Nguồn chu�
 | **Phạm vi** | Admin, veteran, user — **không** phải tính năng admin |
 | **Sidebar** | **Cấm** mục Notifications trong `ADMIN_NAV_ITEMS`, `userNav`, hay sidebar role nào |
 | **Vào trang** | Chuông header → dropdown → **View all** (footer căn giữa) |
-| **Route** | `/admin/notifications` (shell admin), `/user/notifications` (shell user) — **cùng** `NotificationsPage` |
-| **Guard route** | **Ngoài** `<RequireAuth roles={["admin"]} />` (giống `/admin/profile`) |
+| **Route** | **`/notifications`** — một route duy nhất; shell theo role (`CrossRoleShellLayout`) |
+| **Guard route** | Trong `<RequireAuth />`, **ngoài** block admin-only |
 | **Shell** | `NotificationDropdown` trên `AppHeader` (admin) **và** `UserHeader` (user/veteran) |
-| **`viewAllPath`** | Admin: mặc định `/admin/notifications`; user shell: `/user/notifications` |
-| **Quay lại** | Từ page: `/user/explore` nếu pathname `/user/*`; admin shell → `/admin/dashboard` |
+| **View all** | Luôn link tới `/notifications` |
+| **Quay lại** | Theo role: admin → dashboard; user/veteran → `/user/explore` |
 
 **Code (§4.1 — import cross-role, không duplicate theo role):**
 
 | File / folder | Vai trò |
 |---------------|---------|
-| `features/admin/notifications/` | Hook, service, types, `NotificationsPage` (tạm — target `src/shared/notifications/`) |
-| `features/admin/_shared/shell/NotificationDropdown.tsx` | Dropdown chuông — dùng chung cả admin + user header |
+| `shared/notifications/` | Hook, service, types, `NotificationsPage`, `NotificationDropdown` |
+| `shared/layout/CrossRoleShellLayout.tsx` | Chọn admin vs user shell cho `/notifications` |
+| `shared/auth/authRouting.ts` | `NOTIFICATIONS_PATH`, `canAccessPath` |
 | `src/i18n/*.json` | Namespace `notifications.*` |
 
 **Sai:** coi notifications là admin-only; thêm sidebar; route chỉ trong block admin; tạo `features/user/notifications/` trùng logic; View all lệch trái.

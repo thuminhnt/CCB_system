@@ -21,7 +21,7 @@ export type AdminCrudController<TEntity extends { id: string }> = {
 
 type AdminCrudDialogsProps<TEntity extends { id: string }> = {
   crud: AdminCrudController<TEntity>;
-  createTitle: string;
+  createTitle?: string;
   editTitle: string;
   /** Nội dung form — nhận idPrefix để tránh trùng htmlFor giữa create/edit. */
   renderForm: (idPrefix: string) => ReactNode;
@@ -59,7 +59,7 @@ export function AdminCrudDialogs<TEntity extends { id: string }>({
           open={crud.createOpen}
           onOpenChange={crud.setCreateOpen}
           mode="create"
-          title={createTitle}
+          title={createTitle ?? ""}
           description={createDescription}
           onSubmit={() => void crud.submitCreate()}
           isSubmitting={crud.submitting}

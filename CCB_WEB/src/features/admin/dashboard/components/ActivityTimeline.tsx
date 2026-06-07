@@ -2,6 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
 import type { ActivityTimelineItem } from "@/features/admin/dashboard/dashboard.types";
+import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
 
 type ActivityTimelineProps = {
   items: ActivityTimelineItem[];
@@ -40,16 +41,6 @@ function statusClass(status: string) {
     default:
       return "bg-primary/15 text-primary";
   }
-}
-
-function formatDate(value: string, locale: string) {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
 }
 
 export function ActivityTimeline({
@@ -97,7 +88,7 @@ export function ActivityTimeline({
                       {statusLabel(item.status, labels)}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {labels.registeredAt}: {formatDate(item.registeredAt, locale)}
+                      {labels.registeredAt}: {formatLocaleDateTimeShort(item.registeredAt, locale)}
                     </span>
                   </div>
                   <p className="font-medium leading-snug">{item.eventTitle}</p>
@@ -108,7 +99,7 @@ export function ActivityTimeline({
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="size-3 shrink-0" />
-                      {labels.eventDate}: {formatDate(item.eventDate, locale)}
+                      {labels.eventDate}: {formatLocaleDateTimeShort(item.eventDate, locale)}
                     </span>
                     {item.eventLocation ? (
                       <span className="inline-flex items-center gap-1.5">

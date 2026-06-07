@@ -1,5 +1,4 @@
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -8,11 +7,17 @@ import {
   type ReactNode,
 } from "react";
 import { setToastTranslator } from "@/lib/toastI18n";
+import {
+  I18nContext,
+  LOCALES,
+  type I18nContextValue,
+  type Locale,
+} from "@/i18n/context";
 import viMessages from "./vi.json";
 import enMessages from "./en.json";
 
-export type Locale = "vi" | "en";
-export const LOCALES: Locale[] = ["vi", "en"];
+export type { Locale, I18nContextValue };
+export { LOCALES };
 
 const STORAGE_KEY = "ccb.locale";
 
@@ -42,14 +47,6 @@ function interpolate(template: string, params?: Record<string, string | number>)
     params[key] !== undefined ? String(params[key]) : `{${key}}`
   );
 }
-
-type I18nContextValue = {
-  locale: Locale;
-  setLocale: (l: Locale) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
-};
-
-const I18nContext = createContext<I18nContextValue | null>(null);
 
 function detectInitialLocale(): Locale {
   if (typeof window === "undefined") return "vi";

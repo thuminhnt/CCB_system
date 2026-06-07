@@ -1,4 +1,3 @@
-using CCB_API.DTOs.Common;
 using CCB_API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +14,18 @@ public class EventRegistrationsController : ControllerBase
     public EventRegistrationsController(ICommunityEventService service)
     {
         _service = service;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] Guid? eventId = null,
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null)
+    {
+        var result = await _service.SearchRegistrationsAsync(page, pageSize, eventId, status, search);
+        return Ok(result);
     }
 
     [HttpPut("{id}/status")]

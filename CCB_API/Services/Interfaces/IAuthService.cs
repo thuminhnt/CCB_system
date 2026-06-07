@@ -8,6 +8,7 @@ public interface IAuthService
 {
     Task<ApiResponse<LoginResponse>> RegisterAsync(RegisterRequest request);
     Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest request);
+    Task<ApiResponse<LoginResponse>> RefreshAsync(RefreshTokenRequest request);
     Task<ApiResponse<bool>> ForgotPasswordAsync(ForgotPasswordRequest request);
     Task<ApiResponse<bool>> ResetPasswordAsync(ResetPasswordRequest request);
     Task<ApiResponse<UserDto>> GetMeAsync(Guid userId);

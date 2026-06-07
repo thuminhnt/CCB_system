@@ -51,14 +51,22 @@
     "users": "Người dùng",
     "dashboard": "Tổng quan",
     "tags": "Thẻ",
-    "periods": "Giai đoạn lịch sử",
+    "periods": "Giai đoạn (CCB & lịch sử)",
     "units": "Đơn vị quân đội",
     "regions": "Khu vực",
     "community_events": "Sự kiện cộng đồng",
     "event_registrations": "Đăng ký sự kiện",
+    "connections": "Kết nối CCB",
     "historical_events": "Sự kiện lịch sử",
     "historical_figures": "Nhân vật lịch sử",
-    "articles": "Bài viết"
+    "articles": "Bài viết",
+    "media": "Thư viện media",
+    "audit_logs": "Nhật ký hệ thống",
+    "group": {
+      "shared": "Chung",
+      "dt1": "Đề tài 1 — Cộng đồng CCB",
+      "dt2": "Đề tài 2 — Lịch sử số"
+    }
   },
   "dashboard": {
     "page_title": "Tổng quan hệ thống",
@@ -93,14 +101,32 @@
     },
     "charts": {
       "veteran_status": "Phân bố CCB",
+      "veteran_status_desc": "Còn sống, đã mất và chưa rõ trạng thái trong hệ thống.",
       "community_activity": "Hoạt động cộng đồng",
-      "content_totals": "Tổng nội dung",
-      "publication_status": "Trạng thái xuất bản"
+      "community_activity_desc": "Sự kiện, đăng ký và kết nối CCB trong một biểu đồ.",
+      "connection_health": "Trạng thái kết nối",
+      "connection_health_desc": "Kết nối đã duyệt so với đang chờ duyệt.",
+      "events_funnel": "Sự kiện & đăng ký",
+      "events_funnel_desc": "Từ tổng sự kiện đến sắp diễn ra và lượt đăng ký.",
+      "infrastructure": "Dữ liệu tham chiếu",
+      "infrastructure_desc": "Đơn vị quân sự và khu vực địa lý trong hệ thống.",
+      "content_totals": "Kho nội dung",
+      "content_totals_desc": "Sự kiện lịch sử, bài viết, thẻ, media và nhân vật.",
+      "publication_mix": "Tổng quan xuất bản",
+      "publication_mix_desc": "Đã xuất bản vs bản nháp (sự kiện & bài viết).",
+      "content_views": "Tương tác nội dung",
+      "content_views_desc": "Tổng lượt xem sự kiện lịch sử và bài viết.",
+      "center_total": "Tổng",
+      "no_data": "Chưa có dữ liệu.",
+      "stacked_total": "Tổng: {count}"
     },
     "labels": {
       "active": "Còn sống",
       "deceased": "Đã mất",
       "unknown": "Chưa rõ",
+      "confirmed": "Đã duyệt",
+      "units": "Đơn vị",
+      "regions": "Khu vực",
       "events": "Sự kiện",
       "upcoming": "Sắp diễn ra",
       "registrations": "Đăng ký",
@@ -127,6 +153,13 @@
       "legend_high": "Cao",
       "tooltip_count": "Số lượng",
       "click_hint": "Nhấn để xem chi tiết"
+    },
+    "veteran_map": {
+      "title": "CCB trên bản đồ khu vực",
+      "description": "Cựu chiến binh có tọa độ khu vực hoạt động (từ API /api/veterans/map).",
+      "empty": "Chưa có CCB nào có tọa độ khu vực.",
+      "load_failed": "Không tải được dữ liệu bản đồ CCB.",
+      "more": "và {count} hồ sơ khác..."
     },
     "detail": {
       "title_hometown": "Cựu chiến binh theo quê quán",
@@ -185,7 +218,11 @@
     "yes": "Có",
     "no": "Không",
     "api_unreachable": "Không kết nối được API tại {url}. Chạy backend: cd CCB_API && dotnet run --urls \"http://localhost:5062\"",
-    "request_failed": "Yêu cầu thất bại. Thử lại sau."
+    "request_failed": "Yêu cầu thất bại. Thử lại sau.",
+    "empty_dash": "—",
+    "file_size_b": "{size} B",
+    "file_size_kb": "{size} KB",
+    "file_size_mb": "{size} MB"
   },
   "table": {
     "empty_title": "Không có dữ liệu",
@@ -210,6 +247,7 @@
     "invalid_credentials": "Email hoặc mật khẩu không đúng.",
     "account_locked": "Tài khoản đã bị khóa.",
     "invalid_reset_token": "Token không hợp lệ hoặc đã hết hạn.",
+    "invalid_refresh_token": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     "register_success": "Đăng ký thành công.",
     "login_success": "Đăng nhập thành công.",
     "logout_success": "Đã đăng xuất.",
@@ -261,8 +299,125 @@
     "self_not_allowed": "Không thể kết nối với chính mình.",
     "request_sent": "Đã gửi yêu cầu kết nối."
   },
-  "media": {
-    "upload_failed": "Tải file thất bại."
+  "connections": {
+    "page_title": "Quản lý kết nối CCB",
+    "page_description": "Duyệt và quản lý yêu cầu kết nối giữa các cựu chiến binh.",
+    "entity_name": "kết nối",
+    "edit_title": "Cập nhật trạng thái kết nối",
+    "search_placeholder": "Tìm theo tên CCB, loại kết nối...",
+    "filter_status": "Trạng thái",
+    "empty_title": "Chưa có kết nối",
+    "empty_description": "Chưa có yêu cầu kết nối nào trong hệ thống.",
+    "load_failed": "Không tải được danh sách kết nối.",
+    "save_success": "Đã cập nhật trạng thái kết nối.",
+    "save_failed": "Không thể cập nhật kết nối.",
+    "delete_success": "Đã xóa kết nối.",
+    "delete_failed": "Không thể xóa kết nối.",
+    "delete_description": "Xóa kết nối giữa {name}?",
+    "fields": {
+      "veteran1": "Cựu chiến binh (gửi)",
+      "veteran2": "Cựu chiến binh (nhận)",
+      "type": "Loại kết nối",
+      "status": "Trạng thái",
+      "created_at": "Thời gian tạo"
+    },
+    "status": {
+      "pending": "Chờ duyệt",
+      "accepted": "Đã chấp nhận",
+      "rejected": "Đã từ chối"
+    },
+    "type": {
+      "unit": "Cùng đơn vị",
+      "region": "Cùng khu vực",
+      "period": "Cùng giai đoạn"
+    },
+    "actions": {
+      "accept": "Chấp nhận",
+      "reject": "Từ chối"
+    },
+    "suggestions": {
+      "title": "Gợi ý kết nối",
+      "description": "Cựu chiến binh có thể liên quan theo đơn vị, khu vực hoặc giai đoạn.",
+      "empty": "Không có gợi ý phù hợp.",
+      "connect": "Gửi kết nối",
+      "load_failed": "Không tải được gợi ý kết nối.",
+      "create_success": "Đã gửi yêu cầu kết nối.",
+      "create_failed": "Không thể tạo kết nối."
+    },
+    "create": {
+      "button": "Tạo kết nối",
+      "title": "Tạo kết nối mới",
+      "select_veteran": "Chọn cựu chiến binh",
+      "same_veteran": "Hai cựu chiến binh phải khác nhau.",
+      "success": "Đã tạo kết nối.",
+      "failed": "Không thể tạo kết nối."
+    }
+  },
+  "entity_types": {
+    "unassigned": "Chưa gắn",
+    "user": "Người dùng",
+    "veteran": "Cựu chiến binh",
+    "community_event": "Sự kiện cộng đồng",
+    "historical_event": "Sự kiện lịch sử",
+    "article": "Bài viết",
+    "tag": "Thẻ"
+  },
+  "related_content": {
+    "title": "Nội dung liên quan",
+    "description": "Các bài viết hoặc sự kiện lịch sử có cùng thẻ / ngữ cảnh.",
+    "empty": "Chưa có nội dung liên quan."
+  },
+  "media_picker": {
+    "title": "Gắn media",
+    "open": "Quản lý media",
+    "upload_new": "Tải file mới lên entity này",
+    "empty": "Chưa có file media.",
+    "linked": "Đã gắn"
+  },
+  "media_library": {
+    "page_title": "Thư viện media",
+    "page_description": "Quản lý file đã tải lên — ảnh, video, tài liệu.",
+    "entity_name": "tệp media",
+    "search_placeholder": "Tìm theo tên file, người tải...",
+    "filter_entity": "Gắn với",
+    "upload_button": "Tải file lên",
+    "upload_success": "Đã tải file lên.",
+    "upload_failed": "Không thể tải file lên.",
+    "delete_success": "Đã xóa file.",
+    "delete_failed": "Không thể xóa file.",
+    "delete_description": "Xóa file \"{name}\"?",
+    "empty_title": "Chưa có file",
+    "empty_description": "Tải file lên để bắt đầu quản lý thư viện media.",
+    "load_failed": "Không tải được danh sách media.",
+    "fields": {
+      "preview": "Xem trước",
+      "name": "Tên file",
+      "type": "Loại",
+      "size": "Kích thước",
+      "entity": "Gắn với",
+      "uploader": "Người tải",
+      "created_at": "Thời gian tải"
+    }
+  },
+  "audit_logs": {
+    "page_title": "Nhật ký hệ thống",
+    "page_description": "Theo dõi thay đổi quan trọng — chỉ đọc.",
+    "detail_title": "Chi tiết nhật ký",
+    "search_placeholder": "Lọc theo loại thực thể (server-side)...",
+    "filter_entity": "Loại thực thể",
+    "empty_title": "Chưa có bản ghi",
+    "empty_description": "Chưa có nhật ký thao tác nào.",
+    "load_failed": "Không tải được nhật ký.",
+    "fields": {
+      "created_at": "Thời gian",
+      "user": "Người thực hiện",
+      "action": "Hành động",
+      "entity_type": "Loại",
+      "entity_id": "ID thực thể",
+      "ip": "IP",
+      "old_data": "Dữ liệu cũ",
+      "new_data": "Dữ liệu mới"
+    }
   },
   "users": {
     "page_title": "Quản lý người dùng",
@@ -308,7 +463,12 @@
     "actions": {
       "lock": "Khóa tài khoản",
       "activate": "Kích hoạt",
-      "edit_veteran_profile": "Sửa hồ sơ cựu chiến binh"
+      "edit_veteran_profile": "Sửa hồ sơ cựu chiến binh",
+      "service_history": "Quá trình phục vụ"
+    },
+    "tabs": {
+      "accounts": "Tài khoản",
+      "veterans": "Cựu chiến binh"
     }
   },
   "language": {
@@ -350,6 +510,9 @@
     },
     "actions": {
       "service_history": "Quá trình phục vụ"
+    },
+    "filters": {
+      "status": "Trạng thái"
     }
   },
   "service_history": {
@@ -445,9 +608,14 @@
     "entity_name": "đăng ký",
     "fields": {
       "veteran": "Cựu chiến binh",
+      "event": "Sự kiện",
       "status": "Trạng thái",
       "registered_at": "Thời điểm đăng ký"
     },
+    "view_by_event": "Theo sự kiện",
+    "view_all": "Tất cả",
+    "all_events": "Tất cả sự kiện",
+    "filter_event": "Lọc theo sự kiện",
     "status": {
       "registered": "Đã đăng ký",
       "attended": "Đã tham dự",
@@ -472,6 +640,7 @@
     "empty_description": "Thêm thẻ mới hoặc đổi từ khóa tìm kiếm.",
     "delete_description": "Xóa thẻ \"{name}\"?",
     "entity_name": "thẻ",
+    "empty_for_select": "Chưa có thẻ — thêm tại menu Thẻ (ĐT2).",
     "fields": {
       "name": "Tên",
       "type": "Loại",
@@ -561,7 +730,8 @@
       "overview": "Tóm tắt",
       "historical_context": "Bối cảnh lịch sử",
       "key_developments": "Diễn biến chính",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "tags": "Thẻ"
     },
     "status": {
       "draft": "Nháp",
@@ -596,9 +766,16 @@
     "entity_name": "nhân vật",
     "fields": {
       "name": "Tên",
+      "event": "Sự kiện lịch sử",
       "role": "Vai trò trong sự kiện",
-      "biography": "Tiểu sử"
-    }
+      "biography": "Tiểu sử",
+      "veteran": "Liên kết CCB",
+      "veteran_none": "Nhập tay (không liên kết CCB)"
+    },
+    "view_by_event": "Theo sự kiện",
+    "view_all": "Tất cả",
+    "all_events": "Tất cả sự kiện",
+    "filter_event": "Lọc theo sự kiện"
   },
   "articles": {
     "page_title": "Bài viết",
@@ -628,7 +805,8 @@
       "status": "Trạng thái",
       "historical_event": "Sự kiện lịch sử",
       "community_event": "Sự kiện cộng đồng",
-      "none": "Không liên kết"
+      "none": "Không liên kết",
+      "tags": "Thẻ"
     },
     "status": {
       "draft": "Nháp",
@@ -718,7 +896,8 @@
     "nav": {
       "home": "Trang chủ",
       "history": "Cổng lịch sử",
-      "library": "Thư viện số"
+      "library": "Thư viện số",
+      "connections": "Kết nối đồng đội"
     }
   },
   "user_explore": {
@@ -802,6 +981,9 @@
       "description": "Các hoạt động tri ân, gặp gỡ và đền ơn đáp nghĩa trên toàn quốc.",
       "view_all": "Xem tất cả",
       "register": "Đăng ký tham gia",
+      "register_success": "Đã đăng ký sự kiện thành công.",
+      "register_failed": "Không thể đăng ký sự kiện.",
+      "register_requires_veteran": "Chỉ cựu chiến binh mới có thể đăng ký sự kiện.",
       "registered": "{count} người đã đăng ký",
       "empty": "Chưa có sự kiện sắp diễn ra.",
       "types": {
@@ -820,11 +1002,34 @@
   },
   "user_history": {
     "title": "Cổng lịch sử",
-    "description": "Tra cứu sự kiện và nhân vật lịch sử qua bộ lọc trên sidebar."
+    "description": "Tra cứu sự kiện và nhân vật lịch sử qua bộ lọc trên sidebar.",
+    "empty": "Không có sự kiện lịch sử phù hợp.",
+    "load_failed": "Không tải được dữ liệu lịch sử."
+  },
+  "user_connections": {
+    "title": "Kết nối đồng đội",
+    "description": "Gửi yêu cầu kết nối, duyệt lời mời và xem gợi ý theo đơn vị, khu vực, giai đoạn.",
+    "empty": "Chưa có kết nối nào với hồ sơ của bạn.",
+    "load_failed": "Không tải được danh sách kết nối.",
+    "no_profile": "Bạn cần có hồ sơ cựu chiến binh để sử dụng tính năng kết nối.",
+    "go_profile": "Đi tới hồ sơ cá nhân",
+    "direction": {
+      "incoming": "Yêu cầu đến",
+      "outgoing": "Yêu cầu đi"
+    }
   },
   "user_library": {
     "title": "Thư viện số",
-    "description": "Duyệt bài viết, hình ảnh, video và tư liệu từ sidebar bên trái."
+    "description": "Duyệt bài viết, hình ảnh, video và tư liệu từ sidebar bên trái.",
+    "empty": "Chưa có nội dung trong danh mục này.",
+    "load_failed": "Không tải được thư viện số.",
+    "showing_category": "Danh mục: {category}",
+    "categories": {
+      "articles": "Bài viết",
+      "images": "Hình ảnh",
+      "videos": "Video",
+      "documents": "Tài liệu"
+    }
   },
   "user_footer": {
     "brand_title": "HỘI CCB VIỆT NAM",
@@ -843,7 +1048,7 @@
       "intro": "Giới thiệu",
       "community": "Cộng đồng",
       "activities": "Hoạt động",
-      "lookup": "Tra cứu CCB",
+      "lookup": "Khám phá lịch sử",
       "archives": "Tư liệu lịch sử",
       "news": "Tin tức"
     },
@@ -864,6 +1069,109 @@
       "facebook": "Facebook",
       "youtube": "YouTube",
       "email": "Email"
+    }
+  },
+  "public": {
+    "back_home": "Về trang chủ",
+    "nav": {
+      "home": "Trang chủ",
+      "community": "Cộng đồng",
+      "activities": "Hoạt động",
+      "history": "Lịch sử",
+      "explore": "Khám phá lịch sử",
+      "news": "Tin tức",
+      "veterans": "Tra cứu CCB",
+      "search": "Tìm kiếm",
+      "login": "Đăng nhập"
+    },
+    "landing": {
+      "meta_title": "Cổng thông tin Cựu chiến binh Việt Nam",
+      "meta_description": "Gìn giữ ký ức, kết nối thế hệ người lính Cụ Hồ — tra cứu lịch sử, cựu chiến binh và sự kiện cộng đồng.",
+      "explore_history": "Khám phá lịch sử",
+      "lookup_veterans": "Tra cứu cựu chiến binh",
+      "search_placeholder": "Tìm kiếm theo từ khóa, sự kiện, nhân vật...",
+      "search_submit": "Tra cứu",
+      "history_count": "Hiển thị {count} sự kiện lịch sử",
+      "view_detail": "Xem chi tiết",
+      "view_all_events": "Xem tất cả sự kiện",
+      "read_article": "Đọc"
+    },
+    "history": {
+      "eyebrow": "Sự kiện lịch sử",
+      "not_found": "Không tìm thấy sự kiện",
+      "context": "Bối cảnh lịch sử",
+      "developments": "Diễn biến chính",
+      "figures": "Nhân vật tiêu biểu",
+      "related": "Sự kiện liên quan"
+    },
+    "news": {
+      "eyebrow": "— TIN TỨC & NGHIÊN CỨU —",
+      "title": "Bài viết & tư liệu",
+      "description": "Tin tức, nghiên cứu và hồi ký liên quan đến lịch sử và cộng đồng CCB.",
+      "empty": "Chưa có bài viết được xuất bản.",
+      "not_found": "Không tìm thấy bài viết",
+      "back_list": "Quay lại danh sách tin",
+      "related": "Bài viết liên quan",
+      "linked_event": "Sự kiện lịch sử",
+      "load_failed": "Không tải được tin tức."
+    },
+    "search": {
+      "eyebrow": "— TÌM KIẾM —",
+      "title": "Tra cứu toàn hệ thống",
+      "description": "Tìm cựu chiến binh, sự kiện cộng đồng, sự kiện lịch sử và bài viết.",
+      "placeholder": "Nhập từ khóa...",
+      "submit": "Tìm kiếm",
+      "empty": "Không có kết quả cho \"{q}\".",
+      "load_failed": "Không thực hiện được tìm kiếm.",
+      "groups": {
+        "historical_events": "Sự kiện lịch sử",
+        "articles": "Bài viết",
+        "veterans": "Cựu chiến binh",
+        "events": "Sự kiện cộng đồng"
+      },
+      "types": {
+        "veteran": "Cựu chiến binh",
+        "community_event": "Sự kiện cộng đồng",
+        "historical_event": "Sự kiện lịch sử",
+        "article": "Bài viết"
+      }
+    },
+    "veterans": {
+      "eyebrow": "— TRA CỨU CCB —",
+      "title": "Tra cứu cựu chiến binh",
+      "description": "Tìm kiếm hồ sơ công khai theo tên, quê quán và bộ lọc đơn vị.",
+      "search_placeholder": "Tên, quê quán...",
+      "empty": "Không tìm thấy hồ sơ phù hợp.",
+      "not_found": "Không tìm thấy hồ sơ",
+      "back_list": "Quay lại danh sách",
+      "view_map": "Xem bản đồ phân bố",
+      "hometown": "Quê quán",
+      "years": "Năm sinh / mất",
+      "status": "Trạng thái",
+      "achievements": "Thành tích",
+      "service_history": "Quá trình phục vụ",
+      "unknown_unit": "Đơn vị chưa rõ",
+      "load_failed": "Không tải được danh sách cựu chiến binh.",
+      "filter_unit": "Đơn vị",
+      "filter_region": "Khu vực",
+      "filter_period": "Giai đoạn",
+      "clear_filters": "Xóa bộ lọc"
+    },
+    "veterans_map": {
+      "eyebrow": "— BẢN ĐỒ CCB —",
+      "title": "Bản đồ phân bố cựu chiến binh",
+      "description": "Vị trí theo khu vực phục vụ trên bản đồ Việt Nam.",
+      "empty": "Chưa có dữ liệu tọa độ để hiển thị bản đồ.",
+      "load_failed": "Không tải được bản đồ."
+    },
+    "events": {
+      "eyebrow": "— SỰ KIỆN CỘNG ĐỒNG —",
+      "title": "Hoạt động sắp diễn ra",
+      "description": "Hội nghị, lễ tri ân và hoạt động cộng đồng CCB trên toàn quốc.",
+      "empty": "Chưa có sự kiện sắp diễn ra.",
+      "not_found": "Không tìm thấy sự kiện",
+      "back_list": "Quay lại danh sách sự kiện",
+      "load_failed": "Không tải được sự kiện."
     }
   },
   "theme": {

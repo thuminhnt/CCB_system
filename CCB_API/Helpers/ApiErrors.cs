@@ -77,6 +77,13 @@ public static class ApiErrors
         Message = "Invalid or expired password reset token."
     };
 
+    public static ApiErrorDetail InvalidRefreshToken() => new()
+    {
+        Code = ErrorCodes.InvalidRefreshToken,
+        MessageKey = ErrorMessageKeys.AuthInvalidRefreshToken,
+        Message = "Invalid or expired refresh token."
+    };
+
     public static ApiErrorDetail PasswordConfirmMismatch() => new()
     {
         Code = ErrorCodes.PasswordConfirmMismatch,

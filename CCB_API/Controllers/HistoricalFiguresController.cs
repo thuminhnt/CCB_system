@@ -1,7 +1,7 @@
-﻿using AutoMapper;
+using AutoMapper;
 using CCB_API.DTOs.Common;
-using CCB_API.Helpers;
 using CCB_API.DTOs.HistoricalEvents;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +21,24 @@ public class HistoricalFiguresController : ControllerBase
     {
         _repo = repo;
         _mapper = mapper;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] Guid? eventId = null,
+        [FromQuery] string? search = null)
+    {
+        var (items, total) = await _repo.SearchAsync(page, pageSize, eventId, search);
+        var dtos = _mapper.Map<List<HistoricalFigureDto>>(items);
+        return Ok(ApiResponse<PaginatedResponse<HistoricalFigureDto>>.Ok(new PaginatedResponse<HistoricalFigureDto>
+        {
+            Data = dtos,
+            Total = total,
+            Page = page,
+            PageSize = pageSize
+        }));
     }
 
     [HttpPost]

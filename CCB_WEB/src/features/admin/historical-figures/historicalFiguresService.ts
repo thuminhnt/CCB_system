@@ -1,12 +1,33 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
-import type { ApiResponse } from "@/core/api/api.types";
+import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
 
 export async function fetchHistoricalFiguresByEvent(eventId: string) {
   const { data } = await apiClient.get<ApiResponse<HistoricalFigure[]>>(
     `/api/historical-events/${eventId}/figures`
   );
+  return unwrapApi(data);
+}
+
+export type HistoricalFiguresQuery = {
+  page: number;
+  pageSize: number;
+  search?: string;
+  eventId?: string;
+};
+
+export async function fetchHistoricalFiguresPage(params: HistoricalFiguresQuery) {
+  const { data } = await apiClient.get<
+    ApiResponse<PaginatedResponse<HistoricalFigure>>
+  >("/api/historical-figures", {
+    params: {
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search || undefined,
+      eventId: params.eventId || undefined,
+    },
+  });
   return unwrapApi(data);
 }
 

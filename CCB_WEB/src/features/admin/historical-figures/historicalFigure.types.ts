@@ -1,6 +1,7 @@
 export type HistoricalFigure = {
   id: string;
   historicalEventId: string;
+  eventTitle?: string | null;
   veteranId?: string | null;
   veteranName?: string | null;
   name: string;

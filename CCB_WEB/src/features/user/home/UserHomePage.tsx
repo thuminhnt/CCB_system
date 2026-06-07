@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Archive,
@@ -15,6 +16,10 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useUserHomeData } from "@/features/user/home/useUserHomeData";
+import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
+import { formatApiError } from "@/lib/apiError";
+import { appToast } from "@/lib/appToast";
+import { hasRole } from "@/lib/authStorage";
 import {
   EVENT_TYPE_LABEL_KEYS,
   USER_HOME_FEATURE_KEYS,
@@ -138,8 +143,26 @@ function StatCard({
 
 export function UserHomePage() {
   const { t, locale } = useI18n();
-  const { stats, events, veterans, timeline, isLoading, isError } =
+  const { stats, events, veterans, timeline, isLoading, isError, refresh } =
     useUserHomeData();
+  const [registeringId, setRegisteringId] = useState<string | null>(null);
+
+  const handleRegister = async (eventId: string) => {
+    if (!hasRole("veteran")) {
+      appToast.error(t("user_home.events.register_requires_veteran"));
+      return;
+    }
+    setRegisteringId(eventId);
+    try {
+      await registerForCommunityEvent(eventId);
+      appToast.success(t("user_home.events.register_success"));
+      await refresh();
+    } catch (e: unknown) {
+      appToast.error(formatApiError(e, t, "user_home.events.register_failed"));
+    } finally {
+      setRegisteringId(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -327,8 +350,15 @@ export function UserHomePage() {
                           })}
                         </p>
                       </div>
-                      <button type="button" className="user-home__event-cta">
-                        {t("user_home.events.register")}
+                      <button
+                        type="button"
+                        className="user-home__event-cta"
+                        disabled={registeringId === event.id}
+                        onClick={() => void handleRegister(event.id)}
+                      >
+                        {registeringId === event.id
+                          ? t("common.loading")
+                          : t("user_home.events.register")}
                       </button>
                     </div>
                   </article>

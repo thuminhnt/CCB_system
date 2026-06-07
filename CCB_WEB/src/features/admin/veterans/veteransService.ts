@@ -1,7 +1,7 @@
 import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
-import type { Veteran } from "@/features/admin/veterans/veteran.types";
+import type { Veteran, VeteranMapMarker } from "@/features/admin/veterans/veteran.types";
 
 export type VeteransQuery = {
   page: number;
@@ -38,6 +38,11 @@ export async function fetchVeteranByUserId(userId: string) {
   return unwrapApi(data);
 }
 
+export async function fetchVeteranById(id: string) {
+  const { data } = await apiClient.get<ApiResponse<Veteran>>(`/api/veterans/${id}`);
+  return unwrapApi(data);
+}
+
 export async function fetchMyVeteranProfile() {
   const { data } = await apiClient.get<ApiResponse<Veteran>>("/api/veterans/me");
   return unwrapApi(data);
@@ -61,6 +66,13 @@ export async function fetchVeterans(params: VeteransQuery) {
   return unwrapApi(data);
 }
 
+export async function fetchVeteranSuggestions(veteranId: string) {
+  const { data } = await apiClient.get<ApiResponse<Veteran[]>>(
+    `/api/veterans/${veteranId}/suggestions`
+  );
+  return unwrapApi(data);
+}
+
 export async function createVeteran(payload: CreateVeteranPayload) {
   const { data } = await apiClient.post<ApiResponse<Veteran>>(
     "/api/veterans",
@@ -80,6 +92,13 @@ export async function updateVeteran(id: string, payload: UpdateVeteranPayload) {
 export async function deleteVeteran(id: string) {
   const { data } = await apiClient.delete<ApiResponse<boolean>>(
     `/api/veterans/${id}`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchVeteransMap() {
+  const { data } = await apiClient.get<ApiResponse<VeteranMapMarker[]>>(
+    "/api/veterans/map"
   );
   return unwrapApi(data);
 }

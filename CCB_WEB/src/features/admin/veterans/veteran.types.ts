@@ -15,3 +15,17 @@ export type Veteran = {
 
 export const VETERAN_STATUSES = ["active", "deceased", "unknown"] as const;
 export type VeteranStatus = (typeof VETERAN_STATUSES)[number];
+
+export type VeteranMapRegion = {
+  regionId: string;
+  regionName: string;
+  coordinates?: string | null;
+};
+
+export type VeteranMapMarker = {
+  id: string;
+  fullName: string;
+  hometown?: string | null;
+  status: string;
+  regions: VeteranMapRegion[];
+};

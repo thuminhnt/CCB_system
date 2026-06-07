@@ -1,4 +1,4 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { Article } from "@/features/admin/articles/article.types";
@@ -19,6 +19,13 @@ export type ArticlePayload = {
   tagIds?: string[] | null;
   status?: string;
 };
+
+export async function fetchArticleBySlug(slug: string) {
+  const { data } = await apiClient.get<ApiResponse<Article>>(
+    `/api/articles/slug/${encodeURIComponent(slug)}`
+  );
+  return unwrapApi(data);
+}
 
 export async function fetchArticles(params: ArticlesQuery) {
   const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Article>>>(
@@ -62,6 +69,13 @@ export async function deleteArticle(id: string) {
 export async function publishArticle(id: string) {
   const { data } = await apiClient.put<ApiResponse<boolean>>(
     `/api/articles/${id}/publish`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchRelatedArticles(articleId: string) {
+  const { data } = await apiClient.get<ApiResponse<Article[]>>(
+    `/api/articles/${articleId}/related`
   );
   return unwrapApi(data);
 }

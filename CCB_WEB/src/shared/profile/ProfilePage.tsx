@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Camera, User as UserIcon } from "lucide-react";
 import { FormField } from "@/features/admin/_shared/crud";
-import { uploadMedia } from "@/features/admin/users/mediaService";
+import { uploadMedia } from "@/shared/media/mediaService";
 import {
   fetchMyVeteranProfile,
   updateVeteran,
@@ -58,7 +58,6 @@ export function ProfilePage() {
 
   const [account, setAccount] = useState<AccountForm>(emptyAccount);
   const [veteranForm, setVeteranForm] = useState<VeteranProfileForm>(emptyVeteran);
-  const [roles, setRoles] = useState<string[]>([]);
   const [veteranId, setVeteranId] = useState<string | null>(null);
   const [accountErrors, setAccountErrors] = useState<AccountFieldErrors>({});
   const [veteranErrors, setVeteranErrors] = useState<VeteranFieldErrors>({});
@@ -100,7 +99,6 @@ export function ProfilePage() {
         const me = await fetchProfile();
         if (cancelled) return;
 
-        setRoles(me.roles);
         setAccount({
           fullName: me.fullName,
           email: me.email,
@@ -225,7 +223,7 @@ export function ProfilePage() {
   if (loading) {
     return (
       <div className="flex min-h-48 items-center justify-center">
-        <Spinner className="size-8 text-muted-foreground" />
+        <Spinner className="size-4 text-muted-foreground" />
       </div>
     );
   }
@@ -235,19 +233,7 @@ export function ProfilePage() {
       onSubmit={(e) => void handleSubmit(e)}
       className="mx-auto flex w-full max-w-2xl flex-col gap-6"
     >
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("profile.title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("profile.description")}</p>
-        {roles.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1">
-            {roles.map((role) => (
-              <Badge key={role} variant="secondary">
-                {t(`roles.${role}`)}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </div>
+
 
       <Card>
         <CardHeader>
@@ -257,19 +243,22 @@ export function ProfilePage() {
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col items-center gap-3">
             <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-secondary">
-              {resolveMediaUrl(account.avatarUrl) ? (
-                <img
-                  key={account.avatarUrl}
-                  src={resolveMediaUrl(account.avatarUrl)!}
-                  alt=""
-                  className="aspect-square h-full w-full object-cover"
-                />
-              ) : (
-                <UserIcon className="h-10 w-10 text-muted-foreground" />
-              )}
+              {(() => {
+                const avatarUrl = resolveMediaUrl(account.avatarUrl);
+                return avatarUrl ? (
+                  <img
+                    key={account.avatarUrl}
+                    src={avatarUrl}
+                    alt=""
+                    className="aspect-square h-full w-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="size-10 text-muted-foreground" />
+                );
+              })()}
               {avatarUploading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-                  <Spinner className="h-5 w-5" />
+                  <Spinner className="size-4" />
                 </div>
               )}
             </div>

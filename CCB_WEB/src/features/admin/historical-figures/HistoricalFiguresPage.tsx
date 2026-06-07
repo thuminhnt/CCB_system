@@ -8,7 +8,6 @@ import {
   adminActionsColumn,
 } from "@/features/admin/_shared/crud";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
-import { Label } from "@/ui/label";
 import { Input } from "@/ui/input";
 import {
   Select,
@@ -18,62 +17,66 @@ import {
   SelectValue,
 } from "@/ui/select";
 import { Textarea } from "@/ui/textarea";
-import { useHistoricalFiguresList } from "@/features/admin/historical-figures/useHistoricalFiguresList";
+import { useHistoricalFiguresAllList } from "@/features/admin/historical-figures/useHistoricalFiguresAllList";
 import { useI18n } from "@/i18n/I18nProvider";
-import { fetchHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
+import { useHistoricalEventsPicker } from "@/features/admin/historical-events/useHistoricalEventsPicker";
 import {
   createHistoricalFigure,
   deleteHistoricalFigure,
   updateHistoricalFigure,
 } from "@/features/admin/historical-figures/historicalFiguresService";
-import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
+import { fetchVeterans } from "@/features/admin/veterans/veteransService";
+import type { Veteran } from "@/features/admin/veterans/veteran.types";
+
+const NONE = "__none__";
 
 type FigureForm = {
   name: string;
   biography: string;
   roleInEvent: string;
+  veteranId: string;
 };
 
-const emptyForm: FigureForm = { name: "", biography: "", roleInEvent: "" };
+const emptyForm: FigureForm = {
+  name: "",
+  biography: "",
+  roleInEvent: "",
+  veteranId: NONE,
+};
 
 function toPayload(form: FigureForm) {
   return {
     name: form.name.trim(),
     biography: form.biography.trim() || null,
     roleInEvent: form.roleInEvent.trim() || null,
+    veteranId: form.veteranId === NONE ? null : form.veteranId,
   };
 }
 
 export function HistoricalFiguresPage() {
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
-  const [events, setEvents] = useState<HistoricalEvent[]>([]);
-  const [eventId, setEventId] = useState(searchParams.get("eventId") ?? "");
-  const list = useHistoricalFiguresList(eventId);
+  const [eventFilterId, setEventFilterId] = useState(
+    () => searchParams.get("eventId") ?? ""
+  );
+  const { events } = useHistoricalEventsPicker(searchParams);
+  const list = useHistoricalFiguresAllList(eventFilterId || undefined, true);
+  const [veterans, setVeterans] = useState<Veteran[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    const fromUrl = searchParams.get("eventId");
-    const load = async () => {
-      try {
-        const res = await fetchHistoricalEvents({ page: 1, pageSize: 200 });
-        if (cancelled) return;
-        setEvents(res.data);
-        if (fromUrl && res.data.some((e) => e.id === fromUrl)) {
-          setEventId(fromUrl);
-        } else {
-          setEventId((current) => current || res.data[0]?.id || "");
-        }
-      } catch {
-        if (!cancelled) setEvents([]);
-      }
-    };
-    void load();
+    void fetchVeterans({ page: 1, pageSize: 100 })
+      .then((res) => {
+        if (!cancelled) setVeterans(res.data);
+      })
+      .catch(() => {
+        if (!cancelled) setVeterans([]);
+      });
     return () => {
       cancelled = true;
     };
-  }, [searchParams]);
+  }, []);
 
   const crud = useAdminCrudForm<FigureForm, HistoricalFigure>({
     emptyForm,
@@ -86,11 +89,12 @@ export function HistoricalFiguresPage() {
       name: row.name,
       biography: row.biography ?? "",
       roleInEvent: row.roleInEvent ?? "",
+      veteranId: row.veteranId ?? NONE,
     }),
     onCreate: async (form) => {
-      if (!eventId) return;
+      if (!eventFilterId) return;
       await createHistoricalFigure({
-        historicalEventId: eventId,
+        historicalEventId: eventFilterId,
         ...toPayload(form),
       });
     },
@@ -112,7 +116,7 @@ export function HistoricalFiguresPage() {
   });
 
   const openCreate = () => {
-    if (!eventId) return;
+    if (!eventFilterId) return;
     crud.openCreate();
   };
 
@@ -141,6 +145,27 @@ export function HistoricalFiguresPage() {
         />
       </FormField>
       <FormField
+        label={t("historical_figures.fields.veteran")}
+        htmlFor={`${idPrefix}-veteran`}
+      >
+        <Select
+          value={crud.form.veteranId}
+          onValueChange={(veteranId) => crud.patchForm({ veteranId })}
+        >
+          <SelectTrigger id={`${idPrefix}-veteran`}>
+            <SelectValue placeholder={t("historical_figures.fields.veteran_none")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>{t("historical_figures.fields.veteran_none")}</SelectItem>
+            {veterans.map((v) => (
+              <SelectItem key={v.id} value={v.id}>
+                {v.fullName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField
         label={t("historical_figures.fields.biography")}
         htmlFor={`${idPrefix}-bio`}
       >
@@ -154,65 +179,80 @@ export function HistoricalFiguresPage() {
     </>
   );
 
+  const showEventColumn = !eventFilterId;
+
   const columns = useMemo<ColumnDef<HistoricalFigure, unknown>[]>(
-    () => [
-      { accessorKey: "name", header: t("historical_figures.fields.name") },
-      {
-        accessorKey: "roleInEvent",
-        header: t("historical_figures.fields.role"),
-        cell: ({ row }) => row.original.roleInEvent ?? "—",
-      },
-      adminActionsColumn<HistoricalFigure>({
-        t,
-        entityName: t("historical_figures.entity_name"),
-        onEdit: crud.openEdit,
-        onDelete: crud.setDeleteTarget,
-      }),
-    ],
-    [t, crud.openEdit]
+    () => {
+      const cols: ColumnDef<HistoricalFigure, unknown>[] = [];
+      if (showEventColumn) {
+        cols.push({
+          accessorKey: "eventTitle",
+          header: t("historical_figures.fields.event"),
+          cell: ({ row }) => row.original.eventTitle ?? "—",
+        });
+      }
+      cols.push(
+        { accessorKey: "name", header: t("historical_figures.fields.name") },
+        {
+          accessorKey: "roleInEvent",
+          header: t("historical_figures.fields.role"),
+          cell: ({ row }) => row.original.roleInEvent ?? "—",
+        },
+        {
+          accessorKey: "veteranName",
+          header: t("historical_figures.fields.veteran"),
+          cell: ({ row }) => row.original.veteranName ?? "—",
+        },
+        adminActionsColumn<HistoricalFigure>({
+          t,
+          entityName: t("historical_figures.entity_name"),
+          onEdit: crud.openEdit,
+          onDelete: crud.setDeleteTarget,
+        })
+      );
+      return cols;
+    },
+    [t, crud.openEdit, showEventColumn]
   );
 
   const eventSelector = (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/30 p-4">
-      <Label htmlFor="figure-event-select">
-        {t("historical_figures.select_event")}
-      </Label>
-      <Select value={eventId || undefined} onValueChange={setEventId}>
-        <SelectTrigger id="figure-event-select" className="max-w-md bg-background">
-          <SelectValue placeholder={t("historical_figures.select_event_placeholder")} />
-        </SelectTrigger>
-        <SelectContent>
-          {events.map((ev) => (
-            <SelectItem key={ev.id} value={ev.id}>
-              {ev.title}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Select
+      value={eventFilterId || "__all__"}
+      onValueChange={(value) => setEventFilterId(value === "__all__" ? "" : value)}
+    >
+      <SelectTrigger
+        id="figure-event-filter"
+        className="w-full min-w-[180px] sm:w-[220px]"
+        aria-label={t("historical_figures.filter_event")}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="__all__">{t("historical_figures.all_events")}</SelectItem>
+        {events.map((ev) => (
+          <SelectItem key={ev.id} value={ev.id}>
+            {ev.title}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
+
+  const canCreate = !!eventFilterId;
 
   return (
     <AdminListPageShell
       title={t("historical_figures.page_title")}
       description={t("historical_figures.page_description")}
-      onCreate={eventId ? openCreate : undefined}
+      onCreate={canCreate ? openCreate : undefined}
       createLabel={t("historical_figures.create_button")}
       searchPlaceholder={t("historical_figures.search_placeholder")}
       list={list}
       columns={columns}
-      emptyTitle={
-        eventId
-          ? t("historical_figures.empty_title")
-          : t("historical_figures.no_event_title")
-      }
-      emptyDescription={
-        eventId
-          ? t("historical_figures.empty_description")
-          : t("historical_figures.no_event_description")
-      }
-      toolbarExtra={eventSelector}
-      loadingColumns={3}
+      emptyTitle={t("historical_figures.empty_title")}
+      emptyDescription={t("historical_figures.empty_description")}
+      toolbarInlineExtra={eventSelector}
+      loadingColumns={showEventColumn ? 4 : 3}
     >
       <AdminCrudDialogs
         crud={crud}

@@ -1,4 +1,5 @@
 const TOKEN_KEY = "ccb.accessToken";
+const REFRESH_TOKEN_KEY = "ccb.refreshToken";
 const USER_KEY = "ccb.user";
 const USER_CHANGED_EVENT = "ccb-auth-user-changed";
 
@@ -69,9 +70,21 @@ export function getAccessToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-export function setAuth(token: string, user: StoredUser) {
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function setAuth(token: string, user: StoredUser, refreshToken?: string) {
   localStorage.setItem(TOKEN_KEY, token);
+  if (refreshToken) {
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  }
   commitUserSnapshot(user);
+}
+
+export function updateAuthTokens(accessToken: string, refreshToken: string) {
+  localStorage.setItem(TOKEN_KEY, accessToken);
+  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
 }
 
 export function getStoredUser(): StoredUser | null {
@@ -80,6 +93,7 @@ export function getStoredUser(): StoredUser | null {
 
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   userSnapshot = null;
   dispatchUserChanged();

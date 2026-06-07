@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import {
   Archive,
   ArrowRight,
@@ -17,6 +18,10 @@ import {
 import { cn } from "@/lib/utils";
 import { LandingHeader } from "./LandingHeader";
 import { LandingFooter } from "./LandingFooter";
+import { PageMeta } from "@/features/public/_shared/PageMeta";
+import { useLandingData } from "./useLandingData";
+import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import {
   FEATURES,
   HISTORY_EVENTS,
@@ -26,6 +31,7 @@ import {
   UPCOMING_EVENTS,
   VETERAN_QUOTES,
 } from "./landingContent";
+import type { Article } from "@/features/admin/articles/article.types";
 import "./landing.css";
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -51,11 +57,29 @@ const STAT_ICONS = {
 } as const;
 
 export function LandingPage() {
-  const featuredHistory = HISTORY_EVENTS.find((e) => e.featured);
-  const gridHistory = HISTORY_EVENTS.filter((e) => !e.featured);
+  const navigate = useNavigate();
+  const { t, locale } = useI18n();
+  const { data: landingData } = useLandingData();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const historyEvents =
+    landingData.historyEvents.length > 0 ? landingData.historyEvents : null;
+  const mockFeatured = HISTORY_EVENTS.find((e) => e.featured);
+  const mockGridHistory = HISTORY_EVENTS.filter((e) => !e.featured);
+  const landingArticles = landingData.articles;
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  };
 
   return (
     <div className="landing-page min-h-screen">
+      <PageMeta
+        title={t("public.landing.meta_title")}
+        description={t("public.landing.meta_description")}
+      />
       <LandingHeader />
 
       {/* Hero */}
@@ -86,12 +110,12 @@ export function LandingPage() {
                 Tham gia cộng đồng
                 <ArrowRight className="size-4" />
               </Link>
-              <a
-                href="#tra-cuu"
+              <Link
+                to="/veterans"
                 className="inline-flex items-center rounded-full border-2 border-brand-red-dark px-6 py-3.5 text-base font-medium text-brand-red-dark transition-colors hover:bg-brand-red-dark/5"
               >
-                Tra cứu cựu chiến binh
-              </a>
+                {t("public.landing.lookup_veterans")}
+              </Link>
             </div>
             <div className="flex flex-wrap gap-8 border-t border-brand-red-dark/15 pt-6">
               <div className="flex items-center gap-3">
@@ -224,23 +248,25 @@ export function LandingPage() {
             id="tra-cuu"
             className="rounded-3xl border border-brand-red/15 bg-white p-8 shadow-lg shadow-brand-red/5"
           >
-            <div className="flex flex-col gap-4 sm:flex-row">
+            <form onSubmit={handleSearch} className="flex flex-col gap-4 sm:flex-row">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-brown/40" />
                 <input
                   type="search"
-                  placeholder="Tìm kiếm theo từ khóa, sự kiện, nhân vật..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t("public.landing.search_placeholder")}
                   className="w-full rounded-full border border-brand-red/20 bg-brand-cream py-3.5 pr-4 pl-12 text-base outline-none focus:border-brand-red/50"
                 />
               </div>
               <button
-                type="button"
+                type="submit"
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-red px-6 py-3.5 font-medium text-brand-cream shadow-md"
               >
                 <Search className="size-4" />
-                Tra cứu
+                {t("public.landing.search_submit")}
               </button>
-            </div>
+            </form>
             <div className="mt-6 space-y-4">
               <FilterRow
                 label="Giai đoạn:"
@@ -268,7 +294,9 @@ export function LandingPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-brand-brown/70">
-              Hiển thị 6 sự kiện lịch sử tiêu biểu
+              {historyEvents
+                ? t("public.landing.history_count", { count: historyEvents.length })
+                : "Hiển thị 6 sự kiện lịch sử tiêu biểu"}
             </p>
             <div className="flex gap-2">
               {["Thẻ", "Dòng thời gian", "Bản đồ"].map((tab, i) => (
@@ -289,69 +317,109 @@ export function LandingPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {featuredHistory && (
-              <article className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:row-span-2">
-                <img
-                  src={featuredHistory.image}
-                  alt=""
-                  className="h-64 w-full object-cover lg:h-full lg:min-h-[280px]"
-                />
-                <div className="p-5">
-                  <h3 className="font-display text-xl font-bold text-brand-red-dark">
-                    {featuredHistory.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-brand-brown/75">
-                    {featuredHistory.excerpt}
+            {historyEvents ? (
+              historyEvents.map((event, index) => (
+                <Link
+                  key={event.id}
+                  to={`/history/${event.slug}`}
+                  className={cn(
+                    "overflow-hidden rounded-2xl border border-brand-red/15 bg-white p-5 transition-shadow hover:shadow-md",
+                    index === 0 && "lg:row-span-2"
+                  )}
+                >
+                  <p className="text-xs font-semibold tracking-wide text-brand-red">
+                    {event.yearStart}
+                    {event.yearEnd && event.yearEnd !== event.yearStart
+                      ? ` — ${event.yearEnd}`
+                      : ""}
                   </p>
-                  <TagRow tags={[...featuredHistory.tags]} />
-                  <HistoryCardFooter materials={featuredHistory.materials} />
-                </div>
-              </article>
+                  <h3
+                    className={cn(
+                      "font-display mt-2 font-bold text-brand-red-dark",
+                      index === 0 ? "text-xl" : "text-lg"
+                    )}
+                  >
+                    {event.title}
+                  </h3>
+                  {event.overview ? (
+                    <p className="mt-2 text-sm text-brand-brown/75 line-clamp-4">
+                      {event.overview}
+                    </p>
+                  ) : null}
+                  {event.tags.length > 0 ? <TagRow tags={[...event.tags]} /> : null}
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">
+                    {t("public.landing.view_detail")}
+                    <ChevronRight className="size-4" />
+                  </span>
+                </Link>
+              ))
+            ) : (
+              <>
+                {mockFeatured && (
+                  <article className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:row-span-2">
+                    <img
+                      src={mockFeatured.image}
+                      alt=""
+                      className="h-64 w-full object-cover lg:h-full lg:min-h-[280px]"
+                    />
+                    <div className="p-5">
+                      <h3 className="font-display text-xl font-bold text-brand-red-dark">
+                        {mockFeatured.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-brand-brown/75">
+                        {mockFeatured.excerpt}
+                      </p>
+                      <TagRow tags={[...mockFeatured.tags]} />
+                      <HistoryCardFooter materials={mockFeatured.materials} />
+                    </div>
+                  </article>
+                )}
+                {mockGridHistory.slice(0, 1).map((event) => (
+                  <article
+                    key={event.title}
+                    className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:col-span-2"
+                  >
+                    <img
+                      src={event.image}
+                      alt=""
+                      className="h-48 w-full object-cover"
+                    />
+                    <div className="p-5">
+                      <h3 className="font-display text-lg font-bold text-brand-red-dark">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-brand-brown/75">
+                        {event.excerpt}
+                      </p>
+                      <TagRow tags={[...event.tags]} />
+                      <HistoryCardFooter materials={event.materials} />
+                    </div>
+                  </article>
+                ))}
+                {mockGridHistory.slice(1).map((event) => (
+                  <article
+                    key={event.title}
+                    className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
+                  >
+                    <img
+                      src={event.image}
+                      alt=""
+                      className="h-48 w-full object-cover"
+                    />
+                    <div className="p-5">
+                      <h3 className="font-display text-lg font-bold text-brand-red-dark">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-brand-brown/75">
+                        {event.excerpt}
+                      </p>
+                      <TagRow tags={[...event.tags]} />
+                      <HistoryCardFooter materials={event.materials} />
+                    </div>
+                  </article>
+                ))}
+              </>
             )}
-            {gridHistory.slice(0, 1).map((event) => (
-              <article
-                key={event.title}
-                className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white lg:col-span-2"
-              >
-                <img
-                  src={event.image}
-                  alt=""
-                  className="h-48 w-full object-cover"
-                />
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-bold text-brand-red-dark">
-                    {event.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-brand-brown/75">
-                    {event.excerpt}
-                  </p>
-                  <TagRow tags={[...event.tags]} />
-                  <HistoryCardFooter materials={event.materials} />
-                </div>
-              </article>
-            ))}
-            {gridHistory.slice(1).map((event) => (
-              <article
-                key={event.title}
-                className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
-              >
-                <img
-                  src={event.image}
-                  alt=""
-                  className="h-48 w-full object-cover"
-                />
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-bold text-brand-red-dark">
-                    {event.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-brand-brown/75">
-                    {event.excerpt}
-                  </p>
-                  <TagRow tags={[...event.tags]} />
-                  <HistoryCardFooter materials={event.materials} />
-                </div>
-              </article>
-            ))}
           </div>
         </div>
       </section>
@@ -704,7 +772,7 @@ export function LandingPage() {
             ))}
           </div>
           <div className="rounded-3xl border border-brand-red/15 bg-white p-8 shadow-lg">
-            <ArticlePreviewList />
+            <ArticlePreviewList articles={landingArticles} />
           </div>
         </div>
       </section>
@@ -762,15 +830,59 @@ export function LandingPage() {
                 Sự kiện cộng đồng nổi bật
               </h2>
             </div>
-            <a
-              href="#"
+            <Link
+              to="/events"
               className="rounded-full border-2 border-brand-red-dark px-5 py-2.5 text-sm font-medium text-brand-red-dark hover:bg-brand-red-dark/5"
             >
-              Xem tất cả sự kiện →
-            </a>
+              {t("public.landing.view_all_events")} →
+            </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {UPCOMING_EVENTS.map((event) => (
+            {landingData.upcomingEvents.length > 0 ? (
+              landingData.upcomingEvents.map((event) => {
+                const date = new Date(event.eventDate);
+                const day = date.getDate().toString().padStart(2, "0");
+                const month = (date.getMonth() + 1).toString().padStart(2, "0");
+                return (
+                  <Link
+                    key={event.id}
+                    to={`/events/${event.id}`}
+                    className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
+                  >
+                    <div className="relative bg-brand-red/10 p-6">
+                      <span className="absolute top-4 right-4 rounded-lg bg-brand-cream px-3 py-2 text-center shadow-lg">
+                        <p className="text-xs text-brand-red">{month}</p>
+                        <p className="text-xl font-bold text-brand-red-dark">{day}</p>
+                      </span>
+                      <h3 className="font-display pr-16 text-lg font-bold text-brand-red-dark">
+                        {event.title}
+                      </h3>
+                    </div>
+                    <div className="p-6">
+                      <ul className="space-y-2 text-sm text-brand-brown/70">
+                        <li className="flex items-center gap-2">
+                          <Calendar className="size-4 shrink-0 text-brand-red" />
+                          {formatLocaleDate(event.eventDate, locale)}
+                        </li>
+                        {event.location ? (
+                          <li className="flex items-center gap-2">
+                            <MapPin className="size-4 shrink-0 text-brand-red" />
+                            {event.location}
+                          </li>
+                        ) : null}
+                        <li className="flex items-center gap-2">
+                          <Users className="size-4 shrink-0 text-brand-red" />
+                          {t("user_home.events.registered", {
+                            count: event.currentParticipants,
+                          })}
+                        </li>
+                      </ul>
+                    </div>
+                  </Link>
+                );
+              })
+            ) : (
+              UPCOMING_EVENTS.map((event) => (
               <article
                 key={event.title}
                 className="overflow-hidden rounded-2xl border border-brand-red/15 bg-white"
@@ -817,7 +929,8 @@ export function LandingPage() {
                   </button>
                 </div>
               </article>
-            ))}
+            ))
+            )}
           </div>
         </div>
       </section>
@@ -946,17 +1059,33 @@ function TagRow({ tags }: { tags: string[] }) {
   );
 }
 
-function HistoryCardFooter({ materials }: { materials: string }) {
+function HistoryCardFooter({
+  materials,
+  slug,
+}: {
+  materials: string;
+  slug?: string;
+}) {
   return (
     <div className="mt-4 flex items-center justify-between border-t border-brand-red/10 pt-4">
       <span className="text-xs text-brand-brown/60">{materials}</span>
-      <a
-        href="#"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red"
-      >
-        Xem chi tiết
-        <ChevronRight className="size-4" />
-      </a>
+      {slug ? (
+        <Link
+          to={`/history/${slug}`}
+          className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red"
+        >
+          Xem chi tiết
+          <ChevronRight className="size-4" />
+        </Link>
+      ) : (
+        <a
+          href="#"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red"
+        >
+          Xem chi tiết
+          <ChevronRight className="size-4" />
+        </a>
+      )}
     </div>
   );
 }
@@ -1015,37 +1144,74 @@ function CommunityActivitiesBlock() {
   );
 }
 
-function ArticlePreviewList() {
-  const articles = [
-    {
-      tag: "Nghiên cứu",
-      date: "12/03/2026",
-      title:
-        "Bài học về nghệ thuật quân sự trong chiến dịch Điện Biên Phủ",
-      author: "GS. TS. Trần Văn Thắng",
-      views: "24.5K",
-    },
-    {
-      tag: "Hồi ký",
-      date: "28/04/2026",
-      title:
-        "Hồi ức của một chiến sĩ Điện Biên: 'Chúng tôi đã sống trong hầm 56 ngày'",
-      author: "Đại tá Nguyễn Văn Bình (CCB)",
-      views: "48.1K",
-    },
-    {
-      tag: "Phân tích",
-      date: "30/04/2026",
-      title: "Vai trò của hậu phương trong thắng lợi mùa Xuân 1975",
-      author: "PGS. Lê Thị Hương",
-      views: "16.8K",
-    },
-  ];
+function ArticlePreviewList({ articles }: { articles: Article[] }) {
+  const { t, locale } = useI18n();
+
+  if (articles.length === 0) {
+    const fallback = [
+      {
+        tag: "Nghiên cứu",
+        date: "12/03/2026",
+        title:
+          "Bài học về nghệ thuật quân sự trong chiến dịch Điện Biên Phủ",
+        author: "GS. TS. Trần Văn Thắng",
+        views: "24.5K",
+      },
+      {
+        tag: "Hồi ký",
+        date: "28/04/2026",
+        title:
+          "Hồi ức của một chiến sĩ Điện Biên: 'Chúng tôi đã sống trong hầm 56 ngày'",
+        author: "Đại tá Nguyễn Văn Bình (CCB)",
+        views: "48.1K",
+      },
+      {
+        tag: "Phân tích",
+        date: "30/04/2026",
+        title: "Vai trò của hậu phương trong thắng lợi mùa Xuân 1975",
+        author: "PGS. Lê Thị Hương",
+        views: "16.8K",
+      },
+    ];
+    return (
+      <div className="divide-y divide-[var(--brand-red)]/10">
+        {fallback.map((article) => (
+          <div
+            key={article.title}
+            className="flex flex-wrap items-center gap-4 py-5 first:pt-0 last:pb-0"
+          >
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
+              <FileText className="size-7 text-brand-red" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-brand-gold/30 px-2 py-0.5 text-xs text-brand-red-dark">
+                  {article.tag}
+                </span>
+                <span className="text-xs text-brand-brown/50">{article.date}</span>
+              </div>
+              <h3 className="font-display mt-1 font-bold text-brand-red-dark">
+                {article.title}
+              </h3>
+              <p className="text-sm text-brand-brown/70">{article.author}</p>
+            </div>
+            <Link
+              to="/news"
+              className="rounded-full border border-brand-red/30 px-4 py-2 text-sm font-medium text-brand-red-dark"
+            >
+              {t("public.landing.read_article")}
+            </Link>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="divide-y divide-[var(--brand-red)]/10">
       {articles.map((article) => (
         <div
-          key={article.title}
+          key={article.id}
           className="flex flex-wrap items-center gap-4 py-5 first:pt-0 last:pb-0"
         >
           <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
@@ -1053,27 +1219,33 @@ function ArticlePreviewList() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-brand-gold/30 px-2 py-0.5 text-xs text-brand-red-dark">
-                {article.tag}
-              </span>
-              <span className="text-xs text-brand-brown/50">{article.date}</span>
+              {article.tags[0] ? (
+                <span className="rounded-full bg-brand-gold/30 px-2 py-0.5 text-xs text-brand-red-dark">
+                  {article.tags[0]}
+                </span>
+              ) : null}
+              {article.publishedAt ? (
+                <span className="text-xs text-brand-brown/50">
+                  {formatLocaleDate(article.publishedAt, locale)}
+                </span>
+              ) : null}
             </div>
             <h3 className="font-display mt-1 font-bold text-brand-red-dark">
               {article.title}
             </h3>
-            <p className="text-sm text-brand-brown/70">{article.author}</p>
+            <p className="text-sm text-brand-brown/70">{article.authorName}</p>
           </div>
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1 text-sm text-brand-brown/70">
               <Eye className="size-4" />
-              {article.views}
+              {article.viewCount.toLocaleString(locale === "vi" ? "vi-VN" : "en-US")}
             </span>
-            <button
-              type="button"
+            <Link
+              to={`/news/${article.slug}`}
               className="rounded-full border border-brand-red/30 px-4 py-2 text-sm font-medium text-brand-red-dark"
             >
-              Đọc
-            </button>
+              {t("public.landing.read_article")}
+            </Link>
           </div>
         </div>
       ))}

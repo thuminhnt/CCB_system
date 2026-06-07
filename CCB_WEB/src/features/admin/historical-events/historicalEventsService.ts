@@ -1,4 +1,4 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
@@ -23,6 +23,20 @@ export type HistoricalEventPayload = {
   yearEnd?: number | null;
   tagIds?: string[] | null;
 };
+
+export async function fetchHistoricalEventBySlug(slug: string) {
+  const { data } = await apiClient.get<ApiResponse<HistoricalEvent>>(
+    `/api/historical-events/slug/${encodeURIComponent(slug)}`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchHistoricalEventById(id: string) {
+  const { data } = await apiClient.get<ApiResponse<HistoricalEvent>>(
+    `/api/historical-events/${id}`
+  );
+  return unwrapApi(data);
+}
 
 export async function fetchHistoricalEvents(params: HistoricalEventsQuery) {
   const { data } = await apiClient.get<
@@ -69,6 +83,13 @@ export async function deleteHistoricalEvent(id: string) {
 export async function publishHistoricalEvent(id: string) {
   const { data } = await apiClient.put<ApiResponse<boolean>>(
     `/api/historical-events/${id}/publish`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchRelatedHistoricalEvents(eventId: string) {
+  const { data } = await apiClient.get<ApiResponse<HistoricalEvent[]>>(
+    `/api/historical-events/${eventId}/related`
   );
   return unwrapApi(data);
 }

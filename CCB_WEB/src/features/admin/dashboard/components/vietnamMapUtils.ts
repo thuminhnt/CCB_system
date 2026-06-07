@@ -51,7 +51,9 @@ export function getHeatColor(
 
 export function getMapStrokeColor(isSelected: boolean, theme: ResolvedTheme): string {
   const palette = getThemePalette(theme);
-  return isSelected ? palette.primary : palette.card;
+  if (isSelected) return palette.primary;
+  // Dùng màu card của dark theme (gần đen) cho cả hai theme để viền tỉnh luôn hiển thị rõ
+  return theme === "dark" ? palette.card : "oklch(0.2 0 0)";
 }
 
 export function getMapLegendGradient(theme: ResolvedTheme): string {

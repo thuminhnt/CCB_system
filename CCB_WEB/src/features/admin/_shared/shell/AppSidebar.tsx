@@ -1,21 +1,24 @@
 ﻿import { useI18n } from "@/i18n/I18nProvider";
 import { AppSidebarNav } from "@/features/admin/_shared/shell/AppSidebarNav";
-import type { NavItem } from "@/features/admin/_shared/shell/types";
+import type { NavGroup, NavItem } from "@/features/admin/_shared/shell/types";
 
 type AppSidebarProps = {
-  items: NavItem[];
+  groups?: NavGroup[];
+  items?: NavItem[];
   titleKey?: string;
 };
 
-export function AppSidebar({ items, titleKey = "app.title" }: AppSidebarProps) {
+export function AppSidebar({ groups, items, titleKey = "app.title" }: AppSidebarProps) {
   const { t } = useI18n();
 
   return (
-    <aside className="hidden w-56 shrink-0 border-r bg-card md:flex md:flex-col">
-      <div className="flex h-14 items-center border-b px-4 font-semibold">
+    <aside className="hidden h-svh w-56 shrink-0 flex-col border-r bg-card md:flex">
+      <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">
         {t(titleKey)}
       </div>
-      <AppSidebarNav items={items} />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <AppSidebarNav groups={groups} items={items} />
+      </div>
     </aside>
   );
 }

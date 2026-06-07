@@ -1,0 +1,127 @@
+Đề tài 1: Xây dựng hệ thống quản lý thông tin, kết nối cộng đồng và hoạt động của cựu chiến binh
+
+1. Nội dung thực hiện
+
+Đề tài tập trung nghiên cứu, phân tích, thiết kế và xây dựng phân hệ lõi của hệ thống, phục vụ quản lý dữ liệu cộng đồng cựu chiến binh trên phạm vi toàn quốc. Hệ thống cho phép quản lý thông tin cá nhân, đơn vị công tác, giai đoạn tham gia chiến đấu, khu vực hoạt động và các thông tin liên quan; đồng thời hỗ trợ kết nối giữa các cựu chiến binh theo đơn vị, địa phương và giai đoạn lịch sử.
+
+Bên cạnh đó, hệ thống hỗ trợ quản lý các hoạt động cộng đồng như gặp mặt, hội nghị, tri ân và các chương trình xã hội. Người dùng có thể xem thông tin hoạt động, đăng ký tham gia và theo dõi trạng thái tham gia. Phân hệ này đóng vai trò cung cấp dữ liệu nền tảng cho toàn bộ hệ thống, bao gồm dữ liệu cộng đồng, dữ liệu hoạt động và dữ liệu kết nối.
+
+2. Yêu cầu chức năng
+2.1. Yêu cầu cơ bản
+Quản lý người dùng và phân quyền:
+Quản trị viên
+Cựu chiến binh
+Người dùng công khai
+Đăng ký, đăng nhập, cập nhật hồ sơ cá nhân
+Quản lý thông tin cựu chiến binh:
+họ tên, năm sinh
+đơn vị công tác
+thời gian phục vụ
+chiến trường hoạt động
+thành tích, đóng góp tiêu biểu
+Tìm kiếm và tra cứu cựu chiến binh theo:
+đơn vị
+địa phương
+giai đoạn lịch sử
+Quản lý kết nối cộng đồng
+Quản lý hoạt động cộng đồng:
+tạo sự kiện
+cập nhật thông tin
+đăng ký tham gia
+theo dõi danh sách người tham gia
+2.2. Yêu cầu nâng cao
+Gợi ý kết nối giữa các cựu chiến binh theo đơn vị, địa phương hoặc giai đoạn
+Theo dõi lịch sử tham gia hoạt động của từng người
+Dashboard thống kê:
+số lượng cựu chiến binh
+số lượng hoạt động
+số lượng người tham gia
+Hỗ trợ bản đồ phân bố cộng đồng
+Hỗ trợ timeline tham gia hoạt động của cựu chiến binh
+Logging và audit log cho các thay đổi quan trọng
+3. Yêu cầu phi chức năng
+Bảo mật dữ liệu cá nhân
+Giao diện thân thiện, dễ sử dụng
+Hệ thống hoạt động ổn định trên nền tảng web
+Có khả năng mở rộng dữ liệu cộng đồng trên phạm vi toàn quốc
+Thiết kế theo kiến trúc nhiều lớp
+4. Kết quả đầu ra của đề tài 1
+
+Đề tài 1 cung cấp các kết quả làm đầu vào cho đề tài 2, bao gồm:
+
+Dữ liệu cựu chiến binh
+Dữ liệu đơn vị, địa phương, giai đoạn lịch sử
+Dữ liệu hoạt động cộng đồng
+Dữ liệu sự kiện gặp mặt, tri ân, hội nghị
+Dữ liệu hình ảnh, tư liệu và nội dung liên quan đến hoạt động cộng đồng
+Đề tài 2: Xây dựng cổng thông tin lịch sử số và truyền thông cộng đồng cựu chiến binh dựa trên dữ liệu tích hợp từ hệ thống quản lý cộng đồng
+
+1. Nội dung thực hiện
+
+Đề tài tập trung nghiên cứu, phân tích, thiết kế và xây dựng phân hệ cổng thông tin lịch sử số và truyền thông cộng đồng. Hệ thống cho phép xây dựng các landing page chuyên đề cho các sự kiện lịch sử tiêu biểu trong giai đoạn từ năm 1890 đến năm 1975, đồng thời quản lý nội dung truyền thông như bài viết, hình ảnh, video và tư liệu lịch sử.
+
+Khác với đề tài 1 là phân hệ quản lý dữ liệu lõi, đề tài 2 sử dụng một phần dữ liệu do đề tài 1 cung cấp để làm giàu nội dung hiển thị. Cụ thể, các thông tin về cộng đồng cựu chiến binh, hoạt động cộng đồng, tư liệu và sự kiện thực tế được khai thác từ đề tài 1 để liên kết với các landing page lịch sử, các bài viết truyền thông và các chuyên mục giới thiệu. Qua đó, hệ thống không chỉ là kho dữ liệu lịch sử số hóa mà còn phản ánh được sự gắn kết giữa lịch sử dân tộc và cộng đồng cựu chiến binh hiện nay.
+
+2. Yêu cầu chức năng
+2.1. Yêu cầu cơ bản
+Xây dựng landing page cho các sự kiện lịch sử:
+giới thiệu tổng quan
+bối cảnh lịch sử
+diễn biến chính
+nhân vật tiêu biểu
+hình ảnh và tư liệu minh họa
+Quản lý nội dung truyền thông:
+bài viết
+hình ảnh
+video
+tư liệu lịch sử
+Tìm kiếm thông tin theo:
+từ khóa
+giai đoạn lịch sử
+sự kiện
+Hiển thị danh sách các sự kiện lịch sử tiêu biểu
+Hiển thị nội dung lịch sử dưới dạng có cấu trúc và dễ tra cứu
+2.2. Yêu cầu sử dụng dữ liệu từ đề tài 1
+Khai thác dữ liệu cựu chiến binh từ đề tài 1 để:
+liên kết nhân chứng hoặc nhân vật gắn với giai đoạn lịch sử
+giới thiệu các đóng góp, hồi ức, tư liệu thực tế của cộng đồng
+Khai thác dữ liệu hoạt động cộng đồng từ đề tài 1 để:
+hiển thị các chương trình gặp mặt, tri ân, hội nghị liên quan
+bổ sung nội dung truyền thông cho các landing page
+Sử dụng dữ liệu tư liệu, hình ảnh và sự kiện cộng đồng từ đề tài 1 để làm nguồn nội dung hiển thị
+Đồng bộ dữ liệu từ đề tài 1 sang đề tài 2 thông qua cơ chế tích hợp dữ liệu hoặc API
+2.3. Yêu cầu nâng cao
+CMS quản lý nội dung động
+Liên kết bài viết với sự kiện lịch sử hoặc hoạt động cộng đồng
+Gắn thẻ nội dung theo giai đoạn, chủ đề, địa danh
+Hiển thị timeline lịch sử
+Thư viện media cho ảnh, video, tư liệu
+Thống kê:
+lượt xem
+mức độ tương tác
+số lượng nội dung theo giai đoạn
+Đề xuất nội dung liên quan
+Hỗ trợ đa ngôn ngữ
+Tối ưu SEO cho các landing page
+3. Yêu cầu phi chức năng
+Tốc độ tải trang tốt
+Giao diện trực quan, dễ tiếp cận
+Responsive trên nhiều thiết bị
+Có khả năng mở rộng dữ liệu lịch sử và truyền thông
+Hỗ trợ tích hợp dữ liệu ổn định từ đề tài 1
+4. Mối quan hệ với đề tài 1
+
+Đề tài 2 không xây dựng lại dữ liệu cộng đồng cựu chiến binh mà kế thừa và sử dụng một phần kết quả của đề tài 1. Điều này giúp:
+
+tránh trùng lặp phạm vi
+bảo đảm tính liên thông giữa hai phân hệ
+tạo ra hệ thống hoàn chỉnh hơn khi tích hợp
+Để 2 đề tài không bị chồng nhau, các phần sau nên dùng chung:
+
+Xác thực và quản lý tài khoản
+Phân quyền người dùng
+Upload file (ảnh, video, tài liệu)
+Notification (email)
+Logging và audit log
+Cơ sở dữ liệu dùng chung
+API tích hợp giữa 2 hệ

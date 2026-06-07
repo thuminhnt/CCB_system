@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CreateEditDialog,
   FormField,
 } from "@/features/admin/_shared/crud";
+import { ConnectionSuggestionsPanel } from "@/features/admin/connections/ConnectionSuggestionsPanel";
 import { Input } from "@/ui/input";
 import {
   Select,
@@ -17,6 +18,7 @@ import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import {
+  fetchVeteranById,
   fetchVeteranByUserId,
   updateVeteran,
 } from "@/features/admin/veterans/veteransService";
@@ -52,14 +54,16 @@ function toOptionalYear(value: string): number | null {
 type VeteranProfileDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId: string | null;
+  userId?: string | null;
+  veteranId?: string | null;
   onSaved?: () => void;
 };
 
 export function VeteranProfileDialog({
   open,
   onOpenChange,
-  userId,
+  userId = null,
+  veteranId: initialVeteranId = null,
   onSaved,
 }: VeteranProfileDialogProps) {
   const { t } = useI18n();
@@ -81,7 +85,7 @@ export function VeteranProfileDialog({
   };
 
   useEffect(() => {
-    if (!open || !userId) {
+    if (!open || (!userId && !initialVeteranId)) {
       setVeteranId(null);
       setForm(emptyForm);
       setFieldErrors({});
@@ -92,7 +96,9 @@ export function VeteranProfileDialog({
     const load = async () => {
       setLoading(true);
       try {
-        const v = await fetchVeteranByUserId(userId);
+        const v = userId
+          ? await fetchVeteranByUserId(userId)
+          : await fetchVeteranById(initialVeteranId!);
         if (cancelled) return;
         setVeteranId(v.id);
         setForm({
@@ -118,7 +124,7 @@ export function VeteranProfileDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, userId, t, onOpenChange]);
+  }, [open, userId, initialVeteranId, t, onOpenChange]);
 
   const validate = (): FieldErrors => {
     const errs: FieldErrors = {};
@@ -255,6 +261,7 @@ export function VeteranProfileDialog({
           onChange={(e) => patchForm({ achievements: e.target.value })}
         />
       </FormField>
+      <ConnectionSuggestionsPanel veteranId={veteranId} />
     </CreateEditDialog>
   );
 }

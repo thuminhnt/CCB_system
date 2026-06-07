@@ -19,7 +19,7 @@ import {
 import { appToast } from "@/lib/appToast";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { useI18n } from "@/i18n/I18nProvider";
-import { NotificationDropdown } from "@/features/admin/_shared/shell/NotificationDropdown";
+import { NotificationDropdown } from "@/shared/notifications/NotificationDropdown";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
 import { cn } from "@/lib/utils";
 import "./userHeader.css";
@@ -93,7 +93,7 @@ function UserHeaderAuth() {
           </div>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate("/admin/profile")}>
+        <DropdownMenuItem onClick={() => navigate("/profile")}>
           <UserIcon className="size-4" />
           {t("user_menu.profile")}
         </DropdownMenuItem>
@@ -159,7 +159,7 @@ export function UserHeader({ onMenuClick }: UserHeaderProps) {
 
         <div className="user-header__auth">
           {isLoggedIn ? (
-            <NotificationDropdown viewAllPath="/user/notifications" />
+            <NotificationDropdown />
           ) : null}
           <UserHeaderAuth />
         </div>

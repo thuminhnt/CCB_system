@@ -268,6 +268,23 @@ src/
 /profile                     → Hồ sơ cá nhân + timeline hoạt động
 ```
 
+### Routing thực tế (cập nhật 2026-06)
+
+Code hiện tại trong `CCB_WEB/src/App.tsx` lệch một số điểm so với bảng trên — **ưu tiên route trong code** khi implement:
+
+| Spec cũ | Thực tế | Ghi chú |
+|---------|---------|---------|
+| `/history` (timeline) | `/user/history` + `/history/:slug` (public) | Timeline/filter nằm trong portal user; landing sự kiện là route public |
+| — | `/user/explore` | Trang chủ portal user (hero, stats) — không có trong spec ban đầu |
+| — | `/user/library` | Thư viện số (bài viết, media theo sidebar) |
+| — | `/user/connections` | Veteran tự phục vụ kết nối đồng đội |
+| `/admin/veterans` | `/admin/users` (+ hồ sơ veteran trong profile) | CRUD veteran gắn user role, không có trang `/admin/veterans` riêng |
+| `/register`, `/forgot-password` | Gộp tab trên `/login` | Một trang auth đa chế độ |
+
+Cross-role (mọi user đăng nhập): `/profile`, `/notifications`.
+
+Public portal (Phase D): `/`, `/history/:slug`, `/news`, `/search`, `/veterans`, `/events` — đã triển khai.
+
 ---
 
 ## 7. CẤU TRÚC BACKEND (ASP.NET Core 8)

@@ -9,6 +9,7 @@ import {
 } from "@/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
+import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import type { ProvinceDetailFilters } from "@/features/admin/dashboard/useDashboardCommunity";
 import type {
   ProvinceDetail,
@@ -56,14 +57,6 @@ type ProvinceDetailPanelProps = {
     all: string;
   };
 };
-
-function formatDate(value: string, locale: string) {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(value));
-}
 
 function formatYearRange(start: number, end: number | null) {
   return end ? `${start} – ${end}` : `${start}`;
@@ -230,7 +223,12 @@ export function ProvinceDetailPanel({
                         <div className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5">
                             <Calendar className="size-3 shrink-0" />
-                            {labels.eventDate}: {formatDate(event.eventDate, locale)}
+                            {labels.eventDate}:{" "}
+                            {formatLocaleDateTime(event.eventDate, locale, {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })}
                           </span>
                           {event.location ? (
                             <span className="inline-flex items-center gap-1.5">

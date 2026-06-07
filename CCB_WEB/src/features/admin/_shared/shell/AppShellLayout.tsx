@@ -5,15 +5,17 @@ import { AppHeader } from "@/features/admin/_shared/shell/AppHeader";
 import { AppSidebar } from "@/features/admin/_shared/shell/AppSidebar";
 import { AppSidebarDrawer } from "@/features/admin/_shared/shell/AppSidebarDrawer";
 import { useI18n } from "@/i18n/I18nProvider";
-import type { NavItem } from "@/features/admin/_shared/shell/types";
+import type { NavGroup, NavItem } from "@/features/admin/_shared/shell/types";
 
 export type AppShellLayoutProps = {
-  navItems: NavItem[];
+  navGroups?: NavGroup[];
+  navItems?: NavItem[];
   titleKey?: string;
   showFooter?: boolean;
 };
 
 export function AppShellLayout({
+  navGroups,
   navItems,
   titleKey = "app.title",
   showFooter = true,
@@ -22,20 +24,21 @@ export function AppShellLayout({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex min-h-svh bg-background text-foreground">
-      <AppSidebar items={navItems} titleKey={titleKey} />
+    <div className="flex h-svh overflow-hidden bg-background text-foreground">
+      <AppSidebar groups={navGroups} items={navItems} titleKey={titleKey} />
       <AppSidebarDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
+        groups={navGroups}
         items={navItems}
         titleKey={titleKey}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader
           mobileTitle={t(titleKey)}
           onMenuClick={() => setDrawerOpen(true)}
         />
-        <main className="flex-1 p-4 md:p-6">
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
           <Outlet />
         </main>
         {showFooter && <AppFooter titleKey={titleKey} />}

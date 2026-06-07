@@ -4,7 +4,7 @@ import { TableRowActions, type RowAction } from "./TableRowActions";
 type AdminActionsColumnOptions<T> = {
   t: (key: string) => string;
   entityName: string;
-  onEdit: (row: T) => void;
+  onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
   onView?: (row: T) => void;
   moreActions?: (row: T) => RowAction[];
@@ -26,7 +26,7 @@ export function adminActionsColumn<T>({
       <TableRowActions
         entityName={entityName}
         onView={onView ? () => onView(row.original) : undefined}
-        onEdit={() => onEdit(row.original)}
+        onEdit={onEdit ? () => onEdit(row.original) : undefined}
         onDelete={onDelete ? () => onDelete(row.original) : undefined}
         moreActions={moreActions?.(row.original)}
       />

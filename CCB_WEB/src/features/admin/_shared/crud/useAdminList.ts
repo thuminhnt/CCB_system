@@ -28,6 +28,8 @@ type UseApiAdminListOptions<T> = {
   loadFailedKey?: string;
   debounceMs?: number;
   initialPageSize?: number;
+  /** Tắt fetch khi false (vd. tab/view mode không active). Mặc định true. */
+  enabled?: boolean;
 };
 
 /** Danh sách từ API có phân trang phía server. */
@@ -36,13 +38,17 @@ export function useApiAdminList<T>({
   loadFailedKey = "common.request_failed",
   debounceMs = 300,
   initialPageSize = 10,
+  enabled = true,
 }: UseApiAdminListOptions<T>) {
+  const fetchPageRef = useRef(fetchPage);
+  fetchPageRef.current = fetchPage;
+
   const [query, setQuery] = useState<AdminListQuery>({
     ...defaultQuery,
     pageSize: initialPageSize,
   });
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [data, setData] = useState<PaginatedResult<T>>({
     data: [],
     total: 0,
@@ -57,16 +63,20 @@ export function useApiAdminList<T>({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(query.search);
-      setQuery((q) => ({ ...q, page: 1 }));
+      setQuery((q) => (q.page === 1 ? q : { ...q, page: 1 }));
     }, debounceMs);
     return () => window.clearTimeout(timer);
   }, [query.search, debounceMs]);
 
   const load = useCallback(async () => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     const q = queryRef.current;
     setLoading(true);
     try {
-      const result = await fetchPage(q, debouncedSearch);
+      const result = await fetchPageRef.current(q, debouncedSearch);
       setData(result);
     } catch (e: unknown) {
       appToast.error(formatApiError(e, loadFailedKey));
@@ -80,7 +90,7 @@ export function useApiAdminList<T>({
     } finally {
       setLoading(false);
     }
-  }, [fetchPage, debouncedSearch, loadFailedKey]);
+  }, [debouncedSearch, loadFailedKey, enabled]);
 
   useEffect(() => {
     void load();

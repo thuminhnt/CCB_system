@@ -1,8 +1,23 @@
 # LIST FEATURES — CCB System
 
-Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, trạng thái triển khai, và **backlog admin** để phân công.
+Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, trạng thái triển khai, và **backlog** còn lại.
 
-> Tham chiếu: `doc/PROJECT_SPEC.md`, đề cương (`chuyende.txt`), code thực tế `CCB_WEB` + `CCB_API`.
+> Tham chiếu: `doc/PROJECT_SPEC.md`, đề cương (`chuyende.txt`), `doc/frontend/RULES_FRONTEND.md`, `doc/PHAN_TICH_DE_CUONG_VS_CODE.md` §10.9, code `CCB_WEB` + `CCB_API`.  
+> **Vi phạm RULES (audit):** [`doc/frontend/FRONTEND_RULES_AUDIT.md`](frontend/FRONTEND_RULES_AUDIT.md)
+
+---
+
+## Tóm tắt trạng thái (2026-06-07, sau Phase A–D)
+
+| Phạm vi | Trạng thái |
+|---------|------------|
+| **Admin lõi (A1–A16)** | ✅ **Xong** |
+| **Admin nâng cao (Phase A/B)** | ✅ **Xong** — timeline, suggestions, map markers, tags, related, media picker, connections create, registrations/figures dropdown thống nhất |
+| **User shell (Phase C)** | ✅ **Xong** — explore, history/library MVP, profile `/profile`, sidebar wired |
+| **Public portal (Phase D)** | ✅ **Xong** — slug pages, search, veterans, events, map, landing API, SEO partial |
+| **Backlog còn lại** | ⚠️ xem §10 bên dưới |
+
+**UX admin (B2.1):** `/admin/event-registrations` và `/admin/historical-figures` dùng **một dropdown** (“Tất cả sự kiện” + filter) — không còn toggle “Theo sự kiện / Tất cả”.
 
 ---
 
@@ -16,20 +31,6 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 | **Cổng public** (landing, history slug, news, library, search) | **Đề tài 2** | Hiển thị nội dung đã publish |
 | **Shared** (auth, profile, notification, upload, audit) | **Cả hai** | Dùng chung — xem `PROJECT_SPEC` §1 |
 
-**Veteran = đề tài 1.** Đề tài 2 *khai thác* dữ liệu CCB/hoạt động từ ĐT1 (vd. `historical_figures.veteran_id`) nhưng **không** thay thế phân hệ quản lý & portal veteran.
-
----
-
-## Làm đề tài 2 khi admin chưa xong hết?
-
-**Có — vẫn làm ĐT2 được**, vì phần admin **ĐT2 đã có** (historical-events, historical-figures, articles, tags, dashboard DT2). Public ĐT2 (landing, history, news) chỉ cần API publish + slug — **không phụ thuộc** connections / audit / media library.
-
-| Admin còn thiếu (ĐT1) | Có chặn ĐT2? |
-|------------------------|--------------|
-| Connections, audit logs, media library | **Không** — làm song song hoặc giao người khác |
-| Gợi ý kết nối, timeline dashboard | **Không** — nâng cao ĐT1 |
-| Veteran portal (đăng ký sự kiện, kết nối) | **Không chặn CMS/public ĐT2** — nhưng demo liên thông ĐT1–ĐT2 đẹp hơn nếu có sự kiện cộng đồng + bài viết link nhau |
-
 ---
 
 ## 1. Shared / Core
@@ -37,143 +38,172 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 | Chức năng | Backend | Frontend | Ghi chú |
 |-----------|---------|----------|---------|
 | Auth: register, login, JWT | ✅ | ✅ | Forgot/reset password ✅ |
-| Profile cá nhân | ✅ | ✅ | `/admin/profile`, veteran block CCB |
+| Profile cá nhân | ✅ | ✅ | `/profile` cross-role |
 | Forbidden (thiếu quyền) | — | ✅ | `/forbidden` |
 | Roles: admin, veteran, user | ✅ | ✅ | Spec gọi `public` → code dùng `user` |
-| Notification | ✅ | ✅ | Header dropdown, không sidebar |
-| Audit log (ghi DB) | ✅ | ❌ | Chưa UI admin |
-| Media upload (rải rác) | ✅ | ⚠️ | Upload trong form; **chưa** thư viện `/admin/media` |
-| Pagination + search list | ✅ | ✅ | Kit CRUD admin |
+| Notification | ✅ | ✅ | Header dropdown + `/notifications` |
+| Audit log (ghi DB + xem) | ✅ | ✅ | `/admin/audit-logs` |
+| Media upload + thư viện | ✅ | ✅ | `MediaPickerDialog` + `/admin/media` |
+| Pagination + search list | ✅ | ✅ | Kit CRUD admin — `RULES §4.1` |
 
 ---
 
-## 2. Admin — đã xong (2026-06)
+## 2. Admin — đã xong (A1–A16 + Phase A/B)
 
 | # | Trang / route | ĐT | Trạng thái |
 |---|---------------|-----|------------|
-| A1 | `/admin/dashboard` | 1+2 | ✅ Stats DT1/DT2 + bản đồ phân bố tỉnh |
-| A2 | `/admin/users` (+ dialog CCB, service history) | 1 | ✅ Gộp quản lý veteran (không page `/admin/veterans` riêng) |
+| A1 | `/admin/dashboard` | 1+2 | ✅ Stats + map tỉnh + activity timeline + map markers |
+| A2 | `/admin/users` (+ tab CCB, service history, suggestions) | 1 | ✅ |
 | A3 | `/admin/tags` | 2 | ✅ |
 | A4 | `/admin/periods` | 1 | ✅ |
 | A5 | `/admin/units` | 1 | ✅ |
 | A6 | `/admin/regions` | 1 | ✅ |
-| A7 | `/admin/community-events` | 1 | ✅ |
-| A8 | `/admin/event-registrations` | 1 | ✅ |
-| A9 | `/admin/historical-events` | 2 | ✅ + publish |
-| A10 | `/admin/historical-figures` | 2 | ✅ + link veteran |
-| A11 | `/admin/articles` | 2 | ✅ + publish/unpublish |
-| A12 | `/admin/profile` | Shared | ✅ Cross-role |
-| A13 | `/admin/notifications` | Shared | ✅ Vào qua header View all |
+| A7 | `/admin/community-events` | 1 | ✅ + MediaPicker |
+| A8 | `/admin/event-registrations` | 1 | ✅ Dropdown “Tất cả sự kiện” + filter (B2.1) |
+| A9 | `/admin/historical-events` | 2 | ✅ + publish + tags |
+| A10 | `/admin/historical-figures` | 2 | ✅ + veteranId + dropdown filter (B2.1) |
+| A11 | `/admin/articles` | 2 | ✅ + publish + related + MediaPicker |
+| A12 | `/profile` | Shared | ✅ Cross-role |
+| A13 | `/notifications` | Shared | ✅ |
+| A14 | `/admin/connections` | 1 | ✅ + create dialog |
+| A15 | `/admin/media` | Shared | ✅ |
+| A16 | `/admin/audit-logs` | Shared | ✅ |
+
+**Admin nâng cao (Phase A/B) — đã xong:**
+
+| ID | Mục | Trạng thái |
+|----|-----|------------|
+| B4 | Activity timeline dashboard | ✅ |
+| C1 | Gợi ý kết nối (`ConnectionSuggestionsPanel`) | ✅ |
+| C2 | Map marker CCB (dashboard panel + public `/veterans/map`) | ✅ |
+| D1 | Media picker gắn entity | ✅ |
+| D2 | Related content UI | ✅ |
+| D3 | Tags trên historical events (+ articles) | ✅ |
+| B2/B3/B2.1 | Registrations & figures list toàn cục, dropdown thống nhất | ✅ |
 
 ---
 
-## 3. Admin — còn thiếu (phân công)
+## 3. Backlog — còn lại
 
-Ưu tiên **cao → thấp**. Backend/API ghi ✅ nếu đã có — người nhận chủ yếu làm **frontend page**.
+### 3.1 Tuỳ chọn / chưa làm
 
-### 3.1 Đề tài 1 — bắt buộc / nên có
+| ID | Mục | Trạng thái | Ghi chú |
+|----|-----|------------|---------|
+| B5 | Trang `/admin/veterans` riêng | ⚠️ Tuỳ chọn | Redirect → `/admin/users` + tab CCB |
+| C3 | Refresh token flow | ❌ | Backend endpoint + FE interceptor |
 
-| # | Feature | Route đề xuất | API backend | Frontend | Mô tả ngắn | Ưu tiên |
-|---|---------|-----------------|-------------|----------|------------|---------|
-| B1 | **Quản lý kết nối CCB** | `/admin/connections` | ✅ `VeteranConnectionsController` | ❌ | List pending/accepted/rejected; duyệt/từ chối | **Cao** |
-| B2 | **Thư viện media** | `/admin/media` | ✅ `MediaController` | ❌ | Upload, list, xóa, filter theo entity; thay upload rải rác | **Cao** |
-| B3 | **Audit logs** | `/admin/audit-logs` | ✅ `AuditLogsController` | ❌ | Read-only table: user, action, entity, thời gian | Trung bình |
-| B4 | **Timeline hoạt động CCB** | (widget dashboard) | ✅ (dashboard community) | ⚠️ | Component `ActivityTimeline` có — **chưa gắn** `DashboardPage` | Trung bình |
-| B5 | **Trang CCB riêng** (tuỳ chọn) | `/admin/veterans` | ✅ | ⚠️ | Hiện gộp trong Users — tách page nếu báo cáo cần tách rõ | Thấp |
+### 3.2 Frontend — kỹ thuật (tránh lỗi đã gặp)
 
-### 3.2 Đề tài 1 — nâng cao (đề cương §2.2)
-
-| # | Feature | API | Frontend | Ghi chú |
-|---|---------|-----|----------|---------|
-| C1 | Gợi ý kết nối CCB | ✅ suggestions endpoint | ❌ | Theo unit/region/period |
-| C2 | Bản đồ marker CCB chi tiết | ✅ `/api/veterans/map` | ⚠️ | Dashboard có map tỉnh; chưa map marker từng CCB public |
-| C3 | Refresh token flow hoàn chỉnh | ⚠️ | ⚠️ | Kiểm tra lại spec JWT |
-
-### 3.3 Đề tài 2 — admin CMS (phần còn lại)
-
-| # | Feature | Route | Trạng thái | Ghi chú |
-|---|---------|-------|------------|---------|
-| D1 | Gán media vào article/event qua UI thư viện | — | ❌ | Phụ thuộc **B2** |
-| D2 | Related content (gợi ý bài/sự kiện liên quan) | — | ❌ | API spec có; chưa UI |
-| D3 | Gán tag lên historical event (nếu chưa đủ) | trong form event | ⚠️ | Kiểm tra form hiện tại |
+| Chủ đề | Quy tắc |
+|--------|---------|
+| Filter dropdown | `filterOptions` **không** chứa `"all"` — `TableToolbar` tự thêm — `RULES §9.3` |
+| Event filter (registrations/figures) | Một dropdown: `__all__` = tất cả; chọn event = filter — **không** toggle riêng |
+| Media upload | Import `@/shared/media/mediaService` |
 
 ---
 
-## 4. Đề tài 1 — Veteran & public (chưa làm / sơ khai)
+## 4. Đề tài 1 — Veteran & public
 
-| Chức năng | Route / vị trí | Trạng thái |
-|----------|----------------|------------|
-| Portal veteran: sửa hồ sơ CCB | `/admin/profile` | ✅ |
-| Đăng ký / hủy sự kiện cộng đồng | `/user/...` hoặc `/events/:id` | ❌ |
-| Tạo / chấp nhận kết nối CCB | veteran UI | ❌ |
-| Danh sách + chi tiết CCB (public) | `/veterans`, `/veterans/:id` | ❌ |
-| Bản đồ CCB (public) | `/veterans/map` | ❌ |
-| Sự kiện cộng đồng (public list/detail) | `/events` | ❌ |
-
-> Shell `/user/*` (explore, history, library) — **UI khung**, chưa nối API thật.
+| Chức năng | Route | Trạng thái | Ghi chú |
+|----------|-------|------------|---------|
+| Portal veteran: sửa hồ sơ CCB | `/profile` | ✅ | |
+| Đăng ký sự kiện cộng đồng | `/user/explore`, `/events/:id` | ✅ | `registerForCommunityEvent` |
+| Tạo / chấp nhận kết nối CCB (veteran UI) | veteran UI | ❌ | Admin connections ✅ |
+| Danh sách + chi tiết CCB (public) | `/veterans`, `/veterans/:id` | ✅ | Filter unit/region: API có, UI chưa |
+| Bản đồ CCB (public) | `/veterans/map` | ✅ | |
+| Sự kiện cộng đồng (public) | `/events`, `/events/:id` | ✅ | |
 
 ---
 
 ## 5. Đề tài 2 — Public (cổng lịch sử số)
 
-| Chức năng | Route | Trạng thái |
-|----------|-------|------------|
-| Landing trang chủ | `/` | ⚠️ UI có, mock content |
-| History list + timeline | `/user/history` hoặc `/history` | ⚠️ Khung |
-| Landing sự kiện lịch sử (slug) | `/history/:slug` | ❌ |
-| News list + detail slug | `/news`, `/news/:slug` | ❌ |
-| Search toàn hệ thống | `/search` | ❌ |
-| SEO / Open Graph | — | ❌ |
+| Chức năng | Route | Trạng thái | Ghi chú |
+|----------|-------|------------|---------|
+| Landing trang chủ | `/` | ⚠️ | API sections ✅; hero/stats hard-code VI |
+| History slug | `/history/:slug` | ✅ | |
+| User history MVP | `/user/history` | ✅ | Link → public slug |
+| News list + detail | `/news`, `/news/:slug` | ✅ | |
+| Search toàn hệ thống | `/search` | ✅ | |
+| User library MVP | `/user/library` | ✅ | |
+| SEO / Open Graph | slug pages | ✅ | `PageMeta` |
 
 ---
 
-## 6. Frontend routes — thực tế vs mục tiêu
+## 6. Frontend routes — thực tế
 
-### Đã có route
-
-```
-/login
-/forbidden
-/admin/dashboard, /admin/users, /admin/tags, /admin/periods, /admin/units,
-/admin/regions, /admin/community-events, /admin/event-registrations,
-/admin/historical-events, /admin/historical-figures, /admin/articles,
-/admin/profile, /admin/notifications
-/user/explore, /user/history, /user/library, /user/notifications
-/  (LandingPage)
-```
-
-### Chưa có route (cần làm)
+### Public + auth
 
 ```
-/admin/connections      ← B1
-/admin/media            ← B2
-/admin/audit-logs       ← B3
-/veterans, /veterans/:id, /veterans/map
-/events, /events/:id
+/login, /forbidden, /profile, /notifications
+/  (LandingPage — API + mock fallback)
 /history/:slug
 /news, /news/:slug
 /search
+/veterans, /veterans/:id, /veterans/map
+/events, /events/:id
+```
+
+### User shell
+
+```
+/user/explore, /user/history, /user/library
+```
+
+### Admin
+
+```
+/admin/dashboard, /admin/users, /admin/tags, /admin/periods, /admin/units,
+/admin/regions, /admin/community-events, /admin/event-registrations,
+/admin/connections, /admin/historical-events, /admin/historical-figures,
+/admin/articles, /admin/media, /admin/audit-logs
+/admin/veterans  → redirect /admin/users
+/admin/profile   → redirect /profile
 ```
 
 ---
 
 ## 7. Non-functional
 
-- Bảo mật dữ liệu cá nhân, RBAC — ⚠️ đang làm dần
-- Responsive — ⚠️ admin OK; user/landing cần hoàn thiện
-- SEO slug — backend ✅; public pages ❌
-- i18n — ⚠️ admin OK; user/landing còn hard-code
-- Pagination chuẩn — ✅ admin CRUD
+| Hạng mục | Trạng thái |
+|----------|------------|
+| Bảo mật dữ liệu cá nhân, RBAC | ⚠️ refresh token chưa |
+| Responsive | ⚠️ admin OK; public cần hoàn thiện dần |
+| SEO slug | ✅ public slug pages |
+| i18n | ⚠️ admin + public keys OK; landing hero partial |
+| Pagination chuẩn | ✅ admin CRUD |
 
 ---
 
-## 8. Gợi ý phân công nhanh
+## 8. Gợi ý phân công (cập nhật sau Phase D)
 
-| Người / nhóm | Gói việc |
-|--------------|-----------|
-| **A — Admin ĐT1 nốt** | B1 connections, B2 media, B3 audit |
-| **B — Veteran portal (ĐT1)** | Đăng ký sự kiện, kết nối CCB, (tùy) tách `/admin/veterans` |
-| **C — Public ĐT2** | `/history/:slug`, `/news`, landing API, search |
-| **D — Nâng cao** | C1 gợi ý kết nối, B4 timeline dashboard, SEO |
+| Người / nhóm | Gói việc | Mục |
+|--------------|-----------|-----|
+| **Backlog nhỏ** | Landing i18n đầy đủ, filter CCB public, veteran connections UI | §10 |
+| **Auth** | C3 refresh token | §3.1 |
+| **Tuỳ chọn** | B5 page veterans riêng | §3.1 |
 
-Cập nhật file này khi xong từng mục (đổi ❌ → ✅).
+**Đã xong (không giao lại):** Phase A–D (xem `PHAN_TICH` §10.6 checklist).
+
+---
+
+## 9. Checklist khi nhận task mới
+
+1. Đọc `doc/frontend/RULES_FRONTEND.md` (§4.1, §9.3 filter, §9.1 toast).
+2. Đối chiếu API Swagger / `CCB_API/tests/api/test_all_apis.ps1`.
+3. Cập nhật mục tương ứng trong file này + `PHAN_TICH` §10.9.
+4. `npm run build` + test tay trên browser.
+
+---
+
+## 10. Backlog chi tiết (đồng bộ PHAN_TICH §10.9)
+
+| ID | Hạng mục | Ghi chú |
+|----|----------|---------|
+| R1 | Landing i18n đầy đủ | Hero, stats, features trong `LandingPage.tsx` |
+| ~~R2~~ | ~~Veteran self-service connections~~ | ✅ `/user/connections` |
+| ~~R3~~ | ~~Refresh token (C3)~~ | ✅ `POST /api/auth/refresh` + FE interceptor |
+| R4 | `/admin/veterans` page riêng | Tuỳ chọn product |
+| ~~R5~~ | ~~Filter unit/region/period trên `/veterans` public~~ | ✅ Dropdown trên `VeteransListPage` |
+| ~~R6~~ | ~~`PROJECT_SPEC.md` §6 routing note~~ | ✅ Bảng routing thực tế |
+
+Cập nhật file này khi xong từng mục.

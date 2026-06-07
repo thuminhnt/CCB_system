@@ -47,3 +47,14 @@ export async function login(email: string, password: string) {
   }
   return data.data;
 }
+
+export async function refreshSession(refreshToken: string) {
+  const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
+    "/api/auth/refresh",
+    { refreshToken }
+  );
+  if (!data.success || !data.data) {
+    throw new Error(data.message ?? data.error?.message ?? "Refresh failed");
+  }
+  return data.data;
+}

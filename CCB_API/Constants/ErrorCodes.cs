@@ -16,6 +16,7 @@ public static class ErrorCodes
     public const string InvalidCredentials = "INVALID_CREDENTIALS";
     public const string AccountLocked = "ACCOUNT_LOCKED";
     public const string InvalidResetToken = "INVALID_RESET_TOKEN";
+    public const string InvalidRefreshToken = "INVALID_REFRESH_TOKEN";
     public const string PasswordConfirmMismatch = "PASSWORD_CONFIRM_MISMATCH";
     public const string ConnectionAlreadyExists = "CONNECTION_ALREADY_EXISTS";
     public const string SelfConnectionNotAllowed = "SELF_CONNECTION_NOT_ALLOWED";

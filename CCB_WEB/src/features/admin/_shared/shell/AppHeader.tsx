@@ -3,7 +3,7 @@ import { MenuIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import { LanguageSwitcher } from "@/features/admin/_shared/shell/LanguageSwitcher";
 import { ThemeToggle } from "@/features/admin/_shared/shell/ThemeToggle";
-import { NotificationDropdown } from "@/features/admin/_shared/shell/NotificationDropdown";
+import { NotificationDropdown } from "@/shared/notifications/NotificationDropdown";
 import { UserMenuDropdown } from "@/features/admin/_shared/shell/UserMenuDropdown";
 import { getAccessToken } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -33,7 +33,7 @@ export function AppHeader({
           onClick={onMenuClick}
           aria-label={t("layout.open_menu")}
         >
-          <MenuIcon className="size-5" />
+          <MenuIcon className="size-4" />
         </Button>
       )}
       {startSlot}

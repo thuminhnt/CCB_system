@@ -1,31 +1,20 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { RefreshCwIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
-import { useNotifications } from "@/features/admin/notifications/useNotifications";
-import { getDefaultHomePath } from "@/shared/auth/authRouting";
-import { LOCALES, useI18n } from "@/i18n/I18nProvider";
-import { getStoredUser, isAdmin } from "@/lib/authStorage";
+import { useNotifications } from "@/shared/notifications/useNotifications";
+import { getNotificationsBackPath } from "@/shared/notifications/notificationsRouting";
+import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
+import { getStoredUser } from "@/lib/authStorage";
 import { cn } from "@/lib/utils";
-
-function formatNotificationDate(iso: string, locale: (typeof LOCALES)[number]) {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(iso));
-}
-
-function getNotificationsBackPath(pathname: string, roles: string[]): string {
-  if (pathname.startsWith("/user")) return "/user/explore";
-  return isAdmin() ? "/admin/dashboard" : getDefaultHomePath(roles);
-}
 
 export function NotificationsPage() {
   const { t, locale } = useI18n();
-  const { pathname } = useLocation();
   const { items, loading, unreadCount, refresh, markAsRead } = useNotifications();
 
   const roles = getStoredUser()?.roles ?? [];
+  const backPath = getNotificationsBackPath(roles);
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -61,7 +50,7 @@ export function NotificationsPage() {
       <div className="rounded-lg border bg-card">
         {loading && items.length === 0 ? (
           <div className="flex items-center justify-center py-16">
-            <Spinner className="size-6 text-muted-foreground" />
+            <Spinner className="size-4 text-muted-foreground" />
           </div>
         ) : items.length === 0 ? (
           <p className="px-6 py-16 text-center text-sm text-muted-foreground">
@@ -99,7 +88,7 @@ export function NotificationsPage() {
                     <span className="pl-4 text-muted-foreground">{item.content}</span>
                   ) : null}
                   <span className="pl-4 text-xs text-muted-foreground">
-                    {formatNotificationDate(item.createdAt, locale)}
+                    {formatLocaleDateTimeShort(item.createdAt, locale)}
                   </span>
                 </button>
               </li>
@@ -109,7 +98,7 @@ export function NotificationsPage() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        <Link to={getNotificationsBackPath(pathname, roles)} className="underline underline-offset-4">
+        <Link to={backPath} className="underline underline-offset-4">
           {t("notifications.back_to_dashboard")}
         </Link>
       </p>

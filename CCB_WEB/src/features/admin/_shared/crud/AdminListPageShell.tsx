@@ -37,6 +37,9 @@ type AdminListPageShellProps<T> = {
   roleFilterOptions?: FilterOption[];
   roleFilterLabel?: string;
   loadingColumns?: number;
+  /** Cùng hàng với ô search trong TableToolbar. */
+  toolbarInlineExtra?: ReactNode;
+  /** Dưới toolbar — vd. upload media. */
   toolbarExtra?: ReactNode;
   children?: ReactNode;
 };
@@ -56,6 +59,7 @@ export function AdminListPageShell<T>({
   roleFilterOptions,
   roleFilterLabel,
   loadingColumns = 5,
+  toolbarInlineExtra,
   toolbarExtra,
   children,
 }: AdminListPageShellProps<T>) {
@@ -85,6 +89,7 @@ export function AdminListPageShell<T>({
               onSecondaryFilterChange={list.setRoleFilter}
               secondaryFilterOptions={roleFilterOptions}
               secondaryFilterLabel={roleFilterLabel}
+              toolbarInlineExtra={toolbarInlineExtra}
             />
 
             {toolbarExtra}

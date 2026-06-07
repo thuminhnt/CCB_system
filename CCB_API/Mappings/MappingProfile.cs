@@ -59,7 +59,8 @@ public class MappingProfile : Profile
 
         // HistoricalFigure
         CreateMap<HistoricalFigure, HistoricalFigureDto>()
-            .ForMember(d => d.VeteranName, opt => opt.MapFrom(s => s.Veteran != null ? s.Veteran.FullName : null));
+            .ForMember(d => d.VeteranName, opt => opt.MapFrom(s => s.Veteran != null ? s.Veteran.FullName : null))
+            .ForMember(d => d.EventTitle, opt => opt.MapFrom(s => s.HistoricalEvent != null ? s.HistoricalEvent.Title : null));
         CreateMap<CreateHistoricalFigureRequest, HistoricalFigure>();
 
         // Article

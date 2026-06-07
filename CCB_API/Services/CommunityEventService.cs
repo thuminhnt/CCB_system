@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.CommunityEvents;
 using CCB_API.Helpers;
@@ -184,13 +184,42 @@ public class CommunityEventService : ICommunityEventService
         {
             Id = r.Id,
             EventId = r.EventId,
+            EventTitle = r.Event?.Title ?? string.Empty,
             VeteranId = r.VeteranId,
-            VeteranName = r.Veteran.FullName,
+            VeteranName = r.Veteran?.FullName ?? string.Empty,
             Status = r.Status,
             RegisteredAt = r.RegisteredAt
         }).ToList();
 
         return ApiResponse<List<EventRegistrationDto>>.Ok(dtos);
+    }
+
+    public async Task<ApiResponse<PaginatedResponse<EventRegistrationDto>>> SearchRegistrationsAsync(
+        int page,
+        int pageSize,
+        Guid? eventId,
+        string? status,
+        string? search)
+    {
+        var (items, total) = await _regRepo.SearchAsync(page, pageSize, eventId, status, search);
+        var dtos = items.Select(r => new EventRegistrationDto
+        {
+            Id = r.Id,
+            EventId = r.EventId,
+            EventTitle = r.Event?.Title ?? string.Empty,
+            VeteranId = r.VeteranId,
+            VeteranName = r.Veteran?.FullName ?? string.Empty,
+            Status = r.Status,
+            RegisteredAt = r.RegisteredAt
+        }).ToList();
+
+        return ApiResponse<PaginatedResponse<EventRegistrationDto>>.Ok(new PaginatedResponse<EventRegistrationDto>
+        {
+            Data = dtos,
+            Total = total,
+            Page = page,
+            PageSize = pageSize
+        });
     }
 
     public async Task<ApiResponse<List<VeteranParticipationDto>>> GetVeteranParticipationAsync(Guid veteranId)
@@ -200,10 +229,10 @@ public class CommunityEventService : ICommunityEventService
         {
             Id = r.Id,
             EventId = r.EventId,
-            EventTitle = r.Event.Title,
-            EventType = r.Event.EventType,
-            EventDate = r.Event.EventDate,
-            Location = r.Event.Location,
+            EventTitle = r.Event?.Title ?? string.Empty,
+            EventType = r.Event?.EventType ?? string.Empty,
+            EventDate = r.Event?.EventDate ?? r.RegisteredAt,
+            Location = r.Event?.Location,
             Status = r.Status,
             RegisteredAt = r.RegisteredAt
         }).ToList();

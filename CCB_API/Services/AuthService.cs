@@ -15,6 +15,7 @@ namespace CCB_API.Services;
 public class AuthService : IAuthService
 {
     private const string PasswordResetCachePrefix = "pwdreset:";
+    private const string RefreshTokenCachePrefix = "refresh:";
     private static readonly TimeSpan PasswordResetTokenLifetime = TimeSpan.FromHours(1);
 
     private readonly IUserRepository _userRepository;
@@ -64,22 +65,10 @@ public class AuthService : IAuthService
         }
 
         var roles = new List<string> { "user" };
-        var token = JwtHelper.GenerateToken(user.Id, user.Email, roles, _config);
+        var userWithRoles = await _userRepository.GetWithRolesAsync(user.Id);
+        var loginResponse = IssueTokens(userWithRoles ?? user, roles);
 
-        return ApiResponse<LoginResponse>.Ok(new LoginResponse
-        {
-            AccessToken = token,
-            RefreshToken = JwtHelper.GenerateRefreshToken(),
-            ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_config["Jwt:AccessTokenExpirationMinutes"] ?? "15")),
-            User = new UserInfo
-            {
-                Id = user.Id,
-                FullName = user.FullName,
-                Email = user.Email,
-                AvatarUrl = user.AvatarUrl,
-                Roles = roles
-            }
-        }, ApiMessages.AuthRegister());
+        return ApiResponse<LoginResponse>.Ok(loginResponse, ApiMessages.AuthRegister());
     }
 
     public async Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest request)
@@ -91,13 +80,45 @@ public class AuthService : IAuthService
         if (!user.IsActive)
             return ApiResponse<LoginResponse>.Fail(ApiErrors.AccountLocked());
 
-        var roles = user.UserRoles.Select(ur => ur.Role.Name).ToList();
-        var token = JwtHelper.GenerateToken(user.Id, user.Email, roles, _config);
+        var userWithRoles = await _userRepository.GetWithRolesAsync(user.Id);
+        if (userWithRoles == null)
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidCredentials());
 
-        return ApiResponse<LoginResponse>.Ok(new LoginResponse
+        var loginResponse = IssueTokens(userWithRoles);
+        return ApiResponse<LoginResponse>.Ok(loginResponse, ApiMessages.AuthLogin());
+    }
+
+    public async Task<ApiResponse<LoginResponse>> RefreshAsync(RefreshTokenRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidRefreshToken());
+
+        var cacheKey = $"{RefreshTokenCachePrefix}{request.RefreshToken}";
+        if (!_cache.TryGetValue(cacheKey, out Guid userId))
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidRefreshToken());
+
+        _cache.Remove(cacheKey);
+
+        var user = await _userRepository.GetWithRolesAsync(userId);
+        if (user == null || !user.IsActive)
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidRefreshToken());
+
+        var loginResponse = IssueTokens(user);
+        return ApiResponse<LoginResponse>.Ok(loginResponse, ApiMessages.AuthLogin());
+    }
+
+    private LoginResponse IssueTokens(User user, List<string>? rolesOverride = null)
+    {
+        var roles = rolesOverride ?? user.UserRoles.Select(ur => ur.Role.Name).ToList();
+        var accessToken = JwtHelper.GenerateToken(user.Id, user.Email, roles, _config);
+        var refreshToken = JwtHelper.GenerateRefreshToken();
+        var refreshDays = int.Parse(_config["Jwt:RefreshTokenExpirationDays"] ?? "7");
+        _cache.Set($"{RefreshTokenCachePrefix}{refreshToken}", user.Id, TimeSpan.FromDays(refreshDays));
+
+        return new LoginResponse
         {
-            AccessToken = token,
-            RefreshToken = JwtHelper.GenerateRefreshToken(),
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_config["Jwt:AccessTokenExpirationMinutes"] ?? "15")),
             User = new UserInfo
             {
@@ -107,7 +128,7 @@ public class AuthService : IAuthService
                 AvatarUrl = user.AvatarUrl,
                 Roles = roles
             }
-        }, ApiMessages.AuthLogin());
+        };
     }
 
     public async Task<ApiResponse<bool>> ForgotPasswordAsync(ForgotPasswordRequest request)

@@ -121,7 +121,7 @@ export function UserMenuDropdown() {
           </div>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate("/admin/profile")}>
+        <DropdownMenuItem onClick={() => navigate("/profile")}>
           <UserIcon className="size-4" />
           {t("user_menu.profile")}
         </DropdownMenuItem>

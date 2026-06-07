@@ -1,6 +1,8 @@
-﻿import { RefreshCwIcon, SearchIcon } from "lucide-react";
+﻿import type { ReactNode } from "react";
+import { RefreshCwIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
+import { Spinner } from "@/ui/spinner";
 import {
   Select,
   SelectContent,
@@ -26,6 +28,8 @@ type TableToolbarProps = {
   onSecondaryFilterChange?: (value: string) => void;
   secondaryFilterOptions?: FilterOption[];
   secondaryFilterLabel?: string;
+  /** Cùng hàng với ô search — vd. chọn sự kiện. */
+  toolbarInlineExtra?: ReactNode;
 };
 
 export function TableToolbar({
@@ -42,26 +46,33 @@ export function TableToolbar({
   onSecondaryFilterChange,
   secondaryFilterOptions,
   secondaryFilterLabel,
+  toolbarInlineExtra,
 }: TableToolbarProps) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="relative flex-1 sm:max-w-sm">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={searchPlaceholder ?? t("common.search")}
-          className="pl-9"
-        />
+    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder={searchPlaceholder ?? t("common.search")}
+            className="w-full pl-9"
+          />
+        </div>
+        {toolbarInlineExtra ? (
+          <div className="w-full shrink-0 sm:w-auto">{toolbarInlineExtra}</div>
+        ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         {filterOptions && onFilterChange ? (
           <Select value={filterValue ?? "all"} onValueChange={onFilterChange}>
             <SelectTrigger className="w-[150px]">
               <SelectValue placeholder={filterLabel ?? t("common.filter")} />
             </SelectTrigger>
             <SelectContent>
+              {/* "all" is always first — pages must NOT pass { value: "all" } in filterOptions (§9.3) */}
               <SelectItem value="all">{t("common.all")}</SelectItem>
               {filterOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
@@ -82,6 +93,7 @@ export function TableToolbar({
               />
             </SelectTrigger>
             <SelectContent>
+              {/* "all" is always first — pages must NOT pass { value: "all" } in filterOptions (§9.3) */}
               <SelectItem value="all">{t("common.all")}</SelectItem>
               {secondaryFilterOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
@@ -99,7 +111,11 @@ export function TableToolbar({
             disabled={isRefreshing}
             aria-label={t("common.refresh")}
           >
-            <RefreshCwIcon className={isRefreshing ? "animate-spin" : undefined} />
+            {isRefreshing ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <RefreshCwIcon data-icon="inline-start" />
+            )}
             {t("common.refresh")}
           </Button>
         ) : null}

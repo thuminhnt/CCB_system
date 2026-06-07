@@ -45,7 +45,7 @@ export const NAV_LINKS = [
   { label: "Cộng đồng", href: "#cong-dong" },
   { label: "Hoạt động", href: "#hoat-dong" },
   { label: "Lịch sử", href: "#lich-su" },
-  { label: "Tra cứu", href: "#tra-cuu" },
+  { label: "Khám phá lịch sử", href: "/user/history" },
   { label: "Liên hệ", href: "#lien-he" },
 ] as const;
 

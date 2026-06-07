@@ -1,6 +1,7 @@
 export type EventRegistration = {
   id: string;
   eventId: string;
+  eventTitle?: string | null;
   veteranId: string;
   veteranName: string;
   status: string;

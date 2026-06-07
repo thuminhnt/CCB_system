@@ -1,12 +1,19 @@
+/** Route notifications — mọi role đã login. */
+export const NOTIFICATIONS_PATH = "/notifications";
+
+/** Route profile — mọi role đã login. */
+export const PROFILE_PATH = "/profile";
+
 /** Route khi đã login nhưng thiếu quyền (vd. vào CRUD admin). */
 export const FORBIDDEN_PATH = "/forbidden";
 
 /** `/admin/*` mọi role đã login đều vào được — không cần admin. */
-const ADMIN_OPEN_PATHS = ["/admin/profile", "/admin/notifications"];
+const ADMIN_OPEN_PATHS = ["/admin/profile", PROFILE_PATH];
 
 export function getDefaultHomePath(roles: string[]): string {
   if (roles.includes("admin")) return "/admin/dashboard";
-  return "/login";
+  if (roles.includes("veteran") || roles.includes("user")) return "/user/explore";
+  return "/user/explore";
 }
 
 export function isAdminOnlyPath(path: string): boolean {
@@ -20,6 +27,8 @@ export function isAdminOnlyPath(path: string): boolean {
 export function canAccessPath(roles: string[], path: string): boolean {
   if (!path || path === "/login") return false;
   if (path === FORBIDDEN_PATH) return true;
+  if (path === NOTIFICATIONS_PATH) return true;
+  if (path === PROFILE_PATH || path.startsWith(`${PROFILE_PATH}/`)) return true;
   if (path.startsWith("/user/")) return true;
   if (path.startsWith("/admin/")) {
     return isAdminOnlyPath(path) ? roles.includes("admin") : true;

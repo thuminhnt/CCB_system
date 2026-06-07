@@ -14,6 +14,7 @@ public static class ErrorMessageKeys
     public const string AuthInvalidCredentials = "auth.invalid_credentials";
     public const string AuthAccountLocked = "auth.account_locked";
     public const string AuthInvalidResetToken = "auth.invalid_reset_token";
+    public const string AuthInvalidRefreshToken = "auth.invalid_refresh_token";
 
     public const string ValidationRequired = "validation.required";
     public const string ValidationPasswordConfirmMismatch = "validation.password_confirm_mismatch";

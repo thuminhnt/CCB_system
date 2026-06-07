@@ -8,22 +8,13 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 import { Spinner } from "@/ui/spinner";
-import { useNotifications } from "@/features/admin/notifications/useNotifications";
-import { LOCALES, useI18n } from "@/i18n/I18nProvider";
+import { NOTIFICATIONS_PATH } from "@/shared/notifications/notificationsRouting";
+import { useNotifications } from "@/shared/notifications/useNotifications";
+import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
 import { cn } from "@/lib/utils";
 
-function formatNotificationDate(iso: string, locale: (typeof LOCALES)[number]) {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(iso));
-}
-
-export function NotificationDropdown({
-  viewAllPath = "/admin/notifications",
-}: {
-  viewAllPath?: string;
-}) {
+export function NotificationDropdown() {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const { items, loading, unreadCount, refresh, markAsRead } = useNotifications();
@@ -46,9 +37,9 @@ export function NotificationDropdown({
           className="relative"
           aria-label={t("notifications.label")}
         >
-          <BellIcon className="size-5" />
+          <BellIcon className="size-4" />
           {badgeLabel && (
-            <span className="absolute -top-0.5 -right-0.5 flex min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+            <span className="absolute -top-0.5 -right-0.5 flex min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
               {badgeLabel}
             </span>
           )}
@@ -66,7 +57,7 @@ export function NotificationDropdown({
         <div className="max-h-80 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <Spinner className="size-5 text-muted-foreground" />
+              <Spinner className="size-4 text-muted-foreground" />
             </div>
           ) : items.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
@@ -101,7 +92,7 @@ export function NotificationDropdown({
                       </span>
                     ) : null}
                     <span className="pl-4 text-xs text-muted-foreground">
-                      {formatNotificationDate(item.createdAt, locale)}
+                      {formatLocaleDateTimeShort(item.createdAt, locale)}
                     </span>
                   </button>
                 </li>
@@ -111,7 +102,7 @@ export function NotificationDropdown({
         </div>
         <div className="flex justify-center border-t px-3 py-2">
           <Link
-            to={viewAllPath}
+            to={NOTIFICATIONS_PATH}
             className="text-xs font-medium text-primary underline-offset-4 hover:underline"
             onClick={() => setOpen(false)}
           >

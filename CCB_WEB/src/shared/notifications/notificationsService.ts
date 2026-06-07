@@ -1,7 +1,7 @@
 import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse } from "@/core/api/api.types";
-import type { Notification } from "@/features/admin/notifications/notification.types";
+import type { Notification } from "@/shared/notifications/notification.types";
 
 export async function fetchNotifications() {
   const { data } = await apiClient.get<ApiResponse<Notification[]>>(

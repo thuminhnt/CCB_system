@@ -51,14 +51,22 @@
     "users": "Users",
     "dashboard": "Dashboard",
     "tags": "Tags",
-    "periods": "Historical periods",
+    "periods": "Periods (CCB & history)",
     "units": "Military units",
     "regions": "Regions",
     "community_events": "Community events",
     "event_registrations": "Event registrations",
+    "connections": "Veteran connections",
     "historical_events": "Historical events",
     "historical_figures": "Historical figures",
-    "articles": "Articles"
+    "articles": "Articles",
+    "media": "Media library",
+    "audit_logs": "Audit logs",
+    "group": {
+      "shared": "shared",
+      "dt1": "DT1 — CCB community",
+      "dt2": "DT2 — History portal"
+    }
   },
   "dashboard": {
     "page_title": "System overview",
@@ -93,14 +101,32 @@
     },
     "charts": {
       "veteran_status": "Veteran distribution",
+      "veteran_status_desc": "Active, deceased, and unknown status among registered veterans.",
       "community_activity": "Community activity",
-      "content_totals": "Content totals",
-      "publication_status": "Publication status"
+      "community_activity_desc": "Events, registrations, and veteran connections at a glance.",
+      "connection_health": "Connection status",
+      "connection_health_desc": "Approved vs pending veteran connection requests.",
+      "events_funnel": "Events & registrations",
+      "events_funnel_desc": "From total events to upcoming schedules and sign-ups.",
+      "infrastructure": "Reference data",
+      "infrastructure_desc": "Military units and geographic regions in the system.",
+      "content_totals": "Content inventory",
+      "content_totals_desc": "Historical events, articles, tags, media, and figures.",
+      "publication_mix": "Publication overview",
+      "publication_mix_desc": "Published vs draft across historical events and articles.",
+      "content_views": "Content engagement",
+      "content_views_desc": "Total views on historical events and articles.",
+      "center_total": "Total",
+      "no_data": "No data yet.",
+      "stacked_total": "Total: {count}"
     },
     "labels": {
       "active": "Active",
       "deceased": "Deceased",
       "unknown": "Unknown",
+      "confirmed": "Approved",
+      "units": "Units",
+      "regions": "Regions",
       "events": "Events",
       "upcoming": "Upcoming",
       "registrations": "Registrations",
@@ -127,6 +153,13 @@
       "legend_high": "High",
       "tooltip_count": "Count",
       "click_hint": "Click to view details"
+    },
+    "veteran_map": {
+      "title": "Veterans on region map",
+      "description": "Veterans with region coordinates (from /api/veterans/map).",
+      "empty": "No veterans with region coordinates yet.",
+      "load_failed": "Could not load veteran map data.",
+      "more": "and {count} more..."
     },
     "detail": {
       "title_hometown": "Veterans by hometown",
@@ -185,7 +218,11 @@
     "yes": "Yes",
     "no": "No",
     "api_unreachable": "Cannot reach API at {url}. Start backend: cd CCB_API && dotnet run --urls \"http://localhost:5062\"",
-    "request_failed": "Request failed. Please try again."
+    "request_failed": "Request failed. Please try again.",
+    "empty_dash": "—",
+    "file_size_b": "{size} B",
+    "file_size_kb": "{size} KB",
+    "file_size_mb": "{size} MB"
   },
   "table": {
     "empty_title": "No data",
@@ -210,6 +247,7 @@
     "invalid_credentials": "Invalid email or password.",
     "account_locked": "This account has been locked.",
     "invalid_reset_token": "Invalid or expired password reset token.",
+    "invalid_refresh_token": "Your session has expired. Please sign in again.",
     "register_success": "Registration successful.",
     "login_success": "Login successful.",
     "logout_success": "Signed out successfully.",
@@ -261,8 +299,125 @@
     "self_not_allowed": "Cannot create a connection with yourself.",
     "request_sent": "Connection request sent."
   },
-  "media": {
-    "upload_failed": "File upload failed."
+  "connections": {
+    "page_title": "Veteran connections",
+    "page_description": "Review and manage connection requests between veterans.",
+    "entity_name": "connection",
+    "edit_title": "Update connection status",
+    "search_placeholder": "Search by veteran name or connection type...",
+    "filter_status": "Status",
+    "empty_title": "No connections",
+    "empty_description": "There are no connection requests yet.",
+    "load_failed": "Could not load connections.",
+    "save_success": "Connection status updated.",
+    "save_failed": "Could not update connection.",
+    "delete_success": "Connection deleted.",
+    "delete_failed": "Could not delete connection.",
+    "delete_description": "Delete connection between {name}?",
+    "fields": {
+      "veteran1": "Veteran (sender)",
+      "veteran2": "Veteran (receiver)",
+      "type": "Connection type",
+      "status": "Status",
+      "created_at": "Created at"
+    },
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "type": {
+      "unit": "Same unit",
+      "region": "Same region",
+      "period": "Same period"
+    },
+    "actions": {
+      "accept": "Accept",
+      "reject": "Reject"
+    },
+    "suggestions": {
+      "title": "Connection suggestions",
+      "description": "Veterans who may share unit, region, or period.",
+      "empty": "No suggestions available.",
+      "connect": "Send connection",
+      "load_failed": "Could not load suggestions.",
+      "create_success": "Connection request sent.",
+      "create_failed": "Could not create connection."
+    },
+    "create": {
+      "button": "Create connection",
+      "title": "Create new connection",
+      "select_veteran": "Select veteran",
+      "same_veteran": "The two veterans must be different.",
+      "success": "Connection created.",
+      "failed": "Could not create connection."
+    }
+  },
+  "entity_types": {
+    "unassigned": "Unassigned",
+    "user": "User",
+    "veteran": "Veteran",
+    "community_event": "Community event",
+    "historical_event": "Historical event",
+    "article": "Article",
+    "tag": "Tag"
+  },
+  "related_content": {
+    "title": "Related content",
+    "description": "Articles or historical events with shared tags or context.",
+    "empty": "No related content yet."
+  },
+  "media_picker": {
+    "title": "Attach media",
+    "open": "Manage media",
+    "upload_new": "Upload a new file to this entity",
+    "empty": "No media files yet.",
+    "linked": "Linked"
+  },
+  "media_library": {
+    "page_title": "Media library",
+    "page_description": "Manage uploaded files — images, videos, documents.",
+    "entity_name": "media file",
+    "search_placeholder": "Search by file name or uploader...",
+    "filter_entity": "Linked to",
+    "upload_button": "Upload file",
+    "upload_success": "File uploaded.",
+    "upload_failed": "Could not upload file.",
+    "delete_success": "File deleted.",
+    "delete_failed": "Could not delete file.",
+    "delete_description": "Delete file \"{name}\"?",
+    "empty_title": "No files",
+    "empty_description": "Upload a file to start building the media library.",
+    "load_failed": "Could not load media list.",
+    "fields": {
+      "preview": "Preview",
+      "name": "File name",
+      "type": "Type",
+      "size": "Size",
+      "entity": "Linked to",
+      "uploader": "Uploader",
+      "created_at": "Uploaded at"
+    }
+  },
+  "audit_logs": {
+    "page_title": "Audit logs",
+    "page_description": "Track important changes — read only.",
+    "detail_title": "Log detail",
+    "search_placeholder": "Filter by entity type (server-side)...",
+    "filter_entity": "Entity type",
+    "empty_title": "No records",
+    "empty_description": "No audit log entries yet.",
+    "load_failed": "Could not load audit logs.",
+    "fields": {
+      "created_at": "Time",
+      "user": "User",
+      "action": "Action",
+      "entity_type": "Type",
+      "entity_id": "Entity ID",
+      "ip": "IP",
+      "old_data": "Old data",
+      "new_data": "New data"
+    }
   },
   "users": {
     "page_title": "User management",
@@ -308,7 +463,12 @@
     "actions": {
       "lock": "Lock account",
       "activate": "Activate",
-      "edit_veteran_profile": "Edit veteran profile"
+      "edit_veteran_profile": "Edit veteran profile",
+      "service_history": "Service history"
+    },
+    "tabs": {
+      "accounts": "Accounts",
+      "veterans": "Veterans"
     }
   },
   "language": {
@@ -350,6 +510,9 @@
     },
     "actions": {
       "service_history": "Service history"
+    },
+    "filters": {
+      "status": "Status"
     }
   },
   "service_history": {
@@ -445,9 +608,14 @@
     "entity_name": "registration",
     "fields": {
       "veteran": "Veteran",
+      "event": "Event",
       "status": "Status",
       "registered_at": "Registered at"
     },
+    "view_by_event": "By event",
+    "view_all": "All",
+    "all_events": "All events",
+    "filter_event": "Filter by event",
     "status": {
       "registered": "Registered",
       "attended": "Attended",
@@ -472,6 +640,7 @@
     "empty_description": "Add a tag or change the search term.",
     "delete_description": "Delete tag \"{name}\"?",
     "entity_name": "tag",
+    "empty_for_select": "No tags yet — add them under Tags (DT2).",
     "fields": {
       "name": "Name",
       "type": "Type",
@@ -561,7 +730,8 @@
       "overview": "Overview",
       "historical_context": "Historical context",
       "key_developments": "Key developments",
-      "status": "Status"
+      "status": "Status",
+      "tags": "Tags"
     },
     "status": {
       "draft": "Draft",
@@ -596,9 +766,16 @@
     "entity_name": "figure",
     "fields": {
       "name": "Name",
+      "event": "Historical event",
       "role": "Role in event",
-      "biography": "Biography"
-    }
+      "biography": "Biography",
+      "veteran": "Linked veteran",
+      "veteran_none": "Manual entry (no veteran link)"
+    },
+    "view_by_event": "By event",
+    "view_all": "All",
+    "all_events": "All events",
+    "filter_event": "Filter by event"
   },
   "articles": {
     "page_title": "Articles",
@@ -628,7 +805,8 @@
       "status": "Status",
       "historical_event": "Historical event",
       "community_event": "Community event",
-      "none": "None"
+      "none": "None",
+      "tags": "Tags"
     },
     "status": {
       "draft": "Draft",
@@ -718,7 +896,8 @@
     "nav": {
       "home": "Home",
       "history": "History portal",
-      "library": "Digital library"
+      "library": "Digital library",
+      "connections": "Veteran connections"
     }
   },
   "user_explore": {
@@ -802,6 +981,9 @@
       "description": "Commemorations, reunions, and gratitude programs across the country.",
       "view_all": "View all",
       "register": "Register to join",
+      "register_success": "Event registration successful.",
+      "register_failed": "Could not register for the event.",
+      "register_requires_veteran": "Only veterans can register for events.",
       "registered": "{count} people registered",
       "empty": "No upcoming events yet.",
       "types": {
@@ -820,11 +1002,34 @@
   },
   "user_history": {
     "title": "History portal",
-    "description": "Search historical events and figures using the sidebar filters."
+    "description": "Search historical events and figures using the sidebar filters.",
+    "empty": "No matching historical events.",
+    "load_failed": "Could not load history data."
+  },
+  "user_connections": {
+    "title": "Veteran connections",
+    "description": "Send connection requests, review invitations, and browse suggestions by unit, region, or period.",
+    "empty": "No connections linked to your profile yet.",
+    "load_failed": "Could not load connections.",
+    "no_profile": "You need a veteran profile to use connections.",
+    "go_profile": "Go to profile",
+    "direction": {
+      "incoming": "Incoming request",
+      "outgoing": "Outgoing request"
+    }
   },
   "user_library": {
     "title": "Digital library",
-    "description": "Browse articles, images, videos, and documents from the sidebar."
+    "description": "Browse articles, images, videos, and documents from the sidebar.",
+    "empty": "No content in this category yet.",
+    "load_failed": "Could not load library content.",
+    "showing_category": "Category: {category}",
+    "categories": {
+      "articles": "Articles",
+      "images": "Images",
+      "videos": "Videos",
+      "documents": "Documents"
+    }
   },
   "user_footer": {
     "brand_title": "VIETNAM VETERANS ASSOCIATION",
@@ -864,6 +1069,109 @@
       "facebook": "Facebook",
       "youtube": "YouTube",
       "email": "Email"
+    }
+  },
+  "public": {
+    "back_home": "Back to home",
+    "nav": {
+      "home": "Home",
+      "community": "Community",
+      "activities": "Activities",
+      "history": "History",
+      "explore": "Explore history",
+      "news": "News",
+      "veterans": "Veteran lookup",
+      "search": "Search",
+      "login": "Sign in"
+    },
+    "landing": {
+      "meta_title": "Vietnam Veterans Community Portal",
+      "meta_description": "Preserve memories and connect generations — explore history, veterans, and community events.",
+      "explore_history": "Explore history",
+      "lookup_veterans": "Look up veterans",
+      "search_placeholder": "Search by keyword, event, or figure...",
+      "search_submit": "Search",
+      "history_count": "Showing {count} historical events",
+      "view_detail": "View details",
+      "view_all_events": "View all events",
+      "read_article": "Read"
+    },
+    "history": {
+      "eyebrow": "Historical event",
+      "not_found": "Event not found",
+      "context": "Historical context",
+      "developments": "Key developments",
+      "figures": "Notable figures",
+      "related": "Related events"
+    },
+    "news": {
+      "eyebrow": "— NEWS & RESEARCH —",
+      "title": "Articles & archives",
+      "description": "News, research, and memoirs about history and the veteran community.",
+      "empty": "No published articles yet.",
+      "not_found": "Article not found",
+      "back_list": "Back to news list",
+      "related": "Related articles",
+      "linked_event": "Historical event",
+      "load_failed": "Could not load news."
+    },
+    "search": {
+      "eyebrow": "— SEARCH —",
+      "title": "Global search",
+      "description": "Find veterans, community events, historical events, and articles.",
+      "placeholder": "Enter keywords...",
+      "submit": "Search",
+      "empty": "No results for \"{q}\".",
+      "load_failed": "Search failed.",
+      "groups": {
+        "historical_events": "Historical events",
+        "articles": "Articles",
+        "veterans": "Veterans",
+        "events": "Community events"
+      },
+      "types": {
+        "veteran": "Veteran",
+        "community_event": "Community event",
+        "historical_event": "Historical event",
+        "article": "Article"
+      }
+    },
+    "veterans": {
+      "eyebrow": "— VETERAN LOOKUP —",
+      "title": "Veteran directory",
+      "description": "Search public profiles by name, hometown, and filters.",
+      "search_placeholder": "Name, hometown...",
+      "empty": "No matching profiles.",
+      "not_found": "Profile not found",
+      "back_list": "Back to list",
+      "view_map": "View distribution map",
+      "hometown": "Hometown",
+      "years": "Birth / death years",
+      "status": "Status",
+      "achievements": "Achievements",
+      "service_history": "Service history",
+      "unknown_unit": "Unknown unit",
+      "load_failed": "Could not load veterans.",
+      "filter_unit": "Unit",
+      "filter_region": "Region",
+      "filter_period": "Period",
+      "clear_filters": "Clear filters"
+    },
+    "veterans_map": {
+      "eyebrow": "— VETERAN MAP —",
+      "title": "Veteran distribution map",
+      "description": "Locations by service region on the map of Vietnam.",
+      "empty": "No coordinate data to display on the map.",
+      "load_failed": "Could not load map data."
+    },
+    "events": {
+      "eyebrow": "— COMMUNITY EVENTS —",
+      "title": "Upcoming activities",
+      "description": "Meetings, commemorations, and community events nationwide.",
+      "empty": "No upcoming events.",
+      "not_found": "Event not found",
+      "back_list": "Back to events list",
+      "load_failed": "Could not load events."
     }
   },
   "theme": {

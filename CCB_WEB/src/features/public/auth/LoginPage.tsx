@@ -1,16 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { FormField } from "@/features/admin/_shared/crud";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
-import { Label } from "@/ui/label";
 import { forgotPassword, login, registerUser } from "@/features/public/auth/authService";
 import { resolvePostLoginPath } from "@/shared/auth/authRouting";
 import { setAuth } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { hasFieldErrors } from "@/lib/crudForm";
+
+type AuthFieldErrors = Partial<
+  Record<"fullName" | "email" | "password" | "confirmPassword", string>
+>;
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -23,27 +28,78 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [loading, setLoading] = useState(false);
+
+  const clearField = (field: keyof AuthFieldErrors) => {
+    setFieldErrors((errs) => {
+      const next = { ...errs };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validate = (): AuthFieldErrors => {
+    const errs: AuthFieldErrors = {};
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      errs.email = t("validation.required");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errs.email = t("validation.email_invalid");
+    }
+
+    if (mode === "register") {
+      if (!fullName.trim()) {
+        errs.fullName = t("validation.full_name_required");
+      }
+      if (!password) {
+        errs.password = t("validation.password_required");
+      } else if (password.length < 6) {
+        errs.password = t("validation.password_min_length");
+      }
+      if (password !== confirmPassword) {
+        errs.confirmPassword = t("validation.password_confirm_mismatch");
+      }
+    } else if (mode === "login") {
+      if (!password) {
+        errs.password = t("validation.password_required");
+      }
+    }
+
+    return errs;
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const clientErrors = validate();
+    if (hasFieldErrors(clientErrors)) {
+      setFieldErrors(clientErrors);
+      return;
+    }
+    setFieldErrors({});
     setLoading(true);
 
     try {
       if (mode === "login") {
-        const result = await login(email, password);
-        setAuth(result.accessToken, result.user);
+        const result = await login(email.trim(), password);
+        setAuth(result.accessToken, result.user, result.refreshToken);
         navigate(resolvePostLoginPath(result.user.roles, redirectFrom), {
           replace: true,
         });
       } else if (mode === "register") {
-        await registerUser({ fullName, email, password, confirmPassword });
+        await registerUser({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+          confirmPassword,
+        });
         appToast.success(t("auth.register_success"));
         setMode("login");
         setPassword("");
         setConfirmPassword("");
       } else if (mode === "forgot") {
-        await forgotPassword(email);
+        await forgotPassword(email.trim());
         appToast.success(t("auth.forgot_password_hint"));
         setMode("login");
       }
@@ -78,52 +134,76 @@ export function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {mode === "register" && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="fullName">{t("auth.full_name")}</Label>
+              <FormField
+                label={t("auth.full_name")}
+                htmlFor="fullName"
+                error={fieldErrors.fullName}
+              >
                 <Input
                   id="fullName"
                   type="text"
                   value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
+                  aria-invalid={!!fieldErrors.fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    clearField("fullName");
+                  }}
                 />
-              </div>
+              </FormField>
             )}
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">{t("users.fields.email")}</Label>
+            <FormField
+              label={t("users.fields.email")}
+              htmlFor="email"
+              error={fieldErrors.email}
+            >
               <Input
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+                aria-invalid={!!fieldErrors.email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearField("email");
+                }}
               />
-            </div>
+            </FormField>
 
             {mode !== "forgot" && (
               <>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="password">{t("auth.password")}</Label>
+                <FormField
+                  label={t("auth.password")}
+                  htmlFor="password"
+                  error={fieldErrors.password}
+                >
                   <Input
                     id="password"
                     type="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
+                    aria-invalid={!!fieldErrors.password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearField("password");
+                    }}
                   />
-                </div>
+                </FormField>
                 {mode === "register" && (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="confirmPassword">{t("auth.confirm_password")}</Label>
+                  <FormField
+                    label={t("auth.confirm_password")}
+                    htmlFor="confirmPassword"
+                    error={fieldErrors.confirmPassword}
+                  >
                     <Input
                       id="confirmPassword"
                       type="password"
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
+                      aria-invalid={!!fieldErrors.confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        clearField("confirmPassword");
+                      }}
                     />
-                  </div>
+                  </FormField>
                 )}
               </>
             )}
@@ -148,14 +228,20 @@ export function LoginPage() {
                 <button
                   type="button"
                   className="text-left text-primary underline-offset-4 hover:underline"
-                  onClick={() => setMode("forgot")}
+                  onClick={() => {
+                    setMode("forgot");
+                    setFieldErrors({});
+                  }}
                 >
                   {t("auth.forgot_password_link")}
                 </button>
                 <button
                   type="button"
                   className="text-left text-primary underline-offset-4 hover:underline"
-                  onClick={() => setMode("register")}
+                  onClick={() => {
+                    setMode("register");
+                    setFieldErrors({});
+                  }}
                 >
                   {t("auth.register_link")}
                 </button>
@@ -165,7 +251,10 @@ export function LoginPage() {
               <button
                 type="button"
                 className="text-left text-primary underline-offset-4 hover:underline"
-                onClick={() => setMode("login")}
+                onClick={() => {
+                  setMode("login");
+                  setFieldErrors({});
+                }}
               >
                 {t("auth.already_have_account")}
               </button>
@@ -174,7 +263,10 @@ export function LoginPage() {
               <button
                 type="button"
                 className="text-left text-primary underline-offset-4 hover:underline"
-                onClick={() => setMode("login")}
+                onClick={() => {
+                  setMode("login");
+                  setFieldErrors({});
+                }}
               >
                 {t("auth.back_to_login")}
               </button>

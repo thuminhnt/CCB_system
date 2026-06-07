@@ -6,18 +6,20 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/ui/sheet";
-import type { NavItem } from "@/features/admin/_shared/shell/types";
+import type { NavGroup, NavItem } from "@/features/admin/_shared/shell/types";
 
 type AppSidebarDrawerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  items: NavItem[];
+  groups?: NavGroup[];
+  items?: NavItem[];
   titleKey?: string;
 };
 
 export function AppSidebarDrawer({
   open,
   onOpenChange,
+  groups,
   items,
   titleKey = "app.title",
 }: AppSidebarDrawerProps) {
@@ -30,6 +32,7 @@ export function AppSidebarDrawer({
           <SheetTitle>{t(titleKey)}</SheetTitle>
         </SheetHeader>
         <AppSidebarNav
+          groups={groups}
           items={items}
           onNavigate={() => onOpenChange(false)}
         />

@@ -1,11 +1,8 @@
 ﻿import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
+import type { ChartItem } from "@/features/admin/dashboard/components/chart.types";
 
-export type ChartItem = {
-  label: string;
-  value: number | null;
-  colorClass?: string;
-};
+export type { ChartItem } from "@/features/admin/dashboard/components/chart.types";
 
 type SimpleBarChartProps = {
   title: string;

@@ -1,4 +1,4 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
@@ -31,6 +31,13 @@ export type UpdateCommunityEventPayload = {
   maxParticipants?: number | null;
   status?: string;
 };
+
+export async function fetchCommunityEventById(id: string) {
+  const { data } = await apiClient.get<ApiResponse<CommunityEvent>>(
+    `/api/community-events/${id}`
+  );
+  return unwrapApi(data);
+}
 
 export async function fetchCommunityEvents(params: CommunityEventsQuery) {
   const { data } = await apiClient.get<
@@ -69,6 +76,13 @@ export async function updateCommunityEvent(
 export async function deleteCommunityEvent(id: string) {
   const { data } = await apiClient.delete<ApiResponse<boolean>>(
     `/api/community-events/${id}`
+  );
+  return unwrapApi(data);
+}
+
+export async function registerForCommunityEvent(eventId: string) {
+  const { data } = await apiClient.post<ApiResponse<boolean>>(
+    `/api/community-events/${eventId}/register`
   );
   return unwrapApi(data);
 }

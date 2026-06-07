@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchNotifications,
   markNotificationRead,
-} from "@/features/admin/notifications/notificationsService";
-import type { Notification } from "@/features/admin/notifications/notification.types";
+} from "@/shared/notifications/notificationsService";
+import type { Notification } from "@/shared/notifications/notification.types";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";

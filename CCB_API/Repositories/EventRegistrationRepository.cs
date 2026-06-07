@@ -24,6 +24,7 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
     {
         return await _dbSet
             .Include(er => er.Veteran)
+            .Include(er => er.Event)
             .Where(er => er.EventId == eventId)
             .OrderByDescending(er => er.RegisteredAt)
             .ToListAsync();
@@ -36,5 +37,40 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
             .Where(er => er.VeteranId == veteranId)
             .OrderByDescending(er => er.RegisteredAt)
             .ToListAsync();
+    }
+
+    public async Task<(List<EventRegistration> Items, int Total)> SearchAsync(
+        int page,
+        int pageSize,
+        Guid? eventId,
+        string? status,
+        string? search)
+    {
+        var query = _dbSet
+            .Include(er => er.Veteran)
+            .Include(er => er.Event)
+            .AsQueryable();
+
+        if (eventId.HasValue)
+            query = query.Where(er => er.EventId == eventId.Value);
+
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(er => er.Status == status);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(er =>
+                er.Veteran.FullName.Contains(term) || er.Event.Title.Contains(term));
+        }
+
+        var total = await query.CountAsync();
+        var items = await query
+            .OrderByDescending(er => er.RegisteredAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, total);
     }
 }

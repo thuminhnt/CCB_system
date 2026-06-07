@@ -23,9 +23,9 @@ type UseAdminCrudFormOptions<
     mode?: "create" | "edit"
   ) => Partial<Record<keyof TForm & string, string>>;
   mapEntityToForm: (entity: TEntity) => TForm;
-  onCreate: (form: TForm) => Promise<void>;
-  onUpdate: (id: string, form: TForm) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onCreate?: (form: TForm) => Promise<void>;
+  onUpdate?: (id: string, form: TForm) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
   toastKeys: CrudToastKeys;
   refresh: () => void | Promise<void>;
 };
@@ -95,6 +95,7 @@ export function useAdminCrudForm<
   );
 
   const submitCreate = useCallback(async () => {
+    if (!onCreate) return;
     const clientErrors = validate(form, "create");
     if (hasFieldErrors(clientErrors)) {
       setFieldErrors(clientErrors);
@@ -115,7 +116,7 @@ export function useAdminCrudForm<
   }, [form, validate, onCreate, toastKeys, refresh, applyApiError]);
 
   const submitEdit = useCallback(async () => {
-    if (!editingId) return;
+    if (!editingId || !onUpdate) return;
     const clientErrors = validate(form, "edit");
     if (hasFieldErrors(clientErrors)) {
       setFieldErrors(clientErrors);
@@ -136,7 +137,7 @@ export function useAdminCrudForm<
   }, [editingId, form, validate, onUpdate, toastKeys, refresh, applyApiError]);
 
   const confirmDelete = useCallback(async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !onDelete) return;
     setDeleting(true);
     try {
       await onDelete(deleteTarget.id);
