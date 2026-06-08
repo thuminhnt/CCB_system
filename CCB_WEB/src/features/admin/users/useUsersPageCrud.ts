@@ -70,7 +70,7 @@ export function useUsersPageCrud(refresh: () => void | Promise<void>) {
     validate: (form) => validateEditUserForm(form, t),
     mapEntityToForm: (user) => ({
       fullName: user.fullName,
-      email: user.email,
+      email: user.email ?? "",
       isActive: user.isActive,
       role: user.roles.join(", ") || t("common.empty_dash"),
       avatarUrl: user.avatarUrl,

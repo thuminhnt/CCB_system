@@ -3,7 +3,9 @@ import { ForbiddenPage } from "@/shared/auth/ForbiddenPage";
 import { RequireAuth } from "@/shared/auth/RequireAuth";
 import { AdminLayout } from "@/layout/admin/AdminLayout";
 import { AdminHomeRedirect } from "@/layout/admin/AdminHomeRedirect";
+import { ChangePasswordPage } from "@/features/public/auth/ChangePasswordPage";
 import { LoginPage } from "@/features/public/auth/LoginPage";
+import { ResetPasswordPage } from "@/features/public/auth/ResetPasswordPage";
 import { LandingPage } from "@/features/public/landing/LandingPage";
 import { HistoricalEventPublicPage } from "@/features/public/history/HistoricalEventPublicPage";
 import { NewsListPage } from "@/features/public/news/NewsListPage";
@@ -53,7 +55,9 @@ export default function App() {
       <Route path="/events/:id" element={<EventDetailPage />} />
       <Route path="/events" element={<EventsListPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth />}>
+        <Route path="/change-password" element={<ChangePasswordPage />} />
         <Route path="/forbidden" element={<ForbiddenPage />} />
         <Route element={<CrossRoleShellLayout />}>
           <Route path="/profile" element={<ProfilePage />} />

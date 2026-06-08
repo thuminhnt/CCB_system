@@ -23,6 +23,11 @@ import {
   updateVeteran,
 } from "@/features/admin/veterans/veteransService";
 import { VETERAN_STATUSES } from "@/features/admin/veterans/veteran.types";
+import {
+  isDeathYearRequired,
+  toOptionalYear,
+  validateVeteranProfileForm,
+} from "@/shared/profile/profileValidation";
 
 type VeteranForm = {
   fullName: string;
@@ -43,13 +48,6 @@ const emptyForm: VeteranForm = {
   achievements: "",
   status: "active",
 };
-
-function toOptionalYear(value: string): number | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  return Number.isNaN(n) ? null : n;
-}
 
 type VeteranProfileDialogProps = {
   open: boolean;
@@ -126,18 +124,19 @@ export function VeteranProfileDialog({
     };
   }, [open, userId, initialVeteranId, t, onOpenChange]);
 
-  const validate = (): FieldErrors => {
-    const errs: FieldErrors = {};
-    if (!form.fullName.trim()) {
-      errs.fullName = t("validation.full_name_required");
+  const deathYearRequired = isDeathYearRequired(form.status);
+
+  const handleStatusChange = (status: string) => {
+    const patch: Partial<VeteranForm> = { status };
+    if (!isDeathYearRequired(status)) {
+      patch.deathYear = "";
     }
-    if (!form.status) errs.status = t("validation.required");
-    return errs;
+    patchForm(patch);
   };
 
   const submitEdit = async () => {
     if (!veteranId) return;
-    const clientErrors = validate();
+    const clientErrors = validateVeteranProfileForm(form, t);
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
       return;
@@ -148,7 +147,7 @@ export function VeteranProfileDialog({
       await updateVeteran(veteranId, {
         fullName: form.fullName.trim(),
         birthYear: toOptionalYear(form.birthYear),
-        deathYear: toOptionalYear(form.deathYear),
+        deathYear: deathYearRequired ? toOptionalYear(form.deathYear) : null,
         hometown: form.hometown.trim() || null,
         achievements: form.achievements.trim() || null,
         status: form.status,
@@ -194,25 +193,39 @@ export function VeteranProfileDialog({
         <FormField
           label={t("veterans.fields.birth_year")}
           htmlFor="veteran-profile-birth"
+          error={fieldErrors.birthYear}
         >
           <Input
             id="veteran-profile-birth"
-            type="number"
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            placeholder="yyyy"
+            aria-invalid={!!fieldErrors.birthYear}
             disabled={loading}
             value={form.birthYear}
-            onChange={(e) => patchForm({ birthYear: e.target.value })}
+            onChange={(e) =>
+              patchForm({ birthYear: e.target.value.replace(/\D/g, "").slice(0, 4) })
+            }
           />
         </FormField>
         <FormField
           label={t("veterans.fields.death_year")}
           htmlFor="veteran-profile-death"
+          error={fieldErrors.deathYear}
         >
           <Input
             id="veteran-profile-death"
-            type="number"
-            disabled={loading}
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            placeholder="yyyy"
+            aria-invalid={!!fieldErrors.deathYear}
+            disabled={loading || !deathYearRequired}
             value={form.deathYear}
-            onChange={(e) => patchForm({ deathYear: e.target.value })}
+            onChange={(e) =>
+              patchForm({ deathYear: e.target.value.replace(/\D/g, "").slice(0, 4) })
+            }
           />
         </FormField>
       </div>
@@ -232,7 +245,7 @@ export function VeteranProfileDialog({
         <Select
           value={form.status}
           disabled={loading}
-          onValueChange={(status) => patchForm({ status })}
+          onValueChange={handleStatusChange}
         >
           <SelectTrigger
             id="veteran-profile-status"

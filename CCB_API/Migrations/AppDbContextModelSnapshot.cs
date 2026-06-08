@@ -766,7 +766,6 @@ namespace CCB_API.Migrations
                         .HasDefaultValueSql("now()");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
@@ -780,9 +779,22 @@ namespace CCB_API.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<bool>("MustChangePassword")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("NationalId")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("PreferredLanguage")
                         .IsRequired()
@@ -795,10 +807,22 @@ namespace CCB_API.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("none");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"Email\" IS NOT NULL");
+
+                    b.HasIndex("NationalId")
+                        .IsUnique()
+                        .HasFilter("\"NationalId\" IS NOT NULL");
 
                     b.ToTable("Users");
 
@@ -810,9 +834,11 @@ namespace CCB_API.Migrations
                             Email = "admin@ccb.vn",
                             FullName = "Admin Hệ Thống",
                             IsActive = true,
+                            MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system"
+                            PreferredTheme = "system",
+                            VerificationStatus = "none"
                         },
                         new
                         {
@@ -821,9 +847,11 @@ namespace CCB_API.Migrations
                             Email = "veteran@ccb.vn",
                             FullName = "Nguyễn Văn Cựu Binh",
                             IsActive = true,
+                            MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system"
+                            PreferredTheme = "system",
+                            VerificationStatus = "verified"
                         },
                         new
                         {
@@ -832,9 +860,11 @@ namespace CCB_API.Migrations
                             Email = "user@ccb.vn",
                             FullName = "Trần Thị Người Dùng",
                             IsActive = true,
+                            MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system"
+                            PreferredTheme = "system",
+                            VerificationStatus = "none"
                         });
                 });
 
@@ -960,6 +990,45 @@ namespace CCB_API.Migrations
                     b.HasIndex("VeteranId2");
 
                     b.ToTable("VeteranConnections");
+                });
+
+            modelBuilder.Entity("CCB_API.Models.VeteranImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("ImportedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SkippedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SuccessCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalRows")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportedBy");
+
+                    b.ToTable("VeteranImportBatches");
                 });
 
             modelBuilder.Entity("CCB_API.Models.Article", b =>
@@ -1235,6 +1304,17 @@ namespace CCB_API.Migrations
                     b.Navigation("Veteran1");
 
                     b.Navigation("Veteran2");
+                });
+
+            modelBuilder.Entity("CCB_API.Models.VeteranImportBatch", b =>
+                {
+                    b.HasOne("CCB_API.Models.User", "ImportedByUser")
+                        .WithMany()
+                        .HasForeignKey("ImportedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ImportedByUser");
                 });
 
             modelBuilder.Entity("CCB_API.Models.Article", b =>

@@ -1,4 +1,5 @@
 ﻿import { PlusIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -7,6 +8,7 @@ type PageHeaderProps = {
   description?: string;
   onCreate?: () => void;
   createLabel?: string;
+  headerActions?: ReactNode;
 };
 
 export function PageHeader({
@@ -14,6 +16,7 @@ export function PageHeader({
   description,
   onCreate,
   createLabel,
+  headerActions,
 }: PageHeaderProps) {
   const { t } = useI18n();
   return (
@@ -24,12 +27,17 @@ export function PageHeader({
           <p className="text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {onCreate ? (
-        <Button onClick={onCreate} className="shrink-0">
-          <PlusIcon data-icon="inline-start" />
-          {createLabel ?? t("common.create")}
-        </Button>
-      ) : null}
+      {(headerActions || onCreate) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {headerActions}
+          {onCreate ? (
+            <Button onClick={onCreate}>
+              <PlusIcon data-icon="inline-start" />
+              {createLabel ?? t("common.create")}
+            </Button>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

@@ -27,6 +27,7 @@ type AdminListPageShellProps<T> = {
   description?: string;
   createLabel?: string;
   onCreate?: () => void;
+  headerActions?: ReactNode;
   searchPlaceholder: string;
   list: AdminListController<T>;
   columns: ColumnDef<T, unknown>[];
@@ -49,6 +50,7 @@ export function AdminListPageShell<T>({
   description,
   createLabel,
   onCreate,
+  headerActions,
   searchPlaceholder,
   list,
   columns,
@@ -71,6 +73,7 @@ export function AdminListPageShell<T>({
           description={description}
           onCreate={onCreate}
           createLabel={createLabel}
+          headerActions={headerActions}
         />
 
         <Card>

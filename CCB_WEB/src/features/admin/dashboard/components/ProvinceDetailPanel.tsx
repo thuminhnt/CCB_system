@@ -9,6 +9,7 @@ import {
 } from "@/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
+import { formatDdMmYyyyInput } from "@/lib/ddMmYyyy";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import type { ProvinceDetailFilters } from "@/features/admin/dashboard/useDashboardCommunity";
 import type {
@@ -178,9 +179,12 @@ export function ProvinceDetailPanel({
                     type="text"
                     inputMode="numeric"
                     value={filters.eventDate}
-                    onChange={(e) => onFiltersChange({ eventDate: e.target.value })}
+                    onChange={(e) =>
+                      onFiltersChange({ eventDate: formatDdMmYyyyInput(e.target.value) })
+                    }
                     placeholder={labels.filterEventDatePlaceholder}
                     aria-label={labels.filterEventDate}
+                    maxLength={10}
                   />
                 </div>
               ) : null}

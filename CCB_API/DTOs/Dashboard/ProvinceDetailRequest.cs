@@ -9,5 +9,5 @@ public class ProvinceDetailRequest
     public string? Search { get; set; }
     public Guid? UnitId { get; set; }
     public string? Status { get; set; }
-    public DateTime? EventDate { get; set; }
+    public string? EventDate { get; set; }
 }

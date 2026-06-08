@@ -6,8 +6,11 @@ const USER_CHANGED_EVENT = "ccb-auth-user-changed";
 export type StoredUser = {
   id: string;
   fullName: string;
-  email: string;
+  email?: string | null;
+  nationalId?: string | null;
   avatarUrl?: string | null;
+  mustChangePassword?: boolean;
+  verificationStatus?: string;
   roles: string[];
 };
 

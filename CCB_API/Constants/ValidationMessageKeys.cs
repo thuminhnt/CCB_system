@@ -9,6 +9,7 @@ public static class ValidationMessageKeys
     public const string EmailInvalid = "validation.email_invalid";
     public const string PasswordRequired = "validation.password_required";
     public const string PasswordMinLength = "validation.password_min_length";
+    public const string PasswordCaseRequired = "validation.password_case_required";
     public const string PasswordConfirmMismatch = "validation.password_confirm_mismatch";
     public const string VeteranStatusInvalid = "validation.veteran_status_invalid";
     public const string EventTypeInvalid = "validation.event_type_invalid";
@@ -17,5 +18,8 @@ public static class ValidationMessageKeys
     public const string YearEndAfterStart = "validation.year_end_after_start";
     public const string VeteranIdRequired = "validation.veteran_id_required";
     public const string RoleRequired = "validation.role_required";
+    public const string NationalIdRequired = "validation.national_id_required";
+    public const string NationalIdInvalid = "validation.national_id_invalid";
+    public const string LoginAccountInvalid = "validation.login_account_invalid";
     public const string RoleInvalid = "validation.role_invalid";
 }

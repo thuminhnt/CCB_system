@@ -1,3 +1,4 @@
+using CCB_API.Constants;
 using CCB_API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<MediaFile> MediaFiles => Set<MediaFile>();
+    public DbSet<VeteranImportBatch> VeteranImportBatches => Set<VeteranImportBatch>();
 
     // DT1
     public DbSet<MilitaryUnit> MilitaryUnits => Set<MilitaryUnit>();
@@ -123,6 +125,7 @@ public class AppDbContext : DbContext
                 Id = veteranUserId,
                 FullName = "Nguyễn Văn Cựu Binh",
                 Email = "veteran@ccb.vn",
+                VerificationStatus = UserVerificationStatus.Verified,
                 PasswordHash = defaultPasswordHash,
                 IsActive = true,
                 CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)

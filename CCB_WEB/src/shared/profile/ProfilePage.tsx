@@ -10,6 +10,7 @@ import {
 import { VETERAN_STATUSES } from "@/features/admin/veterans/veteran.types";
 import { fetchProfile, updateProfile } from "@/shared/profile/profileService";
 import {
+  isDeathYearRequired,
   toOptionalYear,
   validateAccountForm,
   validateVeteranProfileForm,
@@ -77,6 +78,16 @@ export function ProfilePage() {
     setVeteranForm((f) => ({ ...f, ...patch }));
     setVeteranErrors((errs) => patchFieldErrors(errs, patch));
   };
+
+  const handleVeteranStatusChange = (status: string) => {
+    const patch: Partial<VeteranProfileForm> = { status };
+    if (!isDeathYearRequired(status)) {
+      patch.deathYear = "";
+    }
+    patchVeteran(patch);
+  };
+
+  const deathYearRequired = isDeathYearRequired(veteranForm.status);
 
   const statusLabel = (status: string) => {
     const key = `veterans.status.${status}`;
@@ -189,7 +200,7 @@ export function ProfilePage() {
         await updateVeteran(veteranId, {
           fullName: veteranForm.fullName.trim(),
           birthYear: toOptionalYear(veteranForm.birthYear),
-          deathYear: toOptionalYear(veteranForm.deathYear),
+          deathYear: deathYearRequired ? toOptionalYear(veteranForm.deathYear) : null,
           hometown: veteranForm.hometown.trim() || null,
           achievements: veteranForm.achievements.trim() || null,
           status: veteranForm.status,
@@ -340,11 +351,18 @@ export function ProfilePage() {
               >
                 <Input
                   id="profile-veteran-birth"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="yyyy"
                   aria-invalid={!!veteranErrors.birthYear}
                   value={veteranForm.birthYear}
                   disabled={submitting}
-                  onChange={(e) => patchVeteran({ birthYear: e.target.value })}
+                  onChange={(e) =>
+                    patchVeteran({
+                      birthYear: e.target.value.replace(/\D/g, "").slice(0, 4),
+                    })
+                  }
                 />
               </FormField>
               <FormField
@@ -354,11 +372,18 @@ export function ProfilePage() {
               >
                 <Input
                   id="profile-veteran-death"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="yyyy"
                   aria-invalid={!!veteranErrors.deathYear}
                   value={veteranForm.deathYear}
-                  disabled={submitting}
-                  onChange={(e) => patchVeteran({ deathYear: e.target.value })}
+                  disabled={submitting || !deathYearRequired}
+                  onChange={(e) =>
+                    patchVeteran({
+                      deathYear: e.target.value.replace(/\D/g, "").slice(0, 4),
+                    })
+                  }
                 />
               </FormField>
             </div>
@@ -381,7 +406,7 @@ export function ProfilePage() {
               <Select
                 value={veteranForm.status}
                 disabled={submitting}
-                onValueChange={(status) => patchVeteran({ status })}
+                onValueChange={handleVeteranStatusChange}
               >
                 <SelectTrigger
                   id="profile-veteran-status"

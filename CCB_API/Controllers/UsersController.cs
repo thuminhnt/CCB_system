@@ -1,4 +1,5 @@
 using CCB_API.DTOs.Users;
+using CCB_API.Helpers;
 using CCB_API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +12,12 @@ namespace CCB_API.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;
+    private readonly IVeteranImportService _veteranImportService;
 
-    public UsersController(IUserService userService)
+    public UsersController(IUserService userService, IVeteranImportService veteranImportService)
     {
         _userService = userService;
+        _veteranImportService = veteranImportService;
     }
 
     [HttpGet]
@@ -27,6 +30,39 @@ public class UsersController : ControllerBase
     {
         var result = await _userService.GetAllAsync(page, pageSize, search, isActive, role);
         return Ok(result);
+    }
+
+    [HttpGet("import-veterans/template")]
+    public IActionResult DownloadImportTemplate()
+    {
+        var bytes = _veteranImportService.BuildTemplate();
+        return File(
+            bytes,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "mau-import-ccb.xlsx");
+    }
+
+    [HttpPost("import-veterans")]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<IActionResult> ImportVeterans(IFormFile file)
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var result = await _veteranImportService.ImportAsync(file, userId, ipAddress);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpGet("import-veterans/{batchId:guid}/result")]
+    public IActionResult DownloadImportResult(Guid batchId)
+    {
+        var bytes = _veteranImportService.BuildResultFile(batchId);
+        if (bytes == null)
+            return NotFound();
+
+        return File(
+            bytes,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"ket-qua-import-{batchId:N}.xlsx");
     }
 
     [HttpPost]
@@ -56,6 +92,7 @@ public class UsersController : ControllerBase
         var result = await _userService.UpdateStatusAsync(id, request);
         return result.Success ? Ok(result) : BadRequest(result);
     }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserRequest request)
     {

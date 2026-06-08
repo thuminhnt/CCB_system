@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { FileSpreadsheetIcon } from "lucide-react";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
@@ -6,6 +7,7 @@ import {
 import { UserDetailDialog } from "@/features/admin/users/UserDetailDialog";
 import { UserCreateForm, UserEditForm } from "@/features/admin/users/UserFormFields";
 import type { User } from "@/features/admin/users/user.types";
+import { VeteranImportDialog } from "@/features/admin/users/VeteranImportDialog";
 import { useUsersColumns } from "@/features/admin/users/useUsersColumns";
 import { useUsersList } from "@/features/admin/users/useUsersList";
 import { useUsersPageCrud } from "@/features/admin/users/useUsersPageCrud";
@@ -25,6 +27,7 @@ type UsersTab = "accounts" | "veterans";
 export function UsersPage() {
   const { t, locale } = useI18n();
   const [tab, setTab] = useState<UsersTab>("accounts");
+  const [importOpen, setImportOpen] = useState(false);
   const formatDate = useCallback(
     (iso: string) => formatLocaleDate(iso, locale),
     [locale]
@@ -101,6 +104,13 @@ export function UsersPage() {
     </div>
   );
 
+  const importButton = (
+    <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+      <FileSpreadsheetIcon data-icon="inline-start" />
+      {t("users.import.button")}
+    </Button>
+  );
+
   return (
     <>
       {tab === "accounts" ? (
@@ -109,6 +119,7 @@ export function UsersPage() {
           description={t("users.page_description")}
           onCreate={createCrud.openCreate}
           createLabel={t("users.create_button")}
+          headerActions={importButton}
           searchPlaceholder={t("users.search_placeholder")}
           list={accountsList}
           columns={accountColumns}
@@ -206,6 +217,12 @@ export function UsersPage() {
         onOpenChange={(open) => !open && setServiceHistory(null)}
         veteranId={serviceHistory?.veteranId ?? null}
         veteranName={serviceHistory?.veteranName ?? ""}
+      />
+
+      <VeteranImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={accountsList.refresh}
       />
     </>
   );

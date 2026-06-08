@@ -1,6 +1,8 @@
 ﻿import { apiClient } from "@/core/api/apiClient";
+import { API_BASE_URL } from "@/config";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
-import type { User } from "@/features/admin/users/user.types";
+import type { User, VeteranImportResult } from "@/features/admin/users/user.types";
+import { getAccessToken } from "@/lib/authStorage";
 
 export type UsersQuery = {
   page: number;
@@ -85,4 +87,37 @@ export async function updateUser(
     throw new Error(data.message ?? data.error?.message ?? "Failed to update user");
   }
   return data.data;
+}
+
+export async function downloadVeteranImportTemplate() {
+  const token = getAccessToken();
+  const response = await fetch(`${API_BASE_URL}/api/users/import-veterans/template`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new Error("Failed to download template");
+  return response.blob();
+}
+
+export async function importVeterans(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await apiClient.post<ApiResponse<VeteranImportResult>>(
+    "/api/users/import-veterans",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  if (!data.success || !data.data) {
+    throw new Error(data.message ?? data.error?.message ?? "Import failed");
+  }
+  return data.data;
+}
+
+export async function downloadVeteranImportResult(batchId: string) {
+  const token = getAccessToken();
+  const response = await fetch(
+    `${API_BASE_URL}/api/users/import-veterans/${batchId}/result`,
+    { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+  );
+  if (!response.ok) throw new Error("Failed to download result file");
+  return response.blob();
 }

@@ -16,6 +16,7 @@ type LoginResponse = {
   accessToken: string;
   refreshToken: string;
   expiresAt: string;
+  mustChangePassword?: boolean;
   user: StoredUser;
 };
 
@@ -48,7 +49,11 @@ async function tryRefreshAccessToken(): Promise<string | null> {
           throw new Error(data.message ?? data.error?.message ?? "Refresh failed");
         }
         updateAuthTokens(data.data.accessToken, data.data.refreshToken);
-        updateStoredUser(data.data.user);
+        updateStoredUser({
+          ...data.data.user,
+          mustChangePassword:
+            data.data.mustChangePassword ?? data.data.user.mustChangePassword,
+        });
         return data.data.accessToken;
       })
       .catch(() => null)

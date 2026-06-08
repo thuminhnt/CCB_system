@@ -17,7 +17,7 @@ export function UserDetailDialog({ user, onClose, formatDate }: UserDetailDialog
       onOpenChange={(open) => !open && onClose()}
       mode="edit"
       title={t("users.detail_title")}
-      description={user?.email}
+      description={user?.email ?? undefined}
       onSubmit={onClose}
       submitLabel={t("common.close")}
     >

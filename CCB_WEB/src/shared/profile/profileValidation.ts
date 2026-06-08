@@ -25,9 +25,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function parseYear(value: string): number | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
+  if (!/^\d{4}$/.test(trimmed)) return null;
   const n = Number(trimmed);
   if (!Number.isFinite(n)) return null;
   return Math.trunc(n);
+}
+
+export function isDeathYearRequired(status: string): boolean {
+  return status === "deceased";
 }
 
 export function validateAccountForm(
@@ -68,7 +73,11 @@ export function validateVeteranProfileForm(
     errs.birthYear = t("validation.year_invalid");
   }
 
-  if (form.deathYear.trim() && death === null) {
+  const deathRequired = isDeathYearRequired(form.status);
+
+  if (deathRequired && !form.deathYear.trim()) {
+    errs.deathYear = t("validation.required");
+  } else if (form.deathYear.trim() && death === null) {
     errs.deathYear = t("validation.year_invalid");
   } else if (death != null && (death < MIN_YEAR || death > MAX_YEAR)) {
     errs.deathYear = t("validation.year_invalid");
@@ -82,8 +91,5 @@ export function validateVeteranProfileForm(
 }
 
 export function toOptionalYear(value: string): number | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  return Number.isNaN(n) ? null : Math.trunc(n);
+  return parseYear(value);
 }
