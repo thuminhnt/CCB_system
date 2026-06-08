@@ -20,6 +20,7 @@ import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { SegmentToggle } from "@/shared/ui";
+import { Button } from "@/ui/button";
 
 type UsersTab = "accounts" | "veterans";
 
