@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchVeteranById } from "@/features/admin/veterans/veteransService";
 import { fetchServiceHistoryByVeteran } from "@/features/admin/veterans/serviceHistoryService";
@@ -43,7 +42,7 @@ export function VeteranDetailPage() {
   }, [id]);
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta
         title={veteran?.fullName ?? t("public.veterans.not_found")}
         description={veteran?.achievements ?? veteran?.hometown ?? undefined}
@@ -125,6 +124,6 @@ export function VeteranDetailPage() {
           </div>
         )}
       </div>
-    </PublicLayout>
+    </>
   );
 }

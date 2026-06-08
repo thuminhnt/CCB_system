@@ -1,0 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap");
+
+:root {
+  --ushell-gold: var(--brand-gold);
+  --ushell-cream: var(--brand-cream);
+  --ushell-red: var(--brand-red);
+  --ushell-red-dark: var(--brand-red-dark);
+  --ushell-maroon: var(--brand-maroon);
+  --ushell-border-gold: rgba(244, 208, 63, 0.4);
+  --ushell-border-gold-subtle: rgba(244, 208, 63, 0.2);
+  --ushell-surface-muted: rgba(253, 246, 236, 0.05);
+  --ushell-surface-hover: rgba(253, 246, 236, 0.1);
+  --ushell-text-muted: rgba(253, 246, 236, 0.7);
+  --ushell-text-soft: rgba(253, 246, 236, 0.88);
+  --ushell-gradient-vertical: linear-gradient(
+    180deg,
+    var(--brand-maroon) 0%,
+    #3e1111 7.14%,
+    #431212 14.29%,
+    #471313 21.43%,
+    #4c1515 28.57%,
+    #511616 35.71%,
+    #551717 42.86%,
+    #5a1818 50%,
+    #551717 57.14%,
+    #511616 64.29%,
+    #4c1515 71.43%,
+    #471313 78.57%,
+    #431212 85.71%,
+    #3e1111 92.86%,
+    var(--brand-maroon) 100%
+  );
+}

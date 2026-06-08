@@ -1,13 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { FileText, Film, ImageIcon, Paperclip } from "lucide-react";
+import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchArticles } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import type { MediaCategory } from "@/features/user/_shared/shell/userSidebar.types";
+import { SegmentToggle } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import "@/features/public/_shared/publicPages.css";
+
+const LIBRARY_CATEGORIES: MediaCategory[] = [
+  "articles",
+  "images",
+  "videos",
+  "documents",
+];
 
 const MEDIA_TYPE_BY_CATEGORY: Record<
   Exclude<MediaCategory, "articles">,
@@ -18,13 +29,29 @@ const MEDIA_TYPE_BY_CATEGORY: Record<
   documents: ["document", "pdf", "file"],
 };
 
+const CATEGORY_ICONS = {
+  articles: FileText,
+  images: ImageIcon,
+  videos: Film,
+  documents: Paperclip,
+} as const;
+
 export function LibraryPage() {
   const { t } = useI18n();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const category = (searchParams.get("category") as MediaCategory | null) ?? "articles";
   const [articles, setArticles] = useState<Article[]>([]);
   const [media, setMedia] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const categoryOptions = useMemo(
+    () =>
+      LIBRARY_CATEGORIES.map((item) => ({
+        value: item,
+        label: t(`user_library.categories.${item}`),
+      })),
+    [t]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -64,52 +91,89 @@ export function LibraryPage() {
     };
   }, [category, t]);
 
-  const categoryLabel = t(`user_library.categories.${category}`);
+  const setCategory = (next: MediaCategory) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === "articles") params.delete("category");
+    else params.set("category", next);
+    setSearchParams(params);
+  };
 
   return (
-    <div className="min-h-[calc(100svh-7rem)] bg-muted/30 p-6">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="font-[family-name:var(--font-playfair,'Playfair_Display',serif)] text-2xl font-semibold tracking-tight text-brand-brown">
-          {t("user_library.title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("user_library.showing_category", { category: categoryLabel })}
-        </p>
-        {loading ? (
-          <p className="mt-6 text-sm text-muted-foreground">{t("common.loading")}</p>
-        ) : category === "articles" ? (
-          articles.length === 0 ? (
-            <p className="mt-6 text-sm text-muted-foreground">{t("user_library.empty")}</p>
+    <>
+      <PageMeta title={t("user_library.title")} description={t("user_library.description")} />
+      <div className="public-page">
+        <div className="public-page__header">
+          <p className="public-page__eyebrow">{t("user_library.eyebrow")}</p>
+          <h1 className="public-page__title">{t("user_library.title")}</h1>
+          <p className="public-page__desc">{t("user_library.description")}</p>
+          <div className="mt-5 flex justify-center">
+            <SegmentToggle
+              value={category}
+              onChange={setCategory}
+              options={categoryOptions}
+              ariaLabel={t("user_library.categories_label")}
+            />
+          </div>
+        </div>
+
+        <div className="public-page__body max-w-3xl">
+          {loading ? (
+            <p className="public-empty">{t("common.loading")}</p>
+          ) : category === "articles" ? (
+            articles.length === 0 ? (
+              <p className="public-empty">{t("user_library.empty")}</p>
+            ) : (
+              <ul className="divide-y divide-brand-red/10 rounded-2xl border border-brand-red/15 bg-white">
+                {articles.map((article) => {
+                  const Icon = CATEGORY_ICONS.articles;
+                  return (
+                    <li key={article.id}>
+                      <div className="flex gap-4 px-6 py-5">
+                        <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
+                          <Icon className="size-7 text-brand-red" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h2 className="font-display font-bold text-brand-red-dark">
+                            {article.title}
+                          </h2>
+                          {article.content ? (
+                            <p className="public-card__excerpt">{article.content}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )
+          ) : media.length === 0 ? (
+            <p className="public-empty">{t("user_library.empty")}</p>
           ) : (
-            <ul className="mt-6 space-y-3">
-              {articles.map((article) => (
-                <li key={article.id} className="rounded-lg border bg-background p-4">
-                  <h2 className="font-medium">{article.title}</h2>
-                  {article.content ? (
-                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                      {article.content}
-                    </p>
-                  ) : null}
-                </li>
-              ))}
+            <ul className="divide-y divide-brand-red/10 rounded-2xl border border-brand-red/15 bg-white">
+              {media.map((file) => {
+                const Icon = CATEGORY_ICONS[category];
+                return (
+                  <li key={file.id}>
+                    <div className="flex items-center justify-between gap-4 px-6 py-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-red/10">
+                          <Icon className="size-5 text-brand-red" />
+                        </div>
+                        <span className="truncate text-sm font-medium text-brand-red-dark">
+                          {file.originalName}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-xs text-brand-brown/50">
+                        {file.fileType}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
-          )
-        ) : media.length === 0 ? (
-          <p className="mt-6 text-sm text-muted-foreground">{t("user_library.empty")}</p>
-        ) : (
-          <ul className="mt-6 space-y-2">
-            {media.map((file) => (
-              <li
-                key={file.id}
-                className="flex items-center justify-between rounded border bg-background px-3 py-2 text-sm"
-              >
-                <span>{file.originalName}</span>
-                <span className="text-xs text-muted-foreground">{file.fileType}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,37 +1,57 @@
 import type { LucideIcon } from "lucide-react";
-import { Home, Library, ScrollText, Users } from "lucide-react";
+import {
+  Calendar,
+  Home,
+  Library,
+  Newspaper,
+  ScrollText,
+  Search,
+  Users,
+} from "lucide-react";
 
 export type UserNavItem = {
   to: string;
-  labelKey:
-    | "user_header.nav.home"
-    | "user_header.nav.history"
-    | "user_header.nav.library"
-    | "user_header.nav.connections";
+  labelKey: string;
   icon: LucideIcon;
   showChevronWhenActive?: boolean;
 };
 
+/** Điều hướng user — mọi API đọc được (ĐT2 + public ĐT1). */
 export const USER_NAV_ITEMS: UserNavItem[] = [
   {
-    to: "/user/explore",
+    to: "/",
     labelKey: "user_header.nav.home",
     icon: Home,
     showChevronWhenActive: true,
   },
   {
-    to: "/user/history",
+    to: "/history",
     labelKey: "user_header.nav.history",
     icon: ScrollText,
   },
   {
-    to: "/user/library",
+    to: "/library",
     labelKey: "user_header.nav.library",
     icon: Library,
   },
   {
-    to: "/user/connections",
-    labelKey: "user_header.nav.connections",
+    to: "/search",
+    labelKey: "user_header.nav.search",
+    icon: Search,
+  },
+  {
+    to: "/news",
+    labelKey: "user_header.nav.news",
+    icon: Newspaper,
+  },
+  {
+    to: "/events",
+    labelKey: "user_header.nav.events",
+    icon: Calendar,
+  },
+  {
+    to: "/veterans",
+    labelKey: "user_header.nav.lookup",
     icon: Users,
   },
 ];

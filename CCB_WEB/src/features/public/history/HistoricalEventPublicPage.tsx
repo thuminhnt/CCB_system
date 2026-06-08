@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Calendar, MapPin, ChevronRight } from "lucide-react";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchHistoricalEventBySlug } from "@/features/admin/historical-events/historicalEventsService";
 import { fetchHistoricalFiguresByEvent } from "@/features/admin/historical-figures/historicalFiguresService";
@@ -64,7 +63,7 @@ export function HistoricalEventPublicPage() {
     `${event.yearStart}${event.yearEnd && event.yearEnd !== event.yearStart ? ` — ${event.yearEnd}` : ""}`;
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta
         title={event?.title ?? t("public.history.not_found")}
         description={event?.overview ?? undefined}
@@ -192,6 +191,6 @@ export function HistoricalEventPublicPage() {
           </>
         )}
       </div>
-    </PublicLayout>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { globalSearch } from "@/features/public/search/searchService";
 import type { GlobalSearchResult, SearchItem } from "@/features/public/search/search.types";
@@ -24,7 +23,7 @@ function itemHref(item: SearchItem): string {
     case "community_event":
       return `/events/${item.id}`;
     case "historical_event":
-      return item.slug ? `/history/${item.slug}` : "/user/history";
+      return item.slug ? `/history/${item.slug}` : "/history";
     case "article":
       return item.slug ? `/news/${item.slug}` : "/news";
     default:
@@ -126,7 +125,7 @@ export function SearchPage() {
     result.articles.length;
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta title={t("public.search.title")} description={t("public.search.description")} />
       <div className="public-page">
         <div className="public-page__header">
@@ -187,6 +186,6 @@ export function SearchPage() {
           ) : null}
         </div>
       </div>
-    </PublicLayout>
+    </>
   );
 }

@@ -1,0 +1,88 @@
+.portal-feature-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.portal-feature-grid__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.portal-feature-grid__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.portal-feature-grid__desc {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.portal-feature-grid__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.portal-feature-grid__group-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.portal-feature-grid__list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .portal-feature-grid__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .portal-feature-grid__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.portal-feature-grid__card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1rem 1.1rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.portal-feature-grid__card:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.portal-feature-grid__card-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.portal-feature-grid__card-desc {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}

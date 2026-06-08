@@ -49,6 +49,7 @@ export type UserHomeVeteranCard = {
 
 export type UserHomeTimelineItem = {
   id: string;
+  slug: string;
   period: string;
   title: string;
   description: string;
@@ -229,6 +230,7 @@ export async function fetchUserHomeTimeline(): Promise<UserHomeTimelineItem[]> {
 
       return {
         id: event.id,
+        slug: event.slug,
         period: periodLabel,
         title: event.title,
         description: event.overview ?? event.historicalContext ?? "",

@@ -1,0 +1,29 @@
+/* Đổi accent UI (primary/ring/accent) từ xanh admin → đỏ thương hiệu trong cổng user. */
+
+.user-shell,
+body[data-app-shell="user"] {
+  --primary: var(--brand-red);
+  --primary-foreground: var(--brand-cream);
+  --ring: color-mix(in srgb, var(--brand-red) 55%, transparent);
+  --accent: color-mix(in srgb, var(--brand-red) 9%, var(--background));
+  --accent-foreground: var(--brand-red-dark);
+  --secondary: color-mix(in srgb, var(--brand-red) 7%, var(--brand-cream));
+  --secondary-foreground: var(--brand-red-dark);
+}
+
+.dark .user-shell,
+.dark body[data-app-shell="user"] {
+  --primary: var(--brand-red);
+  --primary-foreground: var(--brand-cream);
+  --ring: color-mix(in srgb, var(--brand-red) 70%, transparent);
+  --accent: color-mix(in srgb, var(--brand-red) 22%, var(--card));
+  --accent-foreground: var(--brand-cream);
+  --secondary: color-mix(in srgb, var(--brand-red) 18%, var(--card));
+  --secondary-foreground: var(--brand-cream);
+}
+
+/* Header tối: focus/hover nút ghost */
+.user-header__auth :is(button, a):focus-visible {
+  outline: 2px solid var(--ushell-gold);
+  outline-offset: 2px;
+}

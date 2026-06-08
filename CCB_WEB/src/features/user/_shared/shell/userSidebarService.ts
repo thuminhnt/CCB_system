@@ -1,21 +1,14 @@
 import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse } from "@/core/api/api.types";
-import { fetchArticles } from "@/features/admin/articles/articlesService";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import type { Tag } from "@/features/admin/tags/tag.types";
 import type {
-  MediaCounts,
   UserSidebarFeaturedEvent,
   UserSidebarPeriodChip,
   UserSidebarTagChip,
 } from "@/features/user/_shared/shell/userSidebar.types";
-
-type MediaFile = {
-  id: string;
-  fileType: string;
-};
 
 function formatPeriodChipLabel(period: HistoricalPeriod): string {
   const start = period.yearStart;
@@ -76,23 +69,4 @@ export async function fetchUserSidebarFeaturedEvents(): Promise<UserSidebarFeatu
       year: event.yearEnd ?? event.yearStart,
       slug: event.slug,
     }));
-}
-
-async function fetchMediaFiles() {
-  const { data } = await apiClient.get<ApiResponse<MediaFile[]>>("/api/media");
-  return unwrapApi(data);
-}
-
-export async function fetchUserSidebarMediaCounts(): Promise<MediaCounts> {
-  const [articlesPage, mediaFiles] = await Promise.all([
-    fetchArticles({ page: 1, pageSize: 1, status: "published" }),
-    fetchMediaFiles(),
-  ]);
-
-  return {
-    articles: articlesPage.total,
-    images: mediaFiles.filter((file) => file.fileType === "image").length,
-    videos: mediaFiles.filter((file) => file.fileType === "video").length,
-    documents: mediaFiles.filter((file) => file.fileType === "document").length,
-  };
 }

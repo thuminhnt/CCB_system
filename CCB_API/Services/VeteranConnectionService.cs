@@ -130,8 +130,10 @@ public class VeteranConnectionService : IVeteranConnectionService
         Id = c.Id,
         VeteranId1 = c.VeteranId1,
         Veteran1Name = c.Veteran1?.FullName ?? string.Empty,
+        Veteran1AvatarUrl = c.Veteran1?.User?.AvatarUrl,
         VeteranId2 = c.VeteranId2,
         Veteran2Name = c.Veteran2?.FullName ?? string.Empty,
+        Veteran2AvatarUrl = c.Veteran2?.User?.AvatarUrl,
         ConnectionType = c.ConnectionType,
         Status = c.Status,
         CreatedAt = c.CreatedAt

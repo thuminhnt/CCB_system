@@ -6,19 +6,19 @@ export type UserFooterLink = {
 
 export const USER_FOOTER_QUICK_LINKS: UserFooterLink[] = [
   { labelKey: "user_footer.links.intro", to: "/" },
-  { labelKey: "user_footer.links.community", to: "/user/explore" },
-  { labelKey: "user_footer.links.activities", to: "/user/history" },
-  { labelKey: "user_footer.links.lookup", to: "/user/history" },
-  { labelKey: "user_footer.links.archives", to: "/user/library" },
-  { labelKey: "user_footer.links.news", to: "/user/explore" },
+  { labelKey: "user_footer.links.community", to: "/#cong-dong" },
+  { labelKey: "user_footer.links.activities", to: "/history" },
+  { labelKey: "user_footer.links.lookup", to: "/history" },
+  { labelKey: "user_footer.links.archives", to: "/library" },
+  { labelKey: "user_footer.links.news", to: "/news" },
 ];
 
 export const USER_FOOTER_SERVICES: UserFooterLink[] = [
   { labelKey: "user_footer.services.profile", to: "/profile" },
-  { labelKey: "user_footer.services.events", to: "/user/history" },
+  { labelKey: "user_footer.services.events", to: "/history" },
   { labelKey: "user_footer.services.housing", href: "#" },
-  { labelKey: "user_footer.services.library", to: "/user/library" },
-  { labelKey: "user_footer.services.map", to: "/user/explore" },
+  { labelKey: "user_footer.services.library", to: "/library" },
+  { labelKey: "user_footer.services.map", to: "/veterans?view=map" },
   { labelKey: "user_footer.services.legal", href: "#" },
 ];
 

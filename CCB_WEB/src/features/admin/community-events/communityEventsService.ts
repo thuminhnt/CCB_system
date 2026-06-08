@@ -86,3 +86,10 @@ export async function registerForCommunityEvent(eventId: string) {
   );
   return unwrapApi(data);
 }
+
+export async function cancelCommunityEventRegistration(eventId: string) {
+  const { data } = await apiClient.delete<ApiResponse<boolean>>(
+    `/api/community-events/${eventId}/register`
+  );
+  return unwrapApi(data);
+}

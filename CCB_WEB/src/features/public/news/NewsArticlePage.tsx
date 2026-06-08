@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchArticleBySlug, fetchRelatedArticles } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
@@ -48,7 +47,7 @@ export function NewsArticlePage() {
   }, [slug]);
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta
         title={article?.title ?? t("public.news.not_found")}
         description={article?.content?.slice(0, 160) ?? undefined}
@@ -120,6 +119,6 @@ export function NewsArticlePage() {
           </article>
         )}
       </div>
-    </PublicLayout>
+    </>
   );
 }

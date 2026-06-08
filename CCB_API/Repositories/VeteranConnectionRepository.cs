@@ -19,8 +19,10 @@ public class VeteranConnectionRepository : GenericRepository<VeteranConnection>,
     public async Task<List<VeteranConnection>> GetAsync(Guid? veteranId, string? status)
     {
         var query = _dbSet
-            .Include(vc => vc.Veteran1)
-            .Include(vc => vc.Veteran2)
+            .Include(vc => vc.Veteran1!)
+                .ThenInclude(v => v.User)
+            .Include(vc => vc.Veteran2!)
+                .ThenInclude(v => v.User)
             .AsQueryable();
 
         if (veteranId.HasValue)

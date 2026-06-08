@@ -19,8 +19,7 @@ import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDi
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
-import { cn } from "@/lib/utils";
-import { Button } from "@/ui/button";
+import { SegmentToggle } from "@/shared/ui";
 
 type UsersTab = "accounts" | "veterans";
 
@@ -82,26 +81,14 @@ export function UsersPage() {
   });
 
   const tabToggle = (
-    <div className="inline-flex rounded-md border p-0.5" role="group">
-      <Button
-        type="button"
-        size="sm"
-        variant={tab === "accounts" ? "default" : "ghost"}
-        className={cn("h-8", tab !== "accounts" && "text-muted-foreground")}
-        onClick={() => setTab("accounts")}
-      >
-        {t("users.tabs.accounts")}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant={tab === "veterans" ? "default" : "ghost"}
-        className={cn("h-8", tab !== "veterans" && "text-muted-foreground")}
-        onClick={() => setTab("veterans")}
-      >
-        {t("users.tabs.veterans")}
-      </Button>
-    </div>
+    <SegmentToggle
+      value={tab}
+      onChange={setTab}
+      options={[
+        { value: "accounts", label: t("users.tabs.accounts") },
+        { value: "veterans", label: t("users.tabs.veterans") },
+      ]}
+    />
   );
 
   const importButton = (

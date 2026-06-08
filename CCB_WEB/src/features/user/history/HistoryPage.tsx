@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Calendar } from "lucide-react";
+import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
+import { HistorySearchPanel } from "@/features/user/history/HistorySearchPanel";
+import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import "@/features/public/_shared/publicPages.css";
 
 export function HistoryPage() {
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
+  const { featuredEvents, loading: featuredLoading } = useUserSidebarData();
   const [items, setItems] = useState<HistoricalEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -55,42 +61,81 @@ export function HistoryPage() {
   }, [keyword, periodId, tagId, slug, t]);
 
   return (
-    <div className="min-h-[calc(100svh-7rem)] bg-muted/30 p-6">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="font-[family-name:var(--font-playfair,'Playfair_Display',serif)] text-2xl font-semibold tracking-tight text-brand-brown">
-          {t("user_history.title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("user_history.description")}</p>
-        {loading ? (
-          <p className="mt-6 text-sm text-muted-foreground">{t("common.loading")}</p>
-        ) : items.length === 0 ? (
-          <p className="mt-6 text-sm text-muted-foreground">{t("user_history.empty")}</p>
-        ) : (
-          <ul className="mt-6 space-y-4">
-            {items.map((event) => (
-              <li key={event.id} className="rounded-lg border bg-background p-4 shadow-sm">
-                <p className="text-xs font-medium uppercase tracking-wide text-brand-teal">
-                  {event.yearStart}
-                  {event.yearEnd && event.yearEnd !== event.yearStart
-                    ? ` — ${event.yearEnd}`
-                    : ""}
-                </p>
-                <Link
-                  to={`/history/${event.slug}`}
-                  className="mt-1 block text-lg font-semibold text-foreground hover:text-brand-teal"
-                >
-                  {event.title}
-                </Link>
-                {event.overview ? (
-                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
-                    {event.overview}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+    <>
+      <PageMeta title={t("user_history.title")} description={t("user_history.description")} />
+      <div className="public-page">
+        <div className="public-page__header">
+          <p className="public-page__eyebrow">{t("user_history.eyebrow")}</p>
+          <h1 className="public-page__title">{t("user_history.title")}</h1>
+          <p className="public-page__desc">{t("user_history.description")}</p>
+        </div>
+
+        <div className="public-page__body max-w-3xl space-y-8">
+          <HistorySearchPanel />
+
+          <section>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-red">
+              {t("user_sidebar.featured_section")}
+            </h2>
+            <div className="mt-3 space-y-2">
+              {featuredLoading ? (
+                <p className="public-empty">{t("common.loading")}</p>
+              ) : featuredEvents.length === 0 ? (
+                <p className="public-empty">{t("user_sidebar.no_events")}</p>
+              ) : (
+                featuredEvents.map((event) => (
+                  <Link
+                    key={event.id}
+                    to={`/history/${encodeURIComponent(event.slug)}`}
+                    className="public-card flex items-start gap-3 !py-3"
+                  >
+                    <Calendar className="mt-0.5 size-4 shrink-0 text-brand-gold" strokeWidth={1.75} />
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-brand-gold">
+                        {event.year}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-brand-red-dark">{event.title}</p>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-red">
+              {t("user_history.results_title")}
+            </h2>
+            {loading ? (
+              <p className="mt-4 public-empty">{t("common.loading")}</p>
+            ) : items.length === 0 ? (
+              <p className="mt-4 public-empty">{t("user_history.empty")}</p>
+            ) : (
+              <ul className="mt-4 space-y-4">
+                {items.map((event) => (
+                  <li key={event.id} className="public-card">
+                    <p className="text-xs font-medium uppercase tracking-wide text-brand-teal">
+                      {event.yearStart}
+                      {event.yearEnd && event.yearEnd !== event.yearStart
+                        ? ` — ${event.yearEnd}`
+                        : ""}
+                    </p>
+                    <Link
+                      to={`/history/${event.slug}`}
+                      className="mt-1 block font-display text-lg font-bold text-brand-red-dark hover:text-brand-teal"
+                    >
+                      {event.title}
+                    </Link>
+                    {event.overview ? (
+                      <p className="public-card__excerpt">{event.overview}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
