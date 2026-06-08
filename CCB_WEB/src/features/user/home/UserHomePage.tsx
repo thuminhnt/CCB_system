@@ -19,9 +19,10 @@ import { useUserHomeData } from "@/features/user/home/useUserHomeData";
 import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { hasRole } from "@/lib/authStorage";
+import { hasRole, isVeteran } from "@/lib/authStorage";
 import {
   EVENT_TYPE_LABEL_KEYS,
+  getHomeFeatureRoutes,
   USER_HOME_FEATURE_KEYS,
   USER_HOME_IMAGES,
   type UserHomeFeatureKey,
@@ -146,6 +147,10 @@ export function UserHomePage() {
   const { stats, events, veterans, timeline, isLoading, isError, refresh } =
     useUserHomeData();
   const [registeringId, setRegisteringId] = useState<string | null>(null);
+  const veteranPortal = isVeteran();
+  const featureRoutes = getHomeFeatureRoutes(veteranPortal);
+  const timelineCtaPath = veteranPortal ? "/events" : "/user/history";
+  const eventsBrowsePath = veteranPortal ? "/events" : "/user/explore";
 
   const handleRegister = async (eventId: string) => {
     if (!hasRole("veteran")) {
@@ -227,7 +232,11 @@ export function UserHomePage() {
             {USER_HOME_FEATURE_KEYS.map((key) => {
               const Icon = FEATURE_ICONS[key];
               return (
-                <article key={key} className="user-home__feature-card">
+                <Link
+                  key={key}
+                  to={featureRoutes[key]}
+                  className="user-home__feature-card user-home__feature-card--link"
+                >
                   <div className="user-home__feature-icon">
                     <Icon className="size-6 text-brand-gold" />
                   </div>
@@ -237,7 +246,7 @@ export function UserHomePage() {
                   <p className="user-home__feature-desc">
                     {t(`user_home.features.items.${key}.description`)}
                   </p>
-                </article>
+                </Link>
               );
             })}
           </div>
@@ -258,7 +267,7 @@ export function UserHomePage() {
           <div className="user-home__timeline-grid">
             <div>
               <Link
-                to="/user/history"
+                to={timelineCtaPath}
                 className="user-home__events-link"
               >
                 {t("user_home.timeline.cta")}
@@ -302,7 +311,7 @@ export function UserHomePage() {
               </h2>
               <p className="user-home__events-desc">{t("user_home.events.description")}</p>
             </div>
-            <Link to="/user/explore" className="user-home__events-link">
+            <Link to={eventsBrowsePath} className="user-home__events-link">
               {t("user_home.events.view_all")}
               <ArrowRight className="size-4" />
             </Link>

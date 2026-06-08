@@ -2,6 +2,21 @@
   "app": {
     "title": "CCB Admin"
   },
+  "veteran_app": {
+    "title": "CCB Veteran Portal"
+  },
+  "veteran_menu": {
+    "group": {
+      "portal": "Veteran portal",
+      "community": "Community"
+    },
+    "home": "Overview",
+    "profile": "CCB profile",
+    "connections": "Comrade connections",
+    "events": "Events",
+    "lookup": "Veteran lookup",
+    "map": "Distribution map"
+  },
   "layout": {
     "open_menu": "Open navigation menu",
     "footer": "© {year} {app}. All rights reserved."
@@ -27,7 +42,17 @@
     "save_failed": "Could not save profile.",
     "save_success": "Profile saved.",
     "avatar_upload_success": "Avatar uploaded.",
-    "avatar_upload_failed": "Avatar upload failed."
+    "avatar_upload_failed": "Avatar upload failed.",
+    "service_history_button": "Manage service history",
+    "service_history_desc": "Add or update your military units, regions, and service periods.",
+    "participation": {
+      "title": "Registered events",
+      "description": "Track community events you have signed up for.",
+      "empty": "You have not registered for any events yet.",
+      "browse_events": "Browse events",
+      "registered_at": "Registered at",
+      "load_failed": "Could not load your registrations."
+    }
   },
   "notifications": {
     "label": "Notifications",

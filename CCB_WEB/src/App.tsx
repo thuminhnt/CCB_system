@@ -31,7 +31,9 @@ import { CrossRoleShellLayout } from "@/shared/layout/CrossRoleShellLayout";
 import { ConnectionsPage } from "@/features/admin/connections/ConnectionsPage";
 import { MediaPage } from "@/features/admin/media/MediaPage";
 import { AuditLogsPage } from "@/features/admin/audit-logs/AuditLogsPage";
-import { UserLayout } from "@/layout/user/UserLayout";
+import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
+import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
+import { VeteranHomeRedirect } from "@/layout/veteran/VeteranHomeRedirect";
 import { ExplorePage } from "@/features/user/explore/ExplorePage";
 import { HistoryPage } from "@/features/user/history/HistoryPage";
 import { LibraryPage } from "@/features/user/library/LibraryPage";
@@ -57,12 +59,19 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
-        <Route path="/user" element={<UserLayout />}>
+        <Route path="/user" element={<UserOnlyLayout />}>
           <Route index element={<Navigate to="/user/explore" replace />} />
           <Route path="explore" element={<ExplorePage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="library" element={<LibraryPage />} />
           <Route path="connections" element={<UserConnectionsPage />} />
+        </Route>
+        <Route element={<RequireAuth roles={["veteran"]} />}>
+          <Route path="/veteran" element={<VeteranLayout />}>
+            <Route index element={<VeteranHomeRedirect />} />
+            <Route path="home" element={<ExplorePage />} />
+            <Route path="connections" element={<UserConnectionsPage />} />
+          </Route>
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHomeRedirect />} />

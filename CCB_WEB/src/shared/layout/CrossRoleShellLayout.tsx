@@ -1,12 +1,16 @@
 import { AdminLayout } from "@/layout/admin/AdminLayout";
-import { UserLayout } from "@/layout/user/UserLayout";
+import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
+import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
 import { getStoredUser } from "@/lib/authStorage";
 
-/** Shell cho trang cross-role (notifications) — admin sidebar vs user shell. */
+/** Shell cho trang cross-role (profile, notifications) — theo vai trò. */
 export function CrossRoleShellLayout() {
   const roles = getStoredUser()?.roles ?? [];
   if (roles.includes("admin")) {
     return <AdminLayout />;
   }
-  return <UserLayout />;
+  if (roles.includes("veteran")) {
+    return <VeteranLayout />;
+  }
+  return <UserOnlyLayout />;
 }

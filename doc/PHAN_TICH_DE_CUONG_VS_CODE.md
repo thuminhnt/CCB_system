@@ -21,13 +21,13 @@ Theo [`chuyende.txt`](chuyende.txt), dự án là **một hệ thống web tích
 | **Đề tài 2 (ĐT2)** | Cổng lịch sử số + CMS: landing page sự kiện lịch sử, bài viết, media, SEO |
 | **Shared (§4 đề cương)** | Auth, phân quyền, upload, notification, audit log, DB/API chung |
 
-**Kết luận ngắn (cập nhật sau Phase A–D):** Backend và admin CRUD **lõi + nâng cao** đã triển khai phần lớn. Các mục “kỳ” ban đầu (§4) **đã xử lý** hoặc còn **backlog nhỏ** (xem §10.9).
+**Kết luận ngắn (cập nhật sau Phase A–D + R2/R3/R5/R6):** Backend và admin CRUD **lõi + nâng cao** đã triển khai. Portal veteran **Phase E** bổ sung quá trình phục vụ + theo dõi đăng ký trên `/profile`. Backlog nhỏ: R1, R4/B5 (§10.9).
 
 | Trạng thái | Nội dung |
 |------------|----------|
-| ✅ Đã xong | Sidebar nhóm ĐT1/ĐT2/Shared; timeline dashboard; tags; veteranId figures; suggestions; related content; media picker; connections create; map marker; user shell; public routes (`/history`, `/news`, `/search`, `/veterans`, `/events`); landing nối API |
-| ⚠️ Một phần | Landing i18n (hero/stats còn hard-code); `/veterans` public chưa filter unit/region/period trên UI; veteran self-service connections |
-| 📋 Backlog | Refresh token (C3); page `/admin/veterans` riêng (tuỳ chọn B5) |
+| ✅ Đã xong | Sidebar nhóm ĐT1/ĐT2/Shared; timeline dashboard; tags; veteranId figures; suggestions; related content; media picker; connections create; map marker; user shell; public routes; landing nối API; refresh token; `/user/connections`; filter `/veterans` public |
+| ⚠️ Một phần | Landing i18n (hero/stats hard-code VI); `/user/library` MVP |
+| 📋 Backlog | R1 landing i18n; R4/B5 page `/admin/veterans` riêng (tuỳ chọn) |
 
 **Ghi chú UX admin (B2.1):** Registrations và Historical figures dùng **một dropdown sự kiện** — option “Tất cả sự kiện” + filter theo event — **không** còn toggle “Theo sự kiện / Tất cả”.
 
@@ -36,9 +36,9 @@ Theo [`chuyende.txt`](chuyende.txt), dự án là **một hệ thống web tích
 | | Đúng hướng | Thiếu / chưa nối | Kỳ / cần tái cấu trúc tư duy |
 |--|------------|------------------|------------------------------|
 | **Admin CRUD** | Users + tab CCB, danh mục, events, articles, media, audit, tags trên form | Filter CCB nâng cao trên Users (unit/region) | Veteran gộp Users (chủ ý); registrations/figures: dropdown thống nhất ✅ |
-| **Admin nâng cao** | Dashboard stats, map tỉnh, timeline, suggestions panel, map markers panel | Refresh token | — |
+| **Admin nâng cao** | Dashboard stats, map tỉnh, timeline, suggestions panel, map markers panel, refresh token | — | — |
 | **Liên thông ĐT1↔ĐT2** | articles FK, figures veteranId, related UI, media picker | — | Landing i18n partial |
-| **User / public** | `/user/explore`, history/library MVP, `/profile`, public slug pages, search, đăng ký sự kiện | Veteran portal connections self-service | Spec role `public` vs `user` |
+| **User / public** | `/user/explore`, history/library, `/profile`, `/user/connections`, public slug pages, search, đăng ký sự kiện, filter `/veterans` | Phase E: service history + đăng ký trên profile | Spec role `public` vs `user` |
 
 ---
 
@@ -96,8 +96,8 @@ Ký hiệu: ✅ Khớp · ⚠️ Một phần · ❌ Thiếu
 |------------------|---------|----------|------------------|-----|--------------|
 | Quản lý người dùng và phân quyền | ✅ Users, Roles API | ✅ `/admin/users` | — | ✅ | |
 | Quản lý thông tin CCB (họ tên, năm sinh, đơn vị, thời gian phục vụ, chiến trường, thành tích) | ✅ `veterans`, `service_history` | ✅ Tab CCB trên UsersPage | ✅ `/veterans/:id` public | ✅ | Tab CCB thay page riêng |
-| Tìm kiếm CCB theo đơn vị / địa phương / giai đoạn | ✅ `GET /api/veterans?unitId&regionId&periodId&search` | ⚠️ API có; admin filter theo user/role | ⚠️ `/veterans` public: search text | ⚠️ | Chưa filter unit/region trên public UI |
-| Quản lý kết nối cộng đồng | ✅ `/api/veteran-connections` | ✅ `/admin/connections` + create dialog | ❌ veteran self-service | ⚠️ | |
+| Tìm kiếm CCB theo đơn vị / địa phương / giai đoạn | ✅ `GET /api/veterans?unitId&regionId&periodId&search` | ⚠️ API có; admin filter theo user/role | ✅ `/veterans` public: dropdown filter | ✅ | |
+| Quản lý kết nối cộng đồng | ✅ `/api/veteran-connections` | ✅ `/admin/connections` + create dialog | ✅ `/user/connections` | ✅ | |
 | Quản lý hoạt động: tạo sự kiện, cập nhật | ✅ `/api/community-events` | ✅ `/admin/community-events` | ✅ `/events`, `/events/:id` | ✅ | |
 | Đăng ký tham gia | ✅ `POST/DELETE .../register`, registrations API | ✅ `/admin/event-registrations` | ✅ user home + `/events/:id` | ✅ | |
 | Theo dõi danh sách người tham gia | ✅ `GET .../registrations` + global list | ✅ dropdown “Tất cả sự kiện” + filter | — | ✅ | `GET /api/event-registrations` |
@@ -106,10 +106,10 @@ Ký hiệu: ✅ Khớp · ⚠️ Một phần · ❌ Thiếu
 
 | Yêu cầu đề cương | Backend | Admin FE | User / Public FE | TT | Ghi chú "kỳ" |
 |------------------|---------|----------|------------------|-----|--------------|
-| Gợi ý kết nối theo đơn vị / địa phương / giai đoạn | ✅ `GET /api/veterans/{id}/suggestions` | ✅ `ConnectionSuggestionsPanel` trong VeteranProfileDialog | ❌ | ⚠️ | Veteran self-service chưa |
+| Gợi ý kết nối theo đơn vị / địa phương / giai đoạn | ✅ `GET /api/veterans/{id}/suggestions` | ✅ `ConnectionSuggestionsPanel` (admin + `/user/connections`) | ✅ `/user/connections` | ✅ | |
 | Dashboard: số CCB, hoạt động, người tham gia | ✅ `GET /api/dashboard/dt1` | ✅ charts + stats (chart trùng đã gộp A3) | — | ✅ | |
 | Bản đồ phân bố cộng đồng | ✅ `GET /api/veterans/map`; ✅ province distribution | ✅ map tỉnh + `VeteranMapMarkersPanel` | ✅ `/veterans/map` | ✅ | |
-| Timeline tham gia hoạt động CCB | ✅ `GET /api/dashboard/activity-timeline` | ✅ `ActivityTimeline` trên dashboard | ❌ | ✅ | |
+| Timeline tham gia hoạt động CCB | ✅ `GET /api/veterans/{id}/registrations`; service history API | ✅ dashboard `ActivityTimeline` | ⚠️ Phase E: panel trên `/profile` | ⚠️ | |
 | Audit log thay đổi quan trọng | ✅ | ✅ | — | ✅ | |
 
 ### 3.4 Đề tài 2 — yêu cầu cơ bản (§2.1)
@@ -330,6 +330,7 @@ Cập nhật doc khi rảnh — không ảnh hưởng runtime nhưng gây “k�
 | `/profile` | ✅ | Cross-role |
 | `/user/explore` | ✅ | Home user portal |
 | `/user/library` | ✅ MVP | |
+| `/user/connections` | ✅ | Veteran self-service kết nối |
 
 ---
 
@@ -347,31 +348,41 @@ Cập nhật doc khi rảnh — không ảnh hưởng runtime nhưng gây “k�
 
 [`userHomeService.ts`](../CCB_WEB/src/features/user/home/userHomeService.ts): mix ĐT1+ĐT2; đăng ký sự kiện qua `registerForCommunityEvent` (C6).
 
+### 6.4 `/user/connections`
+
+[`UserConnectionsPage.tsx`](../CCB_WEB/src/features/user/connections/UserConnectionsPage.tsx): veteran tự gửi/chấp nhận/từ chối kết nối; gợi ý qua `ConnectionSuggestionsPanel` (R2).
+
+### 6.5 Phase E — `/profile` veteran (ĐT1)
+
+- Quá trình phục vụ: tái dùng `ServiceHistoryDialog` trên [`ProfilePage.tsx`](../CCB_WEB/src/shared/profile/ProfilePage.tsx).
+- Sự kiện đã đăng ký: `GET /api/veterans/{id}/registrations` → `VeteranParticipationPanel`.
+- User home: feature cards link tới route tương ứng.
+
 ---
 
 ## 7. Kiến trúc thực tế vs mong đợi (sơ đồ)
 
 ```mermaid
 flowchart LR
-  subgraph public [Public no auth]
-    L["/ Landing static demo"]
-    Login["/login"]
+  subgraph public [Public]
+    L["/ Landing + API"]
+    VetPub["/veterans filter"]
+    Events["/events register"]
   end
-  subgraph auth [Authenticated user shell]
-    E["/user/explore API mix DT1+DT2"]
-    H["/user/history stub"]
-    Lib["/user/library stub"]
-    SB["Sidebar DT2 unwired handlers"]
+  subgraph userShell [User shell auth]
+    E["/user/explore"]
+    Conn["/user/connections"]
+    Hist["/user/history"]
+    Lib["/user/library"]
+    Prof["/profile Phase E"]
   end
   subgraph admin [Admin role]
-    A["Flat nav 14 items"]
-    D["Dashboard DT1+DT2+map"]
-    CRUD["CRUD + picker pages"]
+    Nav["Nav DT1 DT2 Shared"]
+    CRUD["CRUD + dashboard"]
   end
-  L --> Login
-  Login -->|"getDefaultHomePath non-admin"| Login
-  Login -->|"state.from set"| E
-  SB -.->|no handlers| E
+  L --> E
+  Login["/login"] --> E
+  Prof --> Conn
 ```
 
 ---
@@ -728,4 +739,27 @@ Phase D — Public portal
 
 ---
 
-*Tài liệu phân tích + kế hoạch chỉnh sửa. Cập nhật checklist §10.6 khi implement.*
+### 10.10 Phase E — Veteran portal (ĐT1 user-facing)
+
+| ID | Hạng mục | File | Trạng thái |
+|----|----------|------|------------|
+| E1 | `fetchVeteranParticipation` + ownership `GetParticipation` | `veteransService.ts`, `VeteransController.cs` | ✅ |
+| E2 | Service history trên `/profile` | `ProfilePage.tsx`, `ServiceHistoryDialog.tsx` | ✅ |
+| E3 | Panel sự kiện đã đăng ký | `VeteranParticipationPanel.tsx`, `ProfilePage.tsx` | ✅ |
+| E4 | Feature cards user home → Link | `userHomeContent.ts`, `UserHomePage.tsx` | ✅ |
+| E5 | i18n + build | `vi.json`, `en.json` | ✅ |
+
+Checklist:
+
+```
+Phase E — Veteran portal
+[x] E1 fetchVeteranParticipation + BE ownership
+[x] E2 ServiceHistoryDialog on profile
+[x] E3 VeteranParticipationPanel on profile
+[x] E4 User home feature card links
+[x] E5 i18n + npm run build
+```
+
+---
+
+*Tai lieu phan tich + ke hoach chinh sua. Cap nhat checklist §10.6 / §10.10 khi implement.*

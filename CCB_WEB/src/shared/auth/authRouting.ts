@@ -12,7 +12,8 @@ const ADMIN_OPEN_PATHS = ["/admin/profile", PROFILE_PATH];
 
 export function getDefaultHomePath(roles: string[]): string {
   if (roles.includes("admin")) return "/admin/dashboard";
-  if (roles.includes("veteran") || roles.includes("user")) return "/user/explore";
+  if (roles.includes("veteran")) return "/veteran/home";
+  if (roles.includes("user")) return "/user/explore";
   return "/user/explore";
 }
 
@@ -29,7 +30,11 @@ export function canAccessPath(roles: string[], path: string): boolean {
   if (path === FORBIDDEN_PATH) return true;
   if (path === NOTIFICATIONS_PATH) return true;
   if (path === PROFILE_PATH || path.startsWith(`${PROFILE_PATH}/`)) return true;
-  if (path.startsWith("/user/")) return true;
+  if (path.startsWith("/veteran/")) return roles.includes("veteran");
+  if (path.startsWith("/user/")) {
+    if (roles.includes("veteran")) return false;
+    return true;
+  }
   if (path.startsWith("/admin/")) {
     return isAdminOnlyPath(path) ? roles.includes("admin") : true;
   }

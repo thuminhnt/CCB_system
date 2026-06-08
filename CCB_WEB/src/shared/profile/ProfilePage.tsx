@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Camera, User as UserIcon } from "lucide-react";
 import { FormField } from "@/features/admin/_shared/crud";
+import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
 import { uploadMedia } from "@/shared/media/mediaService";
 import {
   fetchMyVeteranProfile,
@@ -36,6 +37,7 @@ import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
+import { VeteranParticipationPanel } from "@/features/user/veteran/VeteranParticipationPanel";
 
 const emptyAccount: AccountForm = {
   fullName: "",
@@ -64,6 +66,7 @@ export function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [serviceHistoryOpen, setServiceHistoryOpen] = useState(false);
 
   const patchAccount = (patch: Partial<AccountForm>) => {
     setAccount((f) => ({ ...f, ...patch }));
@@ -407,8 +410,38 @@ export function ProfilePage() {
                 onChange={(e) => patchVeteran({ achievements: e.target.value })}
               />
             </FormField>
+            <div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-4">
+              <p className="text-sm text-muted-foreground">
+                {t("profile.service_history_desc")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting}
+                onClick={() => setServiceHistoryOpen(true)}
+              >
+                {t("profile.service_history_button")}
+              </Button>
+            </div>
           </CardContent>
         </Card>
+      )}
+
+      {isVeteran && veteranId && (
+        <Card>
+          <CardContent className="pt-6">
+            <VeteranParticipationPanel veteranId={veteranId} />
+          </CardContent>
+        </Card>
+      )}
+
+      {isVeteran && veteranId && (
+        <ServiceHistoryDialog
+          open={serviceHistoryOpen}
+          onOpenChange={setServiceHistoryOpen}
+          veteranId={veteranId}
+          veteranName={veteranForm.fullName}
+        />
       )}
 
       {isVeteran && !veteranId && (

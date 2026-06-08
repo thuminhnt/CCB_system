@@ -27,6 +27,30 @@ export const USER_HOME_FEATURE_KEYS = [
 
 export type UserHomeFeatureKey = (typeof USER_HOME_FEATURE_KEYS)[number];
 
+export const USER_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
+  profile: "/profile",
+  lookup: "/veterans",
+  events: "/events",
+  community: "/user/connections",
+  map: "/veterans/map",
+  history: "/user/history",
+};
+
+export const VETERAN_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
+  profile: "/profile",
+  lookup: "/veterans",
+  events: "/events",
+  community: "/veteran/connections",
+  map: "/veterans/map",
+  history: "/events",
+};
+
+export function getHomeFeatureRoutes(
+  forVeteran: boolean
+): Record<UserHomeFeatureKey, string> {
+  return forVeteran ? VETERAN_HOME_FEATURE_ROUTES : USER_HOME_FEATURE_ROUTES;
+}
+
 export const EVENT_TYPE_LABEL_KEYS: Record<string, string> = {
   meeting: "user_home.events.types.meeting",
   commemoration: "user_home.events.types.commemoration",

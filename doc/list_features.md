@@ -7,15 +7,17 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 
 ---
 
-## Tóm tắt trạng thái (2026-06-07, sau Phase A–D)
+## Tóm tắt trạng thái (2026-06-07, sau Phase A–D + R2/R3/R5/R6)
 
 | Phạm vi | Trạng thái |
 |---------|------------|
 | **Admin lõi (A1–A16)** | ✅ **Xong** |
 | **Admin nâng cao (Phase A/B)** | ✅ **Xong** — timeline, suggestions, map markers, tags, related, media picker, connections create, registrations/figures dropdown thống nhất |
-| **User shell (Phase C)** | ✅ **Xong** — explore, history/library MVP, profile `/profile`, sidebar wired |
-| **Public portal (Phase D)** | ✅ **Xong** — slug pages, search, veterans, events, map, landing API, SEO partial |
-| **Backlog còn lại** | ⚠️ xem §10 bên dưới |
+| **User shell (Phase C)** | ✅ **Xong** — explore, history/library MVP, profile `/profile`, sidebar wired, **`/user/connections`** |
+| **Veteran portal (Phase E)** | ✅ **Xong** — service history + đăng ký sự kiện trên `/profile`; feature cards có link |
+| **Public portal (Phase D)** | ✅ **Xong** — slug pages, search, veterans (+ filter), events, map, landing API, SEO partial |
+| **Auth C3 (refresh token)** | ✅ **Xong** — `POST /api/auth/refresh` + FE interceptor |
+| **Backlog còn lại** | ⚠️ chủ yếu **R1** (landing i18n) + **R4/B5** tuỳ chọn — xem §10 |
 
 **UX admin (B2.1):** `/admin/event-registrations` và `/admin/historical-figures` dùng **một dropdown** (“Tất cả sự kiện” + filter) — không còn toggle “Theo sự kiện / Tất cả”.
 
@@ -37,7 +39,7 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 
 | Chức năng | Backend | Frontend | Ghi chú |
 |-----------|---------|----------|---------|
-| Auth: register, login, JWT | ✅ | ✅ | Forgot/reset password ✅ |
+| Auth: register, login, JWT, refresh token | ✅ | ✅ | Forgot/reset password ✅; C3 refresh ✅ |
 | Profile cá nhân | ✅ | ✅ | `/profile` cross-role |
 | Forbidden (thiếu quyền) | — | ✅ | `/forbidden` |
 | Roles: admin, veteran, user | ✅ | ✅ | Spec gọi `public` → code dùng `user` |
@@ -80,6 +82,7 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 | D2 | Related content UI | ✅ |
 | D3 | Tags trên historical events (+ articles) | ✅ |
 | B2/B3/B2.1 | Registrations & figures list toàn cục, dropdown thống nhất | ✅ |
+| C3 | Refresh token (backend + FE interceptor) | ✅ |
 
 ---
 
@@ -89,8 +92,10 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 
 | ID | Mục | Trạng thái | Ghi chú |
 |----|-----|------------|---------|
-| B5 | Trang `/admin/veterans` riêng | ⚠️ Tuỳ chọn | Redirect → `/admin/users` + tab CCB |
-| C3 | Refresh token flow | ❌ | Backend endpoint + FE interceptor |
+| B5 / R4 | Trang `/admin/veterans` riêng | ⚠️ Tuỳ chọn | Redirect → `/admin/users` + tab CCB — đủ dùng cho demo |
+| R1 | Landing i18n đầy đủ | ⚠️ | Hero/stats/features hard-code VI — xem §5, §10 |
+
+**Đã xong (không còn trong backlog):** C3 refresh token ✅; veteran connections UI ✅ (`/user/connections`); filter public `/veterans` ✅.
 
 ### 3.2 Frontend — kỹ thuật (tránh lỗi đã gặp)
 
@@ -108,8 +113,10 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 |----------|-------|------------|---------|
 | Portal veteran: sửa hồ sơ CCB | `/profile` | ✅ | |
 | Đăng ký sự kiện cộng đồng | `/user/explore`, `/events/:id` | ✅ | `registerForCommunityEvent` |
-| Tạo / chấp nhận kết nối CCB (veteran UI) | veteran UI | ❌ | Admin connections ✅ |
-| Danh sách + chi tiết CCB (public) | `/veterans`, `/veterans/:id` | ✅ | Filter unit/region: API có, UI chưa |
+| Tạo / chấp nhận kết nối CCB (veteran UI) | `/user/connections` | ✅ | Gợi ý, gửi, chấp nhận/từ chối; admin `/admin/connections` ✅ |
+| Quá trình phục vụ (veteran self-service) | `/profile` | ✅ | `ServiceHistoryDialog` — CRUD qua API veteran role |
+| Theo dõi đăng ký sự kiện (veteran) | `/profile` | ✅ | `GET /api/veterans/{id}/registrations` → panel |
+| Danh sách + chi tiết CCB (public) | `/veterans`, `/veterans/:id` | ✅ | Filter đơn vị / khu vực / giai đoạn (dropdown URL query) |
 | Bản đồ CCB (public) | `/veterans/map` | ✅ | |
 | Sự kiện cộng đồng (public) | `/events`, `/events/:id` | ✅ | |
 
@@ -146,7 +153,7 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 ### User shell
 
 ```
-/user/explore, /user/history, /user/library
+/user/explore, /user/history, /user/library, /user/connections
 ```
 
 ### Admin
@@ -166,7 +173,7 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 
 | Hạng mục | Trạng thái |
 |----------|------------|
-| Bảo mật dữ liệu cá nhân, RBAC | ⚠️ refresh token chưa |
+| Bảo mật dữ liệu cá nhân, RBAC | ✅ | JWT + refresh token rotate; role guard FE/BE |
 | Responsive | ⚠️ admin OK; public cần hoàn thiện dần |
 | SEO slug | ✅ public slug pages |
 | i18n | ⚠️ admin + public keys OK; landing hero partial |
@@ -174,15 +181,15 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 
 ---
 
-## 8. Gợi ý phân công (cập nhật sau Phase D)
+## 8. Gợi ý phân công (cập nhật sau R2/R3/R5/R6)
 
 | Người / nhóm | Gói việc | Mục |
 |--------------|-----------|-----|
-| **Backlog nhỏ** | Landing i18n đầy đủ, filter CCB public, veteran connections UI | §10 |
-| **Auth** | C3 refresh token | §3.1 |
-| **Tuỳ chọn** | B5 page veterans riêng | §3.1 |
+| **Đề tài 2 / public** | Landing i18n đầy đủ (hero, stats, features) | R1 — §10 |
+| **Tuỳ chọn product** | Trang `/admin/veterans` riêng (tách khỏi users) | R4 / B5 — §10 |
+| **Veteran / user portal** | Phase E — profile service history + participation; home feature links | ✅ xong |
 
-**Đã xong (không giao lại):** Phase A–D (xem `PHAN_TICH` §10.6 checklist).
+**Đã xong (không giao lại):** Phase A–D; R2 connections; R3 refresh; R5 filter veterans; R6 routing note (`PHAN_TICH` §10.6, §10.9).
 
 ---
 

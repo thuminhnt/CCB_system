@@ -101,6 +101,15 @@ public class VeteransController : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetParticipation(Guid id)
     {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        if (!isAdmin)
+        {
+            var ownProfile = await _veteranService.GetByUserIdAsync(userId);
+            if (!ownProfile.Success || ownProfile.Data?.Id != id)
+                return Forbid();
+        }
+
         var result = await _communityEventService.GetVeteranParticipationAsync(id);
         return Ok(result);
     }

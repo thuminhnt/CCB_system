@@ -103,6 +103,10 @@ export function isAdmin(): boolean {
   return hasRole("admin");
 }
 
+export function isVeteran(): boolean {
+  return hasRole("veteran");
+}
+
 export function hasRole(role: string): boolean {
   return getStoredUserSnapshot()?.roles.includes(role) ?? false;
 }

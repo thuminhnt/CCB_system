@@ -96,6 +96,24 @@ export async function deleteVeteran(id: string) {
   return unwrapApi(data);
 }
 
+export type VeteranParticipation = {
+  id: string;
+  eventId: string;
+  eventTitle: string;
+  eventType: string;
+  eventDate: string;
+  location?: string | null;
+  status: string;
+  registeredAt: string;
+};
+
+export async function fetchVeteranParticipation(veteranId: string) {
+  const { data } = await apiClient.get<ApiResponse<VeteranParticipation[]>>(
+    `/api/veterans/${veteranId}/registrations`
+  );
+  return unwrapApi(data);
+}
+
 export async function fetchVeteransMap() {
   const { data } = await apiClient.get<ApiResponse<VeteranMapMarker[]>>(
     "/api/veterans/map"

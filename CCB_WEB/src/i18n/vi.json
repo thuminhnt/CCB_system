@@ -2,6 +2,21 @@
   "app": {
     "title": "CCB Admin"
   },
+  "veteran_app": {
+    "title": "CCB Cựu chiến binh"
+  },
+  "veteran_menu": {
+    "group": {
+      "portal": "Cổng CCB",
+      "community": "Cộng đồng"
+    },
+    "home": "Tổng quan",
+    "profile": "Hồ sơ CCB",
+    "connections": "Kết nối đồng đội",
+    "events": "Sự kiện",
+    "lookup": "Tra cứu CCB",
+    "map": "Bản đồ phân bố"
+  },
   "layout": {
     "open_menu": "Mở menu điều hướng",
     "footer": "© {year} {app}. Bảo lưu mọi quyền."
@@ -27,7 +42,17 @@
     "save_failed": "Không lưu được hồ sơ.",
     "save_success": "Đã lưu hồ sơ.",
     "avatar_upload_success": "Đã tải ảnh đại diện.",
-    "avatar_upload_failed": "Tải ảnh thất bại."
+    "avatar_upload_failed": "Tải ảnh thất bại.",
+    "service_history_button": "Quản lý quá trình phục vụ",
+    "service_history_desc": "Thêm hoặc cập nhật đơn vị, khu vực và giai đoạn phục vụ của bạn.",
+    "participation": {
+      "title": "Sự kiện đã đăng ký",
+      "description": "Theo dõi các sự kiện cộng đồng bạn đã đăng ký tham gia.",
+      "empty": "Bạn chưa đăng ký sự kiện nào.",
+      "browse_events": "Xem danh sách sự kiện",
+      "registered_at": "Đăng ký lúc",
+      "load_failed": "Không tải được danh sách đăng ký."
+    }
   },
   "notifications": {
     "label": "Thông báo",
