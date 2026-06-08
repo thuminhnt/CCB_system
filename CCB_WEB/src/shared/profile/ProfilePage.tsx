@@ -37,7 +37,6 @@ import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
-import { VeteranParticipationPanel } from "@/features/user/veteran/VeteranParticipationPanel";
 
 const emptyAccount: AccountForm = {
   fullName: "",
@@ -423,14 +422,6 @@ export function ProfilePage() {
                 {t("profile.service_history_button")}
               </Button>
             </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isVeteran && veteranId && (
-        <Card>
-          <CardContent className="pt-6">
-            <VeteranParticipationPanel veteranId={veteranId} />
           </CardContent>
         </Card>
       )}

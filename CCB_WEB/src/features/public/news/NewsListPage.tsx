@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FileText } from "lucide-react";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchArticles } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
@@ -38,7 +37,7 @@ export function NewsListPage() {
   }, [t]);
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta title={t("public.news.title")} description={t("public.news.description")} />
       <div className="public-page">
         <div className="public-page__header">
@@ -87,6 +86,6 @@ export function NewsListPage() {
           )}
         </div>
       </div>
-    </PublicLayout>
+    </>
   );
 }

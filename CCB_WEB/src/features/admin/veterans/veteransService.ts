@@ -1,6 +1,7 @@
 import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
+import type { ProvinceDistribution, ProvinceDistributionMetric } from "@/features/admin/dashboard/dashboard.types";
 import type { Veteran, VeteranMapMarker } from "@/features/admin/veterans/veteran.types";
 
 export type VeteransQuery = {
@@ -117,6 +118,14 @@ export async function fetchVeteranParticipation(veteranId: string) {
 export async function fetchVeteransMap() {
   const { data } = await apiClient.get<ApiResponse<VeteranMapMarker[]>>(
     "/api/veterans/map"
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchVeteransProvinceDistribution(metric: ProvinceDistributionMetric) {
+  const { data } = await apiClient.get<ApiResponse<ProvinceDistribution>>(
+    "/api/veterans/province-distribution",
+    { params: { metric } }
   );
   return unwrapApi(data);
 }

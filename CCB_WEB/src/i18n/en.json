@@ -8,14 +8,113 @@
   "veteran_menu": {
     "group": {
       "portal": "Veteran portal",
-      "community": "Community"
+      "discover": "Explore"
     },
     "home": "Overview",
     "profile": "CCB profile",
+    "history": "History portal",
+    "library": "Digital library",
     "connections": "Comrade connections",
+    "registrations": "Event registrations",
+    "notifications": "Notifications",
+    "search": "Search",
+    "news": "News",
     "events": "Events",
     "lookup": "Veteran lookup",
     "map": "Distribution map"
+  },
+  "veteran_home": {
+    "title": "Overview",
+    "description": "Your veteran profile dashboard with connections and events.",
+    "load_failed": "Could not load overview data.",
+    "edit_profile": "Edit profile",
+    "view_all_registrations": "View all events",
+    "view_all_connections": "View all connections",
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "day_events": "Events on {date}",
+    "no_events_day": "No events on this day.",
+    "calendar_section": "Event calendar",
+    "calendar_section_desc": "Registered events by day for the current month.",
+    "service_history_desc": "Units, regions, and service periods.",
+    "service_history_empty": "No service history yet. Update it in your profile.",
+    "connections_recent": "Recent connections",
+    "connections_recent_desc": "Status of your latest connection requests.",
+    "events_upcoming": "Upcoming events",
+    "events_upcoming_desc": "Registered events that have not started yet.",
+    "events_upcoming_empty": "No upcoming events.",
+    "stats": {
+      "connections": "Total connections",
+      "accepted": "Accepted",
+      "pending": "Pending (incoming)",
+      "pending_hint": "Requests sent to you",
+      "events": "Event registrations"
+    },
+    "profile_card": {
+      "title": "Veteran profile",
+      "description": "Your veteran record on the system."
+    },
+    "charts": {
+      "connections": "Connection status",
+      "connections_desc": "Breakdown of connection requests by status.",
+      "registrations": "Event registrations",
+      "registrations_desc": "Status of your community event participation.",
+      "connection_types": "Connection types",
+      "connection_types_desc": "Accepted connections by unit, region, or period.",
+      "total": "Total"
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "user_hub": {
+    "title": "All features",
+    "description": "Full list of features available on the history portal.",
+    "view_all": "View all features"
+  },
+  "portal": {
+    "group": {
+      "account": "Account",
+      "history": "Digital history & media",
+      "community": "CCB community (read)",
+      "ccb": "Veterans only",
+      "discover": "Explore"
+    },
+    "features": {
+      "home": "Home",
+      "home_desc": "Overview of the history portal and highlights.",
+      "profile": "Personal profile",
+      "profile_desc": "Update name, email, and avatar.",
+      "veteran_profile": "CCB profile",
+      "veteran_profile_desc": "Edit CCB info and service history.",
+      "registrations": "Event registrations",
+      "registrations_desc": "View and track events you have signed up for.",
+      "notifications": "Notifications",
+      "notifications_desc": "View and mark system notifications.",
+      "history": "History portal",
+      "history_desc": "Historical events and themed landing pages.",
+      "library": "Digital library",
+      "library_desc": "Articles, images, videos, and documents.",
+      "search": "Search",
+      "search_desc": "Search across the whole system.",
+      "news": "News",
+      "news_desc": "Published articles and research.",
+      "events": "Community events",
+      "events_read_desc": "Browse meetings, commemorations, and conferences.",
+      "events_register_desc": "Browse and register or cancel event attendance.",
+      "lookup": "Veteran lookup",
+      "lookup_desc": "Find veteran profiles with filters.",
+      "map": "Distribution map",
+      "map_desc": "Veteran community map.",
+      "connections": "Comrade connections",
+      "connections_desc": "Suggestions, requests, accept or decline."
+    }
   },
   "layout": {
     "open_menu": "Open navigation menu",
@@ -44,15 +143,17 @@
     "avatar_upload_success": "Avatar uploaded.",
     "avatar_upload_failed": "Avatar upload failed.",
     "service_history_button": "Manage service history",
-    "service_history_desc": "Add or update your military units, regions, and service periods.",
-    "participation": {
-      "title": "Registered events",
-      "description": "Track community events you have signed up for.",
-      "empty": "You have not registered for any events yet.",
-      "browse_events": "Browse events",
-      "registered_at": "Registered at",
-      "load_failed": "Could not load your registrations."
-    }
+    "service_history_desc": "Add or update your military units, regions, and service periods."
+  },
+  "veteran_registrations": {
+    "page_title": "Event registrations",
+    "page_description": "Track community events you have signed up for.",
+    "list_title": "Registered events",
+    "list_description": "Status and registration time for each event.",
+    "empty": "You have not registered for any events yet.",
+    "browse_events": "Browse events",
+    "registered_at": "Registered at",
+    "load_failed": "Could not load your registrations."
   },
   "notifications": {
     "label": "Notifications",
@@ -363,7 +464,13 @@
     "suggestions": {
       "title": "Connection suggestions",
       "description": "Veterans who may share unit, region, or period.",
+      "search_placeholder": "Search by name, hometown...",
+      "filter_unit": "Unit",
+      "filter_region": "Region",
+      "filter_period": "Period",
+      "clear_filters": "Clear filters",
       "empty": "No suggestions available.",
+      "search_empty": "No matching comrades found.",
       "connect": "Send connection",
       "load_failed": "Could not load suggestions.",
       "create_success": "Connection request sent.",
@@ -901,28 +1008,30 @@
     "event_label": "EVENT",
     "filter_all": "All",
     "search_button": "Search",
-    "media_section": "Media library",
-    "media": {
-      "articles": "Articles",
-      "images": "Images",
-      "videos": "Videos",
-      "documents": "Resources"
-    },
-    "media_count": "{count} items",
     "featured_section": "Featured events",
     "no_events": "No events yet.",
     "load_failed": "Could not load sidebar data."
   },
+  "user_breadcrumb": {
+    "label": "Breadcrumb",
+    "detail": "Detail",
+    "section": "User area",
+    "profile": "Profile",
+    "registrations": "Event registrations",
+    "veteran_area": "Veteran portal"
+  },
   "user_header": {
-    "portal_title": "DIGITAL HISTORY PORTAL · VIETNAM VETERANS ASSOCIATION",
-    "motto": "Unity — Loyalty — Exemplary conduct",
     "nav_label": "Main navigation",
     "login": "Sign in",
     "nav": {
       "home": "Home",
       "history": "History portal",
       "library": "Digital library",
-      "connections": "Veteran connections"
+      "search": "Search",
+      "news": "News",
+      "events": "Events",
+      "lookup": "Veteran lookup",
+      "map": "Map"
     }
   },
   "user_explore": {
@@ -934,16 +1043,18 @@
     "error": "Could not load the home page. Please try again later.",
     "hero": {
       "aria": "Home banner",
-      "eyebrow": "— VIETNAM VETERANS ASSOCIATION —",
-      "title": "Preserving memories, connecting comrades",
-      "description": "Official portal for the veteran community — explore history, join activities, and honor revolutionary traditions."
+      "badge": "80th anniversary of the Vietnam People's Army 1944 — 2024",
+      "title_line1": "Preserving memories,",
+      "title_line2": "connecting generations",
+      "title_line3": "of Uncle Ho's soldiers",
+      "description": "An information and community platform for Vietnam's veterans — preserving heroic history, honoring comrades, and organizing nationwide gratitude and commemoration activities."
     },
     "stats": {
       "eyebrow": "— KEY FIGURES —",
       "title": "The strength of national unity",
       "veterans": {
         "label": "Registered veterans",
-        "hint": "Active members on the platform"
+        "hint": "+12.4% year over year"
       },
       "activities": {
         "label": "Activities in {year}",
@@ -964,20 +1075,20 @@
     },
     "features": {
       "eyebrow": "— PLATFORM FEATURES —",
-      "title": "Everything needed to preserve and share our values",
-      "description": "A secure, multi-layer platform designed for members of every generation.",
+      "title": "Every tool you need",
+      "description": "A multi-layer platform with 256-bit SSL security, friendly for members of every generation.",
       "items": {
         "profile": {
-          "title": "Veteran profiles",
-          "description": "Manage personal information, service units, years of service, and honors in one unified platform."
+          "title": "Household digital ID",
+          "description": "Secure digital identity with QR codes, synced with the national member registry."
         },
         "lookup": {
-          "title": "Comrade lookup",
-          "description": "Search by unit, region, historical period, and reconnect with comrades after many years."
+          "title": "Veteran lookup",
+          "description": "Find comrades by unit, region, and service period and reconnect after many years."
         },
         "events": {
           "title": "Activity management",
-          "description": "Create events, conferences, commemorations, registrations, and member lists."
+          "description": "Create and manage events, conferences, and commemorations with smart registration."
         },
         "community": {
           "title": "Community connections",
@@ -1026,14 +1137,20 @@
     }
   },
   "user_history": {
+    "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Search historical events and figures using the sidebar filters.",
+    "description": "Search historical events by keyword, period, and event type.",
+    "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data."
   },
   "user_connections": {
     "title": "Veteran connections",
-    "description": "Send connection requests, review invitations, and browse suggestions by unit, region, or period.",
+    "description": "Send connection requests, review invitations, and track connection status.",
+    "tabs": {
+      "connections": "Connections",
+      "suggestions": "Suggestions"
+    },
     "empty": "No connections linked to your profile yet.",
     "load_failed": "Could not load connections.",
     "no_profile": "You need a veteran profile to use connections.",
@@ -1041,11 +1158,16 @@
     "direction": {
       "incoming": "Incoming request",
       "outgoing": "Outgoing request"
-    }
+    },
+    "cancel_request": "Cancel request",
+    "cancel_success": "Connection request cancelled.",
+    "cancel_failed": "Could not cancel the connection request."
   },
   "user_library": {
+    "eyebrow": "— DIGITAL LIBRARY —",
     "title": "Digital library",
-    "description": "Browse articles, images, videos, and documents from the sidebar.",
+    "description": "Browse articles, images, videos, and digital resources by category.",
+    "categories_label": "Library categories",
     "empty": "No content in this category yet.",
     "load_failed": "Could not load library content.",
     "showing_category": "Category: {category}",
@@ -1164,12 +1286,21 @@
     "veterans": {
       "eyebrow": "— VETERAN LOOKUP —",
       "title": "Veteran directory",
-      "description": "Search public profiles by name, hometown, and filters.",
+      "description": "Search public profiles by name, hometown, filters, and nationwide distribution map.",
+      "tabs": {
+        "label": "Lookup view mode",
+        "list": "List",
+        "map": "Map"
+      },
+      "map_click_hint": "Click to filter the list by province",
+      "map_load_failed": "Could not load map data.",
+      "results_count": "{count} results",
+      "load_more": "Load more",
+      "deceased_badge": "Fallen hero",
       "search_placeholder": "Name, hometown...",
       "empty": "No matching profiles.",
       "not_found": "Profile not found",
       "back_list": "Back to list",
-      "view_map": "View distribution map",
       "hometown": "Hometown",
       "years": "Birth / death years",
       "status": "Status",
@@ -1196,7 +1327,11 @@
       "empty": "No upcoming events.",
       "not_found": "Event not found",
       "back_list": "Back to events list",
-      "load_failed": "Could not load events."
+      "load_failed": "Could not load events.",
+      "registered_badge": "You are registered",
+      "cancel_register": "Cancel registration",
+      "cancel_success": "Event registration cancelled.",
+      "cancel_failed": "Could not cancel registration."
     }
   },
   "theme": {

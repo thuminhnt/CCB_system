@@ -1,7 +1,7 @@
 import { LANDING_IMAGES } from "@/features/public/landing/landingContent";
 
 export const USER_HOME_IMAGES = {
-  hero: LANDING_IMAGES.hero,
+  hero: "/user-home/solider.png",
   militaryPanels: "/user-home/military-panels.png",
   drumPattern: "/user-home/drum-pattern.png",
   eventFallbacks: [
@@ -31,9 +31,9 @@ export const USER_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
   profile: "/profile",
   lookup: "/veterans",
   events: "/events",
-  community: "/user/connections",
-  map: "/veterans/map",
-  history: "/user/history",
+  community: "/news",
+  map: "/veterans?view=map",
+  history: "/history",
 };
 
 export const VETERAN_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
@@ -41,8 +41,8 @@ export const VETERAN_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
   lookup: "/veterans",
   events: "/events",
   community: "/veteran/connections",
-  map: "/veterans/map",
-  history: "/events",
+  map: "/veterans?view=map",
+  history: "/history",
 };
 
 export function getHomeFeatureRoutes(

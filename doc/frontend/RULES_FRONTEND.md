@@ -98,6 +98,7 @@ CCB_System cấm hoàn toàn; React + contract API CCB **cho phép có điều k
   - loading state
 - Khi logic phức tạp, tách ra custom hook hoặc component con.
 - Tránh lặp code giữa các page CRUD.
+- **Chuyển view dạng tab ngang (2+ lựa chọn, một view active):** dùng `SegmentToggle` từ `@/shared/ui` — **cấm** copy markup `inline-flex rounded-md border p-0.5` + cặp `Button default/ghost`. Header page user/veteran: `PageViewHeader` + `actions={<SegmentToggle … />}`. **Không** tạo `ViewModeToggle` hay component toggle riêng trừ khi UX khác hẳn (dropdown filter, menu theme, chip sidebar, metric dọc có icon).
 - Nếu một component bắt đầu chứa quá nhiều state, nên tách state ra hook hoặc context.
 
 ## 4.1 Code gọn, clean, dễ tái sử dụng
@@ -709,6 +710,22 @@ Admin (`AppShellLayout`) và user (`UserShellLayout`) **cùng pattern**:
 **Code:** `AppShellLayout.tsx`, `AppSidebar.tsx`, `UserShellLayout.tsx`, `userSidebar.css` (`.user-sidebar__body`).
 
 **Sai:** `min-h-svh` trên root khiến sidebar + main scroll chung; sidebar không `overflow-y-auto` khi nav dài; thiếu `min-h-0` trên flex child (scroll không hoạt động).
+
+### 14.0.1 Tận dụng layout nội dung (user / veteran page)
+
+Trong `main` của shell, **không** bọc page bằng `max-w-*` hẹp tùy tiện nếu khiến hai bên trống lớn trên desktop — trừ khi nội dung đọc dài (form đơn, prose) cần giới hạn độ rộng dòng.
+
+| Quy tắc | Làm đúng | Tránh |
+|---------|----------|--------|
+| **Chiều ngang** | Root page `w-full`; list/card dùng **grid responsive** (`sm:grid-cols-2`, `xl:grid-cols-3`…) để lấp đầy vùng `main` | Một cột hẹp giữa màn hình rộng; hai block cùng chức năng xếp dọc khi còn chỗ ngang |
+| **Header page** | Hàng đầu: **tiêu đề + mô tả** (trái) và **action/toggle** (phải, `justify-between`) | Nút chuyển view nằm xa tiêu đề hoặc lặp tiêu đề ở block con |
+| **Toggle view** | Dùng `shared/ui/SegmentToggle.tsx` (pattern admin `UsersPage`); một slot nội dung; `description` có thể đổi theo tab | Nút outline đơn lẻ; copy markup toggle inline; hiển thị đồng thời hai view |
+| **Avatar CCB** | Dùng `shared/veteran/VeteranAvatar.tsx` + `resolveMediaUrl`; API connection trả `veteran*AvatarUrl` | Chỉ hiện tên text trong list kết nối |
+| **List trong card dashboard** | Bọc `<ul>` / nội dung dài bằng `CardListScroll` (`@/shared/ui`): `max-h-72` + `overflow-y-auto`; card `flex flex-col`, header `shrink-0`, `CardContent` `min-h-0` | Để list kéo dài card/page khi nhiều bản ghi |
+| **Empty state (list/card trống)** | Dùng `CardEmptyState` — `flex` căn giữa ngang + dọc, `text-center`; slot full-width/tab: `bordered` (mặc định) + `min-h-40`; trong card có khung sẵn: `bordered={false}` + `min-h-28` | Chữ empty căn trái trong khung rộng; copy `border-dashed` inline |
+| **Mẫu tham chiếu** | `@/shared/ui` (`SegmentToggle`, `PageViewHeader`, `CardListScroll`, `CardEmptyState`), `VeteranDashboard.tsx`, `UserConnectionsPage.tsx`, `ConnectionSuggestionsPanel.tsx` | — |
+
+**Sai:** `max-w-3xl` / `max-w-4xl` trên toàn page list khi shell rộng; gợi ý kết nối là section riêng bên dưới thay vì toggle; card một cột khi `≥sm` vẫn còn nhiều khoảng trống; list dashboard không giới hạn chiều cao; empty state không căn giữa.
 
 ### 14.1 Notifications (cross-role — không phải admin)
 

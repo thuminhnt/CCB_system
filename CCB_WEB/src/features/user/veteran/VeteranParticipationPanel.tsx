@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchVeteranParticipation } from "@/features/admin/veterans/veteransService";
 import type { VeteranParticipation } from "@/features/admin/veterans/veteransService";
+import { CardEmptyState } from "@/shared/ui";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -11,9 +12,13 @@ import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
 type VeteranParticipationPanelProps = {
   veteranId: string;
+  showHeader?: boolean;
 };
 
-export function VeteranParticipationPanel({ veteranId }: VeteranParticipationPanelProps) {
+export function VeteranParticipationPanel({
+  veteranId,
+  showHeader = true,
+}: VeteranParticipationPanelProps) {
   const { t, locale } = useI18n();
   const [items, setItems] = useState<VeteranParticipation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +33,7 @@ export function VeteranParticipationPanel({ veteranId }: VeteranParticipationPan
       .catch((e: unknown) => {
         if (!cancelled) {
           setItems([]);
-          appToast.error(formatApiError(e, t, "profile.participation.load_failed"));
+          appToast.error(formatApiError(e, t, "veteran_registrations.load_failed"));
         }
       })
       .finally(() => {
@@ -47,19 +52,23 @@ export function VeteranParticipationPanel({ veteranId }: VeteranParticipationPan
 
   return (
     <div className="flex flex-col gap-3">
-      <div>
-        <h3 className="text-sm font-semibold">{t("profile.participation.title")}</h3>
-        <p className="text-xs text-muted-foreground">{t("profile.participation.description")}</p>
-      </div>
+      {showHeader ? (
+        <div>
+          <h3 className="text-sm font-semibold">{t("veteran_registrations.list_title")}</h3>
+          <p className="text-xs text-muted-foreground">
+            {t("veteran_registrations.list_description")}
+          </p>
+        </div>
+      ) : null}
       {loading ? (
         <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       ) : items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          <p>{t("profile.participation.empty")}</p>
-          <Button asChild variant="link" className="mt-2 h-auto p-0">
-            <Link to="/events">{t("profile.participation.browse_events")}</Link>
+        <CardEmptyState>
+          <p>{t("veteran_registrations.empty")}</p>
+          <Button asChild variant="link" className="h-auto p-0">
+            <Link to="/events">{t("veteran_registrations.browse_events")}</Link>
           </Button>
-        </div>
+        </CardEmptyState>
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((row) => (
@@ -79,7 +88,7 @@ export function VeteranParticipationPanel({ veteranId }: VeteranParticipationPan
                   {row.location ? ` · ${row.location}` : ""}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t("profile.participation.registered_at")}:{" "}
+                  {t("veteran_registrations.registered_at")}:{" "}
                   {formatLocaleDateTime(row.registeredAt, locale)}
                 </p>
               </div>

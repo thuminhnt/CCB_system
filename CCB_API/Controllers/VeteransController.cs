@@ -14,15 +14,18 @@ public class VeteransController : ControllerBase
     private readonly IVeteranService _veteranService;
     private readonly IServiceHistoryService _serviceHistoryService;
     private readonly ICommunityEventService _communityEventService;
+    private readonly IDashboardService _dashboardService;
 
     public VeteransController(
         IVeteranService veteranService,
         IServiceHistoryService serviceHistoryService,
-        ICommunityEventService communityEventService)
+        ICommunityEventService communityEventService,
+        IDashboardService dashboardService)
     {
         _veteranService = veteranService;
         _serviceHistoryService = serviceHistoryService;
         _communityEventService = communityEventService;
+        _dashboardService = dashboardService;
     }
 
     [HttpGet]
@@ -45,7 +48,7 @@ public class VeteransController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
-    [HttpGet("user/{userId}")]
+    [HttpGet("user/{userId:guid}")]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> GetByUserId(Guid userId)
     {
@@ -53,7 +56,23 @@ public class VeteransController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("map")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetForMap()
+    {
+        var result = await _veteranService.GetForMapAsync();
+        return Ok(result);
+    }
+
+    [HttpGet("province-distribution")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetProvinceDistribution([FromQuery] string metric = "hometown")
+    {
+        var result = await _dashboardService.GetProvinceDistributionAsync(metric);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:guid}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id)
     {
@@ -70,7 +89,7 @@ public class VeteransController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Roles = "admin,veteran")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateVeteranRequest request)
     {
@@ -80,7 +99,7 @@ public class VeteransController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -89,7 +108,7 @@ public class VeteransController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
-    [HttpGet("{id}/service-history")]
+    [HttpGet("{id:guid}/service-history")]
     [AllowAnonymous]
     public async Task<IActionResult> GetServiceHistory(Guid id)
     {
@@ -97,7 +116,7 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("{id}/registrations")]
+    [HttpGet("{id:guid}/registrations")]
     [Authorize]
     public async Task<IActionResult> GetParticipation(Guid id)
     {
@@ -114,15 +133,7 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("map")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetForMap()
-    {
-        var result = await _veteranService.GetForMapAsync();
-        return Ok(result);
-    }
-
-    [HttpGet("{id}/suggestions")]
+    [HttpGet("{id:guid}/suggestions")]
     [Authorize]
     public async Task<IActionResult> GetSuggestions(Guid id)
     {

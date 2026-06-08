@@ -4,47 +4,25 @@ import { UserHeader } from "@/features/user/_shared/shell/UserHeader";
 import { UserSidebar } from "@/features/user/_shared/shell/UserSidebar";
 import { UserSidebarDrawer } from "@/features/user/_shared/shell/UserSidebarDrawer";
 import { UserFooter } from "@/features/user/_shared/shell/UserFooter";
-import type {
-  MediaCategory,
-  UserSearchFilters,
-} from "@/features/user/_shared/shell/userSidebar.types";
+import { useUserShellScope } from "@/features/user/_shared/shell/useUserShellScope";
+import "@/features/user/_shared/shell/userShellAccent.css";
 
-export type UserShellLayoutProps = {
-  onSearch?: (filters: UserSearchFilters) => void;
-  onEventSelect?: (eventId: string, slug: string) => void;
-  onMediaCategorySelect?: (category: MediaCategory) => void;
-};
-
-export function UserShellLayout({
-  onSearch,
-  onEventSelect,
-  onMediaCategorySelect,
-}: UserShellLayoutProps) {
+export function UserShellLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useUserShellScope();
 
   return (
-    <div className="flex h-svh overflow-hidden bg-background text-foreground">
+    <div className="user-shell flex h-svh overflow-hidden bg-background text-foreground">
       <div className="hidden h-svh shrink-0 md:block">
-        <UserSidebar
-          className="h-full"
-          onSearch={onSearch}
-          onEventSelect={onEventSelect}
-          onMediaCategorySelect={onMediaCategorySelect}
-        />
+        <UserSidebar className="h-full" />
       </div>
-      <UserSidebarDrawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        onSearch={onSearch}
-        onEventSelect={onEventSelect}
-        onMediaCategorySelect={onMediaCategorySelect}
-      />
+      <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <UserHeader onMenuClick={() => setDrawerOpen(true)} />
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
+          <UserFooter />
         </main>
-        <UserFooter />
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, Users } from "lucide-react";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchCommunityEvents } from "@/features/admin/community-events/communityEventsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
@@ -44,7 +43,7 @@ export function EventsListPage() {
   };
 
   return (
-    <PublicLayout>
+    <>
       <PageMeta title={t("public.events.title")} description={t("public.events.description")} />
       <div className="public-page">
         <div className="public-page__header">
@@ -87,6 +86,6 @@ export function EventsListPage() {
           )}
         </div>
       </div>
-    </PublicLayout>
+    </>
   );
 }

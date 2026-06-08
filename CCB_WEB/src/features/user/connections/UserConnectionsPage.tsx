@@ -6,11 +6,14 @@ import {
   type VeteranConnection,
 } from "@/features/admin/connections/connection.types";
 import {
+  deleteConnection,
   fetchVeteranConnections,
   updateConnectionStatus,
 } from "@/features/admin/connections/connectionsService";
 import { fetchMyVeteranProfile } from "@/features/admin/veterans/veteransService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
+import { CardEmptyState, PageViewHeader, SegmentToggle } from "@/shared/ui";
+import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import {
@@ -25,6 +28,8 @@ import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
+type ConnectionsView = "connections" | "suggestions";
+
 export function UserConnectionsPage() {
   const { t, locale } = useI18n();
   const [profile, setProfile] = useState<Veteran | null>(null);
@@ -34,24 +39,28 @@ export function UserConnectionsPage() {
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [actingId, setActingId] = useState<string | null>(null);
+  const [view, setView] = useState<ConnectionsView>("connections");
 
   useEffect(() => {
     let cancelled = false;
-    setProfileLoading(true);
-    setProfileMissing(false);
-    void fetchMyVeteranProfile()
-      .then((v) => {
+
+    const loadProfile = async () => {
+      setProfileLoading(true);
+      setProfileMissing(false);
+      try {
+        const v = await fetchMyVeteranProfile();
         if (!cancelled) setProfile(v);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setProfile(null);
           setProfileMissing(true);
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setProfileLoading(false);
-      });
+      }
+    };
+
+    void loadProfile();
     return () => {
       cancelled = true;
     };
@@ -66,7 +75,7 @@ export function UserConnectionsPage() {
     try {
       const list = await fetchVeteranConnections({
         veteranId: profile.id,
-        status: statusFilter,
+        status: "all",
       });
       setConnections(list);
     } catch (e: unknown) {
@@ -75,20 +84,32 @@ export function UserConnectionsPage() {
     } finally {
       setLoading(false);
     }
-  }, [profile?.id, statusFilter, t]);
+  }, [profile?.id, t]);
 
   useEffect(() => {
     void loadConnections();
   }, [loadConnections]);
 
+  const filteredConnections = useMemo(() => {
+    if (statusFilter === "all") return connections;
+    return connections.filter((row) => row.status === statusFilter);
+  }, [connections, statusFilter]);
+
   const sortedConnections = useMemo(
     () =>
-      [...connections].sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      [...filteredConnections].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       ),
-    [connections]
+    [filteredConnections]
   );
+
+  const excludeVeteranIds = useMemo(() => {
+    if (!profile?.id) return [];
+    const otherIds = connections.map((row) =>
+      row.veteranId1 === profile.id ? row.veteranId2 : row.veteranId1
+    );
+    return [profile.id, ...otherIds];
+  }, [connections, profile?.id]);
 
   const handleStatusUpdate = async (id: string, status: "accepted" | "rejected") => {
     setActingId(id);
@@ -103,13 +124,52 @@ export function UserConnectionsPage() {
     }
   };
 
+  const handleCancelRequest = async (id: string) => {
+    setActingId(id);
+    try {
+      await deleteConnection(id);
+      appToast.success("user_connections.cancel_success");
+      await loadConnections();
+    } catch (e: unknown) {
+      appToast.error(formatApiError(e, t, "user_connections.cancel_failed"));
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const viewOptions = useMemo(
+    () =>
+      [
+        { value: "connections" as const, label: t("user_connections.tabs.connections") },
+        { value: "suggestions" as const, label: t("user_connections.tabs.suggestions") },
+      ] as const,
+    [t]
+  );
+
+  const pageDescription =
+    view === "connections"
+      ? t("user_connections.description")
+      : t("connections.suggestions.description");
+
+  const connectionTypeLabel = (type: string) => {
+    const key = `connections.type.${type}`;
+    const label = t(key);
+    return label === key ? type : label;
+  };
+
+  const connectionStatusLabel = (status: string) => {
+    const key = `connections.status.${status}`;
+    const label = t(key);
+    return label === key ? status : label;
+  };
+
   if (profileLoading) {
     return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
 
   if (profileMissing || !profile) {
     return (
-      <div className="max-w-2xl">
+      <div className="w-full max-w-2xl">
         <h1 className="text-2xl font-semibold text-brand-brown">
           {t("user_connections.title")}
         </h1>
@@ -127,102 +187,126 @@ export function UserConnectionsPage() {
   }
 
   return (
-    <div className="max-w-3xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-brand-brown">
-          {t("user_connections.title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("user_connections.description")}
-        </p>
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="text-sm font-medium text-brand-brown">
-          {t("connections.filter_status")}
-        </label>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t("common.all")}</SelectItem>
-            {CONNECTION_STATUSES.map((status) => (
-              <SelectItem key={status} value={status}>
-                {t(`connections.status.${status}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {loading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-      ) : sortedConnections.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          {t("user_connections.empty")}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {sortedConnections.map((row) => {
-            const isIncoming = row.veteranId2 === profile.id;
-            const otherName = isIncoming ? row.veteran1Name : row.veteran2Name;
-            const canRespond = isIncoming && row.status === "pending";
-
-            return (
-              <li
-                key={row.id}
-                className="rounded-lg border bg-white p-4 shadow-sm"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium text-brand-brown">{otherName}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t(`connections.type.${row.connectionType as "unit" | "region" | "period"}`) ||
-                        row.connectionType}
-                      {" · "}
-                      {formatLocaleDateTime(row.createdAt, locale)}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {isIncoming
-                        ? t("user_connections.direction.incoming")
-                        : t("user_connections.direction.outgoing")}
-                    </p>
-                  </div>
-                  <Badge variant="outline">
-                    {t(`connections.status.${row.status as "pending" | "accepted" | "rejected"}`) ||
-                      row.status}
-                  </Badge>
-                </div>
-                {canRespond ? (
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      size="sm"
-                      disabled={actingId === row.id}
-                      onClick={() => void handleStatusUpdate(row.id, "accepted")}
-                    >
-                      {t("connections.actions.accept")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={actingId === row.id}
-                      onClick={() => void handleStatusUpdate(row.id, "rejected")}
-                    >
-                      {t("connections.actions.reject")}
-                    </Button>
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <ConnectionSuggestionsPanel
-        veteranId={profile.id}
-        onConnectionCreated={() => void loadConnections()}
+    <div className="w-full">
+      <PageViewHeader
+        title={t("user_connections.title")}
+        description={pageDescription}
+        actions={<SegmentToggle value={view} onChange={setView} options={viewOptions} />}
       />
+
+      {view === "connections" ? (
+        <>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <label className="text-sm font-medium text-brand-brown">
+              {t("connections.filter_status")}
+            </label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("common.all")}</SelectItem>
+                {CONNECTION_STATUSES.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {t(`connections.status.${status}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {loading ? (
+            <CardEmptyState bordered={false} minHeightClass="min-h-32">
+              {t("common.loading")}
+            </CardEmptyState>
+          ) : sortedConnections.length === 0 ? (
+            <CardEmptyState>{t("user_connections.empty")}</CardEmptyState>
+          ) : (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {sortedConnections.map((row) => {
+                const isIncoming = row.veteranId2 === profile.id;
+                const otherName = isIncoming ? row.veteran1Name : row.veteran2Name;
+                const otherAvatarUrl = isIncoming
+                  ? row.veteran1AvatarUrl
+                  : row.veteran2AvatarUrl;
+                const canRespond = isIncoming && row.status === "pending";
+                const canCancel = !isIncoming && row.status === "pending";
+
+                return (
+                  <li
+                    key={row.id}
+                    className="flex h-full flex-col rounded-lg border bg-card p-4 shadow-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <VeteranAvatar
+                        fullName={otherName}
+                        avatarUrl={otherAvatarUrl}
+                        size="md"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="font-medium text-brand-brown">{otherName}</p>
+                          <Badge variant="outline" className="shrink-0">
+                            {connectionStatusLabel(row.status)}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {connectionTypeLabel(row.connectionType)}
+                          {" · "}
+                          {formatLocaleDateTime(row.createdAt, locale)}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {isIncoming
+                            ? t("user_connections.direction.incoming")
+                            : t("user_connections.direction.outgoing")}
+                        </p>
+                      </div>
+                    </div>
+                    {canRespond ? (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          disabled={actingId === row.id}
+                          onClick={() => void handleStatusUpdate(row.id, "accepted")}
+                        >
+                          {t("connections.actions.accept")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={actingId === row.id}
+                          onClick={() => void handleStatusUpdate(row.id, "rejected")}
+                        >
+                          {t("connections.actions.reject")}
+                        </Button>
+                      </div>
+                    ) : null}
+                    {canCancel ? (
+                      <div className="mt-3">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={actingId === row.id}
+                          onClick={() => void handleCancelRequest(row.id)}
+                        >
+                          {t("user_connections.cancel_request")}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      ) : (
+        <ConnectionSuggestionsPanel
+          veteranId={profile.id}
+          excludeVeteranIds={excludeVeteranIds}
+          showHeader={false}
+          onConnectionCreated={() => void loadConnections()}
+        />
+      )}
     </div>
   );
 }

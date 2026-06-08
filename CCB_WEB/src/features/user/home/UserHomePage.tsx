@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Archive,
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   Network,
   Quote,
   Search,
+  Star,
   Users,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -19,7 +20,7 @@ import { useUserHomeData } from "@/features/user/home/useUserHomeData";
 import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { hasRole, isVeteran } from "@/lib/authStorage";
+import { getAccessToken, hasRole, isVeteran } from "@/lib/authStorage";
 import {
   EVENT_TYPE_LABEL_KEYS,
   getHomeFeatureRoutes,
@@ -124,7 +125,7 @@ function StatCard({
   return (
     <article className="user-home__stat-card">
       <div className={iconClass}>
-        <Icon className={`size-5 ${iconColorClass}`} />
+        <Icon className={`size-[1.25rem] ${iconColorClass}`} />
       </div>
       <p className="user-home__stat-value">
         {formatStatValue(stat.value, locale)}
@@ -144,13 +145,19 @@ function StatCard({
 
 export function UserHomePage() {
   const { t, locale } = useI18n();
+  const location = useLocation();
   const { stats, events, veterans, timeline, isLoading, isError, refresh } =
     useUserHomeData();
   const [registeringId, setRegisteringId] = useState<string | null>(null);
-  const veteranPortal = isVeteran();
+  const isLoggedIn = Boolean(getAccessToken());
+  const onPortalHome =
+    location.pathname === "/" || location.pathname === "/user/explore";
+  const inUserArea = onPortalHome || location.pathname.startsWith("/user");
+  const inVeteranShell = location.pathname.startsWith("/veteran");
+  const veteranPortal = isVeteran() && inVeteranShell;
   const featureRoutes = getHomeFeatureRoutes(veteranPortal);
-  const timelineCtaPath = veteranPortal ? "/events" : "/user/history";
-  const eventsBrowsePath = veteranPortal ? "/events" : "/user/explore";
+  const timelineCtaPath = "/history";
+  const eventsBrowsePath = "/events";
 
   const handleRegister = async (eventId: string) => {
     if (!hasRole("veteran")) {
@@ -196,9 +203,41 @@ export function UserHomePage() {
         <div className="user-home__hero-accent" aria-hidden="true" />
         <div className="user-home__hero-content">
           <div className="user-home__hero-inner user-home__container">
-            <p className="user-home__hero-eyebrow">{t("user_home.hero.eyebrow")}</p>
-            <h1 className="user-home__hero-title">{t("user_home.hero.title")}</h1>
-            <p className="user-home__hero-desc">{t("user_home.hero.description")}</p>
+            <div className="user-home__hero-copy">
+              <span
+                className="user-home__hero-corner user-home__hero-corner--tl"
+                aria-hidden="true"
+              />
+              <span
+                className="user-home__hero-corner user-home__hero-corner--br"
+                aria-hidden="true"
+              />
+
+              <p className="user-home__hero-badge">
+                <span className="user-home__hero-badge-dot" aria-hidden="true">
+                  •
+                </span>
+                {t("user_home.hero.badge")}
+              </p>
+
+              <h1 id="user-home-hero-title" className="user-home__hero-title">
+                <span className="user-home__hero-title-line user-home__hero-title-line--light">
+                  {t("user_home.hero.title_line1")}
+                </span>
+                <span className="user-home__hero-title-line user-home__hero-title-line--gold">
+                  {t("user_home.hero.title_line2")}
+                </span>
+                <span className="user-home__hero-title-line user-home__hero-title-line--light">
+                  {t("user_home.hero.title_line3")}
+                </span>
+              </h1>
+
+              <div className="user-home__hero-star" aria-hidden="true">
+                <Star className="size-4 fill-brand-gold text-brand-gold" strokeWidth={0} />
+              </div>
+
+              <p className="user-home__hero-desc">{t("user_home.hero.description")}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -221,7 +260,11 @@ export function UserHomePage() {
 
       <CloudScrollDivider label={t("user_home.dividers.mission")} />
 
-      <section className="user-home__features" aria-labelledby="user-home-features-title">
+      <section
+        id="cong-dong"
+        className="user-home__features"
+        aria-labelledby="user-home-features-title"
+      >
         <div className="user-home__container">
           <p className="user-home__section-eyebrow">{t("user_home.features.eyebrow")}</p>
           <h2 id="user-home-features-title" className="user-home__section-title">
@@ -250,6 +293,14 @@ export function UserHomePage() {
               );
             })}
           </div>
+          {isLoggedIn && inUserArea && !veteranPortal ? (
+            <p className="user-home__section-desc mt-4">
+              <Link to="/user/hub" className="user-home__events-link">
+                {t("user_hub.view_all")}
+                <ArrowRight className="size-4" />
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -257,7 +308,11 @@ export function UserHomePage() {
         <img src={USER_HOME_IMAGES.militaryPanels} alt="" />
       </div>
 
-      <section className="user-home__timeline" aria-labelledby="user-home-timeline-title">
+      <section
+        id="lich-su"
+        className="user-home__timeline"
+        aria-labelledby="user-home-timeline-title"
+      >
         <div className="user-home__container">
           <p className="user-home__section-eyebrow">{t("user_home.timeline.eyebrow")}</p>
           <h2 id="user-home-timeline-title" className="user-home__section-title">
@@ -279,13 +334,17 @@ export function UserHomePage() {
                 <p className="user-home__empty">{t("user_home.timeline.empty")}</p>
               ) : (
                 timeline.map((item: UserHomeTimelineItem) => (
-                  <article key={item.id} className="user-home__timeline-item">
+                  <Link
+                    key={item.id}
+                    to={`/history/${encodeURIComponent(item.slug)}`}
+                    className="user-home__timeline-item user-home__timeline-item--link"
+                  >
                     <p className="user-home__timeline-period">{item.period}</p>
                     <h3 className="user-home__timeline-title">{item.title}</h3>
                     {item.description ? (
                       <p className="user-home__timeline-desc">{item.description}</p>
                     ) : null}
-                  </article>
+                  </Link>
                 ))
               )}
             </div>
@@ -295,7 +354,11 @@ export function UserHomePage() {
 
       <CloudScrollDivider label={t("user_home.dividers.events")} />
 
-      <section className="user-home__events" aria-labelledby="user-home-events-title">
+      <section
+        id="hoat-dong"
+        className="user-home__events"
+        aria-labelledby="user-home-events-title"
+      >
         <img
           className="user-home__events-drum"
           src={USER_HOME_IMAGES.drumPattern}
@@ -331,16 +394,20 @@ export function UserHomePage() {
 
                 return (
                   <article key={event.id} className="user-home__event-card">
-                    <div className="user-home__event-media">
-                      <img src={event.image} alt="" />
-                      <span className="user-home__event-tag">{t(typeKey)}</span>
-                      <div className="user-home__event-date-badge">
-                        <p className="user-home__event-date-month">{monthYear}</p>
-                        <p className="user-home__event-date-day">{day}</p>
+                    <Link
+                      to={`/events/${event.id}`}
+                      className="user-home__event-card-link"
+                    >
+                      <div className="user-home__event-media">
+                        <img src={event.image} alt="" />
+                        <span className="user-home__event-tag">{t(typeKey)}</span>
+                        <div className="user-home__event-date-badge">
+                          <p className="user-home__event-date-month">{monthYear}</p>
+                          <p className="user-home__event-date-day">{day}</p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="user-home__event-body">
-                      <h3 className="user-home__event-title">{event.title}</h3>
+                      <div className="user-home__event-body user-home__event-body--linked">
+                        <h3 className="user-home__event-title">{event.title}</h3>
                       <div className="user-home__event-meta">
                         <p className="user-home__event-meta-row">
                           <Calendar className="size-3.5" />
@@ -359,6 +426,9 @@ export function UserHomePage() {
                           })}
                         </p>
                       </div>
+                      </div>
+                    </Link>
+                    <div className="user-home__event-actions">
                       <button
                         type="button"
                         className="user-home__event-cta"
@@ -394,12 +464,13 @@ export function UserHomePage() {
               <p className="user-home__empty">{t("user_home.veterans.empty")}</p>
             ) : (
               veterans.map((veteran: UserHomeVeteranCard) => (
-                <article
+                <Link
                   key={veteran.id}
+                  to={`/veterans/${veteran.id}`}
                   className={
                     veteran.elevated
-                      ? "user-home__veteran-card is-elevated"
-                      : "user-home__veteran-card"
+                      ? "user-home__veteran-card user-home__veteran-card--link is-elevated"
+                      : "user-home__veteran-card user-home__veteran-card--link"
                   }
                 >
                   <Quote className="user-home__veteran-quote-icon size-8" />
@@ -420,7 +491,7 @@ export function UserHomePage() {
                       ) : null}
                     </div>
                   </div>
-                </article>
+                </Link>
               ))
             )}
           </div>

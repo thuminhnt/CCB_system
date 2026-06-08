@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Calendar, MapPin, Users } from "lucide-react";
-import { PublicLayout } from "@/features/public/_shared/PublicLayout";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import {
+  cancelCommunityEventRegistration,
   fetchCommunityEventById,
   registerForCommunityEvent,
 } from "@/features/admin/community-events/communityEventsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
+import {
+  fetchMyVeteranProfile,
+  fetchVeteranParticipation,
+} from "@/features/admin/veterans/veteransService";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
@@ -21,8 +25,9 @@ export function EventDetailPage() {
   const { t, locale } = useI18n();
   const [event, setEvent] = useState<CommunityEvent | null>(null);
   const [loading, setLoading] = useState(true);
-  const [registering, setRegistering] = useState(false);
+  const [acting, setActing] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [isRegistered, setIsRegistered] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -30,17 +35,37 @@ export function EventDetailPage() {
     setLoading(true);
     setNotFound(false);
 
-    void fetchCommunityEventById(id)
-      .then((data) => {
-        if (!cancelled) setEvent(data);
-      })
-      .catch(() => {
-        if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    const load = async () => {
+      try {
+        const data = await fetchCommunityEventById(id);
+        if (cancelled) return;
+        setEvent(data);
 
+        if (getAccessToken() && hasRole("veteran")) {
+          try {
+            const profile = await fetchMyVeteranProfile();
+            const participation = await fetchVeteranParticipation(profile.id);
+            if (!cancelled) {
+              setIsRegistered(
+                participation.some(
+                  (row) =>
+                    row.eventId === id &&
+                    row.status !== "cancelled"
+                )
+              );
+            }
+          } catch {
+            if (!cancelled) setIsRegistered(false);
+          }
+        }
+      } catch {
+        if (!cancelled) setNotFound(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void load();
     return () => {
       cancelled = true;
     };
@@ -56,16 +81,33 @@ export function EventDetailPage() {
       appToast.error(t("user_home.events.register_requires_veteran"));
       return;
     }
-    setRegistering(true);
+    setActing(true);
     try {
       await registerForCommunityEvent(event.id);
       appToast.success(t("user_home.events.register_success"));
       const refreshed = await fetchCommunityEventById(event.id);
       setEvent(refreshed);
+      setIsRegistered(true);
     } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "user_home.events.register_failed"));
     } finally {
-      setRegistering(false);
+      setActing(false);
+    }
+  };
+
+  const handleCancelRegistration = async () => {
+    if (!event) return;
+    setActing(true);
+    try {
+      await cancelCommunityEventRegistration(event.id);
+      appToast.success(t("public.events.cancel_success"));
+      const refreshed = await fetchCommunityEventById(event.id);
+      setEvent(refreshed);
+      setIsRegistered(false);
+    } catch (e: unknown) {
+      appToast.error(formatApiError(e, t, "public.events.cancel_failed"));
+    } finally {
+      setActing(false);
     }
   };
 
@@ -75,8 +117,13 @@ export function EventDetailPage() {
     return label === key ? type : label;
   };
 
+  const canManageRegistration =
+    event?.status === "upcoming" &&
+    getAccessToken() &&
+    (hasRole("veteran") || hasRole("admin"));
+
   return (
-    <PublicLayout>
+    <>
       <PageMeta
         title={event?.title ?? t("public.events.not_found")}
         description={event?.description ?? undefined}
@@ -120,15 +167,33 @@ export function EventDetailPage() {
                     : ""}
                 </li>
               </ul>
-              {event.status === "upcoming" ? (
-                <button
-                  type="button"
-                  disabled={registering}
-                  onClick={() => void handleRegister()}
-                  className="mt-6 w-full rounded-full bg-brand-red py-3 font-medium text-brand-cream hover:bg-brand-red-dark disabled:opacity-60 sm:w-auto sm:px-8"
-                >
-                  {t("user_home.events.register")}
-                </button>
+              {canManageRegistration ? (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {isRegistered ? (
+                    <>
+                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-800">
+                        {t("public.events.registered_badge")}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={acting}
+                        onClick={() => void handleCancelRegistration()}
+                        className="rounded-full border border-brand-red/30 px-6 py-3 text-sm font-medium text-brand-red hover:bg-brand-red/5 disabled:opacity-60"
+                      >
+                        {t("public.events.cancel_register")}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={acting}
+                      onClick={() => void handleRegister()}
+                      className="rounded-full bg-brand-red px-8 py-3 font-medium text-brand-cream hover:bg-brand-red-dark disabled:opacity-60"
+                    >
+                      {t("user_home.events.register")}
+                    </button>
+                  )}
+                </div>
               ) : null}
             </header>
             {event.description ? (
@@ -139,6 +204,6 @@ export function EventDetailPage() {
           </article>
         )}
       </div>
-    </PublicLayout>
+    </>
   );
 }

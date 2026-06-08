@@ -4,7 +4,8 @@ import { RequireAuth } from "@/shared/auth/RequireAuth";
 import { AdminLayout } from "@/layout/admin/AdminLayout";
 import { AdminHomeRedirect } from "@/layout/admin/AdminHomeRedirect";
 import { LoginPage } from "@/features/public/auth/LoginPage";
-import { LandingPage } from "@/features/public/landing/LandingPage";
+import { UserLayout } from "@/layout/user/UserLayout";
+import { UserPortalHomePage } from "@/features/user/home/UserPortalHomePage";
 import { HistoricalEventPublicPage } from "@/features/public/history/HistoricalEventPublicPage";
 import { NewsListPage } from "@/features/public/news/NewsListPage";
 import { NewsArticlePage } from "@/features/public/news/NewsArticlePage";
@@ -34,45 +35,54 @@ import { AuditLogsPage } from "@/features/admin/audit-logs/AuditLogsPage";
 import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
 import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
 import { VeteranHomeRedirect } from "@/layout/veteran/VeteranHomeRedirect";
-import { ExplorePage } from "@/features/user/explore/ExplorePage";
+import { UserHubPage } from "@/features/user/hub/UserHubPage";
 import { HistoryPage } from "@/features/user/history/HistoryPage";
 import { LibraryPage } from "@/features/user/library/LibraryPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
+import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
+import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
-      <Route path="/news" element={<NewsListPage />} />
-      <Route path="/news/:slug" element={<NewsArticlePage />} />
-      <Route path="/search" element={<SearchPage />} />
-      <Route path="/veterans/map" element={<VeteransMapPage />} />
-      <Route path="/veterans/:id" element={<VeteranDetailPage />} />
-      <Route path="/veterans" element={<VeteransListPage />} />
-      <Route path="/events/:id" element={<EventDetailPage />} />
-      <Route path="/events" element={<EventsListPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route element={<UserLayout />}>
+        <Route path="/" element={<UserPortalHomePage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/news" element={<NewsListPage />} />
+        <Route path="/news/:slug" element={<NewsArticlePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/veterans/map" element={<VeteransMapPage />} />
+        <Route path="/veterans/:id" element={<VeteranDetailPage />} />
+        <Route path="/veterans" element={<VeteransListPage />} />
+        <Route path="/events/:id" element={<EventDetailPage />} />
+        <Route path="/events" element={<EventsListPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/user" element={<UserOnlyLayout />}>
+            <Route index element={<Navigate to="/" replace />} />
+            <Route path="explore" element={<Navigate to="/" replace />} />
+            <Route path="hub" element={<UserHubPage />} />
+            <Route path="history" element={<Navigate to="/history" replace />} />
+            <Route path="library" element={<Navigate to="/library" replace />} />
+          </Route>
+        </Route>
+      </Route>
       <Route element={<RequireAuth />}>
         <Route path="/forbidden" element={<ForbiddenPage />} />
         <Route element={<CrossRoleShellLayout />}>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
-        <Route path="/user" element={<UserOnlyLayout />}>
-          <Route index element={<Navigate to="/user/explore" replace />} />
-          <Route path="explore" element={<ExplorePage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="library" element={<LibraryPage />} />
-          <Route path="connections" element={<UserConnectionsPage />} />
-        </Route>
         <Route element={<RequireAuth roles={["veteran"]} />}>
           <Route path="/veteran" element={<VeteranLayout />}>
             <Route index element={<VeteranHomeRedirect />} />
-            <Route path="home" element={<ExplorePage />} />
-            <Route path="history" element={<HistoryPage />} />
-            <Route path="library" element={<LibraryPage />} />
+            <Route path="home" element={<VeteranHomePage />} />
+            <Route path="history" element={<Navigate to="/history" replace />} />
+            <Route path="library" element={<Navigate to="/library" replace />} />
             <Route path="connections" element={<UserConnectionsPage />} />
+            <Route path="registrations" element={<VeteranRegistrationsPage />} />
           </Route>
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
