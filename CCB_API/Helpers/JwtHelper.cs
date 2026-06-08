@@ -7,15 +7,16 @@ namespace CCB_API.Helpers;
 
 public static class JwtHelper
 {
-    public static string GenerateToken(Guid userId, string email, List<string> roles, IConfiguration config)
+    public static string GenerateToken(Guid userId, string? email, string? nationalId, List<string> roles, IConfiguration config)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
+        var identity = !string.IsNullOrWhiteSpace(email) ? email : nationalId ?? userId.ToString();
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, userId.ToString()),
-            new(ClaimTypes.Email, email),
+            new(ClaimTypes.Email, identity),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

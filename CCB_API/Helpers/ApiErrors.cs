@@ -149,6 +149,34 @@ public static class ApiErrors
         Message = "A veteran profile is required to perform this action."
     };
 
+    public static ApiErrorDetail NationalIdAlreadyUsed() => new()
+    {
+        Code = ErrorCodes.NationalIdAlreadyUsed,
+        MessageKey = ErrorMessageKeys.AuthNationalIdAlreadyUsed,
+        Message = "This national ID is already registered."
+    };
+
+    public static ApiErrorDetail ImportEmptyFile() => new()
+    {
+        Code = ErrorCodes.ImportEmptyFile,
+        MessageKey = ErrorMessageKeys.UsersImportEmptyFile,
+        Message = "The import file contains no data rows."
+    };
+
+    public static ApiErrorDetail ImportInvalidHeader() => new()
+    {
+        Code = ErrorCodes.ImportInvalidHeader,
+        MessageKey = ErrorMessageKeys.UsersImportInvalidHeader,
+        Message = "The import file has invalid or missing column headers."
+    };
+
+    public static ApiErrorDetail ImportInvalidFile() => new()
+    {
+        Code = ErrorCodes.ImportInvalidFile,
+        MessageKey = ErrorMessageKeys.UsersImportInvalidFile,
+        Message = "The import file is invalid or unsupported."
+    };
+
     public static ApiErrorDetail ValidationFailed() => new()
     {
         Code = ErrorCodes.ValidationFailed,

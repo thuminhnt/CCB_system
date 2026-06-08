@@ -9,6 +9,21 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 {
     public UserRepository(AppDbContext context) : base(context) { }
 
+    public async Task<User?> GetByNationalIdAsync(string nationalId)
+    {
+        return await _dbSet
+            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.NationalId == nationalId);
+    }
+
+    public async Task<bool> NationalIdExistsAsync(string nationalId, Guid? excludeUserId = null)
+    {
+        var query = _dbSet.AsQueryable().Where(u => u.NationalId == nationalId);
+        if (excludeUserId.HasValue)
+            query = query.Where(u => u.Id != excludeUserId.Value);
+        return await query.AnyAsync();
+    }
+
     public async Task<User?> GetByEmailAsync(string email)
     {
         return await _dbSet
@@ -28,7 +43,11 @@ public class UserRepository : GenericRepository<User>, IUserRepository
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+            query = query.Where(u =>
+                u.FullName.Contains(search) ||
+                (u.Email != null && u.Email.Contains(search)) ||
+                (u.NationalId != null && u.NationalId.Contains(search)) ||
+                (u.Phone != null && u.Phone.Contains(search)));
 
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
@@ -50,7 +69,11 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     {
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+            query = query.Where(u =>
+                u.FullName.Contains(search) ||
+                (u.Email != null && u.Email.Contains(search)) ||
+                (u.NationalId != null && u.NationalId.Contains(search)) ||
+                (u.Phone != null && u.Phone.Contains(search)));
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
         if (!string.IsNullOrWhiteSpace(role))

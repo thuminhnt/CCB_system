@@ -11,6 +11,8 @@ public static class ErrorMessageKeys
     public const string ErrorsForbidden = "errors.forbidden";
 
     public const string AuthEmailAlreadyUsed = "auth.email_already_used";
+    public const string AuthNationalIdAlreadyUsed = "auth.national_id_already_used";
+    public const string AuthPasswordChanged = "auth.password_changed";
     public const string AuthInvalidCredentials = "auth.invalid_credentials";
     public const string AuthAccountLocked = "auth.account_locked";
     public const string AuthInvalidResetToken = "auth.invalid_reset_token";
@@ -29,4 +31,10 @@ public static class ErrorMessageKeys
     public const string MediaUploadFailed = "media.upload_failed";
 
     public const string VeteranProfileRequired = "veterans.profile_required";
+
+    public const string UsersImportDuplicateNationalId = "users.import.duplicate_national_id";
+    public const string UsersImportEmptyFile = "users.import.empty_file";
+    public const string UsersImportInvalidHeader = "users.import.invalid_header";
+    public const string UsersImportInvalidFile = "users.import.invalid_file";
+    public const string UsersImportSuccess = "users.import.success";
 }

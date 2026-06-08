@@ -1,4 +1,4 @@
-﻿import { apiClient } from "@/core/api/apiClient";
+import { apiClient } from "@/core/api/apiClient";
 import type { ApiResponse } from "@/core/api/api.types";
 import type { StoredUser } from "@/lib/authStorage";
 
@@ -6,13 +6,21 @@ type LoginResponse = {
   accessToken: string;
   refreshToken: string;
   expiresAt: string;
+  mustChangePassword: boolean;
   user: StoredUser;
 };
 
 export type RegisterPayload = {
   fullName: string;
   email: string;
+  nationalId: string;
   password: string;
+  confirmPassword: string;
+};
+
+export type ChangePasswordPayload = {
+  currentPassword?: string;
+  newPassword: string;
   confirmPassword: string;
 };
 
@@ -37,13 +45,58 @@ export async function forgotPassword(email: string) {
   }
 }
 
-export async function login(email: string, password: string) {
+export type ResetPasswordPayload = {
+  email: string;
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export async function resetPassword(payload: ResetPasswordPayload) {
+  const { data } = await apiClient.post<ApiResponse<boolean>>(
+    "/api/auth/reset-password",
+    payload
+  );
+  if (!data.success) {
+    throw new Error(data.message ?? data.error?.message ?? "Reset password failed");
+  }
+}
+
+export async function login(account: string, password: string) {
   const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
     "/api/auth/login",
-    { email, password }
+    { account, password }
   );
   if (!data.success || !data.data) {
     throw new Error(data.message ?? data.error?.message ?? "Login failed");
+  }
+  const result = data.data;
+  return {
+    ...result,
+    user: {
+      ...result.user,
+      mustChangePassword: result.mustChangePassword ?? result.user.mustChangePassword,
+    },
+  };
+}
+
+export async function changePassword(payload: ChangePasswordPayload) {
+  const { data } = await apiClient.post<ApiResponse<boolean>>(
+    "/api/auth/change-password",
+    payload
+  );
+  if (!data.success) {
+    throw new Error(data.message ?? data.error?.message ?? "Change password failed");
+  }
+}
+
+export async function loginWithGoogle(tokenId: string) {
+  const { data } = await apiClient.post<ApiResponse<LoginResponse>>(
+    "/api/auth/google",
+    { tokenId }
+  );
+  if (!data.success || !data.data) {
+    throw new Error(data.message ?? data.error?.message ?? "Google Login failed");
   }
   return data.data;
 }

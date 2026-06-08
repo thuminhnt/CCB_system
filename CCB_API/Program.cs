@@ -17,6 +17,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddJsonFile(
+    $"appsettings.{builder.Environment.EnvironmentName}.local.json",
+    optional: true,
+    reloadOnChange: true);
+
 // ============================================================
 // SERVICES
 // ============================================================
@@ -105,8 +110,11 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 // ============================================================
 // SERVICES
 // ============================================================
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IVeteranImportService, VeteranImportService>();
+builder.Services.AddSingleton<VeteranExcelService>();
 builder.Services.AddScoped<IVeteranService, VeteranService>();
 builder.Services.AddScoped<IVeteranConnectionService, VeteranConnectionService>();
 builder.Services.AddScoped<IServiceHistoryService, ServiceHistoryService>();

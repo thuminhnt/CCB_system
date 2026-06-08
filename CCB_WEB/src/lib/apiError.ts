@@ -99,6 +99,9 @@ export function parseApiFieldErrors(
   if (topKey === "auth.email_already_used") {
     out.email = localizeMessageKey(topKey, tr);
   }
+  if (topKey === "auth.national_id_already_used") {
+    out.nationalId = localizeMessageKey(topKey, tr);
+  }
 
   return out;
 }

@@ -24,4 +24,6 @@ public static class SuccessMessageKeys
     public const string EventRegistered = "community_events.registered";
     public const string EventRegistrationCancelled = "community_events.registration_cancelled";
     public const string NotificationSent = "notifications.sent";
+    public const string AuthPasswordChanged = "auth.password_changed";
+    public const string UsersImportSuccess = "users.import.success";
 }

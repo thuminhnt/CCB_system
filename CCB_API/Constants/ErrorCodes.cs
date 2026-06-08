@@ -25,4 +25,8 @@ public static class ErrorCodes
     public const string EventNotRegistered = "EVENT_NOT_REGISTERED";
     public const string MediaUploadFailed = "MEDIA_UPLOAD_FAILED";
     public const string VeteranProfileRequired = "VETERAN_PROFILE_REQUIRED";
+    public const string NationalIdAlreadyUsed = "NATIONAL_ID_ALREADY_USED";
+    public const string ImportEmptyFile = "IMPORT_EMPTY_FILE";
+    public const string ImportInvalidHeader = "IMPORT_INVALID_HEADER";
+    public const string ImportInvalidFile = "IMPORT_INVALID_FILE";
 }

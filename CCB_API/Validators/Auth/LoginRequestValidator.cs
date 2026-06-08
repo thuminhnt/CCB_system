@@ -9,8 +9,7 @@ public class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
     public LoginRequestValidator()
     {
-        RuleFor(x => x.Email).NotEmpty().WithMessageKey(ValidationMessageKeys.Required)
-            .EmailAddress().WithMessageKey(ValidationMessageKeys.EmailInvalid);
+        RuleFor(x => x.Account).NotEmpty().WithMessageKey(ValidationMessageKeys.Required);
         RuleFor(x => x.Password).NotEmpty().WithMessageKey(ValidationMessageKeys.PasswordRequired);
     }
 }

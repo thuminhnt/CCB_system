@@ -1,3 +1,4 @@
+using System.Globalization;
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.Dashboard;
 using CCB_API.Helpers;
@@ -205,11 +206,14 @@ public class DashboardService : IDashboardService
             if (!string.IsNullOrWhiteSpace(request.Status))
                 query = query.Where(e => e.Status == request.Status);
 
-            if (request.EventDate.HasValue)
+            if (TryParseEventFilterDate(request.EventDate, out var filterDate))
             {
-                var day = request.EventDate.Value.Date;
-                var endOfDay = day.AddDays(1).AddTicks(-1);
-                query = query.Where(e => e.EventDate >= day && e.EventDate <= endOfDay);
+                // Match calendar day in Vietnam (UTC+7), consistent with UI date display.
+                const int vietnamOffsetHours = 7;
+                var startUtc = new DateTime(filterDate.Year, filterDate.Month, filterDate.Day, 0, 0, 0, DateTimeKind.Utc)
+                    .AddHours(-vietnamOffsetHours);
+                var endUtc = startUtc.AddDays(1).AddTicks(-1);
+                query = query.Where(e => e.EventDate >= startUtc && e.EventDate <= endUtc);
             }
 
             query = query.OrderByDescending(e => e.EventDate);
@@ -364,5 +368,33 @@ public class DashboardService : IDashboardService
             .ToList();
 
         return ApiResponse<ProvinceDetailDto>.Ok(dto);
+    }
+
+    private static bool TryParseEventFilterDate(string? value, out DateOnly filterDate)
+    {
+        filterDate = default;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        var trimmed = value.Trim();
+        if (DateOnly.TryParseExact(trimmed, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out filterDate))
+            return true;
+
+        var slashMatch = System.Text.RegularExpressions.Regex.Match(trimmed, @"^(\d{1,2})/(\d{1,2})/(\d{4})$");
+        if (!slashMatch.Success) return false;
+
+        var day = int.Parse(slashMatch.Groups[1].Value, CultureInfo.InvariantCulture);
+        var month = int.Parse(slashMatch.Groups[2].Value, CultureInfo.InvariantCulture);
+        var year = int.Parse(slashMatch.Groups[3].Value, CultureInfo.InvariantCulture);
+        if (month is < 1 or > 12 || day is < 1 or > 31) return false;
+
+        try
+        {
+            filterDate = new DateOnly(year, month, day);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
     }
 }

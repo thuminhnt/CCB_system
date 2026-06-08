@@ -2,7 +2,11 @@
 export type User = {
   id: string;
   fullName: string;
-  email: string;
+  email?: string | null;
+  nationalId?: string | null;
+  phone?: string | null;
+  mustChangePassword?: boolean;
+  verificationStatus?: string;
   avatarUrl?: string | null;
   isActive: boolean;
   preferredLanguage?: string;
@@ -10,6 +14,26 @@ export type User = {
   roles: string[];
   createdAt: string;
   updatedAt?: string | null;
+};
+
+export type VeteranImportRowResult = {
+  rowNumber: number;
+  fullName: string;
+  nationalId?: string | null;
+  username?: string | null;
+  generatedPassword?: string | null;
+  status: string;
+  errorCode?: string | null;
+  messageKey?: string | null;
+};
+
+export type VeteranImportResult = {
+  batchId: string;
+  totalRows: number;
+  successCount: number;
+  failedCount: number;
+  skippedCount: number;
+  rows: VeteranImportRowResult[];
 };
 
 export type UserFormValues = {

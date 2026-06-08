@@ -12,7 +12,8 @@ public static class ValidationMessageFallbacks
         [ValidationMessageKeys.FullNameRequired] = "Full name is required.",
         [ValidationMessageKeys.EmailInvalid] = "Email is invalid.",
         [ValidationMessageKeys.PasswordRequired] = "Password is required.",
-        [ValidationMessageKeys.PasswordMinLength] = "Password must be at least 6 characters.",
+        [ValidationMessageKeys.PasswordMinLength] = "Password must be longer than 6 characters.",
+        [ValidationMessageKeys.PasswordCaseRequired] = "Password must contain uppercase and lowercase letters.",
         [ValidationMessageKeys.PasswordConfirmMismatch] = "Password confirmation does not match.",
         [ValidationMessageKeys.VeteranStatusInvalid] = "Status must be active, deceased, or unknown.",
         [ValidationMessageKeys.EventTypeInvalid] = "Event type must be meeting, commemoration, conference, or social.",
@@ -21,7 +22,10 @@ public static class ValidationMessageFallbacks
         [ValidationMessageKeys.YearEndAfterStart] = "End year must be greater than or equal to start year.",
         [ValidationMessageKeys.VeteranIdRequired] = "VeteranId is required.",
         [ValidationMessageKeys.RoleRequired] = "Role is required.",
-        [ValidationMessageKeys.RoleInvalid] = "Role must be admin, veteran, or user."
+        [ValidationMessageKeys.RoleInvalid] = "Role must be admin, veteran, or user.",
+        [ValidationMessageKeys.NationalIdRequired] = "National ID is required.",
+        [ValidationMessageKeys.NationalIdInvalid] = "National ID must be 9 or 12 digits.",
+        [ValidationMessageKeys.LoginAccountInvalid] = "Enter a valid email or national ID."
     };
 
     public static string Get(string messageKey) =>

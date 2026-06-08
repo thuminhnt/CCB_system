@@ -10,7 +10,7 @@ public class AuditLogMiddleware
     // Entity types whose request bodies may contain secrets and must never be persisted.
     private static readonly HashSet<string> SensitiveEntityTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "auth", "users"
+        "auth", "users", "veteran-import"
     };
 
     private readonly RequestDelegate _next;

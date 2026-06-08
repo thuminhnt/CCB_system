@@ -1,3 +1,4 @@
+using CCB_API.Constants;
 using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
@@ -65,6 +66,9 @@ public class UserService : IUserService
             Email = request.Email.Trim(),
             PasswordHash = PasswordHelper.HashPassword(request.Password),
             IsActive = true,
+            VerificationStatus = roleName == "veteran"
+                ? UserVerificationStatus.Verified
+                : UserVerificationStatus.None,
             CreatedAt = DateTime.UtcNow
         };
 

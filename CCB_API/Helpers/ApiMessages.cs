@@ -28,6 +28,9 @@ public static class ApiMessages
     public static ApiMessage UserActivated() => new(SuccessMessageKeys.UserActivated, "Account activated.");
     public static ApiMessage UserDeactivated() => new(SuccessMessageKeys.UserDeactivated, "Account deactivated.");
 
+    public static ApiMessage AuthPasswordChanged() => new(SuccessMessageKeys.AuthPasswordChanged, "Password changed successfully.");
+    public static ApiMessage UsersImportSuccess() => new(SuccessMessageKeys.UsersImportSuccess, "Veteran import completed.");
+
     public static ApiMessage ConnectionRequestSent() => new(SuccessMessageKeys.ConnectionRequestSent, "Connection request sent.");
     public static ApiMessage EventRegistered() => new(SuccessMessageKeys.EventRegistered, "Event registration successful.");
     public static ApiMessage EventRegistrationCancelled() => new(SuccessMessageKeys.EventRegistrationCancelled, "Event registration cancelled.");
