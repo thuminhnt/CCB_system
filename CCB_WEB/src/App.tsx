@@ -70,6 +70,8 @@ export default function App() {
           <Route path="/veteran" element={<VeteranLayout />}>
             <Route index element={<VeteranHomeRedirect />} />
             <Route path="home" element={<ExplorePage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="library" element={<LibraryPage />} />
             <Route path="connections" element={<UserConnectionsPage />} />
           </Route>
         </Route>
@@ -98,6 +100,7 @@ export default function App() {
           </Route>
         </Route>
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

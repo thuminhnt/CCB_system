@@ -7,7 +7,10 @@ export const VETERAN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/veteran/home", labelKey: "veteran_menu.home" },
       { to: "/profile", labelKey: "veteran_menu.profile" },
+      { to: "/veteran/history", labelKey: "veteran_menu.history" },
+      { to: "/veteran/library", labelKey: "veteran_menu.library" },
       { to: "/veteran/connections", labelKey: "veteran_menu.connections" },
+      { to: "/notifications", labelKey: "veteran_menu.notifications" },
     ],
   },
   {
