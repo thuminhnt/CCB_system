@@ -363,8 +363,8 @@
     "description": "Hành động này không thể hoàn tác. Bạn có chắc muốn tiếp tục?"
   },
   "auth": {
-"login_title": "Đăng nhập",
-"login_hint": "Đăng nhập vào hệ thống để tiếp tục.",
+    "login_title": "Đăng nhập",
+    "login_hint": "Đăng nhập vào hệ thống để tiếp tục.",
     "login_button": "Đăng nhập",
     "logging_in": "Đang đăng nhập...",
     "login_failed": "Đăng nhập thất bại.",
@@ -400,6 +400,8 @@
     "forgot_password_button": "Gửi hướng dẫn",
     "forgot_password_link": "Quên mật khẩu?",
     "register_link": "Tạo tài khoản mới",
+    "no_account_yet": "Chưa có tài khoản?",
+    "have_account_already": "Đã có tài khoản?",
     "already_have_account": "Đã có tài khoản? Đăng nhập.",
     "back_to_login": "Quay lại đăng nhập.",
     "full_name": "Họ tên",
@@ -414,7 +416,11 @@
       "veteran": "Cựu chiến binh",
       "user": "Người dùng"
     },
-    "saving": "Đang xử lý..."
+    "saving": "Đang xử lý...",
+    "app_brand": "CCB System",
+    "google_login_failed": "Đăng nhập Google thất bại.",
+    "full_name_placeholder": "Nguyễn Văn A",
+    "email_example_placeholder": "ten@example.com"
   },
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
@@ -1345,7 +1351,10 @@
       "history_count": "Hiển thị {count} sự kiện lịch sử",
       "view_detail": "Xem chi tiết",
       "view_all_events": "Xem tất cả sự kiện",
-      "read_article": "Đọc"
+      "read_article": "Đọc",
+      "banner_title": "CỔNG THÔNG TIN CỘNG ĐỒNG CỰU CHIẾN BINH VIỆT NAM",
+      "banner_motto": "Đoàn kết — Trung thành — Gương mẫu",
+      "footer_description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế hệ."
     },
     "history": {
       "eyebrow": "Sự kiện lịch sử",
@@ -1444,5 +1453,150 @@
     "dark": "Tối",
     "system": "Theo hệ thống",
     "toggle": "Đổi giao diện"
+  },
+  "story": {
+    "meta": {
+      "title": "Hành Trình Lịch Sử — 1890 đến 1975",
+      "description": "Một cuộc hành trình kể chuyện điện ảnh về lịch sử dân tộc Việt Nam, từ ngày Bác Hồ chào đời đến ngày toàn thắng 30/4/1975.",
+      "mobile_warning": "Trang Kể chuyện Lịch sử sử dụng hiệu ứng đồ họa nâng cao. Để có trải nghiệm tốt nhất, vui lòng dùng máy tính hoặc máy tính bảng nằm ngang."
+    },
+    "nav": {
+      "chapter_nav": "Điều hướng chương",
+      "prologue": "Mở đầu"
+    },
+    "prologue": {
+      "eyebrow": "— CÂU CHUYỆN LỊCH SỬ VIỆT NAM —",
+      "title_line1": "Hành trình",
+      "title_line2": "85 năm",
+      "title_line3": "phi thường",
+      "lead": "Có những con người, sinh ra để làm nên lịch sử. Có những thế hệ, sẵn sàng hi sinh tất cả để con cháu được sống trong hoà bình.",
+      "scroll_cue": "Cuộn xuống"
+    },
+    "modal": {
+      "title": "Trải nghiệm tốt nhất trên máy tính",
+      "confirm": "Đã hiểu, tiếp tục →",
+      "cancel": "Quay lại"
+    },
+    "chapters_ui": {
+      "birth": {
+        "eyebrow": "Chương I"
+      },
+      "departure": {
+        "eyebrow": "Chương II"
+      },
+      "party": {
+        "eyebrow": "Chương III"
+      },
+      "revolution": {
+        "eyebrow": "Chương IV · Đỉnh cao"
+      },
+      "french-war": {
+        "eyebrow": "Chương V · Kháng chiến"
+      },
+      "american-war": {
+        "eyebrow": "Chương VI · Trường chinh"
+      }
+    },
+    "chapters": {
+      "birth": {
+        "title": "Một con người, một vận mệnh dân tộc",
+        "subtitle": "Nguyễn Sinh Cung chào đời tại làng Kim Liên, Nam Đàn, Nghệ An",
+        "quote": "Tôi chỉ có một ham muốn, ham muốn tột bậc, là làm sao cho nước ta được hoàn toàn độc lập, dân ta được hoàn toàn tự do.",
+        "quote_author": "— Chủ tịch Hồ Chí Minh",
+        "body": "Ngày 19 tháng 5 năm 1890, một đứa bé cất tiếng khóc chào đời trên mảnh đất xứ Nghệ. Không ai biết rằng tiếng khóc đó sẽ vang vọng qua thế kỷ, trở thành tiếng gọi độc lập cho cả một dân tộc. Người mang tên Nguyễn Sinh Cung — sau này là Nguyễn Ái Quốc, Hồ Chí Minh."
+      },
+      "departure": {
+        "title": "Ra đi tìm đường cứu nước",
+        "subtitle": "Bến cảng Nhà Rồng — điểm khởi đầu của một cuộc trường chinh",
+        "quote": "Phía sau tôi là Tổ quốc. Phía trước là con đường dài, nhưng dù gian nan đến đâu, tôi cũng phải đi.",
+        "quote_author": "— Lịch sử ghi lại",
+        "body": "Ngày 5 tháng 6 năm 1911, người thanh niên 21 tuổi bước xuống tàu Amiral Latouche-Tréville tại bến cảng Nhà Rồng, Sài Gòn. Hành lý chỉ là đôi bàn tay trắng và trái tim cháy bỏng yêu nước. Ba mươi năm bôn ba khắp năm châu bốn bể — từ Paris đến Mátxcơva, từ Quảng Châu đến Côn Minh — người con xứ Nghệ đó đã tìm ra con đường cứu nước."
+      },
+      "party": {
+        "title": "Đảng Cộng sản Việt Nam thành lập",
+        "subtitle": "Hội nghị Cửu Long, Hương Cảng — ngọn đuốc soi đường",
+        "quote": "Từ đây, dân tộc Việt Nam có người chèo lái con thuyền cách mạng.",
+        "quote_author": "— Lịch sử Đảng",
+        "body": "Ngày 3 tháng 2 năm 1930, tại Hương Cảng (Hồng Kông), dưới sự chủ trì của Nguyễn Ái Quốc, Đảng Cộng sản Việt Nam chính thức ra đời. Đây là bước ngoặt lịch sử, chấm dứt cuộc khủng hoảng về đường lối cứu nước kéo dài gần 30 năm. Từ đây, cuộc kháng chiến của nhân dân Việt Nam có một lực lượng lãnh đạo thống nhất, có đường lối rõ ràng."
+      },
+      "revolution": {
+        "title": "Cách mạng Tháng Tám — Khai sinh nước Việt Nam Dân chủ Cộng hòa",
+        "subtitle": "Quảng trường Ba Đình, 2 tháng 9 năm 1945",
+        "quote": "Tất cả mọi người đều sinh ra có quyền bình đẳng. Tạo hóa cho họ những quyền không ai có thể xâm phạm được; trong những quyền ấy, có quyền được sống, quyền tự do và quyền mưu cầu hạnh phúc.",
+        "quote_author": "— Tuyên ngôn Độc lập, Hồ Chí Minh đọc ngày 2/9/1945",
+        "body": "Mùa thu năm 1945, toàn thể dân tộc Việt Nam đứng dậy như một người, làm nên cuộc Cách mạng Tháng Tám vĩ đại. Ngày 2 tháng 9, trên quảng trường Ba Đình lịch sử, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập, khai sinh ra nước Việt Nam Dân chủ Cộng hòa — nhà nước công nông đầu tiên ở Đông Nam Á."
+      },
+      "french-war": {
+        "title": "Chín năm kháng chiến — Điện Biên Phủ vang vọng địa cầu",
+        "subtitle": "56 ngày đêm quyết định vận mệnh Đông Dương",
+        "quote": "Quyết tử để Tổ quốc quyết sinh.",
+        "quote_author": "— Lời thề của các chiến sĩ Vệ quốc đoàn",
+        "body": "Chín năm trường kỳ kháng chiến chống thực dân Pháp kết thúc bằng chiến thắng lừng lẫy Điện Biên Phủ ngày 7 tháng 5 năm 1954. Dưới sự chỉ huy của Đại tướng Võ Nguyên Giáp, quân và dân ta đã đập tan cứ điểm kiên cố nhất Đông Dương, buộc 16.200 lính Pháp đầu hàng. Tiếng súng Điện Biên Phủ đã vang vọng khắp thế giới — dấu chấm hết cho chủ nghĩa thực dân cũ."
+      },
+      "american-war": {
+        "title": "Cuộc trường chinh thứ hai — Đường Trường Sơn huyền thoại",
+        "subtitle": "Hai mươi mốt năm — một thế hệ hi sinh cho tự do",
+        "quote": "Dù phải đốt cháy cả dãy Trường Sơn cũng phải giành cho được độc lập.",
+        "quote_author": "— Chủ tịch Hồ Chí Minh",
+        "body": "Hai mươi mốt năm kháng chiến chống Mỹ (1954–1975) là cuộc chiến tranh nhân dân vĩ đại nhất thế kỷ XX. Đường Trường Sơn — được gọi là 'đường Hồ Chí Minh' — trở thành huyết mạch của cuộc kháng chiến: hàng triệu tấn vũ khí, lương thực, hàng chục vạn chiến sĩ tiếp viện miền Nam dưới bom đạn ngày đêm. Trên 3 triệu liệt sĩ đã ngã xuống để Tổ quốc trường tồn."
+      }
+    },
+    "reel_battles": {
+      "1946": {
+        "event": "Toàn quốc kháng chiến",
+        "desc": "Lời kêu gọi của Chủ tịch Hồ Chí Minh vang vọng khắp non sông."
+      },
+      "1947": {
+        "event": "Chiến dịch Việt Bắc",
+        "desc": "Quân Pháp bị đánh bại ở Việt Bắc, chiến lược tốc chiến thất bại."
+      },
+      "1950": {
+        "event": "Biên Giới Thu Đông",
+        "desc": "Tuyến biên giới được khai thông, quân ta giành thế chủ động."
+      },
+      "1951": {
+        "event": "Chiến dịch Trung Du",
+        "desc": "Sức mạnh của chiến tranh nhân dân được khẳng định."
+      },
+      "1953": {
+        "event": "Đại thắng Điện Biên Phủ",
+        "desc": "56 ngày đêm hào hùng — 7/5/1954 cờ chiến thắng tung bay."
+      }
+    },
+    "truong_son": {
+      "1959": {
+        "event": "Khai thông Đường Trường Sơn"
+      },
+      "1961": {
+        "event": "Mở rộng tuyến giao liên"
+      },
+      "1965": {
+        "event": "Chịu đựng bom Mỹ dữ dội nhất"
+      },
+      "1968": {
+        "event": "Phong trào đường dài chiến thắng"
+      },
+      "1972": {
+        "event": "Tổng phản công toàn miền Nam"
+      }
+    },
+    "epilogue": {
+      "date": "30 · 4 · 1975",
+      "title_peace": "Hòa bình",
+      "title_unity": "Thống nhất",
+      "title_freedom": "Tự do",
+      "quote": "Bắc Nam sum họp, xuân nào vui hơn xuân này — bốn mươi năm trôi qua, dân tộc Việt Nam vẫn khắc ghi công lao những người đã đổ máu vì sự trường tồn của đất nước.",
+      "cta": "Gặp gỡ những nhân chứng lịch sử",
+      "cta_secondary": "Khám phá sự kiện lịch sử"
+    },
+    "map": {
+      "hanoi": "HÀ NỘI",
+      "saigon": "SÀI GÒN",
+      "north": "N",
+      "reel_aria": "Các chiến dịch tiêu biểu"
+    }
+  },
+  "user_shell": {
+    "sidebar_drawer_title": "Menu điều hướng"
   }
 }

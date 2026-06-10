@@ -2,6 +2,7 @@ import { CommunityDistributionMap } from "@/features/admin/dashboard/components/
 import { useVeteransProvinceMap } from "@/features/public/veterans/useVeteransProvinceMap";
 import type { SelectedProvince } from "@/features/admin/dashboard/dashboard.types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleNumber } from "@/lib/formatLocaleDate";
 
 type VeteransMapPanelProps = {
   onProvinceSelect?: (province: SelectedProvince) => void;
@@ -18,8 +19,7 @@ export function VeteransMapPanel({ onProvinceSelect }: VeteransMapPanelProps) {
     loading,
   } = useVeteransProvinceMap();
 
-  const formatNumber = (value: number) =>
-    value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US");
+  const formatNumber = (value: number) => formatLocaleNumber(value, locale);
 
   const handleProvinceSelect = (province: SelectedProvince | null) => {
     selectProvince(province);

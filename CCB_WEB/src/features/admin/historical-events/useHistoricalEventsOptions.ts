@@ -7,13 +7,15 @@ export function useHistoricalEventsOptions(pageSize = 200) {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchHistoricalEvents({ page: 1, pageSize })
-      .then((res) => {
+    async function loadEvents() {
+      try {
+        const res = await fetchHistoricalEvents({ page: 1, pageSize });
         if (!cancelled) setEvents(res.data);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setEvents([]);
-      });
+      }
+    }
+    void loadEvents();
     return () => {
       cancelled = true;
     };

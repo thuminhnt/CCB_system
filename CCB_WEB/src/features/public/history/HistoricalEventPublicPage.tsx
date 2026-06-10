@@ -25,8 +25,9 @@ export function HistoricalEventPublicPage() {
     setLoading(true);
     setNotFound(false);
 
-    void fetchHistoricalEventBySlug(slug)
-      .then(async (data) => {
+    async function loadEvent() {
+      try {
+        const data = await fetchHistoricalEventBySlug(slug);
         if (cancelled) return;
         if (data.status !== "published") {
           setNotFound(true);
@@ -42,16 +43,16 @@ export function HistoricalEventPublicPage() {
           setFigures(figs);
           setRelated(rel.filter((r) => r.id !== data.id && r.status === "published"));
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setNotFound(true);
           setEvent(null);
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadEvent();
 
     return () => {
       cancelled = true;

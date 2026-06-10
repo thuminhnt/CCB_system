@@ -101,7 +101,7 @@ body[data-app-shell="user"] .public-page__desc {
 
 .public-card:hover {
   border-color: var(--uc-canvas-line-gold);
-  background: #fff9f0;
+  background: var(--public-card-hover);
   transform: translateY(-2px);
 }
 

@@ -22,19 +22,20 @@ export function VeteranDetailPage() {
     setLoading(true);
     setNotFound(false);
 
-    void fetchVeteranById(id)
-      .then(async (data) => {
+    async function loadVeteran() {
+      try {
+        const data = await fetchVeteranById(id);
         if (cancelled) return;
         setVeteran(data);
         const svc = await fetchServiceHistoryByVeteran(data.id);
         if (!cancelled) setHistory(svc);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadVeteran();
 
     return () => {
       cancelled = true;

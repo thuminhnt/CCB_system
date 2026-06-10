@@ -10,17 +10,17 @@ body[data-app-shell="user"] {
   --popover: var(--uc-chrome-2);
   --popover-foreground: var(--uc-ink);
   --primary: var(--uc-red);
-  --primary-foreground: #f7ede2;
-  --destructive: #c0392b;
-  --destructive-foreground: #f7ede2;
-  --success: #4f7a52;
-  --success-foreground: #f3f7f0;
+  --primary-foreground: var(--user-button-ink);
+  --destructive: var(--user-shell-destructive);
+  --destructive-foreground: var(--user-button-ink);
+  --success: var(--user-shell-success);
+  --success-foreground: var(--user-shell-success-foreground);
   --input: rgba(236, 230, 218, 0.16);
   --ring: color-mix(in srgb, var(--uc-red) 55%, transparent);
 
   --brand-gold: var(--uc-gold);
   --brand-red: var(--uc-red);
-  --brand-maroon: var(--uc-chrome-1);
+  --brand-maroon: var(--user-chrome-1);
   --brand-teal: var(--uc-gold);
 
   color-scheme: dark;
@@ -42,7 +42,7 @@ body[data-app-shell="user"] {
 
   --brand-red-dark: var(--uc-canvas-red);
   --brand-brown: var(--uc-canvas-ink-soft);
-  --brand-cream: #f7ede2;
+  --brand-cream: var(--user-button-ink);
 }
 
 /* Header dark: focus/hover ghost button */

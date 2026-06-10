@@ -27,13 +27,15 @@ export function useArticlesPageCrud(refresh: () => void | Promise<void>) {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchTags()
-      .then((list) => {
+    async function loadTags() {
+      try {
+        const list = await fetchTags();
         if (!cancelled) setTags(list);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setTags([]);
-      });
+      }
+    }
+    void loadTags();
     return () => {
       cancelled = true;
     };

@@ -71,10 +71,10 @@ export function ActivityTimeline({
                 {index < items.length - 1 ? (
                   <span
                     aria-hidden
-                    className="absolute left-[11px] top-6 h-[calc(100%-12px)] w-px bg-border"
+                    className="absolute left-[9px] top-5 h-[calc(100%-10px)] w-px bg-border"
                   />
                 ) : null}
-                <span className="relative z-10 mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-background">
+                <span className="relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-background">
                   <span className="size-1.5 rounded-full bg-primary" />
                 </span>
                 <div className="min-w-0 flex-1 rounded-lg border bg-muted/20 p-3">

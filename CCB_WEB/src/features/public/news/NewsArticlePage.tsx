@@ -21,8 +21,9 @@ export function NewsArticlePage() {
     setLoading(true);
     setNotFound(false);
 
-    void fetchArticleBySlug(slug)
-      .then(async (data) => {
+    async function loadArticle() {
+      try {
+        const data = await fetchArticleBySlug(slug);
         if (cancelled) return;
         if (data.status !== "published") {
           setNotFound(true);
@@ -33,13 +34,13 @@ export function NewsArticlePage() {
         if (!cancelled) {
           setRelated(rel.filter((a) => a.id !== data.id && a.status === "published"));
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadArticle();
 
     return () => {
       cancelled = true;

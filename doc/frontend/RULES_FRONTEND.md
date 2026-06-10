@@ -343,6 +343,41 @@ Sửa `light` / `dark` trong JSON → reload app. **Không** hard-code `oklch(..
 
 Token **`brand*`** (cream, red, gold, …): bảng đầy đủ + quy trình thêm màu → [`brand_palette.md`](brand_palette.md).
 
+### CSS cinematic — `story.css`, `userHome.css` (opacity / `rgba`)
+
+Khu user cinematic (`features/user/story/story.css`, `features/user/home/userHome.css`) dùng palette riêng (`--story-*` từ `colors.json`, alias `--stp-*` / `--s-*` trên scope feature).
+
+| Lớp | Quy tắc |
+|-----|---------|
+| **TSX / SVG** | `var(--story-*)` + `fillOpacity` / `strokeOpacity` — **không** `#hex`, **không** `rgba(...)` inline |
+| **CSS — gán biến** | Mọi `rgba(...)` **gom một lần** ở block token root (vd. `.stp { --stp-ink-muted: … }`, `.uc-section--painting { --s-ink-soft: … }`). Phần còn lại của file chỉ dùng `var(--stp-*)` / `var(--s-*)` |
+| **`color-mix()`** | Dùng **ít** — chỉ chỗ không gom được biến (vd. separator một dòng). **Ưu tiên** biến `rgba` đã gán ở token block |
+| **Cấm** | Lặp `rgba(201, 147, 58, 0.18)` / `rgba(240, 232, 216, 0.5)` rải trong gradient, shadow, border — thêm `--stp-line`, `--stp-ink-muted`, … rồi reference |
+
+**Mẫu:**
+
+```css
+/* story.css — token block .stp */
+.stp {
+  --stp-gold: var(--story-gold);
+  --stp-ink-muted: rgba(240, 232, 216, 0.5); /* gán 1 lần */
+  --stp-line: rgba(201, 147, 58, 0.18);
+}
+.stp__chapter-eyebrow {
+  color: var(--stp-ink-muted); /* không rgba literal ở đây */
+}
+```
+
+```css
+/* userHome.css — token block section */
+.uc-section--painting {
+  --s-ink-soft: rgba(248, 240, 228, 0.9);
+  --s-line-gold: rgba(224, 181, 106, 0.4);
+}
+```
+
+**Exception:** canvas động (`HeroParticles.tsx`) — `getThemePalette()` / particle state; không áp rule CSS trên.
+
 ### Đọc màu trong TypeScript (hiếm khi cần)
 
 ```ts

@@ -115,7 +115,7 @@ function FilterChipGroup({
             type="button"
             className={
               activeId === chip.id
-                ? "rounded-lg bg-brand-gold px-2.5 py-1 text-[11px] font-medium text-[#1c1304]"
+                ? "rounded-lg bg-brand-gold px-2.5 py-1 text-[11px] font-medium text-brand-brown"
                 : "rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-brand-brown/80 ring-1 ring-border"
             }
             onClick={() => onChange(chip.id)}

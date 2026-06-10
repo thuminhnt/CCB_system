@@ -14,19 +14,20 @@ export function VeteranMapMarkersPanel() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchVeteransMap()
-      .then((items) => {
+    async function loadMarkers() {
+      try {
+        const items = await fetchVeteransMap();
         if (!cancelled) setMarkers(items);
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setMarkers([]);
           appToast.error(formatApiError(e, t, "dashboard.veteran_map.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadMarkers();
     return () => {
       cancelled = true;
     };

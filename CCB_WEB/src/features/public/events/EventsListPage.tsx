@@ -18,19 +18,20 @@ export function EventsListPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchCommunityEvents({ page: 1, pageSize: 30, status: "upcoming" })
-      .then((page) => {
+    async function loadEvents() {
+      try {
+        const page = await fetchCommunityEvents({ page: 1, pageSize: 30, status: "upcoming" });
         if (!cancelled) setItems(page.data);
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setItems([]);
           appToast.error(formatApiError(e, t, "public.events.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadEvents();
     return () => {
       cancelled = true;
     };

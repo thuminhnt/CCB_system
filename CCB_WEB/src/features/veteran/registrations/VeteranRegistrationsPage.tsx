@@ -17,19 +17,20 @@ export function VeteranRegistrationsPage() {
     let cancelled = false;
     setLoading(true);
     setProfileMissing(false);
-    void fetchMyVeteranProfile()
-      .then((v) => {
+    async function loadProfile() {
+      try {
+        const v = await fetchMyVeteranProfile();
         if (!cancelled) setProfile(v);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setProfile(null);
           setProfileMissing(true);
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadProfile();
     return () => {
       cancelled = true;
     };

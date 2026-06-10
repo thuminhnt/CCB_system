@@ -1,0 +1,94 @@
+import { PaginationControls } from "@/features/admin/_shared/crud/PaginationControls";
+import type { useConnectionSuggestionsPanel } from "@/features/admin/connections/useConnectionSuggestionsPanel";
+import { CardEmptyState } from "@/shared/ui";
+import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
+import { Button } from "@/ui/button";
+
+type ConnectionSuggestionsListProps = Pick<
+  ReturnType<typeof useConnectionSuggestionsPanel>,
+  | "t"
+  | "loading"
+  | "suggestions"
+  | "connectingId"
+  | "handleConnect"
+  | "emptyMessage"
+  | "isSearchMode"
+  | "searchTotal"
+  | "page"
+  | "pageSize"
+  | "searchTotalPages"
+  | "setPage"
+  | "handlePageSizeChange"
+>;
+
+export function ConnectionSuggestionsList({
+  t,
+  loading,
+  suggestions,
+  connectingId,
+  handleConnect,
+  emptyMessage,
+  isSearchMode,
+  searchTotal,
+  page,
+  pageSize,
+  searchTotalPages,
+  setPage,
+  handlePageSizeChange,
+}: ConnectionSuggestionsListProps) {
+  if (loading) {
+    return (
+      <CardEmptyState bordered={false} minHeightClass="min-h-32">
+        {t("common.loading")}
+      </CardEmptyState>
+    );
+  }
+
+  if (suggestions.length === 0) {
+    return <CardEmptyState>{emptyMessage}</CardEmptyState>;
+  }
+
+  return (
+    <>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {suggestions.map((item) => (
+          <li
+            key={item.id}
+            className="flex items-center gap-3 rounded-lg border bg-card p-3 shadow-sm"
+          >
+            <VeteranAvatar fullName={item.fullName} avatarUrl={item.avatarUrl} size="md" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm leading-snug font-medium text-brand-brown">{item.fullName}</p>
+              {item.hometown ? (
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.hometown}</p>
+              ) : null}
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="shrink-0"
+              disabled={connectingId === item.id}
+              onClick={() => void handleConnect(item)}
+            >
+              {t("connections.suggestions.connect")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {isSearchMode && searchTotal > 0 ? (
+        <div className="mt-4">
+          <PaginationControls
+            page={page}
+            pageSize={pageSize}
+            total={searchTotal}
+            totalPages={searchTotalPages}
+            onPageChange={setPage}
+            onPageSizeChange={handlePageSizeChange}
+            pageSizeOptions={[20]}
+          />
+        </div>
+      ) : null}
+    </>
+  );
+}

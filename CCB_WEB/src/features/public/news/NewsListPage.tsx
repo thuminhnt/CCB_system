@@ -18,19 +18,20 @@ export function NewsListPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchArticles({ page: 1, pageSize: 30, status: "published" })
-      .then((page) => {
+    async function loadArticles() {
+      try {
+        const page = await fetchArticles({ page: 1, pageSize: 30, status: "published" });
         if (!cancelled) setItems(page.data);
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setItems([]);
           appToast.error(formatApiError(e, t, "public.news.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadArticles();
     return () => {
       cancelled = true;
     };

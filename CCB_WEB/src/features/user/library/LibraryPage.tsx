@@ -60,34 +60,32 @@ export function LibraryPage() {
     let cancelled = false;
     setLoading(true);
 
-    const load =
-      category === "articles"
-        ? fetchArticles({ page: 1, pageSize: 50, status: "published" }).then(
-            (page) => {
-              if (!cancelled) setArticles(page.data);
-            }
-          )
-        : fetchMediaFiles().then((files) => {
-            if (cancelled) return;
-            const allowed = MEDIA_TYPE_BY_CATEGORY[category] ?? [];
-            setMedia(
-              files.filter((f) =>
-                allowed.some((type) => f.fileType.toLowerCase().includes(type))
-              )
-            );
-          });
-
-    void load
-      .catch((e: unknown) => {
+    async function loadLibrary() {
+      try {
+        if (category === "articles") {
+          const page = await fetchArticles({ page: 1, pageSize: 50, status: "published" });
+          if (!cancelled) setArticles(page.data);
+        } else {
+          const files = await fetchMediaFiles();
+          if (cancelled) return;
+          const allowed = MEDIA_TYPE_BY_CATEGORY[category] ?? [];
+          setMedia(
+            files.filter((f) =>
+              allowed.some((type) => f.fileType.toLowerCase().includes(type))
+            )
+          );
+        }
+      } catch (e: unknown) {
         if (!cancelled) {
           setArticles([]);
           setMedia([]);
           appToast.error(formatApiError(e, t, "user_library.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadLibrary();
 
     return () => {
       cancelled = true;

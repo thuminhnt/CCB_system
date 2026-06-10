@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { FormField } from "@/features/admin/_shared/crud";
 import { changePassword } from "@/features/public/auth/authService";
-import {
-  validatePasswordStrength,
-} from "@/features/public/auth/authValidation";
+import { validatePasswordStrength } from "@/features/public/auth/authValidation";
 import { resolvePostLoginPath } from "@/shared/auth/authRouting";
 import { getStoredUser, updateStoredUser } from "@/lib/authStorage";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { hasFieldErrors } from "@/lib/crudForm";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { Spinner } from "@/ui/spinner";
@@ -28,6 +28,14 @@ export function ChangePasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
+
+  const clearField = (field: keyof FieldErrors) => {
+    setFieldErrors((errs) => {
+      const next = { ...errs };
+      delete next[field];
+      return next;
+    });
+  };
 
   const validate = (): FieldErrors => {
     const errs: FieldErrors = {};
@@ -50,7 +58,7 @@ export function ChangePasswordPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const errs = validate();
-    if (Object.keys(errs).length > 0) {
+    if (hasFieldErrors(errs)) {
       setFieldErrors(errs);
       return;
     }
@@ -68,7 +76,7 @@ export function ChangePasswordPage() {
         resolvePostLoginPath(user?.roles ?? [], null, false),
         { replace: true }
       );
-    } catch (err) {
+    } catch (err: unknown) {
       appToast.error(formatApiError(err, t, "auth.change_password_failed"));
     } finally {
       setLoading(false);
@@ -91,78 +99,60 @@ export function ChangePasswordPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!mustChange && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium" htmlFor="current-password">
-                {t("auth.current_password")}
-              </label>
+            <FormField
+              label={t("auth.current_password")}
+              htmlFor="current-password"
+              error={fieldErrors.currentPassword}
+            >
               <Input
                 id="current-password"
                 type="password"
                 autoComplete="current-password"
                 value={currentPassword}
+                aria-invalid={!!fieldErrors.currentPassword}
                 onChange={(e) => {
                   setCurrentPassword(e.target.value);
-                  setFieldErrors((prev) => {
-                    const next = { ...prev };
-                    delete next.currentPassword;
-                    return next;
-                  });
+                  clearField("currentPassword");
                 }}
-                aria-invalid={!!fieldErrors.currentPassword}
               />
-              {fieldErrors.currentPassword && (
-                <p className="text-xs text-destructive">{fieldErrors.currentPassword}</p>
-              )}
-            </div>
+            </FormField>
           )}
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium" htmlFor="new-password">
-              {t("auth.new_password")}
-            </label>
+          <FormField
+            label={t("auth.new_password")}
+            htmlFor="new-password"
+            error={fieldErrors.newPassword}
+          >
             <Input
               id="new-password"
               type="password"
               autoComplete="new-password"
               value={newPassword}
+              aria-invalid={!!fieldErrors.newPassword}
               onChange={(e) => {
                 setNewPassword(e.target.value);
-                setFieldErrors((prev) => {
-                  const next = { ...prev };
-                  delete next.newPassword;
-                  return next;
-                });
+                clearField("newPassword");
               }}
-              aria-invalid={!!fieldErrors.newPassword}
             />
-            {fieldErrors.newPassword && (
-              <p className="text-xs text-destructive">{fieldErrors.newPassword}</p>
-            )}
-          </div>
+          </FormField>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium" htmlFor="confirm-password">
-              {t("auth.confirm_password")}
-            </label>
+          <FormField
+            label={t("auth.confirm_password")}
+            htmlFor="confirm-password"
+            error={fieldErrors.confirmPassword}
+          >
             <Input
               id="confirm-password"
               type="password"
               autoComplete="new-password"
               value={confirmPassword}
+              aria-invalid={!!fieldErrors.confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
-                setFieldErrors((prev) => {
-                  const next = { ...prev };
-                  delete next.confirmPassword;
-                  return next;
-                });
+                clearField("confirmPassword");
               }}
-              aria-invalid={!!fieldErrors.confirmPassword}
             />
-            {fieldErrors.confirmPassword && (
-              <p className="text-xs text-destructive">{fieldErrors.confirmPassword}</p>
-            )}
-          </div>
+          </FormField>
 
           <Button type="submit" disabled={loading} className="mt-2 w-full">
             {loading && <Spinner data-icon="inline-start" />}

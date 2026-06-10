@@ -29,14 +29,15 @@ export function HistoryPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchHistoricalEvents({
-      page: 1,
-      pageSize: 50,
-      search: keyword || undefined,
-      periodId,
-      status: "published",
-    })
-      .then((page) => {
+    async function loadHistory() {
+      try {
+        const page = await fetchHistoricalEvents({
+          page: 1,
+          pageSize: 50,
+          search: keyword || undefined,
+          periodId,
+          status: "published",
+        });
         if (cancelled) return;
         let filtered = page.data;
         if (slug) {
@@ -48,16 +49,16 @@ export function HistoryPage() {
           );
         }
         setItems(filtered);
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setItems([]);
           appToast.error(formatApiError(e, t, "user_history.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadHistory();
     return () => {
       cancelled = true;
     };

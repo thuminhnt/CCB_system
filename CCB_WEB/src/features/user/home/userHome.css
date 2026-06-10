@@ -31,7 +31,7 @@
 
 /* ---------- Section surfaces — painting (bodoi) ↔ đỏ crimson ---------- */
 .uc-section--painting {
-  --s-ink: #f8f0e4;
+  --s-ink: var(--user-section-ink-light);
   --s-ink-soft: rgba(248, 240, 228, 0.9);
   --s-ink-muted: rgba(248, 240, 228, 0.72);
   --s-line: rgba(248, 240, 228, 0.16);
@@ -88,7 +88,7 @@
 
 /* ---------- Timeline + Events: một canvas bodoi, không scrim kép ---------- */
 .uc-painting-flow {
-  --s-ink: #f8f0e4;
+  --s-ink: var(--user-section-ink-light);
   --s-ink-soft: rgba(248, 240, 228, 0.9);
   --s-ink-muted: rgba(248, 240, 228, 0.72);
   --s-line: rgba(248, 240, 228, 0.16);
@@ -202,7 +202,7 @@
 }
 
 .uc-section--crimson {
-  --s-ink: #f5ebe0;
+  --s-ink: var(--uc-canvas-paper);
   --s-ink-soft: rgba(245, 235, 224, 0.84);
   --s-ink-muted: rgba(245, 235, 224, 0.58);
   --s-line: rgba(245, 235, 224, 0.14);
@@ -214,7 +214,7 @@
     168deg,
     var(--uc-canvas-red-deep) 0%,
     var(--uc-canvas-red) 52%,
-    #6e1418 100%
+    var(--brand-red-crimson) 100%
   );
   color: var(--s-ink-soft);
 }
@@ -225,7 +225,7 @@
   inset: auto 0 0;
   height: clamp(2.5rem, 7vh, 4.5rem);
   z-index: 1;
-  background: linear-gradient(to bottom, transparent, #6e1418);
+  background: linear-gradient(to bottom, transparent, var(--brand-red-crimson));
   pointer-events: none;
 }
 
@@ -625,9 +625,9 @@
       105deg,
       color-mix(in srgb, var(--uc-chrome-0) 96%, transparent) 0%,
       color-mix(in srgb, var(--uc-chrome-0) 58%, transparent) 28%,
-      color-mix(in srgb, #3a0a0c 28%, transparent) 52%,
-      color-mix(in srgb, #1a0608 22%, transparent) 78%,
-      color-mix(in srgb, #120406 18%, transparent) 100%
+      color-mix(in srgb, var(--uc-chrome-0) 28%, transparent) 52%,
+      color-mix(in srgb, var(--user-hero-scrim-deep) 22%, transparent) 78%,
+      color-mix(in srgb, var(--user-hero-scrim-deepest) 18%, transparent) 100%
     ),
     linear-gradient(
       0deg,
@@ -706,7 +706,7 @@
     180deg,
     var(--brand-gold-muted) 0%,
     color-mix(in srgb, var(--brand-cream) 88%, var(--brand-gold)) 55%,
-    color-mix(in srgb, var(--brand-gold-muted) 70%, #3a2810) 100%
+    color-mix(in srgb, var(--brand-gold-muted) 70%, var(--story-torch-wood)) 100%
   );
   box-shadow: 1px 0 0 rgba(255, 255, 255, 0.08);
 }
@@ -1156,7 +1156,7 @@
   max-width: 100%;
   min-height: clamp(22rem, 50vh, 36rem);
   overflow: hidden;
-  background: #1a1420;
+  background: var(--liberation-bg);
 }
 
 .uc-liberation::before {
@@ -1165,7 +1165,7 @@
   inset: 0 0 auto;
   height: clamp(2.5rem, 7vh, 4.5rem);
   z-index: 2;
-  background: linear-gradient(to bottom, #6e1418, transparent);
+  background: linear-gradient(to bottom, var(--brand-red-crimson), transparent);
   pointer-events: none;
 }
 
@@ -1201,7 +1201,12 @@
   z-index: 1;
   height: clamp(4.5rem, 24%, 7.5rem);
   background:
-    linear-gradient(180deg, rgba(74, 64, 52, 0.55) 0%, #3a342c 18%, #2e2820 100%);
+    linear-gradient(
+      180deg,
+      rgba(74, 64, 52, 0.55) 0%,
+      var(--liberation-road-mid) 18%,
+      var(--liberation-road-deep) 100%
+    );
   pointer-events: none;
 }
 
@@ -1237,10 +1242,10 @@
     radial-gradient(60% 45% at 18% 20%, rgba(224, 181, 106, 0.08), transparent 55%),
     linear-gradient(
       180deg,
-      #1a2848 0%,
-      #3a2830 42%,
-      #6a4030 72%,
-      #4a3828 100%
+      var(--liberation-sky-top) 0%,
+      var(--liberation-sky-mid) 42%,
+      var(--liberation-sky-warm) 72%,
+      var(--liberation-sky-bottom) 100%
     );
 }
 
@@ -1754,7 +1759,7 @@
   align-items: center;
   padding: 0.5rem 0.8rem;
   background: var(--uc-red);
-  color: #f7ede2;
+  color: var(--user-button-ink);
   line-height: 1;
 }
 

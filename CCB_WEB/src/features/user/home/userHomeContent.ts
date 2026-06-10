@@ -1,19 +1,17 @@
-import { LANDING_IMAGES } from "@/features/public/landing/landingContent";
-
 export const USER_HOME_IMAGES = {
   hero: "/user-home/solider.png",
   bodoi: "/user-home/bodoi.jpg",
   militaryPanels: "/user-home/military-panels.png",
   drumPattern: "/user-home/drum-pattern.png",
   eventFallbacks: [
-    LANDING_IMAGES.eventAug,
-    LANDING_IMAGES.eventSep,
-    LANDING_IMAGES.eventOct,
+    "/user-home/military-panels.png",
+    "/user-home/bodoi.jpg",
+    "/user-home/solider.png",
   ],
   veteranFallbacks: [
-    LANDING_IMAGES.veteran1,
-    LANDING_IMAGES.veteran2,
-    LANDING_IMAGES.veteran3,
+    "/user-home/bodoi.jpg",
+    "/user-home/military-panels.png",
+    "/user-home/solider.png",
   ],
 } as const;
 

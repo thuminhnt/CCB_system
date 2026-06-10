@@ -26,19 +26,20 @@ export function VeteranParticipationPanel({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchVeteranParticipation(veteranId)
-      .then((list) => {
+    async function loadParticipation() {
+      try {
+        const list = await fetchVeteranParticipation(veteranId);
         if (!cancelled) setItems(list);
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setItems([]);
           appToast.error(formatApiError(e, t, "veteran_registrations.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadParticipation();
     return () => {
       cancelled = true;
     };

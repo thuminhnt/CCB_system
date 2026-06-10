@@ -33,21 +33,27 @@ export function useHistoricalEventsPageCrud(refresh: () => void | Promise<void>)
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([fetchHistoricalPeriods(), fetchRegions(), fetchTags()])
-      .then(([p, r, tagList]) => {
+    async function loadOptions() {
+      try {
+        const [p, r, tagList] = await Promise.all([
+          fetchHistoricalPeriods(),
+          fetchRegions(),
+          fetchTags(),
+        ]);
         if (!cancelled) {
           setPeriods(p);
           setRegions(r);
           setTags(tagList);
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setPeriods([]);
           setRegions([]);
           setTags([]);
         }
-      });
+      }
+    }
+    void loadOptions();
     return () => {
       cancelled = true;
     };
