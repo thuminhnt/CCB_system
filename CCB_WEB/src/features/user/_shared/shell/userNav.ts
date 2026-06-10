@@ -13,7 +13,6 @@ export type UserNavItem = {
   to: string;
   labelKey: string;
   icon: LucideIcon;
-  showChevronWhenActive?: boolean;
 };
 
 /** Điều hướng user — mọi API đọc được (ĐT2 + public ĐT1). */
@@ -22,7 +21,6 @@ export const USER_NAV_ITEMS: UserNavItem[] = [
     to: "/",
     labelKey: "user_header.nav.home",
     icon: Home,
-    showChevronWhenActive: true,
   },
   {
     to: "/history",

@@ -1,33 +1,65 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap");
 
-:root {
-  --ushell-gold: var(--brand-gold);
-  --ushell-cream: var(--brand-cream);
-  --ushell-red: var(--brand-red);
-  --ushell-red-dark: var(--brand-red-dark);
-  --ushell-maroon: var(--brand-maroon);
-  --ushell-border-gold: rgba(244, 208, 63, 0.4);
-  --ushell-border-gold-subtle: rgba(244, 208, 63, 0.2);
-  --ushell-surface-muted: rgba(253, 246, 236, 0.05);
-  --ushell-surface-hover: rgba(253, 246, 236, 0.1);
-  --ushell-text-muted: rgba(253, 246, 236, 0.7);
-  --ushell-text-soft: rgba(253, 246, 236, 0.88);
-  --ushell-gradient-vertical: linear-gradient(
-    180deg,
-    var(--brand-maroon) 0%,
-    #3e1111 7.14%,
-    #431212 14.29%,
-    #471313 21.43%,
-    #4c1515 28.57%,
-    #511616 35.71%,
-    #551717 42.86%,
-    #5a1818 50%,
-    #551717 57.14%,
-    #511616 64.29%,
-    #4c1515 71.43%,
-    #471313 78.57%,
-    #431212 85.71%,
-    #3e1111 92.86%,
-    var(--brand-maroon) 100%
-  );
+/*
+ * User portal theme tokens.
+ * Chrome (sidebar / header / footer) = đỏ đô cố định.
+ * Content canvas = be + nhiều tông đỏ (section modifiers trên landing).
+ */
+.user-shell,
+body[data-app-shell="user"] {
+  /* ---- Chrome — sidebar, header, footer ---- */
+  --uc-chrome-0: #2a0a0c;
+  --uc-chrome-1: #3a1010;
+  --uc-chrome-2: #48181c;
+
+  /* Legacy bg ladder — chrome + hero scrim */
+  --uc-bg-0: var(--uc-chrome-0);
+  --uc-bg-1: var(--uc-chrome-1);
+  --uc-bg-2: var(--uc-chrome-2);
+  --uc-bg-3: #562024;
+
+  /* ---- Content canvas — be + đỏ tương phản ---- */
+  --uc-canvas-base: #efe3d2;
+  --uc-canvas-paper: #f5ebe0;
+  --uc-canvas-cream: #faf4e8;
+  --uc-canvas-warm: #e4d4bc;
+  --uc-canvas-ink: #2a1e14;
+  --uc-canvas-ink-soft: #4a3828;
+  --uc-canvas-ink-muted: #6e5a48;
+  --uc-canvas-red: #7a1818;
+  --uc-canvas-red-deep: #5c1014;
+  --uc-canvas-red-hot: #b82e24;
+  --uc-canvas-line: rgba(58, 16, 16, 0.12);
+  --uc-canvas-line-gold: rgba(139, 26, 26, 0.2);
+
+  /* ---- Shared accents (chrome + content) ---- */
+  --uc-ink: #ece6da;
+  --uc-ink-soft: rgba(236, 230, 218, 0.74);
+  --uc-ink-muted: rgba(236, 230, 218, 0.52);
+  --uc-ink-faint: rgba(236, 230, 218, 0.32);
+  --uc-red: #c23b26;
+  --uc-red-bright: #d8482f;
+  --uc-red-deep: #8f2a1b;
+  --uc-gold: #c9933a;
+  --uc-gold-soft: #e0b56a;
+  --uc-line: rgba(236, 230, 218, 0.1);
+  --uc-line-soft: rgba(236, 230, 218, 0.06);
+  --uc-line-gold: rgba(201, 147, 58, 0.22);
+  --uc-serif: "Playfair Display", "EB Garamond", Georgia, serif;
+  --uc-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Legacy chrome tokens */
+  --ushell-gold: var(--uc-gold);
+  --ushell-gold-soft: var(--uc-gold-soft);
+  --ushell-cream: var(--uc-ink);
+  --ushell-red: var(--uc-red);
+  --ushell-red-dark: var(--uc-red-deep);
+  --ushell-maroon: var(--uc-chrome-1);
+  --ushell-border-gold: var(--uc-line-gold);
+  --ushell-border-gold-subtle: rgba(201, 147, 58, 0.12);
+  --ushell-surface-muted: rgba(236, 230, 218, 0.04);
+  --ushell-surface-hover: rgba(236, 230, 218, 0.08);
+  --ushell-text-muted: var(--uc-ink-muted);
+  --ushell-text-soft: var(--uc-ink-soft);
+  --ushell-bg: var(--uc-chrome-0);
 }

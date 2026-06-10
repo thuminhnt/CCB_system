@@ -1,13 +1,25 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
+import { StorySidebarButton } from "@/features/user/story/StoryPage";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/ui/tooltip";
 import "./userSidebar.css";
+import "@/features/user/story/story.css";
 
 type UserSidebarProps = {
   className?: string;
   onNavigate?: () => void;
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Drawer mobile luôn mở rộng, không hiện nút thu gọn. */
+  collapsible?: boolean;
 };
 
 function isNavItemActive(pathname: string, to: string) {
@@ -17,13 +29,68 @@ function isNavItemActive(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-export function UserSidebar({ className, onNavigate }: UserSidebarProps) {
+export function UserSidebar({
+  className,
+  onNavigate,
+  collapsed = false,
+  onCollapsedChange,
+  collapsible = false,
+}: UserSidebarProps) {
   const { t } = useI18n();
   const location = useLocation();
+  const isCollapsed = collapsible && collapsed;
+
+  const nav = (
+    <nav className="user-sidebar__nav" aria-label={t("user_header.nav_label")}>
+      {USER_NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => {
+        const active = isNavItemActive(location.pathname, to);
+        const label = t(labelKey);
+
+        const link = (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === "/"}
+            title={isCollapsed ? label : undefined}
+            className={cn("user-sidebar__nav-link", active && "is-active")}
+            onClick={onNavigate}
+          >
+            <Icon className="user-sidebar__nav-icon size-4 shrink-0" strokeWidth={1.75} />
+            <span className="user-sidebar__nav-label">{label}</span>
+          </NavLink>
+        );
+
+        if (!isCollapsed) {
+          return link;
+        }
+
+        return (
+          <Tooltip key={to}>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent
+              side="right"
+              sideOffset={10}
+              className="user-sidebar__tooltip !animate-none"
+            >
+              {label}
+            </TooltipContent>
+          </Tooltip>
+        );
+      })}
+    </nav>
+  );
 
   return (
-    <aside className={cn("user-sidebar", className)}>
-      <Link to="/" className="user-sidebar__brand" onClick={onNavigate}>
+    <aside
+      className={cn("user-sidebar", isCollapsed && "is-collapsed", className)}
+      data-collapsed={isCollapsed ? "true" : "false"}
+    >
+      <Link
+        to="/"
+        className="user-sidebar__brand"
+        title={isCollapsed ? t("user_footer.brand_title") : undefined}
+        onClick={onNavigate}
+      >
         <div className="user-sidebar__brand-mark" aria-hidden="true">
           <Star className="size-5 fill-brand-gold text-brand-gold" strokeWidth={1.5} />
         </div>
@@ -34,34 +101,26 @@ export function UserSidebar({ className, onNavigate }: UserSidebarProps) {
       </Link>
 
       <div className="user-sidebar__body">
-        <nav className="user-sidebar__nav" aria-label={t("user_header.nav_label")}>
-          {USER_NAV_ITEMS.map(({ to, labelKey, icon: Icon, showChevronWhenActive }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={cn(
-                "user-sidebar__nav-link",
-                isNavItemActive(location.pathname, to) && "is-active"
-              )}
-              onClick={onNavigate}
-            >
-              {() => (
-                <>
-                  <Icon className="size-4 shrink-0" strokeWidth={1.75} />
-                  <span>{t(labelKey)}</span>
-                  {showChevronWhenActive && isNavItemActive(location.pathname, to) ? (
-                    <ChevronDown
-                      className="user-sidebar__nav-chevron size-3.5 shrink-0"
-                      strokeWidth={1.75}
-                    />
-                  ) : null}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}
       </div>
+
+      <StorySidebarButton isCollapsed={isCollapsed} onNavigate={onNavigate} />
+
+      {collapsible ? (
+        <button
+          type="button"
+          className="user-sidebar__toggle"
+          onClick={() => onCollapsedChange?.(!collapsed)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? t("user_sidebar.expand") : t("user_sidebar.collapse")}
+        >
+          {collapsed ? (
+            <ChevronRight className="size-4" strokeWidth={2} />
+          ) : (
+            <ChevronLeft className="size-4" strokeWidth={2} />
+          )}
+        </button>
+      ) : null}
     </aside>
   );
 }

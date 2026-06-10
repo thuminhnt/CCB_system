@@ -1002,6 +1002,8 @@
     "role_invalid": "Role must be admin, veteran, or user."
   },
   "user_sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
     "search_section": "Information search",
     "search_placeholder": "Keywords, figures...",
     "period_label": "PERIOD",
@@ -1043,11 +1045,13 @@
     "error": "Could not load the home page. Please try again later.",
     "hero": {
       "aria": "Home banner",
-      "badge": "80th anniversary of the Vietnam People's Army 1944 — 2024",
+      "badge": "Commemorating {years} years of the Vietnam People's Army {foundedYear} - {currentYear}",
       "title_line1": "Preserving memories,",
       "title_line2": "connecting generations",
       "title_line3": "of Uncle Ho's soldiers",
-      "description": "An information and community platform for Vietnam's veterans — preserving heroic history, honoring comrades, and organizing nationwide gratitude and commemoration activities."
+      "description": "An information and community platform for Vietnam's veterans — preserving heroic history, honoring comrades, and organizing nationwide gratitude and commemoration activities.",
+      "cta_primary": "Explore history",
+      "cta_secondary": "Find comrades"
     },
     "stats": {
       "eyebrow": "— KEY FIGURES —",
@@ -1069,14 +1073,15 @@
         "hint": "Images, documents, and videos"
       }
     },
-    "dividers": {
-      "mission": "Mission",
-      "events": "Events"
+    "liberation": {
+      "aria": "Animated scene: Tank 843 breaching the Independence Palace gate",
+      "date": "30 · 4 · 1975",
+      "title": "Liberation of the South, reunification of the nation",
+      "subtitle": "The tank that crashed through the palace gates — a moment in history"
     },
     "features": {
       "eyebrow": "— PLATFORM FEATURES —",
       "title": "Every tool you need",
-      "description": "A multi-layer platform with 256-bit SSL security, friendly for members of every generation.",
       "items": {
         "profile": {
           "title": "Household digital ID",
@@ -1106,7 +1111,8 @@
     },
     "timeline": {
       "eyebrow": "— HISTORICAL FLOW —",
-      "title": "The journey 1890 — 1975",
+      "title_line1": "The journey",
+      "title_years": "1890 - 1975",
       "description": "A digital gateway to the nation's landmark historical events.",
       "cta": "Open history portal",
       "empty": "No published historical events yet."

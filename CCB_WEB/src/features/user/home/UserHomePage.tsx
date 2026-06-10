@@ -1,33 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { motion, type Variants } from "motion/react";
-import {
-  Archive,
-  ArrowRight,
-  Calendar,
-  CalendarDays,
-  Fingerprint,
-  History,
-  Map,
-  MapPin,
-  Network,
-  Quote,
-  Search,
-  Star,
-  Users,
-} from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { cn } from "@/lib/utils";
+import {
+  CINEMATIC_EASE,
+  CINEMATIC_EASE_EXPO,
+  gsap,
+  prefersReducedMotion,
+  ScrollTrigger,
+  useGSAP,
+} from "@/shared/motion/gsap";
 import { useUserHomeData } from "@/features/user/home/useUserHomeData";
+import { HeroParticles } from "@/features/user/home/HeroParticles";
+import { LiberationBand } from "@/features/user/home/LiberationBand";
 import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { getAccessToken, hasRole, isVeteran } from "@/lib/authStorage";
+import { hasRole, isVeteran } from "@/lib/authStorage";
 import {
   EVENT_TYPE_LABEL_KEYS,
   getHomeFeatureRoutes,
   USER_HOME_FEATURE_KEYS,
   USER_HOME_IMAGES,
-  type UserHomeFeatureKey,
+  VPNA_FOUNDED_YEAR,
 } from "@/features/user/home/userHomeContent";
 import type {
   UserHomeEventCard,
@@ -37,45 +32,11 @@ import type {
 } from "@/features/user/home/userHomeService";
 import "@/features/user/home/userHome.css";
 
-const STAT_ICONS = {
-  users: Users,
-  calendar: CalendarDays,
-  map: Map,
-  archive: Archive,
-} as const;
+type Translate = (key: string, params?: Record<string, string | number>) => string;
 
-const FEATURE_ICONS: Record<UserHomeFeatureKey, typeof Fingerprint> = {
-  profile: Fingerprint,
-  lookup: Search,
-  events: Calendar,
-  community: Network,
-  map: Map,
-  history: History,
-};
+const HERO_LINES = ["title_line1", "title_line2", "title_line3"] as const;
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const staggerContainer: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
-};
-
-const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 28 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const slideInLeft: Variants = {
-  hidden: { opacity: 0, x: -32 },
-  show: { opacity: 1, x: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const viewportOnce = { once: true, amount: 0.2 } as const;
-
-function formatStatValue(value: number, locale: string) {
+function formatLocaleNumber(value: number, locale: string) {
   return value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US");
 }
 
@@ -89,120 +50,139 @@ function formatEventParts(isoDate: string, locale: string) {
   return { day, monthYear, full };
 }
 
-type CloudScrollDividerProps = {
-  label: string;
-};
+/** Number that counts up once it scrolls into view (GSAP, no React state churn). */
+function CountUp({ value, locale }: { value: number; locale: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
 
-function CloudScrollDivider({ label }: CloudScrollDividerProps) {
-  const drum = USER_HOME_IMAGES.drumPattern;
-
-  return (
-    <motion.div
-      className="user-home__divider"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={viewportOnce}
-      transition={{ duration: 0.8 }}
-    >
-      <div className="user-home__divider-row">
-        <div className="user-home__scroll-divider" aria-hidden="true">
-          <img src={drum} alt="" />
-          <img src={drum} alt="" className="is-flipped" />
-          <img src={drum} alt="" />
-        </div>
-        <motion.span
-          className="user-home__scroll-label"
-          initial={{ scale: 0.85, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={viewportOnce}
-          transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.15 }}
-        >
-          {label}
-        </motion.span>
-        <div className="user-home__scroll-divider" aria-hidden="true">
-          <img src={drum} alt="" />
-          <img src={drum} alt="" className="is-flipped" />
-          <img src={drum} alt="" />
-        </div>
-      </div>
-    </motion.div>
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el) return;
+      if (prefersReducedMotion()) {
+        el.textContent = formatLocaleNumber(value, locale);
+        return;
+      }
+      const counter = { v: 0 };
+      gsap.to(counter, {
+        v: value,
+        duration: 1.9,
+        ease: CINEMATIC_EASE,
+        onUpdate: () => {
+          el.textContent = formatLocaleNumber(Math.round(counter.v), locale);
+        },
+        scrollTrigger: { trigger: el, start: "top 92%", once: true },
+      });
+    },
+    { scope: ref, dependencies: [value, locale] }
   );
+
+  return <span ref={ref}>{formatLocaleNumber(0, locale)}</span>;
 }
 
-function StatCard({
-  stat,
-  locale,
-  t,
-}: {
-  stat: UserHomeStat;
-  locale: string;
-  t: (key: string, params?: Record<string, string | number>) => string;
-}) {
-  const Icon = STAT_ICONS[stat.icon];
-  const iconClass =
-    stat.accent === "teal"
-      ? "user-home__stat-icon user-home__stat-icon--teal"
-      : stat.accent === "bronze"
-        ? "user-home__stat-icon user-home__stat-icon--bronze"
-        : "user-home__stat-icon";
-  const hintClass =
-    stat.accent === "teal"
-      ? "user-home__stat-hint user-home__stat-hint--teal"
-      : stat.accent === "bronze"
-        ? "user-home__stat-hint user-home__stat-hint--bronze"
-        : "user-home__stat-hint";
-
-  const iconColorClass =
-    stat.accent === "teal"
-      ? "text-brand-teal"
-      : stat.accent === "bronze"
-        ? "text-brand-bronze"
-        : "text-brand-gold";
+function StatCard({ stat, locale, t }: { stat: UserHomeStat; locale: string; t: Translate }) {
+  const accentClass =
+    stat.accent === "teal" ? "is-teal" : stat.accent === "bronze" ? "is-bronze" : "is-gold";
 
   return (
-    <motion.article
-      className="user-home__stat-card"
-      variants={staggerItem}
-      whileHover={{ y: -6, transition: { duration: 0.25 } }}
-    >
-      <motion.div
-        className={iconClass}
-        whileHover={{ rotate: 360 }}
-        transition={{ duration: 0.8, ease: "easeInOut" }}
-      >
-        <Icon className={`size-[1.25rem] ${iconColorClass}`} />
-      </motion.div>
-      <p className="user-home__stat-value">
-        {formatStatValue(stat.value, locale)}
+    <article className={cn("uc-stat", accentClass)} data-reveal>
+      <span className="uc-stat__rule" aria-hidden="true" />
+      <p className="uc-stat__value">
+        <CountUp value={stat.value} locale={locale} />
       </p>
-      <p className="user-home__stat-label">
-        {t(
-          stat.labelKey,
-          stat.id === "activities"
-            ? { year: new Date().getFullYear() }
-            : undefined
-        )}
+      <p className="uc-stat__label">
+        {t(stat.labelKey, stat.id === "activities" ? { year: new Date().getFullYear() } : undefined)}
       </p>
-      <p className={hintClass}>{t(stat.hintKey)}</p>
-    </motion.article>
+      <p className="uc-stat__hint">{t(stat.hintKey)}</p>
+    </article>
   );
 }
 
 export function UserHomePage() {
   const { t, locale } = useI18n();
   const location = useLocation();
-  const { stats, events, veterans, timeline, isLoading, isError, refresh } =
-    useUserHomeData();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { stats, events, veterans, timeline, isLoading, refresh } = useUserHomeData();
   const [registeringId, setRegisteringId] = useState<string | null>(null);
-  const isLoggedIn = Boolean(getAccessToken());
-  const onPortalHome =
-    location.pathname === "/" || location.pathname === "/user/explore";
-  const inUserArea = onPortalHome || location.pathname.startsWith("/user");
-  const inVeteranShell = location.pathname.startsWith("/veteran");
-  const veteranPortal = isVeteran() && inVeteranShell;
+  const [revealReady, setRevealReady] = useState(false);
+
+  const veteranPortal = isVeteran() && location.pathname.startsWith("/veteran");
   const featureRoutes = getHomeFeatureRoutes(veteranPortal);
-  const timelineCtaPath = "/history";
-  const eventsBrowsePath = "/events";
+  const currentYear = new Date().getFullYear();
+  const heroBadgeParams = {
+    years: currentYear - VPNA_FOUNDED_YEAR,
+    foundedYear: VPNA_FOUNDED_YEAR,
+    currentYear,
+  };
+
+  // One-way latch: reveal once the first load settles (success or error).
+  useEffect(() => {
+    if (!isLoading) setRevealReady(true);
+  }, [isLoading]);
+
+  // Hero entrance + parallax — runs once on mount.
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+
+      const tl = gsap.timeline({ defaults: { ease: CINEMATIC_EASE_EXPO } });
+      tl.from(".uc-hero__eyebrow", { xPercent: -45, autoAlpha: 0, duration: 1.1 })
+        .from(
+          ".uc-hero__line",
+          { yPercent: 118, duration: 1.2, stagger: 0.13 },
+          "-=0.65"
+        )
+        .from(".uc-hero__lead", { y: 34, autoAlpha: 0, duration: 1 }, "-=0.7")
+        .from(".uc-hero__cta", { y: 26, autoAlpha: 0, duration: 0.9 }, "-=0.72");
+
+      gsap.to(".uc-hero__bgwrap", {
+        yPercent: 18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".uc-hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+      gsap.to(".uc-hero__content", {
+        yPercent: -10,
+        autoAlpha: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".uc-hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    },
+    { scope: rootRef, dependencies: [] }
+  );
+
+  // Scroll reveals — set up once all content (static + async) is mounted.
+  useGSAP(
+    () => {
+      if (!revealReady || !rootRef.current || prefersReducedMotion()) return;
+      const targets = Array.from(rootRef.current.querySelectorAll<HTMLElement>("[data-reveal]"));
+      if (targets.length === 0) return;
+
+      ScrollTrigger.batch(targets, {
+        start: "top 86%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: CINEMATIC_EASE,
+            stagger: 0.09,
+            overwrite: true,
+          }),
+      });
+      ScrollTrigger.refresh();
+    },
+    { scope: rootRef, dependencies: [revealReady] }
+  );
 
   const handleRegister = async (eventId: string) => {
     if (!hasRole("veteran")) {
@@ -221,469 +201,269 @@ export function UserHomePage() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="user-home">
-        <p className="user-home__loading">{t("user_home.loading")}</p>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="user-home">
-        <p className="user-home__empty">{t("user_home.error")}</p>
-      </div>
-    );
-  }
+  const paintingBgStyle = {
+    "--uc-painting-bg": `url(${USER_HOME_IMAGES.bodoi})`,
+  } as CSSProperties;
 
   return (
-    <div className="user-home">
-      <section className="user-home__hero" aria-label={t("user_home.hero.aria")}>
-        <motion.div
-          className="user-home__hero-bg"
-          style={{ backgroundImage: `url(${USER_HOME_IMAGES.hero})` }}
-          initial={{ scale: 1.15, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <div className="user-home__hero-overlay" />
-        <div className="user-home__hero-accent" aria-hidden="true" />
-        <div className="user-home__hero-content">
-          <div className="user-home__hero-inner user-home__container">
-            <div className="user-home__hero-copy">
-              <span
-                className="user-home__hero-corner user-home__hero-corner--tl"
-                aria-hidden="true"
-              />
-              <span
-                className="user-home__hero-corner user-home__hero-corner--br"
-                aria-hidden="true"
-              />
+    <div className="uc-home" ref={rootRef} style={paintingBgStyle}>
+      {/* ===================== HERO ===================== */}
+      <section className="uc-hero" aria-label={t("user_home.hero.aria")}>
+        <div className="uc-hero__media" aria-hidden="true">
+          <div className="uc-hero__bgwrap">
+            <div
+              className="uc-hero__bg"
+              style={{ backgroundImage: `url(${USER_HOME_IMAGES.hero})` }}
+            />
+          </div>
+          <div className="uc-hero__glow" aria-hidden="true" />
+          <HeroParticles className="uc-hero__particles" />
+          <div className="uc-hero__scrim" />
+          <div className="uc-hero__grain" />
+        </div>
 
-              <motion.p
-                className="user-home__hero-badge"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-              >
-                <motion.span
-                  className="user-home__hero-badge-dot"
-                  aria-hidden="true"
-                  animate={{ opacity: [1, 0.4, 1], scale: [1, 1.25, 1] }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  •
-                </motion.span>
-                {t("user_home.hero.badge")}
-              </motion.p>
-
-              <h1 id="user-home-hero-title" className="user-home__hero-title">
-                <motion.span
-                  className="user-home__hero-title-line user-home__hero-title-line--light"
-                  variants={slideInLeft}
-                  initial="hidden"
-                  animate="show"
-                  transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {t("user_home.hero.title_line1")}
-                </motion.span>
-                <motion.span
-                  className="user-home__hero-title-line user-home__hero-title-line--gold"
-                  variants={slideInLeft}
-                  initial="hidden"
-                  animate="show"
-                  transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {t("user_home.hero.title_line2")}
-                </motion.span>
-                <motion.span
-                  className="user-home__hero-title-line user-home__hero-title-line--light"
-                  variants={slideInLeft}
-                  initial="hidden"
-                  animate="show"
-                  transition={{ duration: 0.7, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {t("user_home.hero.title_line3")}
-                </motion.span>
-              </h1>
-
-              <motion.div
-                className="user-home__hero-star"
-                aria-hidden="true"
-                initial={{ scale: 0, rotate: -180, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 160, damping: 12, delay: 0.9 }}
-              >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                >
-                  <Star className="size-4 fill-brand-gold text-brand-gold" strokeWidth={0} />
-                </motion.div>
-              </motion.div>
-
-              <motion.p
-                className="user-home__hero-desc"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 1 }}
-              >
-                {t("user_home.hero.description")}
-              </motion.p>
+        <div className="uc-hero__content">
+          <div className="uc-hero__inner">
+            <p className="uc-hero__eyebrow">
+              {t("user_home.hero.badge", heroBadgeParams)}
+            </p>
+            <h1 className="uc-hero__title">
+              {HERO_LINES.map((line) => (
+                <span key={line} className="uc-hero__line-mask">
+                  <span
+                    className={cn(
+                      "uc-hero__line",
+                      line === "title_line2" && "uc-hero__line--gold"
+                    )}
+                  >
+                    {t(`user_home.hero.${line}`)}
+                  </span>
+                </span>
+              ))}
+            </h1>
+            <p className="uc-hero__lead">{t("user_home.hero.description")}</p>
+            <div className="uc-hero__cta">
+              <Link to="/history" className="uc-btn uc-btn--gold">
+                {t("user_home.hero.cta_primary")}
+                <span className="uc-btn__arrow" aria-hidden="true">→</span>
+              </Link>
+              <Link to="/veterans" className="uc-btn uc-btn--ghost">
+                {t("user_home.hero.cta_secondary")}
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="user-home__stats" aria-labelledby="user-home-stats-title">
-        <div className="user-home__container">
-          <motion.header
-            className="user-home__stats-header"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
-            <p className="user-home__stats-eyebrow">{t("user_home.stats.eyebrow")}</p>
-            <h2 id="user-home-stats-title" className="user-home__stats-title">
+      {/* ===================== STATS ===================== */}
+      <section className="uc-section uc-section--painting uc-stats" aria-labelledby="uc-stats-title">
+        <div className="uc-container">
+          <header className="uc-head" data-reveal>
+            <p className="uc-eyebrow">{t("user_home.stats.eyebrow")}</p>
+            <h2 id="uc-stats-title" className="uc-head__title">
               {t("user_home.stats.title")}
             </h2>
-          </motion.header>
-          <motion.div
-            className="user-home__stats-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
-            {stats.map((stat: UserHomeStat) => (
-              <StatCard key={stat.id} stat={stat} locale={locale} t={t} />
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      <CloudScrollDivider label={t("user_home.dividers.mission")} />
-
-      <section
-        id="cong-dong"
-        className="user-home__features"
-        aria-labelledby="user-home-features-title"
-      >
-        <div className="user-home__container">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
-            <p className="user-home__section-eyebrow">{t("user_home.features.eyebrow")}</p>
-            <h2 id="user-home-features-title" className="user-home__section-title">
-              {t("user_home.features.title")}
-            </h2>
-            <p className="user-home__section-desc">{t("user_home.features.description")}</p>
-          </motion.div>
-          <motion.div
-            className="user-home__features-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
-            {USER_HOME_FEATURE_KEYS.map((key) => {
-              const Icon = FEATURE_ICONS[key];
-              return (
-                <motion.div key={key} variants={staggerItem} whileHover={{ y: -8, transition: { duration: 0.25 } }}>
-                  <Link
-                    to={featureRoutes[key]}
-                    className="user-home__feature-card user-home__feature-card--link"
-                  >
-                    <motion.div
-                      className="user-home__feature-icon"
-                      whileHover={{ rotate: [0, -10, 10, -6, 0] }}
-                      transition={{ duration: 0.6 }}
-                    >
-                      <Icon className="size-6 text-brand-gold" />
-                    </motion.div>
-                    <h3 className="user-home__feature-title">
-                      {t(`user_home.features.items.${key}.title`)}
-                    </h3>
-                    <p className="user-home__feature-desc">
-                      {t(`user_home.features.items.${key}.description`)}
-                    </p>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-          {isLoggedIn && inUserArea && !veteranPortal ? (
-            <p className="user-home__section-desc mt-4">
-              <Link to="/user/hub" className="user-home__events-link">
-                {t("user_hub.view_all")}
-                <ArrowRight className="size-4" />
-              </Link>
-            </p>
-          ) : null}
-        </div>
-      </section>
-
-      <motion.div
-        className="user-home__illustration"
-        aria-hidden="true"
-        initial={{ opacity: 0, scale: 0.96 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={viewportOnce}
-        transition={{ duration: 1 }}
-      >
-        <img src={USER_HOME_IMAGES.militaryPanels} alt="" />
-      </motion.div>
-
-      <section
-        id="lich-su"
-        className="user-home__timeline"
-        aria-labelledby="user-home-timeline-title"
-      >
-        <div className="user-home__container">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewportOnce}>
-            <p className="user-home__section-eyebrow">{t("user_home.timeline.eyebrow")}</p>
-            <h2 id="user-home-timeline-title" className="user-home__section-title">
-              {t("user_home.timeline.title")}
-            </h2>
-            <p className="user-home__section-desc">{t("user_home.timeline.description")}</p>
-          </motion.div>
-          <div className="user-home__timeline-grid">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={viewportOnce}
-            >
-              <Link to={timelineCtaPath} className="user-home__events-link">
-                {t("user_home.timeline.cta")}
-                <ArrowRight className="size-4" />
-              </Link>
-            </motion.div>
-            <motion.div
-              className="user-home__timeline-list"
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="show"
-              viewport={viewportOnce}
-            >
-              {timeline.length === 0 ? (
-                <p className="user-home__empty">{t("user_home.timeline.empty")}</p>
-              ) : (
-                timeline.map((item: UserHomeTimelineItem) => (
-                  <motion.div
-                    key={item.id}
-                    variants={staggerItem}
-                    whileHover={{ x: 8, transition: { duration: 0.25 } }}
-                  >
-                    <Link
-                      to={`/history/${encodeURIComponent(item.slug)}`}
-                      className="user-home__timeline-item user-home__timeline-item--link"
-                    >
-                      <p className="user-home__timeline-period">{item.period}</p>
-                      <h3 className="user-home__timeline-title">{item.title}</h3>
-                      {item.description ? (
-                        <p className="user-home__timeline-desc">{item.description}</p>
-                      ) : null}
-                    </Link>
-                  </motion.div>
+          </header>
+          <div className="uc-stats__grid">
+            {isLoading && stats.length === 0
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="uc-stat uc-stat--skeleton" data-reveal />
                 ))
-              )}
-            </motion.div>
+              : stats.map((stat: UserHomeStat) => (
+                  <StatCard key={stat.id} stat={stat} locale={locale} t={t} />
+                ))}
           </div>
         </div>
       </section>
 
-      <CloudScrollDivider label={t("user_home.dividers.events")} />
+      {/* ===================== FEATURES ===================== */}
+      <section id="cong-dong" className="uc-section uc-section--crimson uc-features" aria-labelledby="uc-features-title">
+        <div className="uc-container">
+          <header className="uc-head" data-reveal>
+            <p className="uc-eyebrow">{t("user_home.features.eyebrow")}</p>
+            <h2 id="uc-features-title" className="uc-head__title">
+              {t("user_home.features.title")}
+            </h2>
+          </header>
+          <div className="uc-features__list">
+            {USER_HOME_FEATURE_KEYS.map((key, index) => (
+              <Link key={key} to={featureRoutes[key]} className="uc-feature" data-reveal>
+                <span className="uc-feature__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="uc-feature__body">
+                  <h3 className="uc-feature__title">
+                    {t(`user_home.features.items.${key}.title`)}
+                  </h3>
+                  <p className="uc-feature__desc">
+                    {t(`user_home.features.items.${key}.description`)}
+                  </p>
+                </span>
+                <span className="uc-feature__go" aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      <section
-        id="hoat-dong"
-        className="user-home__events"
-        aria-labelledby="user-home-events-title"
-      >
-        <img
-          className="user-home__events-drum"
-          src={USER_HOME_IMAGES.drumPattern}
-          alt=""
-          aria-hidden="true"
-        />
-        <div className="user-home__container">
-          <motion.header
-            className="user-home__events-header"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
+      {/* ===================== LIBERATION SCENE (30/4/1975) ===================== */}
+      <LiberationBand />
+
+      {/* ===================== TIMELINE + EVENTS (one painting canvas) ===================== */}
+      <div className="uc-painting-flow">
+      <section id="lich-su" className="uc-section uc-timeline" aria-labelledby="uc-timeline-title">
+        <div className="uc-container uc-timeline__grid">
+          <div className="uc-timeline__intro" data-reveal>
+            <p className="uc-eyebrow">{t("user_home.timeline.eyebrow")}</p>
+            <h2 id="uc-timeline-title" className="uc-head__title uc-head__title--stacked">
+              <span className="uc-head__title-line">{t("user_home.timeline.title_line1")}</span>
+              <span className="uc-head__title-years">{t("user_home.timeline.title_years")}</span>
+            </h2>
+            <p className="uc-head__desc">{t("user_home.timeline.description")}</p>
+            <Link to="/history" className="uc-btn uc-btn--outline">
+              {t("user_home.timeline.cta")}
+              <span className="uc-btn__arrow" aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          <div className="uc-timeline__list">
+            <span className="uc-timeline__spine" aria-hidden="true" />
+            {timeline.length === 0 ? (
+              <p className="uc-empty">{t("user_home.timeline.empty")}</p>
+            ) : (
+              timeline.map((item: UserHomeTimelineItem) => (
+                <div key={item.id} className="uc-timeline__row" data-reveal>
+                  <span className="uc-timeline__node" aria-hidden="true" />
+                  <Link
+                    to={`/history/${encodeURIComponent(item.slug)}`}
+                    className="uc-timeline__item"
+                  >
+                    <p className="uc-timeline__period">{item.period}</p>
+                    <h3 className="uc-timeline__title">{item.title}</h3>
+                    {item.description ? (
+                      <p className="uc-timeline__desc">{item.description}</p>
+                    ) : null}
+                  </Link>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section id="hoat-dong" className="uc-section uc-events" aria-labelledby="uc-events-title">
+        <div className="uc-container">
+          <header className="uc-head uc-head--row" data-reveal>
             <div>
-              <p className="user-home__events-eyebrow">{t("user_home.events.eyebrow")}</p>
-              <h2 id="user-home-events-title" className="user-home__events-title">
+              <p className="uc-eyebrow">{t("user_home.events.eyebrow")}</p>
+              <h2 id="uc-events-title" className="uc-head__title">
                 {t("user_home.events.title")}
               </h2>
-              <p className="user-home__events-desc">{t("user_home.events.description")}</p>
+              <p className="uc-head__desc">{t("user_home.events.description")}</p>
             </div>
-            <Link to={eventsBrowsePath} className="user-home__events-link">
+            <Link to="/events" className="uc-btn uc-btn--outline">
               {t("user_home.events.view_all")}
-              <ArrowRight className="size-4" />
+              <span className="uc-btn__arrow" aria-hidden="true">→</span>
             </Link>
-          </motion.header>
-          <motion.div
-            className="user-home__events-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
+          </header>
+
+          <div className="uc-events__grid">
             {events.length === 0 ? (
-              <p className="user-home__empty">{t("user_home.events.empty")}</p>
+              <p className="uc-empty">{t("user_home.events.empty")}</p>
             ) : (
               events.map((event: UserHomeEventCard) => {
-                const { day, monthYear, full } = formatEventParts(
-                  event.eventDate,
-                  locale
-                );
+                const { day, monthYear, full } = formatEventParts(event.eventDate, locale);
                 const typeKey =
-                  EVENT_TYPE_LABEL_KEYS[event.eventType] ??
-                  "user_home.events.types.meeting";
+                  EVENT_TYPE_LABEL_KEYS[event.eventType] ?? "user_home.events.types.meeting";
 
                 return (
-                  <motion.article
-                    key={event.id}
-                    className="user-home__event-card"
-                    variants={staggerItem}
-                    whileHover={{ y: -8, transition: { duration: 0.25 } }}
-                  >
-                    <Link
-                      to={`/events/${event.id}`}
-                      className="user-home__event-card-link"
-                    >
-                      <div className="user-home__event-media">
-                        <motion.img
-                          src={event.image}
-                          alt=""
-                          whileHover={{ scale: 1.08 }}
-                          transition={{ duration: 0.6, ease: "easeOut" }}
-                        />
-                        <span className="user-home__event-tag">{t(typeKey)}</span>
-                        <div className="user-home__event-date-badge">
-                          <p className="user-home__event-date-month">{monthYear}</p>
-                          <p className="user-home__event-date-day">{day}</p>
-                        </div>
+                  <article key={event.id} className="uc-event" data-reveal>
+                    <Link to={`/events/${event.id}`} className="uc-event__link">
+                      <div className="uc-event__media">
+                        <img src={event.image} alt="" />
+                        <span className="uc-event__tag">{t(typeKey)}</span>
+                        <span className="uc-event__date">
+                          <span className="uc-event__day">{day}</span>
+                          <span className="uc-event__month">{monthYear}</span>
+                        </span>
                       </div>
-                      <div className="user-home__event-body user-home__event-body--linked">
-                        <h3 className="user-home__event-title">{event.title}</h3>
-                      <div className="user-home__event-meta">
-                        <p className="user-home__event-meta-row">
-                          <Calendar className="size-3.5" />
-                          {full}
-                        </p>
-                        {event.location ? (
-                          <p className="user-home__event-meta-row">
-                            <MapPin className="size-3.5" />
-                            {event.location}
-                          </p>
-                        ) : null}
-                        <p className="user-home__event-meta-row">
-                          <Users className="size-3.5" />
-                          {t("user_home.events.registered", {
-                            count: event.currentParticipants,
-                          })}
-                        </p>
-                      </div>
+                      <div className="uc-event__body">
+                        <h3 className="uc-event__title">{event.title}</h3>
+                        <ul className="uc-event__meta">
+                          <li>{full}</li>
+                          {event.location ? <li>{event.location}</li> : null}
+                          <li>
+                            {t("user_home.events.registered", {
+                              count: event.currentParticipants,
+                            })}
+                          </li>
+                        </ul>
                       </div>
                     </Link>
-                    <div className="user-home__event-actions">
-                      <motion.button
+                    <div className="uc-event__foot">
+                      <button
                         type="button"
-                        className="user-home__event-cta"
+                        className="uc-event__cta"
                         disabled={registeringId === event.id}
                         onClick={() => void handleRegister(event.id)}
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
                       >
                         {registeringId === event.id
                           ? t("common.loading")
                           : t("user_home.events.register")}
-                      </motion.button>
+                      </button>
                     </div>
-                  </motion.article>
+                  </article>
                 );
               })
             )}
-          </motion.div>
+          </div>
         </div>
       </section>
+      </div>
 
-      <section className="user-home__veterans" aria-labelledby="user-home-veterans-title">
-        <span className="user-home__veterans-quote-bg" aria-hidden="true">
-          &ldquo;
-        </span>
-        <div className="user-home__container">
-          <motion.header
-            className="user-home__veterans-header"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
-            <p className="user-home__veterans-eyebrow">{t("user_home.veterans.eyebrow")}</p>
-            <h2 id="user-home-veterans-title" className="user-home__veterans-title">
+      {/* ===================== VOICES ===================== */}
+      <section className="uc-section uc-section--crimson uc-voices" aria-labelledby="uc-voices-title">
+        <div className="uc-container">
+          <header className="uc-head uc-head--center" data-reveal>
+            <p className="uc-eyebrow">{t("user_home.veterans.eyebrow")}</p>
+            <h2 id="uc-voices-title" className="uc-head__title">
               {t("user_home.veterans.title")}
             </h2>
-          </motion.header>
-          <motion.div
-            className="user-home__veterans-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={viewportOnce}
-          >
+          </header>
+
+          <div className="uc-voices__grid">
             {veterans.length === 0 ? (
-              <p className="user-home__empty">{t("user_home.veterans.empty")}</p>
+              <p className="uc-empty">{t("user_home.veterans.empty")}</p>
             ) : (
               veterans.map((veteran: UserHomeVeteranCard) => (
-                <motion.div
+                <Link
                   key={veteran.id}
-                  variants={staggerItem}
-                  whileHover={{ y: -8, transition: { duration: 0.25 } }}
+                  to={`/veterans/${veteran.id}`}
+                  className={cn("uc-voice", veteran.elevated && "is-elevated")}
+                  data-reveal
                 >
-                  <Link
-                    to={`/veterans/${veteran.id}`}
-                    className={
-                      veteran.elevated
-                        ? "user-home__veteran-card user-home__veteran-card--link is-elevated"
-                        : "user-home__veteran-card user-home__veteran-card--link"
-                    }
-                  >
-                    <motion.div
-                      initial={{ scale: 0, rotate: -45 }}
-                      whileInView={{ scale: 1, rotate: 0 }}
-                      viewport={viewportOnce}
-                      transition={{ type: "spring", stiffness: 180, damping: 12 }}
-                    >
-                      <Quote className="user-home__veteran-quote-icon size-8" />
-                    </motion.div>
-                    <p className="user-home__veteran-quote">
-                      &ldquo;{veteran.quote || t("user_home.veterans.fallback_quote")}&rdquo;
-                    </p>
-                    <div className="user-home__veteran-author">
-                      <div className="user-home__veteran-avatar">
-                        <img src={veteran.avatarUrl} alt="" />
-                      </div>
-                      <div>
-                        <p className="user-home__veteran-name">{veteran.name}</p>
-                        {veteran.unit ? (
-                          <p className="user-home__veteran-unit">{veteran.unit}</p>
-                        ) : null}
-                        {veteran.years ? (
-                          <p className="user-home__veteran-years">{veteran.years}</p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
+                  <span className="uc-voice__mark" aria-hidden="true">&ldquo;</span>
+                  <p className="uc-voice__quote">
+                    {veteran.quote || t("user_home.veterans.fallback_quote")}
+                  </p>
+                  <span className="uc-voice__author">
+                    <span className="uc-voice__avatar">
+                      <img src={veteran.avatarUrl} alt="" />
+                    </span>
+                    <span className="uc-voice__info">
+                      <span className="uc-voice__name">{veteran.name}</span>
+                      {veteran.unit ? (
+                        <span className="uc-voice__unit">{veteran.unit}</span>
+                      ) : null}
+                      {veteran.years ? (
+                        <span className="uc-voice__years">{veteran.years}</span>
+                      ) : null}
+                    </span>
+                  </span>
+                </Link>
               ))
             )}
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FileText, Film, ImageIcon, Paperclip } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
@@ -8,6 +8,7 @@ import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import type { MediaCategory } from "@/features/user/_shared/shell/userSidebar.types";
 import { SegmentToggle } from "@/shared/ui";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -43,6 +44,8 @@ export function LibraryPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [media, setMedia] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, {}, [loading, category, articles.length, media.length]);
 
   const categoryOptions = useMemo(
     () =>
@@ -101,8 +104,8 @@ export function LibraryPage() {
   return (
     <>
       <PageMeta title={t("user_library.title")} description={t("user_library.description")} />
-      <div className="public-page">
-        <div className="public-page__header">
+      <div className="public-page" ref={rootRef}>
+        <div className="public-page__header" data-reveal>
           <p className="public-page__eyebrow">{t("user_library.eyebrow")}</p>
           <h1 className="public-page__title">{t("user_library.title")}</h1>
           <p className="public-page__desc">{t("user_library.description")}</p>
@@ -123,11 +126,11 @@ export function LibraryPage() {
             articles.length === 0 ? (
               <p className="public-empty">{t("user_library.empty")}</p>
             ) : (
-              <ul className="divide-y divide-brand-red/10 rounded-2xl border border-brand-red/15 bg-white">
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
                 {articles.map((article) => {
                   const Icon = CATEGORY_ICONS.articles;
                   return (
-                    <li key={article.id}>
+                    <li key={article.id} data-reveal>
                       <div className="flex gap-4 px-6 py-5">
                         <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
                           <Icon className="size-7 text-brand-red" />
@@ -149,11 +152,11 @@ export function LibraryPage() {
           ) : media.length === 0 ? (
             <p className="public-empty">{t("user_library.empty")}</p>
           ) : (
-            <ul className="divide-y divide-brand-red/10 rounded-2xl border border-brand-red/15 bg-white">
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
               {media.map((file) => {
                 const Icon = CATEGORY_ICONS[category];
                 return (
-                  <li key={file.id}>
+                  <li key={file.id} data-reveal>
                     <div className="flex items-center justify-between gap-4 px-6 py-4">
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-red/10">

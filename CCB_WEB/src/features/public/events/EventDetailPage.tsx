@@ -188,7 +188,7 @@ export function EventDetailPage() {
                       type="button"
                       disabled={acting}
                       onClick={() => void handleRegister()}
-                      className="rounded-full bg-brand-red px-8 py-3 font-medium text-brand-cream hover:bg-brand-red-dark disabled:opacity-60"
+                      className="rounded-full bg-brand-red px-8 py-3 font-medium text-brand-cream transition-opacity hover:opacity-90 disabled:opacity-60"
                     >
                       {t("user_home.events.register")}
                     </button>

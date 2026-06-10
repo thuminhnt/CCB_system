@@ -1,118 +1,135 @@
+/* ============================================================
+ * Secondary portal pages — nền be, chữ nâu, card kem, accent đỏ
+ * Chrome (sidebar/header/footer) giữ đỏ đô riêng.
+ * ============================================================ */
+
 .public-page {
-  background: var(--brand-cream);
-  padding: 2.5rem 0;
+  background: transparent;
+  padding: 3.25rem 0 4rem;
+  font-family: var(--uc-sans);
+  color: var(--uc-canvas-ink-soft);
 }
 
 @media (min-width: 1024px) {
   .public-page {
-    padding: 3.5rem 0;
+    padding: 4.5rem 0 5.5rem;
   }
 }
 
 .public-page__header {
   margin-inline: auto;
   max-width: 56rem;
-  padding-inline: 1rem;
+  padding-inline: 1.5rem;
   text-align: center;
 }
 
-@media (min-width: 640px) {
-  .public-page__header {
-    padding-inline: 1.5rem;
-  }
-}
-
 .public-page__eyebrow {
-  font-size: 0.875rem;
-  letter-spacing: 0.3em;
-  color: var(--brand-red);
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--uc-canvas-red-hot);
 }
 
 .public-page__title {
-  font-family: "Tinos", Georgia, serif;
-  margin-top: 0.75rem;
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: var(--brand-red-dark);
-}
-
-@media (min-width: 640px) {
-  .public-page__title {
-    font-size: 2.25rem;
-  }
+  font-family: var(--uc-serif);
+  margin-top: 0.9rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--uc-canvas-ink);
 }
 
 .public-page__desc {
-  margin-top: 0.75rem;
-  color: color-mix(in srgb, var(--brand-brown) 70%, transparent);
+  margin-top: 1rem;
+  margin-inline: auto;
+  max-width: 42rem;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--uc-canvas-ink-soft);
 }
 
 .public-page__body {
-  margin-top: 2rem;
+  margin-top: 2.75rem;
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
   padding-inline: 1.5rem;
 }
 
+/* ---- Card ---- */
 .public-card {
   border-radius: 1rem;
-  border: 1px solid color-mix(in srgb, var(--brand-red) 15%, transparent);
-  background: white;
+  border: 1px solid var(--uc-canvas-line);
+  background: var(--uc-canvas-cream);
   padding: 1.5rem;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-  transition: box-shadow 0.2s;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .public-card:hover {
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+  border-color: var(--uc-canvas-line-gold);
+  background: #fff9f0;
+  transform: translateY(-2px);
 }
 
 .public-card__title {
-  font-family: "Tinos", Georgia, serif;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--brand-red-dark);
+  font-family: var(--uc-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
 }
 
 .public-card__meta {
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--brand-brown) 60%, transparent);
+  letter-spacing: 0.04em;
+  color: var(--uc-canvas-ink-muted);
 }
 
 .public-card__excerpt {
   margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: color-mix(in srgb, var(--brand-brown) 75%, transparent);
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--uc-canvas-ink-soft);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+/* ---- Empty state ---- */
 .public-empty {
   border-radius: 1rem;
-  border: 1px dashed color-mix(in srgb, var(--brand-red) 20%, transparent);
-  background: color-mix(in srgb, white 60%, transparent);
+  border: 1px dashed var(--uc-canvas-line-gold);
+  background: var(--uc-canvas-paper);
   padding: 3rem 1.5rem;
   text-align: center;
-  font-size: 0.875rem;
-  color: color-mix(in srgb, var(--brand-brown) 70%, transparent);
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: var(--uc-canvas-ink-muted);
 }
 
+/* ---- Long-form prose ---- */
 .public-prose {
-  color: var(--brand-brown);
-  line-height: 1.625;
+  color: var(--uc-canvas-ink-soft);
+  font-weight: 300;
+  line-height: 1.8;
 }
 
 .public-prose > * + * {
-  margin-top: 1rem;
+  margin-top: 1.1rem;
 }
 
 .public-prose h2 {
-  font-family: "Tinos", Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--brand-red-dark);
+  font-family: var(--uc-serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
 }

@@ -228,7 +228,7 @@ export function VeteransListPage() {
             <>
               <form
                 onSubmit={handleSubmit}
-                className="mb-4 flex gap-2 rounded-2xl border border-brand-red/15 bg-white p-4"
+                className="mb-4 flex gap-2 rounded-2xl border border-border bg-card p-4"
               >
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-brown/40" />
@@ -248,7 +248,7 @@ export function VeteransListPage() {
                 </button>
               </form>
 
-              <div className="mb-6 grid gap-3 rounded-2xl border border-brand-red/15 bg-white p-4 sm:grid-cols-3">
+              <div className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
                   {t("public.veterans.filter_unit")}
                   <select

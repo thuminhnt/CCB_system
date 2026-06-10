@@ -1002,6 +1002,8 @@
     "role_invalid": "Vai trò phải là admin, veteran hoặc user."
   },
   "user_sidebar": {
+    "collapse": "Thu gọn sidebar",
+    "expand": "Mở rộng sidebar",
     "search_section": "Tìm kiếm thông tin",
     "search_placeholder": "Từ khóa, nhân vật...",
     "period_label": "GIAI ĐOẠN",
@@ -1043,11 +1045,13 @@
     "error": "Không thể tải nội dung trang chủ. Vui lòng thử lại sau.",
     "hero": {
       "aria": "Banner trang chủ",
-      "badge": "Kỷ niệm 80 năm thành lập QĐND Việt Nam 1944 — 2024",
+      "badge": "Kỷ niệm {years} năm thành lập QĐND Việt Nam {foundedYear} - {currentYear}",
       "title_line1": "Gìn giữ ký ức,",
       "title_line2": "kết nối thế hệ",
       "title_line3": "người lính Cụ Hồ",
-      "description": "Hệ thống quản lý thông tin và kết nối cộng đồng Cựu chiến binh Việt Nam — nơi lưu giữ lịch sử oai hùng, tôn vinh đồng đội, và tổ chức các hoạt động tri ân, đền ơn đáp nghĩa trên toàn quốc."
+      "description": "Hệ thống quản lý thông tin và kết nối cộng đồng Cựu chiến binh Việt Nam — nơi lưu giữ lịch sử oai hùng, tôn vinh đồng đội, và tổ chức các hoạt động tri ân, đền ơn đáp nghĩa trên toàn quốc.",
+      "cta_primary": "Khám phá lịch sử",
+      "cta_secondary": "Tra cứu đồng đội"
     },
     "stats": {
       "eyebrow": "— CON SỐ THỐNG KÊ —",
@@ -1069,14 +1073,15 @@
         "hint": "Hình ảnh, văn bản, video"
       }
     },
-    "dividers": {
-      "mission": "Sứ mệnh",
-      "events": "Sự kiện"
+    "liberation": {
+      "aria": "Cảnh hoạt hình: xe tăng 843 tiến vào cổng Dinh Độc Lập",
+      "date": "30 · 4 · 1975",
+      "title": "Giải phóng miền Nam, thống nhất đất nước",
+      "subtitle": "Chiếc xe tăng đâm thẳng cổng Dinh Độc Lập — khoảnh khắc lịch sử"
     },
     "features": {
       "eyebrow": "— TÍNH NĂNG HỆ THỐNG —",
       "title": "Mọi công cụ cần thiết",
-      "description": "Hệ thống đa tầng, bảo mật SSL 256-bit, thân thiện với hội viên mọi lứa tuổi.",
       "items": {
         "profile": {
           "title": "Định danh cụ hội",
@@ -1106,7 +1111,8 @@
     },
     "timeline": {
       "eyebrow": "— DÒNG CHẢY LỊCH SỬ —",
-      "title": "Hành trình 1890 — 1975",
+      "title_line1": "Hành trình",
+      "title_years": "1890 - 1975",
       "description": "Cổng thông tin số hóa các sự kiện lịch sử trọng đại của dân tộc.",
       "cta": "Vào cổng lịch sử",
       "empty": "Chưa có sự kiện lịch sử được xuất bản."
