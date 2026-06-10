@@ -33,7 +33,7 @@ export function HistorySearchPanel() {
   };
 
   return (
-    <section className="rounded-2xl border border-brand-red/15 bg-white p-4">
+    <section className="rounded-2xl border border-border bg-card p-4">
       <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-red">
         {t("user_sidebar.search_section")}
       </h2>
@@ -115,8 +115,8 @@ function FilterChipGroup({
             type="button"
             className={
               activeId === chip.id
-                ? "rounded-lg bg-brand-gold px-2.5 py-1 text-[11px] font-medium text-brand-red-dark"
-                : "rounded-lg bg-brand-cream px-2.5 py-1 text-[11px] font-medium text-brand-brown/70 ring-1 ring-brand-red/10"
+                ? "rounded-lg bg-brand-gold px-2.5 py-1 text-[11px] font-medium text-[#1c1304]"
+                : "rounded-lg bg-secondary px-2.5 py-1 text-[11px] font-medium text-brand-brown/80 ring-1 ring-border"
             }
             onClick={() => onChange(chip.id)}
           >

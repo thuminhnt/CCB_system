@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Calendar } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
@@ -6,6 +6,7 @@ import { fetchHistoricalEvents } from "@/features/admin/historical-events/histor
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import { HistorySearchPanel } from "@/features/user/history/HistorySearchPanel";
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -17,6 +18,8 @@ export function HistoryPage() {
   const { featuredEvents, loading: featuredLoading } = useUserSidebarData();
   const [items, setItems] = useState<HistoricalEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, {}, [loading, featuredLoading, items.length, featuredEvents.length]);
 
   const keyword = searchParams.get("keyword") ?? "";
   const periodId = searchParams.get("periodId") ?? undefined;
@@ -63,17 +66,19 @@ export function HistoryPage() {
   return (
     <>
       <PageMeta title={t("user_history.title")} description={t("user_history.description")} />
-      <div className="public-page">
-        <div className="public-page__header">
+      <div className="public-page" ref={rootRef}>
+        <div className="public-page__header" data-reveal>
           <p className="public-page__eyebrow">{t("user_history.eyebrow")}</p>
           <h1 className="public-page__title">{t("user_history.title")}</h1>
           <p className="public-page__desc">{t("user_history.description")}</p>
         </div>
 
         <div className="public-page__body max-w-3xl space-y-8">
-          <HistorySearchPanel />
+          <div data-reveal>
+            <HistorySearchPanel />
+          </div>
 
-          <section>
+          <section data-reveal>
             <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-red">
               {t("user_sidebar.featured_section")}
             </h2>
@@ -102,7 +107,7 @@ export function HistoryPage() {
             </div>
           </section>
 
-          <section>
+          <section data-reveal>
             <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-red">
               {t("user_history.results_title")}
             </h2>
@@ -113,7 +118,7 @@ export function HistoryPage() {
             ) : (
               <ul className="mt-4 space-y-4">
                 {items.map((event) => (
-                  <li key={event.id} className="public-card">
+                  <li key={event.id} className="public-card" data-reveal>
                     <p className="text-xs font-medium uppercase tracking-wide text-brand-teal">
                       {event.yearStart}
                       {event.yearEnd && event.yearEnd !== event.yearStart

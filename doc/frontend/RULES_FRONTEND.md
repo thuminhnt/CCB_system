@@ -35,6 +35,7 @@ Dùng tài liệu này khi:
 - review chất lượng code frontend
 - tạo CRUD page, table, form, dialog, pagination, filter
 - chuẩn hóa style cho React + TypeScript + SCSS/Tailwind/shadcn
+- làm landing page, user home, portfolio, hoặc redesign giao diện lớn — **Use `design-taste-frontend` skill** (§17)
 
 ## 3. Quy tắc TypeScript (bắt buộc)
 
@@ -626,7 +627,7 @@ Khi review frontend code, kiểm tra:
 - notifications đúng **§14.1** (cross-role, không sidebar, không route admin-only)
 - thiếu quyền admin → **`/forbidden`**, không lẫn với profile (§14)
 - đã dùng `@/ui` (`src/ui`) thay vì tự viết primitive UI trong feature (§8)
-- UI mới đã đọc skill phù hợp trong `CCB_WEB/.agents/skills/` nếu không phải CRUD admin thuần (§17)
+- UI mới đã **Use `design-taste-frontend` skill** (landing/redesign) hoặc skill phù hợp khác trong 'C:\Users\nguye\.agents\skills' sau đó mới tới`CCB_WEB/.agents/skills/` nếu không phải CRUD admin thuần (§17)
 - lỗi validation có nằm dưới input (`FormField`) đúng §9.1 không
 - lỗi/thành công chung có dùng `appToast` thay vì banner trang không
 - nút submit (login, lưu dialog) có `Spinner` cạnh nhãn đúng §7.2, không `Loader2` inline
@@ -769,7 +770,7 @@ Thông báo in-app **dùng chung mọi role** đã đăng nhập. **Nguồn chu�
 7. **Backend chưa có API** — liệt kê contract cần thêm và hỏi/ chờ backend; không mock data production (§5.1).
 8. **Nêu plan ngắn** trước khi code thay đổi lớn.
 9. **Sửa backend khi làm frontend** — chỉ khi task yêu cầu; nếu cần đổi contract, nêu rõ và đồng bộ `RULES_BACKEND.md` + types/service frontend.
-10. **UI mới / layout lớn** — đọc skill liên quan trong `CCB_WEB/.agents/skills/` trước khi code (§17).
+10. **UI mới / layout lớn** — **Use `design-taste-frontend` skill** (landing, user home, redesign); đọc `SKILL.md` liên quan trong `CCB_WEB/.agents/skills/` trước khi code (§17).
 
 UI stack dự án: **shadcn/ui** tại `@/ui` (`CCB_WEB/src/ui`) — tận dụng component có sẵn; không thêm UI library khác nếu không cần (§8).
 
@@ -792,6 +793,8 @@ UI stack dự án: **shadcn/ui** tại `@/ui` (`CCB_WEB/src/ui`) — tận dụn
 
 Skill bổ sung hướng dẫn **làm UI đẹp, có chủ đích** — AI **phải đọc** file `SKILL.md` liên quan **trước** khi code giao diện mới hoặc refactor layout lớn.
 
+**Landing page, user home, portfolio, redesign giao diện:** Use `design-taste-frontend` skill — đọc `CCB_WEB/.agents/skills/design-taste-frontend/SKILL.md` trước khi code (không đoán nội dung).
+
 ### Vị trí file
 
 | Path | Vai trò |
@@ -811,7 +814,8 @@ Skill bổ sung hướng dẫn **làm UI đẹp, có chủ đích** — AI **ph�
 | Skill | Đọc khi |
 |-------|---------|
 | **`shadcn`** | Thêm/sửa `@/ui`, form, dialog, table, CLI shadcn, `className`/composition |
-| **`frontend-design`** | Trang/component cần **hướng visual rõ** (landing, user home, marketing) — tránh UI generic |
+| **`design-taste-frontend`** | **Ưu tiên** landing, user home, portfolio, redesign — anti-slop, brief inference, pre-flight check; vẫn tuân §7.1 token + `@/ui` |
+| **`frontend-design`** | Trang/component cần **hướng visual rõ** (marketing, artifact) — bổ sung khi `design-taste-frontend` chưa đủ ngữ cảnh |
 | **`minimalist-ui`** | Giao diện editorial/tối giản (user area, content-heavy) — **vẫn** dùng token theme + `@/ui` làm nền |
 | **`imagegen-frontend-web`** | User cần **mockup/reference ảnh** từng section web (1 section = 1 ảnh) trước khi code |
 | **`imagegen-frontend-mobile`** | Tương tự cho mobile |
@@ -819,7 +823,7 @@ Skill bổ sung hướng dẫn **làm UI đẹp, có chủ đích** — AI **ph�
 
 ### Quy trình gợi ý (AI)
 
-1. Xác định loại màn: **admin CRUD** → §4.1 + `shadcn`; **user/public đẹp** → thêm `frontend-design` hoặc `minimalist-ui`.
+1. Xác định loại màn: **admin CRUD** → §4.1 + `shadcn`; **user/public đẹp** → **Use `design-taste-frontend` skill** (landing, redesign); thêm `frontend-design` hoặc `minimalist-ui` nếu brief yêu cầu.
 2. **Đọc** `CCB_WEB/.agents/skills/<skill>/SKILL.md` tương ứng (không đoán nội dung).
 3. Code trong `features/`, reuse `@/ui` + theme; không copy nguyên palette/font skill nếu trái §7.1/§8.
 4. Cần hình minh họa section → `imagegen-frontend-web` / `mobile` **trước**, rồi implement theo reference.

@@ -1,14 +1,21 @@
 @import "./userShellTheme.css";
 
 .user-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
   flex-shrink: 0;
-  background: var(--ushell-gradient-vertical);
+  border: none;
+  border-bottom: 1px solid var(--uc-line-soft);
+  background: color-mix(in srgb, var(--uc-bg-0) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
   color: var(--ushell-cream);
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--uc-sans);
 }
 
 .user-header *,

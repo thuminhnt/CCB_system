@@ -1,14 +1,15 @@
 .user-footer {
-  --uf-gold: var(--brand-gold);
-  --uf-cream: var(--brand-cream);
-  --uf-red: var(--brand-red);
-  --uf-bg: var(--brand-maroon);
+  --uf-gold: var(--uc-gold);
+  --uf-cream: var(--uc-ink);
+  --uf-red: var(--uc-red);
+  --uf-bg: var(--uc-bg-0);
 
   box-sizing: border-box;
   width: 100%;
-  background: var(--brand-maroon);
-  color: var(--brand-cream);
-  font-family: "Inter", system-ui, sans-serif;
+  border-top: 1px solid var(--uc-line-soft);
+  background: var(--uc-bg-0);
+  color: var(--uc-ink);
+  font-family: var(--uc-sans);
 }
 
 .user-footer *,
@@ -84,11 +85,12 @@
 
 .user-footer__brand-title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--uc-serif);
+  font-size: 18px;
+  font-weight: 600;
   line-height: 24px;
   letter-spacing: 0.4px;
-  color: var(--brand-cream);
+  color: var(--uc-gold);
 }
 
 .user-footer__brand-subtitle {

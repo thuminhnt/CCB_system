@@ -136,7 +136,7 @@ export function SearchPage() {
         <div className="public-page__body max-w-2xl">
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-brand-red/15 bg-white p-6 shadow-lg"
+            className="rounded-3xl border border-border bg-card p-6"
           >
             <div className="relative">
               <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-brown/40" />
@@ -145,12 +145,12 @@ export function SearchPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("public.search.placeholder")}
-                className="w-full rounded-full border border-brand-red/20 bg-brand-cream py-3.5 pr-4 pl-12 text-base outline-none focus:border-brand-red/50"
+                className="w-full rounded-full border border-border bg-secondary py-3.5 pr-4 pl-12 text-base text-foreground outline-none focus:border-brand-red/50"
               />
             </div>
             <button
               type="submit"
-              className="mt-4 w-full rounded-full bg-brand-red py-3 font-medium text-brand-cream hover:bg-brand-red-dark"
+              className="mt-4 w-full rounded-full bg-brand-red py-3 font-medium text-brand-cream transition-opacity hover:opacity-90"
             >
               {t("public.search.submit")}
             </button>

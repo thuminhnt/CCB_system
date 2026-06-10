@@ -51,12 +51,12 @@ export function NewsListPage() {
           ) : items.length === 0 ? (
             <p className="public-empty">{t("public.news.empty")}</p>
           ) : (
-            <ul className="divide-y divide-brand-red/10 rounded-2xl border border-brand-red/15 bg-white">
+            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
               {items.map((article) => (
                 <li key={article.id}>
                   <Link
                     to={`/news/${article.slug}`}
-                    className="flex gap-4 px-6 py-5 transition-colors hover:bg-brand-cream/50"
+                    className="flex gap-4 px-6 py-5 transition-colors hover:bg-white/5"
                   >
                     <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand-red/10">
                       <FileText className="size-7 text-brand-red" />

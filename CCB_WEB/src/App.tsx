@@ -43,6 +43,7 @@ import { LibraryPage } from "@/features/user/library/LibraryPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
+import { StoryPage } from "@/features/user/story/StoryPage";
 
 export default function App() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
+        <Route path="/story" element={<StoryPage />} />
         <Route path="/news" element={<NewsListPage />} />
         <Route path="/news/:slug" element={<NewsArticlePage />} />
         <Route path="/search" element={<SearchPage />} />

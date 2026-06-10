@@ -2,6 +2,7 @@ import { LANDING_IMAGES } from "@/features/public/landing/landingContent";
 
 export const USER_HOME_IMAGES = {
   hero: "/user-home/solider.png",
+  bodoi: "/user-home/bodoi.jpg",
   militaryPanels: "/user-home/military-panels.png",
   drumPattern: "/user-home/drum-pattern.png",
   eventFallbacks: [
@@ -57,3 +58,6 @@ export const EVENT_TYPE_LABEL_KEYS: Record<string, string> = {
   conference: "user_home.events.types.conference",
   social: "user_home.events.types.social",
 };
+
+/** Năm thành lập Quân đội Nhân dân Việt Nam (22/12/1944). */
+export const VPNA_FOUNDED_YEAR = 1944;

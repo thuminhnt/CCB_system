@@ -1,29 +1,88 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { UserHeader } from "@/features/user/_shared/shell/UserHeader";
 import { UserSidebar } from "@/features/user/_shared/shell/UserSidebar";
 import { UserSidebarDrawer } from "@/features/user/_shared/shell/UserSidebarDrawer";
 import { UserFooter } from "@/features/user/_shared/shell/UserFooter";
 import { useUserShellScope } from "@/features/user/_shared/shell/useUserShellScope";
+import { useUserSidebarCollapsed } from "@/features/user/_shared/shell/useUserSidebarCollapsed";
+import { gsap, ScrollTrigger } from "@/shared/motion/gsap";
+import { LenisScrollTriggerBridge } from "@/features/user/_shared/shell/LenisScrollTriggerBridge";
 import "@/features/user/_shared/shell/userShellAccent.css";
+import "@/features/user/_shared/shell/userCinematic.css";
+
+/** Keeps GSAP ScrollTrigger and the top progress bar in sync with Lenis. */
+function ShellScrollSync({
+  progressRef,
+}: {
+  progressRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  useLenis((lenis) => {
+    ScrollTrigger.update();
+    const bar = progressRef.current;
+    if (bar) bar.style.transform = `scaleX(${lenis.progress || 0})`;
+  });
+  return null;
+}
 
 export function UserShellLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { collapsed, setCollapsed } = useUserSidebarCollapsed();
+  const lenisRef = useRef<LenisRef>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
   useUserShellScope();
 
+  // Drive Lenis from GSAP's ticker so both engines share one RAF loop.
+  useEffect(() => {
+    function raf(time: number) {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    }
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(raf);
+    };
+  }, []);
+
+  // Reset scroll + recalc triggers when navigating between portal pages.
+  useEffect(() => {
+    lenisRef.current?.lenis?.scrollTo(0, { immediate: true });
+    const id = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => window.cancelAnimationFrame(id);
+  }, [pathname]);
+
   return (
-    <div className="user-shell flex h-svh overflow-hidden bg-background text-foreground">
-      <div className="hidden h-svh shrink-0 md:block">
-        <UserSidebar className="h-full" />
+    <ReactLenis
+      root
+      ref={lenisRef}
+      options={{ autoRaf: false, lerp: 0.1, duration: 1.15, smoothWheel: true }}
+    >
+      <ShellScrollSync progressRef={progressRef} />
+      <LenisScrollTriggerBridge />
+      <div className="uc-progress" aria-hidden="true">
+        <div ref={progressRef} className="uc-progress__bar" />
       </div>
-      <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <UserHeader onMenuClick={() => setDrawerOpen(true)} />
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <Outlet />
-          <UserFooter />
-        </main>
+
+      <div className="user-shell flex min-h-svh">
+        <div className="user-shell__aside hidden shrink-0 md:block">
+          <UserSidebar
+            className="user-shell__sidebar"
+            collapsible
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+          />
+        </div>
+        <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <UserHeader onMenuClick={() => setDrawerOpen(true)} />
+          <main className="user-shell__main flex-1">
+            <Outlet />
+            <UserFooter />
+          </main>
+        </div>
       </div>
-    </div>
+    </ReactLenis>
   );
 }

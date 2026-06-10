@@ -1,16 +1,24 @@
 @import "./userShellTheme.css";
 
 .user-sidebar {
+  --user-sidebar-width: 288px;
+
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 288px;
+  width: var(--user-sidebar-width);
   height: 100%;
   min-height: 0;
-  background: var(--ushell-gradient-vertical);
-  border-right: 1.6px solid var(--ushell-border-gold);
+  background: var(--ushell-bg);
   color: var(--ushell-cream);
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--uc-sans);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.user-sidebar.is-collapsed {
+  --user-sidebar-width: 72px;
 }
 
 .user-sidebar *,
@@ -25,9 +33,14 @@
   gap: 12px;
   flex-shrink: 0;
   padding: 20px;
-  border-bottom: 0.8px solid var(--ushell-border-gold-subtle);
   color: inherit;
   text-decoration: none;
+  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__brand {
+  justify-content: center;
+  padding-inline: 14px;
 }
 
 .user-sidebar__brand-mark {
@@ -38,7 +51,6 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1.6px solid var(--ushell-gold);
   background: var(--ushell-red);
 }
 
@@ -60,13 +72,32 @@
   color: var(--ushell-text-muted);
 }
 
+.user-sidebar__brand-text {
+  min-width: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.2s ease, width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__brand-text {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .user-sidebar__body {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 8px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 16px 12px;
+  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__body {
+  padding-inline: 10px;
 }
 
 .user-sidebar__nav {
@@ -77,6 +108,7 @@
 
 .user-sidebar__nav-link {
   display: inline-flex;
+  width: 100%;
   align-items: center;
   gap: 10px;
   border-radius: 10px;
@@ -86,7 +118,48 @@
   line-height: 18px;
   color: var(--ushell-text-soft);
   text-decoration: none;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__nav-link {
+  justify-content: center;
+  padding-inline: 10px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__nav-link:hover {
+  transform: scale(1.12);
+  background: var(--ushell-surface-hover);
+  color: var(--ushell-cream);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__nav-link:hover .user-sidebar__nav-icon {
+  transform: scale(1.08);
+}
+
+.user-sidebar__nav-icon {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar__nav-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.18s ease, width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-sidebar.is-collapsed .user-sidebar__nav-label {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .user-sidebar__nav-link:hover {
@@ -103,6 +176,58 @@
   color: var(--ushell-gold);
 }
 
-.user-sidebar__nav-chevron {
-  margin-left: auto;
+.user-sidebar__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9999px;
+  background: var(--ushell-red);
+  color: var(--ushell-gold);
+  box-shadow: 0 4px 14px rgba(26, 8, 8, 0.35);
+  cursor: pointer;
+  transform: translate(50%, -50%);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.user-sidebar__toggle:hover {
+  box-shadow: 0 6px 18px rgba(26, 8, 8, 0.45);
+  transform: translate(50%, -50%) scale(1.12);
+}
+
+.user-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--ushell-gold);
+  outline-offset: 2px;
+}
+
+.user-sidebar__tooltip {
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 20px rgba(26, 8, 8, 0.35);
+  transform-origin: left center;
+  animation: user-sidebar-tooltip-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes user-sidebar-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
