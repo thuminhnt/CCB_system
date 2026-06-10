@@ -41,30 +41,12 @@ function FooterLink({
   );
 }
 
-function WaveDivider() {
-  return (
-    <div className="user-footer__wave" aria-hidden>
-      {Array.from({ length: 16 }).map((_, index) => (
-        <span key={`filled-${index}`} className="user-footer__wave-star" />
-      ))}
-      {Array.from({ length: 16 }).map((_, index) => (
-        <span
-          key={`outline-${index}`}
-          className="user-footer__wave-star user-footer__wave-star--outline"
-        />
-      ))}
-    </div>
-  );
-}
-
 export function UserFooter() {
   const { t } = useI18n();
   const year = new Date().getFullYear();
 
   return (
     <footer className="user-footer">
-      <WaveDivider />
-
       <div className="user-footer__main">
         <div className="user-footer__grid">
           <div>

@@ -46,6 +46,8 @@ public static class DbSeeder
             return;
         }
 
+        NormalizeSeedDateTimes(data);
+
         logger.LogInformation("Seeding demo data from {SeedPath}...", seedPath);
 
         if (data.HistoricalPeriods.Count > 0)
@@ -110,6 +112,66 @@ public static class DbSeeder
             data.HistoricalEvents.Count,
             data.Articles.Count);
     }
+
+    /// <summary>
+    /// JSON seed uses offset datetimes (+07:00) which deserialize as Kind=Local;
+    /// Npgsql requires UTC for timestamptz columns.
+    /// </summary>
+    private static void NormalizeSeedDateTimes(DemoSeedData data)
+    {
+        foreach (var unit in data.MilitaryUnits)
+            unit.CreatedAt = ToUtc(unit.CreatedAt);
+
+        foreach (var veteran in data.Veterans)
+        {
+            veteran.CreatedAt = ToUtc(veteran.CreatedAt);
+            veteran.UpdatedAt = ToUtc(veteran.UpdatedAt);
+            veteran.DeletedAt = ToUtc(veteran.DeletedAt);
+        }
+
+        foreach (var historicalEvent in data.HistoricalEvents)
+        {
+            historicalEvent.CreatedAt = ToUtc(historicalEvent.CreatedAt);
+            historicalEvent.UpdatedAt = ToUtc(historicalEvent.UpdatedAt);
+            historicalEvent.DeletedAt = ToUtc(historicalEvent.DeletedAt);
+        }
+
+        foreach (var figure in data.HistoricalFigures)
+            figure.CreatedAt = ToUtc(figure.CreatedAt);
+
+        foreach (var communityEvent in data.CommunityEvents)
+        {
+            communityEvent.EventDate = ToUtc(communityEvent.EventDate);
+            communityEvent.CreatedAt = ToUtc(communityEvent.CreatedAt);
+            communityEvent.UpdatedAt = ToUtc(communityEvent.UpdatedAt);
+            communityEvent.DeletedAt = ToUtc(communityEvent.DeletedAt);
+        }
+
+        foreach (var registration in data.EventRegistrations)
+            registration.RegisteredAt = ToUtc(registration.RegisteredAt);
+
+        foreach (var article in data.Articles)
+        {
+            article.PublishedAt = ToUtc(article.PublishedAt);
+            article.CreatedAt = ToUtc(article.CreatedAt);
+            article.UpdatedAt = ToUtc(article.UpdatedAt);
+            article.DeletedAt = ToUtc(article.DeletedAt);
+        }
+
+        foreach (var connection in data.VeteranConnections)
+            connection.CreatedAt = ToUtc(connection.CreatedAt);
+    }
+
+    private static DateTime ToUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+
+    private static DateTime? ToUtc(DateTime? value) =>
+        value is { } dt ? ToUtc(dt) : null;
 
     private sealed class DemoSeedData
     {

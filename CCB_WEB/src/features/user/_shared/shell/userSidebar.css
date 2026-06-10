@@ -189,7 +189,7 @@
   border: none;
   border-radius: 9999px;
   background: var(--ushell-red);
-  color: var(--ushell-gold);
+  color: var(--brand-gold-muted);
   box-shadow: 0 4px 14px rgba(26, 8, 8, 0.35);
   cursor: pointer;
   transform: translate(50%, -50%);
@@ -201,6 +201,7 @@
 }
 
 .user-sidebar__toggle:hover {
+  color: var(--brand-gold);
   box-shadow: 0 6px 18px rgba(26, 8, 8, 0.45);
   transform: translate(50%, -50%) scale(1.12);
 }
