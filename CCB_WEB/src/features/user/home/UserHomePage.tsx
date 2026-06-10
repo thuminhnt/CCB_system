@@ -13,6 +13,9 @@ import {
 import { useUserHomeData } from "@/features/user/home/useUserHomeData";
 import { HeroParticles } from "@/features/user/home/HeroParticles";
 import { LiberationBand } from "@/features/user/home/LiberationBand";
+import { VnWavingFlag } from "@/features/user/home/VnWavingFlag";
+import { TimelineAutoScrollList } from "@/features/user/home/TimelineAutoScrollList";
+import { StoryCtaButton } from "@/features/user/story/StoryPage";
 import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -27,7 +30,6 @@ import {
 import type {
   UserHomeEventCard,
   UserHomeStat,
-  UserHomeTimelineItem,
   UserHomeVeteranCard,
 } from "@/features/user/home/userHomeService";
 import "@/features/user/home/userHome.css";
@@ -101,7 +103,7 @@ export function UserHomePage() {
   const { t, locale } = useI18n();
   const location = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
-  const { stats, events, veterans, timeline, isLoading, refresh } = useUserHomeData();
+  const { stats, events, veterans, isLoading, refresh } = useUserHomeData();
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [revealReady, setRevealReady] = useState(false);
 
@@ -225,7 +227,10 @@ export function UserHomePage() {
         <div className="uc-hero__content">
           <div className="uc-hero__inner">
             <p className="uc-hero__eyebrow">
-              {t("user_home.hero.badge", heroBadgeParams)}
+              <VnWavingFlag size="hero" />
+              <span className="uc-hero__eyebrow-text">
+                {t("user_home.hero.badge", heroBadgeParams)}
+              </span>
             </p>
             <h1 className="uc-hero__title">
               {HERO_LINES.map((line) => (
@@ -320,34 +325,16 @@ export function UserHomePage() {
               <span className="uc-head__title-years">{t("user_home.timeline.title_years")}</span>
             </h2>
             <p className="uc-head__desc">{t("user_home.timeline.description")}</p>
-            <Link to="/history" className="uc-btn uc-btn--outline">
-              {t("user_home.timeline.cta")}
-              <span className="uc-btn__arrow" aria-hidden="true">→</span>
-            </Link>
+            <div className="uc-timeline__actions">
+              <Link to="/history" className="uc-btn uc-btn--outline">
+                {t("user_home.timeline.cta")}
+                <span className="uc-btn__arrow" aria-hidden="true">→</span>
+              </Link>
+              <StoryCtaButton />
+            </div>
           </div>
 
-          <div className="uc-timeline__list">
-            <span className="uc-timeline__spine" aria-hidden="true" />
-            {timeline.length === 0 ? (
-              <p className="uc-empty">{t("user_home.timeline.empty")}</p>
-            ) : (
-              timeline.map((item: UserHomeTimelineItem) => (
-                <div key={item.id} className="uc-timeline__row" data-reveal>
-                  <span className="uc-timeline__node" aria-hidden="true" />
-                  <Link
-                    to={`/history/${encodeURIComponent(item.slug)}`}
-                    className="uc-timeline__item"
-                  >
-                    <p className="uc-timeline__period">{item.period}</p>
-                    <h3 className="uc-timeline__title">{item.title}</h3>
-                    {item.description ? (
-                      <p className="uc-timeline__desc">{item.description}</p>
-                    ) : null}
-                  </Link>
-                </div>
-              ))
-            )}
-          </div>
+          <TimelineAutoScrollList t={t} />
         </div>
       </section>
 

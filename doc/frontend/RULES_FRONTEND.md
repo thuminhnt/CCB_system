@@ -24,6 +24,7 @@ Nội dung áp dụng cho TSX, hooks, component structure, styling, và UI libra
 - Tách rõ UI, state, data fetching, và business logic.
 - Viết component nhỏ, reusable, có thể ghép lại thành page hoàn chỉnh.
 - **Code gọn, clean, dễ tái sử dụng** — ưu tiên pattern như `UsersPage` (§4.1, §9.2), không copy-paste dài.
+- **Ưu tiên tốc độ tải và tài nguyên trình duyệt** — không leak bộ nhớ, không chiếm CPU/RAM/DOM vô ích làm chậm web (§5.4).
 - UI phải responsive, sạch, và phù hợp với hệ thống admin/dashboard.
 
 ## 2. Khi sử dụng
@@ -229,6 +230,61 @@ Phần còn lại **import** `@/features/admin/_shared/crud` — không copy kit
 - Không tự suy đoán cấu trúc request/response.
 - Nếu chưa chắc chắn, **bắt buộc** đọc backend (DTOs, Controllers, Services, hoặc Swagger) rồi mới generate type/service.
 - Khi backend thay đổi DTO hoặc field, frontend phải update lại type và mapping tương ứng.
+
+## 5.4 Hiệu năng, bộ nhớ và tốc độ tải (bắt buộc)
+
+Mọi code frontend **phải** ưu tiên web **tải nhanh**, **chạy mượt**, **không leak** và **không chiếm dung lượng/tài nguyên** không cần thiết. Hiệu ứng đẹp **không** được làm chậm trải nghiệm — nếu xung đột, giảm hiệu ứng trước (xem **§13**).
+
+### Nguyên tắc
+
+| Ưu tiên | Làm đúng | Tránh |
+|---------|----------|--------|
+| **Tải trang** | Route/page nặng → `React.lazy` + `Suspense`; chỉ import thư viện khi cần | Import cả `gsap`, map, chart… vào bundle gốc khi chỉ 1 page dùng |
+| **Dữ liệu** | Phân trang / filter phía API; fetch đúng phạm vi màn hình | Tải full list lớn rồi filter client; giữ mảng khổng lồ trong state |
+| **Ảnh / media** | `loading="lazy"`, kích thước phù hợp, `resolveMediaUrl`; WebP/ nén khi có pipeline | Ảnh hero full-res không cần thiết; nhiều layer PNG nặng |
+| **Render** | List dài → pagination hoặc virtualize khi thật sự cần | Re-render cả cây vì state chung; object/array mới mỗi render không cần |
+| **Memo** | `useMemo` / `useCallback` / `memo` khi đo được re-render tốn (table, chart) | Bọc memo mọi component — overhead không đáng |
+
+### Bộ nhớ và cleanup (chống memory leak)
+
+Mọi side effect **phải** dọn khi unmount hoặc khi dependency đổi:
+
+| Nguồn | Bắt buộc |
+|--------|----------|
+| `useEffect` | `return () => { … }` — hủy listener, interval, timeout, `AbortController` |
+| Fetch / axios | `AbortController` hoặc flag `cancelled` — không `setState` sau unmount |
+| **GSAP / ScrollTrigger** | `useGSAP(..., { scope })` từ `@/shared/motion/gsap`; `ScrollTrigger` dùng `once: true` khi animation một lần; `kill()` / revert context khi rời page |
+| **Lenis / smooth scroll** | Khởi tạo ở shell (`UserShellLayout`) — **một** instance; destroy khi unmount shell |
+| `requestAnimationFrame` / `gsap.ticker` | Lưu id/handler; `cancelAnimationFrame` / `gsap.ticker.remove` trong cleanup |
+| `ResizeObserver` / `IntersectionObserver` | `disconnect()` trong cleanup |
+| Event `window` / `document` | `removeEventListener` đối xứng với `addEventListener` |
+| Subscription (WebSocket, store) | Unsubscribe trong cleanup |
+
+**Sai:** interval chạy mãi sau khi đóng dialog; ScrollTrigger pin/refresh chồng mỗi lần vào page; vòng `requestAnimationFrame` không hủy; timeline GSAP play sau unmount.
+
+### Animation / motion — nhẹ mà đủ
+
+- **`prefers-reduced-motion`:** tắt hoặc rút gọn animation (§7.2, cinematic pages) — không chỉ CSS mà cả SVG `<animate>`, ticker, particle.
+- **Ưu tiên CSS transform/opacity** (`will-change` có chừng mực) hơn filter SVG nặng (`feTurbulence`, `feDisplacementMap`) — tối đa một vùng nhỏ (badge, icon), không phủ full viewport.
+- **Particle / canvas / grain:** giới hạn số lượng; dừng khi off-screen (`IntersectionObserver`) hoặc khi section không active.
+- **Không** stack nhiều `ScrollTrigger` pin trên cùng luồng scroll nếu không cần — ưu tiên reveal một lần (`once: true`).
+- Auto-scroll / marquee: dùng `gsap.ticker` **một** handler; pause khi hover/`prefers-reduced-motion`; cleanup khi unmount (`TimelineAutoScrollList`).
+
+### Bundle và build
+
+- Sau thay đổi lớn: `npm run build` — chú ý chunk > 500 kB (Vite warning); cân nhắc split theo route/feature.
+- Không thêm UI library mới (§8) nếu `@/ui` đủ — mỗi dependency = bytes + parse cost.
+- Không commit `dist/`, `node_modules/` — artifact build không vào repo.
+
+### Checklist nhanh (trước khi merge UI/motion)
+
+1. Vào page → rời page → vào lại: **không** tăng listener/timer; Performance/Memory ổn định (DevTools).
+2. Console: **không** warning leak, không lỗi ScrollTrigger/Lenis lặp.
+3. Tab idle sau animation: **không** RAF/ticker chạy ngầm không cần thiết.
+4. Mạng chậm: shell + nội dung chính vẫn usable; skeleton/loading rõ (§9.2).
+5. Landing/cinematic: đẹp nhưng **một** timeline scroll chính — không “full studio” trên mọi section.
+
+**Tham chiếu:** `shared/motion/gsap.ts`, `UserShellLayout.tsx`, `LiberationBand.tsx` (`once: true`), `TimelineAutoScrollList.tsx`, `HeroParticles.tsx`.
 
 ## 6. Quy tắc JSX / template
 
@@ -634,6 +690,8 @@ Khi review frontend code, kiểm tra:
 - page CRUD có dùng `AdminListPageShell` + hook list chung, không copy nguyên khối layout từ Users
 - filter list: `filterOptions` **không** duplicate `"all"` — xem **§9.3** (`TableToolbar` đã có sẵn)
 - file page có gọn không (~service + hook + shell + form), tránh trùng code không cần thiết
+- hiệu năng: cleanup effect/listener/ticker/ScrollTrigger; không leak; không tải dữ liệu/media thừa (§5.4)
+- motion/UI nặng: có `prefers-reduced-motion`; không filter SVG/RAF/particle full-page không cần thiết (§5.4)
 
 ## 12. Quy tắc kiểm thử bắt buộc sau khi sửa code
 
@@ -664,6 +722,7 @@ Sau **mỗi lần** sửa code frontend (component, hook, service, i18n, config)
    - Thử thao tác CRUD/dialog/filter/pagination nếu có thay đổi ở đó
    - Filter dropdown: **một** option "Tất cả", label trigger không lặp (§9.3)
    - Console trình duyệt không có lỗi chưa xử lý
+   - UI/motion: vào–rời page 2–3 lần — không tích listener/timer; tab idle không ngốn CPU (§5.4)
 
 4. **Thay đổi gọi API mới**
    - Xác nhận endpoint tồn tại và trả về đúng contract (Swagger, `CCB_API/tests/api`, hoặc request có token).
@@ -677,12 +736,13 @@ Sau **mỗi lần** sửa code frontend (component, hook, service, i18n, config)
 
 ## 13. Rule ưu tiên
 
-Nếu có xung đột giữa đẹp code và an toàn hành vi, ưu tiên:
+Nếu có xung đột, ưu tiên:
 
 1. Giữ đúng behavior.
 2. Giữ type an toàn.
-3. Giữ UI nhất quán.
-4. Sau đó mới tối ưu refactor.
+3. **Tốc độ tải, bộ nhớ, không leak** — web không được chậm vì code mới (§5.4).
+4. Giữ UI nhất quán.
+5. Sau đó mới tối ưu refactor / polish visual.
 
 ## 14. Layout admin, profile, forbidden và phân quyền route
 
@@ -787,6 +847,7 @@ UI stack dự án: **shadcn/ui** tại `@/ui` (`CCB_WEB/src/ui`) — tận dụn
 - shadcn alias: `@/ui` (xem `components.json`).
 - Spinner nút submit: §7.2 — `src/ui/spinner.tsx`.
 - Profile + routing: §14.
+- Hiệu năng / memory / tốc độ tải: §5.4 — ưu tiên trước hiệu ứng nặng.
 - **Agent skills:** `CCB_WEB/.agents/skills/` — catalog tại `skills-lock.json` (§17).
 
 ## 17. Agent skills UI (`CCB_WEB/.agents/`)

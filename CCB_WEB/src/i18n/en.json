@@ -1128,10 +1128,10 @@
       }
     },
     "liberation": {
-      "aria": "Animated scene: Tank 843 breaching the Independence Palace gate",
+      "aria": "Animated scene: Tank 390 breaching the main Independence Palace gate",
       "date": "30 · 4 · 1975",
       "title": "Liberation of the South, reunification of the nation",
-      "subtitle": "The tank that crashed through the palace gates — a moment in history"
+      "subtitle": "Tank 390 crashing through the palace gate — a moment in history"
     },
     "features": {
       "eyebrow": "— PLATFORM FEATURES —",
@@ -1169,7 +1169,51 @@
       "title_years": "1890 - 1975",
       "description": "A digital gateway to the nation's landmark historical events.",
       "cta": "Open history portal",
-      "empty": "No published historical events yet."
+      "story_cta": "Historical journey",
+      "story_cta_aria": "Open the interactive history story",
+      "list_aria": "Historical timeline 1890–1975",
+      "items": {
+        "1890": {
+          "title": "Birth of President Ho Chi Minh",
+          "description": "19 May 1890 — the starting point of the journey."
+        },
+        "1911": {
+          "title": "Departure to seek national salvation",
+          "description": "Young Nguyen Tat Thanh leaves Nha Rong Wharf."
+        },
+        "1930": {
+          "title": "Founding of the Communist Party of Vietnam",
+          "description": "3 February 1930 — a turning point for the revolution."
+        },
+        "1945": {
+          "title": "August Revolution & Independence Day",
+          "description": "Birth of the Democratic Republic of Vietnam."
+        },
+        "1954": {
+          "title": "Dien Bien Phu victory",
+          "description": "A triumph heard around the world — end of the war against France."
+        },
+        "1960": {
+          "title": "Dong Khoi movement",
+          "description": "The southern revolution erupts, exemplified in Ben Tre."
+        },
+        "1968": {
+          "title": "Tet Mau Than general offensive",
+          "description": "A surprise blow that shifted the course of the war."
+        },
+        "1972": {
+          "title": "Dien Bien Phu in the air",
+          "description": "Twelve days and nights defending Hanoi's skies."
+        },
+        "1973": {
+          "title": "Paris Peace Accords signed",
+          "description": "U.S. withdrawal set the stage for reunification."
+        },
+        "1975": {
+          "title": "Spring 1975 great victory",
+          "description": "Complete liberation of the South and national reunification."
+        }
+      }
     },
     "events": {
       "eyebrow": "— UPCOMING ACTIVITIES —",

@@ -5,7 +5,7 @@
  * ============================================================ */
 
 body[data-app-shell="user"] {
-  background-color: var(--uc-canvas-base);
+  background-color: var(--uc-chrome-0);
 }
 
 .user-shell {
@@ -23,7 +23,12 @@ body[data-app-shell="user"] {
   color: var(--uc-canvas-ink);
 }
 
-/* Content canvas — be ấm (các trang phụ); landing dùng nền tối để khớp painting */
+/* Cột phải — nền chrome khớp sidebar (header trong suốt đè lên đây) */
+.user-shell > .flex.min-w-0.flex-1.flex-col {
+  background: var(--uc-chrome-0);
+}
+
+/* Content canvas — be ấm (các trang phụ); đầu main chrome khi scroll dưới sticky header */
 .user-shell__main {
   position: relative;
   min-width: 0;
@@ -33,6 +38,23 @@ body[data-app-shell="user"] {
   background-image:
     radial-gradient(85% 65% at 100% 0%, rgba(184, 46, 36, 0.07), transparent 52%),
     radial-gradient(70% 55% at 0% 100%, rgba(201, 147, 58, 0.09), transparent 48%);
+}
+
+.user-shell__main:not(:has(.uc-home)) {
+  background-image:
+    linear-gradient(
+      180deg,
+      var(--uc-chrome-0) 0,
+      var(--uc-chrome-0) clamp(5rem, 14vh, 8.5rem),
+      var(--uc-canvas-base) clamp(6.75rem, 18vh, 10.5rem)
+    ),
+    radial-gradient(85% 65% at 100% 0%, rgba(184, 46, 36, 0.07), transparent 52%),
+    radial-gradient(70% 55% at 0% 100%, rgba(201, 147, 58, 0.09), transparent 48%);
+}
+
+.user-shell__main:has(.stp) {
+  background-color: var(--uc-chrome-0);
+  background-image: none;
 }
 
 .user-shell__main:has(.uc-home) {

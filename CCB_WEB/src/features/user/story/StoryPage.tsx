@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useI18n } from "@/i18n/I18nProvider";
+import { cn } from "@/lib/utils";
 import {
   CINEMATIC_EASE,
   CINEMATIC_EASE_EXPO,
@@ -742,60 +744,54 @@ export function StoryPage() {
 }
 
 /**
- * Sidebar story button with mobile warning modal.
- * Renders a glowing CTA button at the bottom of the user sidebar.
+ * Interactive story CTA with mobile warning modal.
  */
-export function StorySidebarButton({
-  isCollapsed,
+export function StoryCtaButton({
+  className,
   onNavigate,
 }: {
-  isCollapsed?: boolean;
+  className?: string;
   onNavigate?: () => void;
 }) {
+  const { t } = useI18n();
   const [showModal, setShowModal] = useState(false);
+
+  const goToStory = () => {
+    onNavigate?.();
+    window.location.href = "/story";
+  };
 
   const handleClick = () => {
     const isMobile = window.innerWidth < 1024;
     if (isMobile) {
       setShowModal(true);
     } else {
-      onNavigate?.();
-      window.location.href = "/story";
+      goToStory();
     }
   };
 
   const handleContinue = () => {
     setShowModal(false);
-    onNavigate?.();
-    window.location.href = "/story";
+    goToStory();
   };
 
   return (
     <>
-      {showModal && (
+      {showModal ? (
         <MobileWarningModal onContinue={handleContinue} onClose={() => setShowModal(false)} />
-      )}
-      <div className="user-sidebar__story-zone">
-        <button
-          type="button"
-          id="sidebar-story-btn"
-          className="user-sidebar__story-btn"
-          onClick={handleClick}
-          title={isCollapsed ? "Hành Trình Lịch Sử" : undefined}
-          aria-label="Mở trang kể chuyện lịch sử tương tác"
-        >
-          <span className="user-sidebar__story-btn-icon" aria-hidden="true">📜</span>
-          {!isCollapsed && (
-            <span className="user-sidebar__story-btn-text">
-              <span className="user-sidebar__story-btn-label">Hành Trình Lịch Sử</span>
-              <span className="user-sidebar__story-btn-sublabel">1890 – 1975 · Interactive</span>
-            </span>
-          )}
-          {!isCollapsed && (
-            <span className="user-sidebar__story-btn-badge" aria-label="Tính năng mới">MỚI</span>
-          )}
-        </button>
-      </div>
+      ) : null}
+      <button
+        type="button"
+        id="story-cta-btn"
+        className={cn("uc-btn uc-btn--outline", className)}
+        onClick={handleClick}
+        aria-label={t("user_home.timeline.story_cta_aria")}
+      >
+        {t("user_home.timeline.story_cta")}
+        <span className="uc-btn__arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
     </>
   );
 }

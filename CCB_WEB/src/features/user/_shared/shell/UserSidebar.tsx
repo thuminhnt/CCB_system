@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
-import { StorySidebarButton } from "@/features/user/story/StoryPage";
 import {
   Tooltip,
   TooltipContent,
@@ -11,7 +10,6 @@ import {
   TooltipTrigger,
 } from "@/ui/tooltip";
 import "./userSidebar.css";
-import "@/features/user/story/story.css";
 
 type UserSidebarProps = {
   className?: string;
@@ -103,8 +101,6 @@ export function UserSidebar({
       <div className="user-sidebar__body">
         {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}
       </div>
-
-      <StorySidebarButton isCollapsed={isCollapsed} onNavigate={onNavigate} />
 
       {collapsible ? (
         <button

@@ -1128,10 +1128,10 @@
       }
     },
     "liberation": {
-      "aria": "Cảnh hoạt hình: xe tăng 843 tiến vào cổng Dinh Độc Lập",
+      "aria": "Cảnh hoạt hình: xe tăng 390 đâm cổng chính Dinh Độc Lập",
       "date": "30 · 4 · 1975",
       "title": "Giải phóng miền Nam, thống nhất đất nước",
-      "subtitle": "Chiếc xe tăng đâm thẳng cổng Dinh Độc Lập — khoảnh khắc lịch sử"
+      "subtitle": "Xe tăng 390 đâm thẳng cổng Dinh Độc Lập — khoảnh khắc lịch sử"
     },
     "features": {
       "eyebrow": "— TÍNH NĂNG HỆ THỐNG —",
@@ -1169,7 +1169,51 @@
       "title_years": "1890 - 1975",
       "description": "Cổng thông tin số hóa các sự kiện lịch sử trọng đại của dân tộc.",
       "cta": "Vào cổng lịch sử",
-      "empty": "Chưa có sự kiện lịch sử được xuất bản."
+      "story_cta": "Hành trình lịch sử",
+      "story_cta_aria": "Mở trang kể chuyện lịch sử tương tác",
+      "list_aria": "Dòng thời gian lịch sử 1890–1975",
+      "items": {
+        "1890": {
+          "title": "Ngày sinh Chủ tịch Hồ Chí Minh",
+          "description": "19/05/1890 — Điểm khởi nguồn của hành trình."
+        },
+        "1911": {
+          "title": "Ra đi tìm đường cứu nước",
+          "description": "Chàng thanh niên Nguyễn Tất Thành rời bến cảng Nhà Rồng."
+        },
+        "1930": {
+          "title": "Thành lập Đảng Cộng sản Việt Nam",
+          "description": "03/02/1930 — Bước ngoặt vĩ đại của cách mạng."
+        },
+        "1945": {
+          "title": "Cách mạng Tháng Tám & Quốc khánh 2/9",
+          "description": "Khai sinh ra nước Việt Nam Dân chủ Cộng hòa."
+        },
+        "1954": {
+          "title": "Chiến thắng Điện Biên Phủ",
+          "description": "«Lừng lẫy năm châu, chấn động địa cầu» — kết thúc kháng chiến chống Pháp."
+        },
+        "1960": {
+          "title": "Phong trào Đồng Khởi",
+          "description": "Sự bùng nổ của cách mạng miền Nam, tiêu biểu tại Bến Tre."
+        },
+        "1968": {
+          "title": "Tổng tiến công Xuân Mậu Thân",
+          "description": "Đòn bất ngờ làm xoay chuyển cục diện chiến tranh."
+        },
+        "1972": {
+          "title": "Điện Biên Phủ trên không",
+          "description": "Trận chiến bảo vệ bầu trời Hà Nội rực lửa suốt 12 ngày đêm."
+        },
+        "1973": {
+          "title": "Ký kết Hiệp định Paris",
+          "description": "Buộc Mỹ rút quân, tạo đà cho ngày thống nhất."
+        },
+        "1975": {
+          "title": "Đại thắng mùa Xuân 30/4",
+          "description": "Giải phóng hoàn toàn miền Nam, thống nhất đất nước."
+        }
+      }
     },
     "events": {
       "eyebrow": "— HOẠT ĐỘNG SẮP DIỄN RA —",

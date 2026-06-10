@@ -60,6 +60,33 @@
   padding-inline: 1.5rem;
 }
 
+/* User shell — bandeau đầu trang khớp sidebar (header sticky trong suốt) */
+body[data-app-shell="user"] .public-page {
+  padding-top: 0;
+}
+
+body[data-app-shell="user"] .public-page__header {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-top: clamp(2rem, 5vh, 3rem);
+  padding-bottom: clamp(2rem, 4.5vh, 2.75rem);
+  padding-inline: 1.5rem;
+  background: var(--uc-chrome-0);
+}
+
+body[data-app-shell="user"] .public-page__eyebrow {
+  color: var(--uc-gold);
+}
+
+body[data-app-shell="user"] .public-page__title {
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] .public-page__desc {
+  color: var(--uc-ink-soft);
+}
+
 /* ---- Card ---- */
 .public-card {
   border-radius: 1rem;

@@ -1,8 +1,6 @@
 import { fetchArticles } from "@/features/admin/articles/articlesService";
 import { fetchCommunityEvents } from "@/features/admin/community-events/communityEventsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
-import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
-import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import { fetchMilitaryUnits } from "@/features/admin/units/militaryUnitsService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { fetchServiceHistoryByVeteran } from "@/features/admin/veterans/serviceHistoryService";
@@ -47,30 +45,8 @@ export type UserHomeVeteranCard = {
   elevated: boolean;
 };
 
-export type UserHomeTimelineItem = {
-  id: string;
-  slug: string;
-  period: string;
-  title: string;
-  description: string;
-};
-
 async function fetchMediaFiles() {
   const { data } = await apiClient.get<ApiResponse<MediaFile[]>>("/api/media");
-  return unwrapApi(data);
-}
-
-async function fetchHistoricalTimeline() {
-  const { data } = await apiClient.get<ApiResponse<HistoricalEvent[]>>(
-    "/api/historical-events/timeline"
-  );
-  return unwrapApi(data);
-}
-
-async function fetchHistoricalPeriods() {
-  const { data } = await apiClient.get<ApiResponse<HistoricalPeriod[]>>(
-    "/api/historical-periods"
-  );
   return unwrapApi(data);
 }
 
@@ -208,32 +184,3 @@ export async function fetchUserHomeVeterans(): Promise<UserHomeVeteranCard[]> {
   );
 }
 
-export async function fetchUserHomeTimeline(): Promise<UserHomeTimelineItem[]> {
-  const [events, periods] = await Promise.all([
-    fetchHistoricalTimeline(),
-    fetchHistoricalPeriods(),
-  ]);
-
-  const periodById = new Map(periods.map((period) => [period.id, period]));
-
-  return events
-    .filter((event) => event.status === "published")
-    .sort((a, b) => a.yearStart - b.yearStart)
-    .slice(0, 4)
-    .map((event) => {
-      const period = event.periodId ? periodById.get(event.periodId) : null;
-      const periodLabel = period
-        ? period.yearStart === period.yearEnd
-          ? String(period.yearStart)
-          : `${period.yearStart}–${period.yearEnd}`
-        : formatYearRange(event.yearStart, event.yearEnd);
-
-      return {
-        id: event.id,
-        slug: event.slug,
-        period: periodLabel,
-        title: event.title,
-        description: event.overview ?? event.historicalContext ?? "",
-      };
-    });
-}
