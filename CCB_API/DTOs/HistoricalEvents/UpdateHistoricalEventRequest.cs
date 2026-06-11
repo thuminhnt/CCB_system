@@ -8,6 +8,7 @@ public class UpdateHistoricalEventRequest
     public string? Overview { get; set; }
     public string? HistoricalContext { get; set; }
     public string? KeyDevelopments { get; set; }
+    public string? ImageUrl { get; set; }
     public int? YearStart { get; set; }
     public int? YearEnd { get; set; }
     public List<Guid>? TagIds { get; set; }
@@ -23,6 +24,7 @@ public class HistoricalFigureDto
     public string Name { get; set; } = string.Empty;
     public string? Biography { get; set; }
     public string? RoleInEvent { get; set; }
+    public string? ImageUrl { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 
@@ -33,6 +35,7 @@ public class CreateHistoricalFigureRequest
     public string Name { get; set; } = string.Empty;
     public string? Biography { get; set; }
     public string? RoleInEvent { get; set; }
+    public string? ImageUrl { get; set; }
 }
 
 public class UpdateHistoricalFigureRequest
@@ -41,4 +44,5 @@ public class UpdateHistoricalFigureRequest
     public string? Name { get; set; }
     public string? Biography { get; set; }
     public string? RoleInEvent { get; set; }
+    public string? ImageUrl { get; set; }
 }

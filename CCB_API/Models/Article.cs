@@ -7,6 +7,7 @@ public class Article
     public string Title { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? Content { get; set; }
+    public string? ImageUrl { get; set; }
     public Guid? HistoricalEventId { get; set; }
     public Guid? CommunityEventId { get; set; }
     public string Status { get; set; } = "draft"; // draft|published|archived

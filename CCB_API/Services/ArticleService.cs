@@ -109,6 +109,7 @@ public class ArticleService : IArticleService
             entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title, id);
         }
         if (request.Content != null) entity.Content = request.Content;
+        if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.HistoricalEventId.HasValue) entity.HistoricalEventId = request.HistoricalEventId;
         if (request.CommunityEventId.HasValue) entity.CommunityEventId = request.CommunityEventId;
         if (request.Status != null) entity.Status = request.Status;
