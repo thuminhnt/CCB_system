@@ -1,5 +1,5 @@
 import { AdminLayout } from "@/layout/admin/AdminLayout";
-import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
+import { UserShellLayout } from "@/features/user/_shared/shell/UserShellLayout";
 import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
 import { getStoredUser } from "@/lib/authStorage";
 
@@ -12,5 +12,5 @@ export function CrossRoleShellLayout() {
   if (roles.includes("veteran")) {
     return <VeteranLayout />;
   }
-  return <UserOnlyLayout />;
+  return <UserShellLayout />;
 }

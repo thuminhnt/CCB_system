@@ -1219,7 +1219,7 @@
       "search": "Search",
       "news": "News",
       "events": "Events",
-      "lookup": "Veteran lookup",
+      "lookup": "Veterans",
       "map": "Map"
     }
   },
@@ -1378,7 +1378,7 @@
   "user_history": {
     "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Timeline of historical events and featured milestones. Use Search to filter by period, region, or keyword.",
+    "description": "Timeline of historical milestones from 1890 to 1975. Use Search to filter by period, region, or keyword.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data.",

@@ -1218,7 +1218,7 @@
       "search": "Tìm kiếm",
       "news": "Tin tức",
       "events": "Sự kiện",
-      "lookup": "Tra cứu CCB",
+      "lookup": "Cựu chiến binh",
       "map": "Bản đồ"
     }
   },
@@ -1377,7 +1377,7 @@
   "user_history": {
     "eyebrow": "— CỔNG LỊCH SỬ —",
     "title": "Cổng lịch sử",
-    "description": "Dòng thời gian sự kiện lịch sử và các mốc nổi bật. Dùng Tra cứu để lọc theo giai đoạn, khu vực hoặc từ khóa.",
+    "description": "Dòng thời gian các mốc lịch sử 1890–1975. Dùng Tra cứu để lọc theo giai đoạn, khu vực hoặc từ khóa.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
     "load_failed": "Không tải được dữ liệu lịch sử.",

@@ -15,4 +15,6 @@ export type UpdateProfilePayload = {
   fullName: string;
   email: string;
   avatarUrl?: string | null;
+  preferredLanguage?: string;
+  preferredTheme?: string;
 };

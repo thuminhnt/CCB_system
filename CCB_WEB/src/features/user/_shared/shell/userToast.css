@@ -1,0 +1,82 @@
+/*
+ * User portal toasts — maroon chrome, cream text (không xanh richColors).
+ * Chỉ áp khi body[data-app-shell="user"] (UserShellLayout / CrossRole user).
+ */
+
+body[data-app-shell="user"] [data-sonner-toaster] {
+  --normal-bg: var(--uc-chrome-2);
+  --normal-border: color-mix(in srgb, var(--uc-gold) 28%, transparent);
+  --normal-text: var(--uc-ink);
+  --success-bg: var(--uc-chrome-2);
+  --success-border: color-mix(in srgb, var(--uc-gold) 32%, transparent);
+  --success-text: var(--uc-ink);
+  --error-bg: var(--uc-chrome-2);
+  --error-border: color-mix(in srgb, var(--uc-red) 32%, transparent);
+  --error-text: var(--uc-ink);
+  --info-bg: var(--uc-chrome-2);
+  --info-border: color-mix(in srgb, var(--uc-gold-soft) 28%, transparent);
+  --info-text: var(--uc-ink);
+  --warning-bg: var(--uc-chrome-2);
+  --warning-border: color-mix(in srgb, var(--uc-gold) 28%, transparent);
+  --warning-text: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] {
+  border-radius: 0.65rem;
+  font-family: var(--uc-sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  box-shadow: 0 12px 32px rgba(20, 6, 6, 0.28);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  background: var(--uc-chrome-2);
+  border: 1px solid color-mix(in srgb, var(--uc-gold) 28%, transparent);
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="success"][data-styled="true"],
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="error"][data-styled="true"],
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="info"][data-styled="true"],
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="warning"][data-styled="true"] {
+  background: var(--uc-chrome-2);
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-title] {
+  font-weight: 500;
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-description] {
+  color: var(--uc-ink-soft);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-icon] {
+  color: var(--uc-gold-soft);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--uc-red-bright);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--uc-gold);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  border-color: color-mix(in srgb, var(--uc-ink) 18%, transparent);
+  background: color-mix(in srgb, var(--uc-chrome-1) 85%, transparent);
+  color: var(--uc-ink-muted);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
+  background: color-mix(in srgb, var(--uc-gold) 18%, transparent);
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-button] {
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+  color: var(--uc-ink);
+  border: 1px solid color-mix(in srgb, var(--uc-gold-soft) 45%, transparent);
+}
