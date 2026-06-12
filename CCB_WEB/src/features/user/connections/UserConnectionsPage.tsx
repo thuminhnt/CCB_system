@@ -33,7 +33,12 @@ export function UserConnectionsPage() {
       title={page.t("user_connections.title")}
       description={page.pageDescription}
       actions={
-        <SegmentToggle value={page.view} onChange={page.setView} options={page.viewOptions} />
+        <SegmentToggle
+          variant="chrome"
+          value={page.view}
+          onChange={page.setView}
+          options={page.viewOptions}
+        />
       }
     >
       {page.view === "connections" ? (

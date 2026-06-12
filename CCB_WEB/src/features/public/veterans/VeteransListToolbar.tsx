@@ -39,48 +39,46 @@ export function VeteransListToolbar({
   clearFilters,
 }: VeteransListToolbarProps) {
   return (
-    <>
+    <section className="uc-portal-filter uc-veteran-toolbar">
+      <h2 className="uc-portal-filter__title">{t("public.veterans.title")}</h2>
       <form
         onSubmit={handleSubmit}
-        className="mb-4 flex gap-2 rounded-2xl border border-border bg-card p-4"
+        className="uc-veteran-toolbar__form"
       >
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-brown/40" />
+        <div className="uc-portal-filter__search">
+          <Search className="uc-portal-filter__search-icon size-3.5" strokeWidth={1.75} />
           <input
             type="search"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("public.veterans.search_placeholder")}
-            className="w-full rounded-lg border border-brand-red/20 py-2 pr-3 pl-9 text-sm outline-none focus:border-brand-red/50"
+            aria-label={t("public.veterans.search_placeholder")}
           />
         </div>
-        <button
-          type="submit"
-          className="rounded-lg bg-brand-red px-4 py-2 text-sm font-medium text-brand-cream"
-        >
+        <button type="submit" className="uc-portal-filter__submit">
           {t("public.search.submit")}
         </button>
       </form>
 
-      <div className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
-          {t("public.veterans.filter_status")}
+      <div className="uc-veteran-toolbar__filters">
+        <div className="uc-veteran-toolbar__field">
+          <label htmlFor="veterans-filter-status">{t("public.veterans.filter_status")}</label>
           <select
+            id="veterans-filter-status"
             value={statusFilter ?? VETERANS_LIST_ALL_VALUE}
             onChange={(e) => updateStatusFilter(e.target.value)}
-            className="rounded-lg border border-brand-red/20 px-2 py-2 text-sm outline-none focus:border-brand-red/50"
           >
             <option value={VETERANS_LIST_ALL_VALUE}>{t("common.all")}</option>
             <option value="active">{t("veterans.status.active")}</option>
             <option value="deceased">{t("veterans.status.deceased")}</option>
           </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
-          {t("public.veterans.filter_unit")}
+        </div>
+        <div className="uc-veteran-toolbar__field">
+          <label htmlFor="veterans-filter-unit">{t("public.veterans.filter_unit")}</label>
           <select
+            id="veterans-filter-unit"
             value={unitId ?? VETERANS_LIST_ALL_VALUE}
             onChange={(e) => updateFilter("unitId", e.target.value)}
-            className="rounded-lg border border-brand-red/20 px-2 py-2 text-sm outline-none focus:border-brand-red/50"
           >
             <option value={VETERANS_LIST_ALL_VALUE}>{t("common.all")}</option>
             {units.map((unit) => (
@@ -89,13 +87,13 @@ export function VeteransListToolbar({
               </option>
             ))}
           </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
-          {t("public.veterans.filter_region")}
+        </div>
+        <div className="uc-veteran-toolbar__field">
+          <label htmlFor="veterans-filter-region">{t("public.veterans.filter_region")}</label>
           <select
+            id="veterans-filter-region"
             value={regionId ?? VETERANS_LIST_ALL_VALUE}
             onChange={(e) => updateFilter("regionId", e.target.value)}
-            className="rounded-lg border border-brand-red/20 px-2 py-2 text-sm outline-none focus:border-brand-red/50"
           >
             <option value={VETERANS_LIST_ALL_VALUE}>{t("common.all")}</option>
             {regions.map((region) => (
@@ -104,13 +102,13 @@ export function VeteransListToolbar({
               </option>
             ))}
           </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
-          {t("public.veterans.filter_period")}
+        </div>
+        <div className="uc-veteran-toolbar__field">
+          <label htmlFor="veterans-filter-period">{t("public.veterans.filter_period")}</label>
           <select
+            id="veterans-filter-period"
             value={periodId ?? VETERANS_LIST_ALL_VALUE}
             onChange={(e) => updateFilter("periodId", e.target.value)}
-            className="rounded-lg border border-brand-red/20 px-2 py-2 text-sm outline-none focus:border-brand-red/50"
           >
             <option value={VETERANS_LIST_ALL_VALUE}>{t("common.all")}</option>
             {periods.map((period) => (
@@ -119,17 +117,13 @@ export function VeteransListToolbar({
               </option>
             ))}
           </select>
-        </label>
+        </div>
         {hasFilters ? (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="text-left text-xs font-medium text-brand-red hover:underline sm:col-span-2 lg:col-span-4"
-          >
+          <button type="button" onClick={clearFilters} className="uc-veteran-toolbar__clear">
             {t("public.veterans.clear_filters")}
           </button>
         ) : null}
       </div>
-    </>
+    </section>
   );
 }

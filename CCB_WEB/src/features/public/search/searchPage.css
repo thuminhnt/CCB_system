@@ -1,0 +1,113 @@
+.uc-search-filter__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .uc-search-filter__form {
+    flex-wrap: nowrap;
+  }
+}
+
+.uc-search-filter__loading {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-search-results--pending {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.uc-search-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-search-hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--uc-canvas-ink-soft);
+}
+
+.uc-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2rem);
+}
+
+.uc-search-group {
+  border-radius: 0.75rem;
+  border: 1px solid var(--uc-canvas-line);
+  background: var(--uc-canvas-paper);
+  padding: clamp(1rem, 2.5vw, 1.35rem);
+}
+
+.uc-search-group__title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--uc-canvas-red);
+}
+
+.uc-search-group__list {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uc-search-group__item + .uc-search-group__item {
+  border-top: 1px solid var(--uc-canvas-line);
+}
+
+.uc-search-group__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.uc-search-group__link:hover {
+  color: var(--uc-canvas-red);
+}
+
+.uc-search-group__link-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-search-group__link:hover .uc-search-group__link-title {
+  color: var(--uc-canvas-red);
+}
+
+.uc-search-group__link-subtitle {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--uc-canvas-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.uc-search-group__link-type {
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--uc-canvas-ink-muted);
+}
