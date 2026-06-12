@@ -5,6 +5,7 @@ export type Article = {
   title: string;
   slug: string;
   content?: string | null;
+  imageUrl?: string | null;
   historicalEventId?: string | null;
   historicalEventTitle?: string | null;
   communityEventId?: string | null;

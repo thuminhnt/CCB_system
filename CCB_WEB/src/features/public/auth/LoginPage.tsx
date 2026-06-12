@@ -266,7 +266,7 @@ export function LoginPage() {
               <div className="flex justify-center">
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
-                  onError={() => appToast.error("Google Login failed")}
+                  onError={() => appToast.error("auth.google_login_failed")}
                   width="360"
                   theme="outline"
                   shape="rectangular"

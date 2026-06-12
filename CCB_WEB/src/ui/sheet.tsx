@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
 function Sheet({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -49,6 +50,8 @@ function SheetContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   side?: "left" | "right";
 }) {
+  const { t } = useI18n();
+
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -67,7 +70,7 @@ function SheetContent({
         {children}
         <DialogPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:outline-none">
           <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t("common.close")}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </SheetPortal>

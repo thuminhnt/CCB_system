@@ -1,4 +1,10 @@
+import { useState } from "react";
 import { AdminCrudDialogs, AdminListPageShell } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  articlesImportConfig,
+} from "@/features/admin/_shared/import";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { ArticleFormFields } from "@/features/admin/articles/ArticleFormFields";
 import { ARTICLE_STATUSES } from "@/features/admin/articles/article.types";
@@ -12,6 +18,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 export function ArticlesPage() {
   const { t } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const list = useArticlesList();
   const historicalEvents = useHistoricalEventsOptions();
   const communityEvents = useCommunityEventsOptions();
@@ -27,11 +34,13 @@ export function ArticlesPage() {
   const statusLabel = (status: string) => articleStatusLabel(t, status);
 
   return (
+    <>
     <AdminListPageShell
       title={t("articles.page_title")}
       description={t("articles.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("articles.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("articles.search_placeholder")}
       list={list}
       columns={columns}
@@ -55,6 +64,7 @@ export function ArticlesPage() {
               historicalEvents={historicalEvents}
               communityEvents={communityEvents}
               tags={tags}
+              entityId={idPrefix.startsWith("edit") ? crud.editingId : null}
             />
             {idPrefix.startsWith("edit") && crud.editingId ? (
               <EntityFormExtensions
@@ -72,5 +82,12 @@ export function ArticlesPage() {
         contentClassName="sm:max-w-lg"
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...articlesImportConfig}
+    />
+    </>
   );
 }

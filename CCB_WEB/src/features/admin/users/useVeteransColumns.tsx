@@ -1,9 +1,14 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { adminActionsColumn } from "@/features/admin/_shared/crud";
+import {
+  adminActionsColumn,
+  displayText,
+  TableTextCell,
+} from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
 type UseVeteransColumnsOptions = {
   onProfile: (veteran: Veteran) => void;
@@ -14,7 +19,7 @@ export function useVeteransColumns({
   onProfile,
   onServiceHistory,
 }: UseVeteransColumnsOptions) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const statusLabel = (status: string) => {
     const key = `veterans.status.${status}`;
@@ -29,9 +34,31 @@ export function useVeteransColumns({
         header: t("veterans.fields.full_name"),
       },
       {
+        accessorKey: "email",
+        header: t("veterans.fields.email"),
+        cell: ({ row }) => <TableTextCell value={row.original.email} />,
+      },
+      {
+        accessorKey: "birthYear",
+        header: t("veterans.fields.birth_year"),
+        cell: ({ row }) => displayText(row.original.birthYear),
+      },
+      {
+        accessorKey: "deathYear",
+        header: t("veterans.fields.death_year"),
+        cell: ({ row }) => displayText(row.original.deathYear),
+      },
+      {
         accessorKey: "hometown",
         header: t("veterans.fields.hometown"),
-        cell: ({ row }) => row.original.hometown ?? "—",
+        cell: ({ row }) => <TableTextCell value={row.original.hometown} />,
+      },
+      {
+        accessorKey: "achievements",
+        header: t("veterans.fields.achievements"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.achievements} muted clamp />
+        ),
       },
       {
         accessorKey: "status",
@@ -39,6 +66,11 @@ export function useVeteransColumns({
         cell: ({ row }) => (
           <Badge variant="secondary">{statusLabel(row.original.status)}</Badge>
         ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("veterans.fields.created_at"),
+        cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
       },
       adminActionsColumn<Veteran>({
         t,
@@ -52,6 +84,6 @@ export function useVeteransColumns({
         ],
       }),
     ],
-    [t, onProfile, onServiceHistory]
+    [t, locale, onProfile, onServiceHistory]
   );
 }

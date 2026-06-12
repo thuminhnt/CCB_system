@@ -1,11 +1,17 @@
-﻿import { useMemo, type ChangeEvent } from "react";
+﻿import { useMemo, useState, type ChangeEvent } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
   adminActionsColumn,
+  TableTextCell,
 } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  periodsImportConfig,
+} from "@/features/admin/_shared/import";
 import { Input } from "@/ui/input";
 import { Textarea } from "@/ui/textarea";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
@@ -43,6 +49,7 @@ function toPayload(form: PeriodForm) {
 
 export function PeriodsPage() {
   const { t } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const list = useHistoricalPeriodsList();
 
   const crud = useAdminCrudForm<PeriodForm, HistoricalPeriod>({
@@ -166,9 +173,7 @@ export function PeriodsPage() {
         accessorKey: "description",
         header: t("periods.fields.description"),
         cell: ({ row }) => (
-          <span className="line-clamp-1 text-muted-foreground">
-            {row.original.description ?? "—"}
-          </span>
+          <TableTextCell value={row.original.description} muted clamp />
         ),
       },
       adminActionsColumn<HistoricalPeriod>({
@@ -182,11 +187,13 @@ export function PeriodsPage() {
   );
 
   return (
+    <>
     <AdminListPageShell
       title={t("periods.page_title")}
       description={t("periods.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("periods.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("periods.search_placeholder")}
       list={list}
       columns={columns}
@@ -204,5 +211,12 @@ export function PeriodsPage() {
         }
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...periodsImportConfig}
+    />
+    </>
   );
 }

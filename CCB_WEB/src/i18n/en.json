@@ -173,6 +173,34 @@
     "veteran": "Veteran",
     "user": "User"
   },
+  "admin": {
+    "import": {
+      "button": "Import Excel",
+      "download_template": "Download template",
+      "upload_button": "Choose Excel file",
+      "uploading": "Importing...",
+      "failed": "Import failed.",
+      "template_failed": "Could not download template.",
+      "result_download_failed": "Could not download result file.",
+      "download_result": "Download result file",
+      "result_summary": "Success: {success} · Failed: {failed} · Skipped: {skipped}",
+      "status_column": "Status",
+      "reason_column": "Notes",
+      "success": "Import completed.",
+      "duplicate_skipped": "Record already exists — skipped.",
+      "parent_not_found": "Parent unit/region not found.",
+      "region_not_found": "Region not found.",
+      "period_not_found": "Historical period not found.",
+      "event_not_found": "Event not found.",
+      "veteran_not_found": "Veteran not found.",
+      "tags_partial": "Some tags were not found — valid tags were assigned.",
+      "status": {
+        "success": "Success",
+        "failed": "Failed",
+        "skipped": "Skipped"
+      }
+    }
+  },
   "menu": {
     "users": "Users",
     "dashboard": "Dashboard",
@@ -348,7 +376,8 @@
     "empty_dash": "—",
     "file_size_b": "{size} B",
     "file_size_kb": "{size} KB",
-    "file_size_mb": "{size} MB"
+    "file_size_mb": "{size} MB",
+    "upload_image": "Upload image from computer"
   },
   "table": {
     "empty_title": "No data",
@@ -368,6 +397,11 @@
     "login_button": "Sign in",
     "logging_in": "Signing in...",
     "login_failed": "Sign in failed.",
+    "google_login_failed": "Google sign-in failed.",
+    "registration_failed": "Registration failed.",
+    "forgot_password_failed": "Could not send password reset request.",
+    "reset_password_failed": "Password reset failed.",
+    "refresh_failed": "Could not refresh session.",
     "password": "Password",
     "email_already_used": "Email is already in use.",
     "invalid_credentials": "Invalid email/national ID or password.",
@@ -550,6 +584,7 @@
       "type": "Type",
       "size": "Size",
       "entity": "Linked to",
+      "entity_id": "Entity ID",
       "uploader": "Uploader",
       "created_at": "Uploaded at"
     }
@@ -600,6 +635,8 @@
       "id": "ID",
       "full_name": "Full name",
       "email": "Email",
+      "national_id": "National ID",
+      "phone": "Phone",
       "roles": "Roles",
       "role_select": "Select role",
       "status": "Status",
@@ -678,12 +715,14 @@
     "entity_name": "veteran",
     "fields": {
       "full_name": "Full name",
+      "email": "Email",
       "birth_year": "Birth year",
       "death_year": "Death year",
       "years": "Years",
       "hometown": "Hometown",
       "achievements": "Achievements",
-      "status": "Status"
+      "status": "Status",
+      "created_at": "Created"
     },
     "status": {
       "active": "Active",
@@ -742,6 +781,13 @@
     "empty_description": "Add an event or change filters.",
     "delete_description": "Delete event \"{name}\"?",
     "entity_name": "event",
+    "import": {
+      "title": "Import community events from Excel",
+      "description": "Download the template and fill in events. Event type: meeting, commemoration, conference or social.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Event import failed.",
+      "template_failed": "Could not download event template."
+    },
     "already_registered": "You have already registered for this event.",
     "event_full": "This event has reached maximum capacity.",
     "registered": "Event registration successful.",
@@ -755,7 +801,9 @@
       "max_participants": "Max participants",
       "description": "Description",
       "status": "Status",
-      "participants": "Registrations"
+      "participants": "Registrations",
+      "creator": "Created by",
+      "created_at": "Created"
     },
     "types": {
       "meeting": "Meeting",
@@ -788,6 +836,13 @@
     "no_event_title": "No event selected",
     "no_event_description": "Select an event above to view registrations.",
     "entity_name": "registration",
+    "import": {
+      "title": "Import event registrations from Excel",
+      "description": "Download the template with event title and veteran national ID or full name. Status: registered, attended or cancelled.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Registration import failed.",
+      "template_failed": "Could not download registration template."
+    },
     "fields": {
       "veteran": "Veteran",
       "event": "Event",
@@ -847,6 +902,13 @@
     "empty_description": "Add a period or change the search term.",
     "delete_description": "Delete period \"{name}\"?",
     "entity_name": "period",
+    "import": {
+      "title": "Import historical periods from Excel",
+      "description": "Download the template, fill in period name, start year and end year, then upload.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Period import failed.",
+      "template_failed": "Could not download period template."
+    },
     "fields": {
       "name": "Name",
       "years": "Years",
@@ -857,7 +919,7 @@
   },
   "units": {
     "page_title": "Military units",
-    "page_description": "Unit list (name, code, operating province/city).",
+    "page_description": "Military unit list and parent-unit hierarchy.",
     "load_failed": "Could not load units.",
     "create_button": "Add unit",
     "create_title": "Add unit",
@@ -873,12 +935,20 @@
     "empty_description": "Add a unit or change the search term.",
     "delete_description": "Delete unit \"{name}\"?",
     "entity_name": "unit",
+    "import": {
+      "title": "Import military units from Excel",
+      "description": "Download the template, fill in the unit list, then upload. Parent unit column uses names already in the system.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Unit import failed.",
+      "template_failed": "Could not download unit template."
+    },
     "fields": {
       "name": "Name",
       "code": "Code",
-      "province": "Province / city",
-      "province_none": "Not selected",
-      "description": "Description"
+      "parent": "Parent unit",
+      "parent_none": "None",
+      "description": "Description",
+      "created_at": "Created"
     }
   },
   "historical_events": {
@@ -901,8 +971,16 @@
     "empty_description": "Add an event or change filters.",
     "delete_description": "Delete \"{name}\"?",
     "entity_name": "event",
+    "import": {
+      "title": "Import historical events from Excel",
+      "description": "Download the template and fill in historical events. Period, region, tags (separated by ;) and optional illustration image URL.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Historical event import failed.",
+      "template_failed": "Could not download historical event template."
+    },
     "fields": {
       "title": "Title",
+      "slug": "Slug",
       "years": "Years",
       "year_start": "Start year",
       "year_end": "End year",
@@ -912,8 +990,12 @@
       "overview": "Overview",
       "historical_context": "Historical context",
       "key_developments": "Key developments",
+      "image_url": "Illustration image",
+      "image_url_hint": "Image URL or /uploads/... path",
       "status": "Status",
-      "tags": "Tags"
+      "tags": "Tags",
+      "view_count": "Views",
+      "created_at": "Created"
     },
     "status": {
       "draft": "Draft",
@@ -946,13 +1028,23 @@
     "no_event_description": "Select a historical event above.",
     "delete_description": "Delete figure \"{name}\"?",
     "entity_name": "figure",
+    "import": {
+      "title": "Import historical figures from Excel",
+      "description": "Download the template with historical event title, figure name, optional image URL and national ID to link a veteran.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Figure import failed.",
+      "template_failed": "Could not download figure template."
+    },
     "fields": {
       "name": "Name",
       "event": "Historical event",
       "role": "Role in event",
       "biography": "Biography",
+      "image_url": "Illustration image",
+      "image_url_hint": "Image URL or /uploads/... path",
       "veteran": "Linked veteran",
-      "veteran_none": "Manual entry (no veteran link)"
+      "veteran_none": "Manual entry (no veteran link)",
+      "created_at": "Created"
     },
     "view_by_event": "By event",
     "view_all": "All",
@@ -981,14 +1073,29 @@
     "empty_description": "Add an article or change filters.",
     "delete_description": "Delete \"{name}\"?",
     "entity_name": "article",
+    "import": {
+      "title": "Import articles from Excel",
+      "description": "Download the template with title, content, optional image URL and links to events/tags by existing names.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Article import failed.",
+      "template_failed": "Could not download article template."
+    },
     "fields": {
       "title": "Title",
+      "slug": "Slug",
+      "author": "Author",
       "content": "Content",
+      "image_url": "Illustration image",
+      "image_url_hint": "Image URL or /uploads/... path",
       "status": "Status",
+      "related": "Related",
       "historical_event": "Historical event",
       "community_event": "Community event",
       "none": "None",
-      "tags": "Tags"
+      "tags": "Tags",
+      "view_count": "Views",
+      "published_at": "Published at",
+      "created_at": "Created"
     },
     "status": {
       "draft": "Draft",
@@ -1013,10 +1120,19 @@
     "save_failed": "Could not save region.",
     "delete_failed": "Could not delete region.",
     "search_placeholder": "Search by name, type or coordinates...",
+    "filter_type": "Region type",
+    "filter_type": "Region type",
     "empty_title": "No regions",
     "empty_description": "Add a region or change the search term.",
     "delete_description": "Delete region \"{name}\"?",
     "entity_name": "region",
+    "import": {
+      "title": "Import regions from Excel",
+      "description": "Download the template and fill in regions. Type: province, district or battlefield. Parent uses existing region names.",
+      "summary": "Import done: {success}/{total} rows succeeded.",
+      "failed": "Region import failed.",
+      "template_failed": "Could not download region template."
+    },
     "fields": {
       "name": "Name",
       "type": "Type",
@@ -1051,11 +1167,18 @@
     "event_date_future": "Event date must be in the future.",
     "year_start_positive": "Start year must be greater than 0.",
     "year_end_after_start": "End year must be greater than or equal to start year.",
+    "period_year_range": "The selected historical period does not contain the supplied year range.",
+    "hierarchy_cycle": "The selected parent would create a hierarchy cycle.",
+    "region_type_invalid": "The region type is invalid.",
+    "province_parent_not_allowed": "A province or city cannot have a parent region.",
+    "region_parent_required": "A district or battlefield must have a parent region.",
+    "registration_status_invalid": "Invalid registration status.",
     "veteran_id_required": "Veteran is required.",
     "role_required": "Role is required.",
     "role_invalid": "Role must be admin, veteran, or user."
   },
   "user_sidebar": {
+    "drawer_title": "Navigation menu",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "search_section": "Information search",

@@ -1,6 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdminCrudDialogs, AdminListPageShell } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  communityEventsImportConfig,
+} from "@/features/admin/_shared/import";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { CommunityEventFormFields } from "@/features/admin/community-events/CommunityEventFormFields";
 import { EVENT_STATUSES } from "@/features/admin/community-events/communityEvent.types";
@@ -13,6 +18,7 @@ import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
 export function CommunityEventsPage() {
   const { t, locale } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const navigate = useNavigate();
   const list = useCommunityEventsList();
   const { crud, regions, openCreate } = useCommunityEventsPageCrud(list.refresh);
@@ -33,11 +39,13 @@ export function CommunityEventsPage() {
   const statusLabel = (status: string) => communityEventStatusLabel(t, status);
 
   return (
+    <>
     <AdminListPageShell
       title={t("community_events.page_title")}
       description={t("community_events.page_description")}
       onCreate={openCreate}
       createLabel={t("community_events.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("community_events.search_placeholder")}
       list={list}
       columns={columns}
@@ -76,5 +84,12 @@ export function CommunityEventsPage() {
         contentClassName="sm:max-w-lg"
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...communityEventsImportConfig}
+    />
+    </>
   );
 }

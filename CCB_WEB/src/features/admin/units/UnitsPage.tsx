@@ -1,11 +1,17 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
   adminActionsColumn,
+  TableTextCell,
 } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  militaryUnitsImportConfig,
+} from "@/features/admin/_shared/import";
 import { Input } from "@/ui/input";
 import {
   Select,
@@ -23,24 +29,23 @@ import {
   deleteMilitaryUnit,
   updateMilitaryUnit,
 } from "@/features/admin/units/militaryUnitsService";
-import { fetchRegions } from "@/features/admin/regions/regionsService";
-import type { Region } from "@/features/admin/regions/region.types";
 import type { MilitaryUnit } from "@/features/admin/units/militaryUnit.types";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
-const NO_REGION = "__none__";
+const NO_PARENT = "__none__";
 
 type UnitForm = {
   name: string;
   code: string;
   description: string;
-  regionId: string;
+  parentId: string;
 };
 
 const emptyForm: UnitForm = {
   name: "",
   code: "",
   description: "",
-  regionId: NO_REGION,
+  parentId: NO_PARENT,
 };
 
 function toPayload(form: UnitForm) {
@@ -48,38 +53,14 @@ function toPayload(form: UnitForm) {
     name: form.name.trim(),
     code: form.code.trim() || null,
     description: form.description.trim() || null,
-    regionId: form.regionId === NO_REGION ? null : form.regionId,
+    parentId: form.parentId === NO_PARENT ? null : form.parentId,
   };
 }
 
 export function UnitsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const list = useMilitaryUnitsList();
-  const [regions, setRegions] = useState<Region[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const data = await fetchRegions();
-        if (!cancelled) setRegions(data);
-      } catch {
-        if (!cancelled) setRegions([]);
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const provinceOptions = useMemo(
-    () =>
-      regions
-        .filter((r) => r.type === "province")
-        .sort((a, b) => a.name.localeCompare(b.name, "vi")),
-    [regions]
-  );
 
   const crud = useAdminCrudForm<UnitForm, MilitaryUnit>({
     emptyForm,
@@ -92,7 +73,7 @@ export function UnitsPage() {
       name: unit.name,
       code: unit.code ?? "",
       description: unit.description ?? "",
-      regionId: unit.regionId ?? NO_REGION,
+      parentId: unit.parentId ?? NO_PARENT,
     }),
     onCreate: async (form) => {
       await createMilitaryUnit(toPayload(form));
@@ -114,9 +95,17 @@ export function UnitsPage() {
     refresh: list.refresh,
   });
 
-  const regionName = (id: string | null | undefined) => {
+  const parentOptions = useMemo(
+    () =>
+      list.allItems
+        .filter((unit) => unit.id !== crud.editingId)
+        .sort((a, b) => a.name.localeCompare(b.name, "vi")),
+    [list.allItems, crud.editingId]
+  );
+
+  const parentName = (id: string | null | undefined) => {
     if (!id) return "—";
-    return provinceOptions.find((r) => r.id === id)?.name ?? id;
+    return list.allItems.find((unit) => unit.id === id)?.name ?? id;
   };
 
   const renderForm = (idPrefix: string) => (
@@ -140,21 +129,21 @@ export function UnitsPage() {
           onChange={(e) => crud.patchForm({ code: e.target.value })}
         />
       </FormField>
-      <FormField label={t("units.fields.province")} htmlFor={`${idPrefix}-region`}>
+      <FormField label={t("units.fields.parent")} htmlFor={`${idPrefix}-parent`}>
         <Select
-          value={crud.form.regionId}
-          onValueChange={(regionId) => crud.patchForm({ regionId })}
+          value={crud.form.parentId}
+          onValueChange={(parentId) => crud.patchForm({ parentId })}
         >
-          <SelectTrigger id={`${idPrefix}-region`}>
-            <SelectValue placeholder={t("units.fields.province_none")} />
+          <SelectTrigger id={`${idPrefix}-parent`}>
+            <SelectValue placeholder={t("units.fields.parent_none")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NO_REGION}>
-              {t("units.fields.province_none")}
+            <SelectItem value={NO_PARENT}>
+              {t("units.fields.parent_none")}
             </SelectItem>
-            {provinceOptions.map((r) => (
-              <SelectItem key={r.id} value={r.id}>
-                {r.name}
+            {parentOptions.map((unit) => (
+              <SelectItem key={unit.id} value={unit.id}>
+                {unit.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -183,9 +172,21 @@ export function UnitsPage() {
         cell: ({ row }) => row.original.code ?? "—",
       },
       {
-        id: "region",
-        header: t("units.fields.province"),
-        cell: ({ row }) => regionName(row.original.regionId),
+        id: "parent",
+        header: t("units.fields.parent"),
+        cell: ({ row }) => parentName(row.original.parentId),
+      },
+      {
+        accessorKey: "description",
+        header: t("units.fields.description"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.description} muted clamp />
+        ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("units.fields.created_at"),
+        cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
       },
       adminActionsColumn<MilitaryUnit>({
         t,
@@ -194,15 +195,17 @@ export function UnitsPage() {
         onDelete: crud.setDeleteTarget,
       }),
     ],
-    [t, provinceOptions, crud.openEdit]
+    [t, locale, list.allItems, crud.openEdit]
   );
 
   return (
+    <>
     <AdminListPageShell
       title={t("units.page_title")}
       description={t("units.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("units.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("units.search_placeholder")}
       list={list}
       columns={columns}
@@ -220,5 +223,12 @@ export function UnitsPage() {
         }
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...militaryUnitsImportConfig}
+    />
+    </>
   );
 }

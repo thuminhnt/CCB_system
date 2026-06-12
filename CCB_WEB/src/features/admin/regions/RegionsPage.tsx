@@ -1,11 +1,17 @@
-﻿import { useMemo } from "react";
+﻿import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
   adminActionsColumn,
+  TableTextCell,
 } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  regionsImportConfig,
+} from "@/features/admin/_shared/import";
 import { Input } from "@/ui/input";
 import {
   Select,
@@ -52,6 +58,7 @@ function toPayload(form: RegionForm) {
 
 export function RegionsPage() {
   const { t } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const list = useRegionsList();
 
   const crud = useAdminCrudForm<RegionForm, Region>({
@@ -60,6 +67,9 @@ export function RegionsPage() {
       const errs: Partial<Record<keyof RegionForm, string>> = {};
       if (!form.name.trim()) errs.name = t("validation.name_required");
       if (!form.type) errs.type = t("validation.required");
+      if (form.type !== "province" && form.parentId === NO_PARENT) {
+        errs.parentId = t("validation.region_parent_required");
+      }
       return errs;
     },
     mapEntityToForm: (region) => ({
@@ -128,7 +138,12 @@ export function RegionsPage() {
       >
         <Select
           value={crud.form.type}
-          onValueChange={(type) => crud.patchForm({ type })}
+          onValueChange={(type) =>
+            crud.patchForm({
+              type,
+              ...(type === "province" ? { parentId: NO_PARENT } : {}),
+            })
+          }
         >
           <SelectTrigger id={`${idPrefix}-type`} aria-invalid={!!crud.fieldErrors.type}>
             <SelectValue />
@@ -142,12 +157,20 @@ export function RegionsPage() {
           </SelectContent>
         </Select>
       </FormField>
-      <FormField label={t("regions.fields.parent")} htmlFor={`${idPrefix}-parent`}>
+      <FormField
+        label={t("regions.fields.parent")}
+        htmlFor={`${idPrefix}-parent`}
+        error={crud.fieldErrors.parentId}
+      >
         <Select
           value={crud.form.parentId}
           onValueChange={(parentId) => crud.patchForm({ parentId })}
+          disabled={crud.form.type === "province"}
         >
-          <SelectTrigger id={`${idPrefix}-parent`}>
+          <SelectTrigger
+            id={`${idPrefix}-parent`}
+            aria-invalid={!!crud.fieldErrors.parentId}
+          >
             <SelectValue placeholder={t("regions.fields.parent_none")} />
           </SelectTrigger>
           <SelectContent>
@@ -188,6 +211,11 @@ export function RegionsPage() {
         header: t("regions.fields.parent"),
         cell: ({ row }) => parentName(row.original.parentId),
       },
+      {
+        accessorKey: "coordinates",
+        header: t("regions.fields.coordinates"),
+        cell: ({ row }) => <TableTextCell value={row.original.coordinates} muted />,
+      },
       adminActionsColumn<Region>({
         t,
         entityName: t("regions.entity_name"),
@@ -198,13 +226,26 @@ export function RegionsPage() {
     [t, list.allItems, crud.openEdit]
   );
 
+  const typeFilterOptions = useMemo(
+    () =>
+      REGION_TYPES.map((type) => ({
+        value: type,
+        label: typeLabel(type),
+      })),
+    [t]
+  );
+
   return (
+    <>
     <AdminListPageShell
       title={t("regions.page_title")}
       description={t("regions.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("regions.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("regions.search_placeholder")}
+      filterOptions={typeFilterOptions}
+      statusFilterLabel={t("regions.filter_type")}
       list={list}
       columns={columns}
       emptyTitle={t("regions.empty_title")}
@@ -221,5 +262,12 @@ export function RegionsPage() {
         }
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...regionsImportConfig}
+    />
+    </>
   );
 }

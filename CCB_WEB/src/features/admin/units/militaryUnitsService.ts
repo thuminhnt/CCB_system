@@ -14,7 +14,7 @@ export type MilitaryUnitPayload = {
   name: string;
   code?: string | null;
   description?: string | null;
-  regionId?: string | null;
+  parentId?: string | null;
 };
 
 export async function createMilitaryUnit(payload: MilitaryUnitPayload) {

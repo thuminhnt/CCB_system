@@ -127,6 +127,15 @@ export function MediaPage() {
         cell: ({ row }) => entityLabel(row.original.entityType),
       },
       {
+        accessorKey: "entityId",
+        header: t("media_library.fields.entity_id"),
+        cell: ({ row }) => (
+          <span className="font-mono text-xs">
+            {row.original.entityId ?? t("common.empty_dash")}
+          </span>
+        ),
+      },
+      {
         accessorKey: "uploaderName",
         header: t("media_library.fields.uploader"),
       },

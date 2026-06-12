@@ -6,7 +6,15 @@ import {
   AdminListPageShell,
   FormField,
   adminActionsColumn,
+  TableImageCell,
+  TableTextCell,
 } from "@/features/admin/_shared/crud";
+import { ImageUrlField } from "@/features/admin/_shared/ImageUrlField";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  historicalFiguresImportConfig,
+} from "@/features/admin/_shared/import";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Input } from "@/ui/input";
 import {
@@ -26,6 +34,7 @@ import {
   updateHistoricalFigure,
 } from "@/features/admin/historical-figures/historicalFiguresService";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { fetchVeterans } from "@/features/admin/veterans/veteransService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 
@@ -35,6 +44,7 @@ type FigureForm = {
   name: string;
   biography: string;
   roleInEvent: string;
+  imageUrl: string;
   veteranId: string;
 };
 
@@ -42,6 +52,7 @@ const emptyForm: FigureForm = {
   name: "",
   biography: "",
   roleInEvent: "",
+  imageUrl: "",
   veteranId: NONE,
 };
 
@@ -50,12 +61,14 @@ function toPayload(form: FigureForm) {
     name: form.name.trim(),
     biography: form.biography.trim() || null,
     roleInEvent: form.roleInEvent.trim() || null,
+    imageUrl: form.imageUrl.trim() || null,
     veteranId: form.veteranId === NONE ? null : form.veteranId,
   };
 }
 
 export function HistoricalFiguresPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const [eventFilterId, setEventFilterId] = useState(
     () => searchParams.get("eventId") ?? ""
@@ -89,6 +102,7 @@ export function HistoricalFiguresPage() {
       name: row.name,
       biography: row.biography ?? "",
       roleInEvent: row.roleInEvent ?? "",
+      imageUrl: row.imageUrl ?? "",
       veteranId: row.veteranId ?? NONE,
     }),
     onCreate: async (form) => {
@@ -132,6 +146,18 @@ export function HistoricalFiguresPage() {
           aria-invalid={!!crud.fieldErrors.name}
           value={crud.form.name}
           onChange={(e) => crud.patchForm({ name: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("historical_figures.fields.image_url")}
+        htmlFor={`${idPrefix}-imageUrl`}
+      >
+        <ImageUrlField
+          id={`${idPrefix}-imageUrl`}
+          placeholder={t("historical_figures.fields.image_url_hint")}
+          value={crud.form.imageUrl}
+          onChange={(imageUrl) => crud.patchForm({ imageUrl })}
+          entityId={idPrefix.startsWith("edit") ? crud.editingId : undefined}
         />
       </FormField>
       <FormField
@@ -192,6 +218,11 @@ export function HistoricalFiguresPage() {
         });
       }
       cols.push(
+        {
+          accessorKey: "imageUrl",
+          header: t("historical_figures.fields.image_url"),
+          cell: ({ row }) => <TableImageCell url={row.original.imageUrl} />,
+        },
         { accessorKey: "name", header: t("historical_figures.fields.name") },
         {
           accessorKey: "roleInEvent",
@@ -203,6 +234,18 @@ export function HistoricalFiguresPage() {
           header: t("historical_figures.fields.veteran"),
           cell: ({ row }) => row.original.veteranName ?? "—",
         },
+        {
+          accessorKey: "biography",
+          header: t("historical_figures.fields.biography"),
+          cell: ({ row }) => (
+            <TableTextCell value={row.original.biography} muted clamp />
+          ),
+        },
+        {
+          accessorKey: "createdAt",
+          header: t("historical_figures.fields.created_at"),
+          cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
+        },
         adminActionsColumn<HistoricalFigure>({
           t,
           entityName: t("historical_figures.entity_name"),
@@ -212,7 +255,7 @@ export function HistoricalFiguresPage() {
       );
       return cols;
     },
-    [t, crud.openEdit, showEventColumn]
+    [t, locale, crud.openEdit, showEventColumn]
   );
 
   const eventSelector = (
@@ -241,11 +284,13 @@ export function HistoricalFiguresPage() {
   const canCreate = !!eventFilterId;
 
   return (
+    <>
     <AdminListPageShell
       title={t("historical_figures.page_title")}
       description={t("historical_figures.page_description")}
       onCreate={canCreate ? openCreate : undefined}
       createLabel={t("historical_figures.create_button")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("historical_figures.search_placeholder")}
       list={list}
       columns={columns}
@@ -265,5 +310,12 @@ export function HistoricalFiguresPage() {
         }
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...historicalFiguresImportConfig}
+    />
+    </>
   );
 }

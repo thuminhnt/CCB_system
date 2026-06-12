@@ -31,7 +31,7 @@ export async function registerUser(payload: RegisterPayload) {
     payload
   );
   if (!data.success) {
-    throw new Error(data.message ?? data.error?.message ?? "Registration failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.registration_failed");
   }
 }
 
@@ -41,7 +41,7 @@ export async function forgotPassword(email: string) {
     { email }
   );
   if (!data.success) {
-    throw new Error(data.message ?? data.error?.message ?? "Forgot password failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.forgot_password_failed");
   }
 }
 
@@ -58,7 +58,7 @@ export async function resetPassword(payload: ResetPasswordPayload) {
     payload
   );
   if (!data.success) {
-    throw new Error(data.message ?? data.error?.message ?? "Reset password failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.reset_password_failed");
   }
 }
 
@@ -68,7 +68,7 @@ export async function login(account: string, password: string) {
     { account, password }
   );
   if (!data.success || !data.data) {
-    throw new Error(data.message ?? data.error?.message ?? "Login failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.login_failed");
   }
   const result = data.data;
   return {
@@ -86,7 +86,7 @@ export async function changePassword(payload: ChangePasswordPayload) {
     payload
   );
   if (!data.success) {
-    throw new Error(data.message ?? data.error?.message ?? "Change password failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.change_password_failed");
   }
 }
 
@@ -96,7 +96,7 @@ export async function loginWithGoogle(tokenId: string) {
     { tokenId }
   );
   if (!data.success || !data.data) {
-    throw new Error(data.message ?? data.error?.message ?? "Google Login failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.google_login_failed");
   }
   return data.data;
 }
@@ -107,7 +107,7 @@ export async function refreshSession(refreshToken: string) {
     { refreshToken }
   );
   if (!data.success || !data.data) {
-    throw new Error(data.message ?? data.error?.message ?? "Refresh failed");
+    throw new Error(data.message ?? data.error?.message ?? "auth.refresh_failed");
   }
   return data.data;
 }

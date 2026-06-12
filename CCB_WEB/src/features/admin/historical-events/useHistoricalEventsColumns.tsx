@@ -1,10 +1,16 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { adminActionsColumn } from "@/features/admin/_shared/crud";
+import {
+  adminActionsColumn,
+  TableImageCell,
+  TableTagsCell,
+  TableTextCell,
+} from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import { historicalEventStatusLabel } from "@/features/admin/historical-events/historicalEventsPage.utils";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
 type UseHistoricalEventsColumnsOptions = {
   onEdit: (row: HistoricalEvent) => void;
@@ -19,18 +25,27 @@ export function useHistoricalEventsColumns({
   onPublish,
   onFigures,
 }: UseHistoricalEventsColumnsOptions) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return useMemo<ColumnDef<HistoricalEvent, unknown>[]>(
     () => [
       {
+        accessorKey: "imageUrl",
+        header: t("historical_events.fields.image_url"),
+        cell: ({ row }) => <TableImageCell url={row.original.imageUrl} />,
+      },
+      {
         accessorKey: "title",
         header: t("historical_events.fields.title"),
         cell: ({ row }) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">{row.original.title}</span>
-            <span className="text-xs text-muted-foreground">{row.original.slug}</span>
-          </div>
+          <span className="font-medium">{row.original.title}</span>
+        ),
+      },
+      {
+        accessorKey: "slug",
+        header: t("historical_events.fields.slug"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.slug} className="font-mono text-xs" />
         ),
       },
       {
@@ -42,6 +57,33 @@ export function useHistoricalEventsColumns({
             : String(row.original.yearStart),
       },
       {
+        accessorKey: "periodName",
+        header: t("historical_events.fields.period"),
+        cell: ({ row }) => <TableTextCell value={row.original.periodName} />,
+      },
+      {
+        accessorKey: "regionName",
+        header: t("historical_events.fields.region"),
+        cell: ({ row }) => <TableTextCell value={row.original.regionName} />,
+      },
+      {
+        accessorKey: "overview",
+        header: t("historical_events.fields.overview"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.overview} muted clamp />
+        ),
+      },
+      {
+        id: "tags",
+        header: t("historical_events.fields.tags"),
+        cell: ({ row }) => <TableTagsCell tags={row.original.tags} />,
+      },
+      {
+        accessorKey: "viewCount",
+        header: t("historical_events.fields.view_count"),
+        cell: ({ row }) => row.original.viewCount,
+      },
+      {
         accessorKey: "status",
         header: t("historical_events.fields.status"),
         cell: ({ row }) => (
@@ -51,6 +93,11 @@ export function useHistoricalEventsColumns({
             {historicalEventStatusLabel(t, row.original.status)}
           </Badge>
         ),
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("historical_events.fields.created_at"),
+        cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
       },
       adminActionsColumn<HistoricalEvent>({
         t,
@@ -73,6 +120,6 @@ export function useHistoricalEventsColumns({
         ],
       }),
     ],
-    [t, onEdit, onDelete, onPublish, onFigures]
+    [t, locale, onEdit, onDelete, onPublish, onFigures]
   );
 }

@@ -1,4 +1,5 @@
 import { FormField } from "@/features/admin/_shared/crud";
+import { ImageUrlField } from "@/features/admin/_shared/ImageUrlField";
 import { TagMultiSelect } from "@/features/admin/_shared/TagMultiSelect";
 import { Input } from "@/ui/input";
 import {
@@ -30,6 +31,7 @@ type HistoricalEventFormFieldsProps = {
   periods: HistoricalPeriod[];
   regions: Region[];
   tags: Tag[];
+  entityId?: string | null;
 };
 
 export function HistoricalEventFormFields({
@@ -38,6 +40,7 @@ export function HistoricalEventFormFields({
   periods,
   regions,
   tags,
+  entityId,
 }: HistoricalEventFormFieldsProps) {
   const { t } = useI18n();
 
@@ -122,6 +125,19 @@ export function HistoricalEventFormFields({
             ))}
           </SelectContent>
         </Select>
+      </FormField>
+      <FormField
+        label={t("historical_events.fields.image_url")}
+        htmlFor={`${idPrefix}-imageUrl`}
+      >
+        <ImageUrlField
+          id={`${idPrefix}-imageUrl`}
+          placeholder={t("historical_events.fields.image_url_hint")}
+          value={crud.form.imageUrl}
+          onChange={(imageUrl) => crud.patchForm({ imageUrl })}
+          entityType="historical_event"
+          entityId={entityId ?? undefined}
+        />
       </FormField>
       <FormField
         label={t("historical_events.fields.overview")}

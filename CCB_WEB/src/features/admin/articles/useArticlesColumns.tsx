@@ -1,10 +1,16 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { adminActionsColumn } from "@/features/admin/_shared/crud";
+import {
+  adminActionsColumn,
+  TableImageCell,
+  TableTagsCell,
+  TableTextCell,
+} from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { Article } from "@/features/admin/articles/article.types";
 import { articleStatusLabel } from "@/features/admin/articles/articlesPage.utils";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
 type UseArticlesColumnsOptions = {
   onEdit: (row: Article) => void;
@@ -19,21 +25,33 @@ export function useArticlesColumns({
   onPublish,
   onUnpublish,
 }: UseArticlesColumnsOptions) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return useMemo<ColumnDef<Article, unknown>[]>(
     () => [
       {
+        accessorKey: "imageUrl",
+        header: t("articles.fields.image_url"),
+        cell: ({ row }) => <TableImageCell url={row.original.imageUrl} />,
+      },
+      {
         accessorKey: "title",
         header: t("articles.fields.title"),
         cell: ({ row }) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">{row.original.title}</span>
-            <span className="text-xs text-muted-foreground">
-              {row.original.authorName}
-            </span>
-          </div>
+          <span className="font-medium">{row.original.title}</span>
         ),
+      },
+      {
+        accessorKey: "slug",
+        header: t("articles.fields.slug"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.slug} className="font-mono text-xs" />
+        ),
+      },
+      {
+        accessorKey: "authorName",
+        header: t("articles.fields.author"),
+        cell: ({ row }) => <TableTextCell value={row.original.authorName} />,
       },
       {
         accessorKey: "status",
@@ -45,6 +63,43 @@ export function useArticlesColumns({
             {articleStatusLabel(t, row.original.status)}
           </Badge>
         ),
+      },
+      {
+        accessorKey: "historicalEventTitle",
+        header: t("articles.fields.historical_event"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.historicalEventTitle} muted clamp />
+        ),
+      },
+      {
+        accessorKey: "communityEventTitle",
+        header: t("articles.fields.community_event"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.communityEventTitle} muted clamp />
+        ),
+      },
+      {
+        id: "tags",
+        header: t("articles.fields.tags"),
+        cell: ({ row }) => <TableTagsCell tags={row.original.tags} />,
+      },
+      {
+        accessorKey: "viewCount",
+        header: t("articles.fields.view_count"),
+        cell: ({ row }) => row.original.viewCount,
+      },
+      {
+        accessorKey: "publishedAt",
+        header: t("articles.fields.published_at"),
+        cell: ({ row }) =>
+          row.original.publishedAt
+            ? formatLocaleDate(row.original.publishedAt, locale)
+            : "—",
+      },
+      {
+        accessorKey: "createdAt",
+        header: t("articles.fields.created_at"),
+        cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
       },
       adminActionsColumn<Article>({
         t,
@@ -67,6 +122,6 @@ export function useArticlesColumns({
               ],
       }),
     ],
-    [t, onEdit, onDelete, onPublish, onUnpublish]
+    [t, locale, onEdit, onDelete, onPublish, onUnpublish]
   );
 }

@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { User as UserIcon } from "lucide-react";
-import { adminActionsColumn } from "@/features/admin/_shared/crud";
+import {
+  adminActionsColumn,
+  TableTextCell,
+} from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { User } from "@/features/admin/users/user.types";
 import { roleLabel, userHasVeteranRole } from "@/features/admin/users/usersPage.utils";
@@ -44,14 +47,24 @@ export function useUsersColumns({
                 <UserIcon className="size-4 text-muted-foreground" />
               )}
             </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="font-medium">{row.original.fullName}</span>
-              <span className="text-xs text-muted-foreground">
-                {row.original.email}
-              </span>
-            </div>
+            <span className="font-medium">{row.original.fullName}</span>
           </div>
         ),
+      },
+      {
+        accessorKey: "email",
+        header: t("users.fields.email"),
+        cell: ({ row }) => <TableTextCell value={row.original.email} />,
+      },
+      {
+        accessorKey: "nationalId",
+        header: t("users.fields.national_id"),
+        cell: ({ row }) => <TableTextCell value={row.original.nationalId} />,
+      },
+      {
+        accessorKey: "phone",
+        header: t("users.fields.phone"),
+        cell: ({ row }) => <TableTextCell value={row.original.phone} />,
       },
       {
         accessorKey: "roles",
