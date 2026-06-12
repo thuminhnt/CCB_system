@@ -7,5 +7,6 @@ export type HistoricalFigure = {
   name: string;
   biography?: string | null;
   roleInEvent?: string | null;
+  imageUrl?: string | null;
   createdAt: string;
 };

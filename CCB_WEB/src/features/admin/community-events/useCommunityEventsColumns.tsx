@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { adminActionsColumn } from "@/features/admin/_shared/crud";
+import {
+  adminActionsColumn,
+  TableTextCell,
+} from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
 import {
@@ -8,6 +11,7 @@ import {
   communityEventTypeLabel,
 } from "@/features/admin/community-events/communityEventsPage.utils";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
 type UseCommunityEventsColumnsOptions = {
   formatEventDate: (iso: string) => string;
@@ -22,7 +26,7 @@ export function useCommunityEventsColumns({
   onDelete,
   onRegistrations,
 }: UseCommunityEventsColumnsOptions) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return useMemo<ColumnDef<CommunityEvent, unknown>[]>(
     () => [
@@ -30,18 +34,40 @@ export function useCommunityEventsColumns({
         accessorKey: "title",
         header: t("community_events.fields.title"),
         cell: ({ row }) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">{row.original.title}</span>
-            <span className="text-xs text-muted-foreground">
-              {communityEventTypeLabel(t, row.original.eventType)}
-            </span>
-          </div>
+          <span className="font-medium">{row.original.title}</span>
         ),
+      },
+      {
+        accessorKey: "eventType",
+        header: t("community_events.fields.event_type"),
+        cell: ({ row }) => communityEventTypeLabel(t, row.original.eventType),
       },
       {
         id: "eventDate",
         header: t("community_events.fields.event_date"),
         cell: ({ row }) => formatEventDate(row.original.eventDate),
+      },
+      {
+        accessorKey: "location",
+        header: t("community_events.fields.location"),
+        cell: ({ row }) => <TableTextCell value={row.original.location} />,
+      },
+      {
+        accessorKey: "regionName",
+        header: t("community_events.fields.region"),
+        cell: ({ row }) => <TableTextCell value={row.original.regionName} />,
+      },
+      {
+        accessorKey: "creatorName",
+        header: t("community_events.fields.creator"),
+        cell: ({ row }) => <TableTextCell value={row.original.creatorName} />,
+      },
+      {
+        accessorKey: "description",
+        header: t("community_events.fields.description"),
+        cell: ({ row }) => (
+          <TableTextCell value={row.original.description} muted clamp />
+        ),
       },
       {
         id: "participants",
@@ -61,6 +87,11 @@ export function useCommunityEventsColumns({
           </Badge>
         ),
       },
+      {
+        accessorKey: "createdAt",
+        header: t("community_events.fields.created_at"),
+        cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
+      },
       adminActionsColumn<CommunityEvent>({
         t,
         entityName: t("community_events.entity_name"),
@@ -74,6 +105,6 @@ export function useCommunityEventsColumns({
         ],
       }),
     ],
-    [t, formatEventDate, onEdit, onDelete, onRegistrations]
+    [t, locale, formatEventDate, onEdit, onDelete, onRegistrations]
   );
 }
