@@ -2,65 +2,65 @@
   "historicalPeriods": [
     {
       "Id": "55a21485-fe6c-4ba1-9b47-616759a4b0c0",
-      "Name": "Kh\u00E1ng chi\u1EBFn ch\u1ED1ng Ph\u00E1p",
+      "Name": "Kháng chiến chống Pháp",
       "YearStart": 1946,
       "YearEnd": 1950,
       "Description": null
     },
     {
       "Id": "77777777-0000-0000-0000-000000000001",
-      "Name": "Th\u1EDDi k\u1EF3 d\u1EF1ng n\u01B0\u1EDBc",
-      "YearStart": -2879,
-      "YearEnd": 938,
-      "Description": "Giai \u0111o\u1EA1n t\u1EEB V\u0103n Lang \u0111\u1EBFn tr\u01B0\u1EDBc th\u1EDDi k\u1EF3 \u0111\u1ED9c l\u1EADp t\u1EF1 ch\u1EE7"
+      "Name": "Hình thành và chuẩn bị cách mạng",
+      "YearStart": 1890,
+      "YearEnd": 1945,
+      "Description": "Từ ngày sinh Chủ tịch Hồ Chí Minh đến Cách mạng Tháng Tám"
     },
     {
       "Id": "77777777-0000-0000-0000-000000000002",
-      "Name": "Kh\u00E1ng chi\u1EBFn ch\u1ED1ng Ph\u00E1p",
+      "Name": "Kháng chiến chống Pháp",
       "YearStart": 1946,
       "YearEnd": 1954,
-      "Description": "Cu\u1ED9c kh\u00E1ng chi\u1EBFn ch\u1ED1ng th\u1EF1c d\u00E2n Ph\u00E1p x\u00E2m l\u01B0\u1EE3c"
+      "Description": "Cuộc kháng chiến chống thực dân Pháp xâm lược"
     },
     {
       "Id": "77777777-0000-0000-0000-000000000003",
-      "Name": "Kh\u00E1ng chi\u1EBFn ch\u1ED1ng M\u1EF9",
+      "Name": "Kháng chiến chống Mỹ",
       "YearStart": 1954,
       "YearEnd": 1975,
-      "Description": "Cu\u1ED9c kh\u00E1ng chi\u1EBFn th\u1ED1ng nh\u1EA5t \u0111\u1EA5t n\u01B0\u1EDBc"
+      "Description": "Cuộc kháng chiến thống nhất đất nước"
     },
     {
       "Id": "77777777-0000-0000-0000-000000000004",
-      "Name": "Th\u1EDDi k\u1EF3 hi\u1EC7n \u0111\u1EA1i",
+      "Name": "Thời kỳ hiện đại",
       "YearStart": 1976,
       "YearEnd": 2026,
-      "Description": "X\u00E2y d\u1EF1ng v\u00E0 ph\u00E1t tri\u1EC3n \u0111\u1EA5t n\u01B0\u1EDBc sau th\u1ED1ng nh\u1EA5t"
+      "Description": "Xây dựng và phát triển đất nước sau thống nhất"
     }
   ],
   "regions": [
     {
       "Id": "88700200-1f8e-481e-b5bf-635a5affe924",
-      "Name": "C\u00E0 Mau",
+      "Name": "Cà Mau",
       "Type": "province",
       "Coordinates": null,
       "ParentId": null
     },
     {
       "Id": "66666666-0000-0000-0000-000000000003",
-      "Name": "\u0110i\u1EC7n Bi\u00EAn",
+      "Name": "Điện Biên",
       "Type": "province",
       "Coordinates": "21.3860,103.0230",
       "ParentId": null
     },
     {
       "Id": "2107ebb9-0dda-4df7-a487-95669803dbde",
-      "Name": "\u0110\u1ED3ng Nai",
+      "Name": "Đồng Nai",
       "Type": "province",
       "Coordinates": null,
       "ParentId": null
     },
     {
       "Id": "66666666-0000-0000-0000-000000000002",
-      "Name": "H\u00E0 N\u1ED9i",
+      "Name": "Hà Nội",
       "Type": "province",
       "Coordinates": "21.0278,105.8342",
       "ParentId": null
@@ -74,49 +74,49 @@
     },
     {
       "Id": "f1fb5461-3ddb-45d5-8223-eeebee6023a3",
-      "Name": "Thanh H\u00F3a",
+      "Name": "Thanh Hóa",
       "Type": "province",
       "Coordinates": null,
       "ParentId": null
     },
     {
       "Id": "473d766c-5142-4066-8dd7-42a089cbd2c8",
-      "Name": "Th\u00E0nh Ph\u1ED1 H\u1ED3 Ch\u00ED Minh",
+      "Name": "Thành Phố Hồ Chí Minh",
       "Type": "province",
       "Coordinates": null,
       "ParentId": null
     },
     {
       "Id": "66666666-0000-0000-0000-000000000001",
-      "Name": "Vi\u1EC7t Nam",
+      "Name": "Việt Nam",
       "Type": "province",
       "Coordinates": "16.0,108.0",
       "ParentId": null
     },
     {
       "Id": "66666666-0000-0000-0000-000000000004",
-      "Name": "Ba \u0110\u00ECnh",
+      "Name": "Ba Đình",
       "Type": "district",
       "Coordinates": "21.0333,105.8341",
       "ParentId": "66666666-0000-0000-0000-000000000002"
     },
     {
       "Id": "4f876308-26d2-4210-bb50-187a4d17481c",
-      "Name": "C\u1EE7 Chi",
+      "Name": "Củ Chi",
       "Type": "district",
       "Coordinates": null,
       "ParentId": "9e2301b4-e625-4840-8a77-ab6de2b0229b"
     },
     {
       "Id": "1df49506-930a-458d-802e-397242bc861b",
-      "Name": "M\u1EB7t tr\u1EADn \u0110\u1ED3ng Kh\u1EDFi",
+      "Name": "Mặt trận Đồng Khởi",
       "Type": "district",
       "Coordinates": null,
       "ParentId": "4f876308-26d2-4210-bb50-187a4d17481c"
     },
     {
       "Id": "41a12f1f-737a-4693-b82f-7ae2b895bc77",
-      "Name": "Qu\u00E2n khu 1",
+      "Name": "Quân khu 1",
       "Type": "battlefield",
       "Coordinates": "10.970502041808611, 106.45875914212036",
       "ParentId": "4f876308-26d2-4210-bb50-187a4d17481c"
@@ -125,79 +125,79 @@
   "militaryUnits": [
     {
       "Id": "55555555-0000-0000-0000-000000000001",
-      "Name": "B\u1ED9 Ch\u1EC9 huy Qu\u00E2n s\u1EF1 H\u00E0 N\u1ED9i",
+      "Name": "Bộ Chỉ huy Quân sự Hà Nội",
       "Code": "BCHQS-HN",
-      "Description": "\u0110\u01A1n v\u1ECB ch\u1EE7 qu\u1EA3n t\u1EA1i H\u00E0 N\u1ED9i",
-      "CreatedAt": "2024-01-03T07:00:00\u002B07:00",
+      "Description": "Đơn vị chủ quản tại Hà Nội",
+      "CreatedAt": "2024-01-03T07:00:00+07:00",
       "RegionId": "88700200-1f8e-481e-b5bf-635a5affe924"
     },
     {
       "Id": "55555555-0000-0000-0000-000000000002",
-      "Name": "S\u01B0 \u0111o\u00E0n 312",
+      "Name": "Sư đoàn 312",
       "Code": "SD312",
-      "Description": "S\u01B0 \u0111o\u00E0n ch\u1EE7 l\u1EF1c",
-      "CreatedAt": "2024-01-03T07:00:00\u002B07:00",
+      "Description": "Sư đoàn chủ lực",
+      "CreatedAt": "2024-01-03T07:00:00+07:00",
       "RegionId": "66666666-0000-0000-0000-000000000002"
     },
     {
       "Id": "55555555-0000-0000-0000-000000000003",
-      "Name": "Trung \u0111o\u00E0n 141",
+      "Name": "Trung đoàn 141",
       "Code": "TD141",
-      "Description": "Trung \u0111o\u00E0n tr\u1EF1c thu\u1ED9c",
-      "CreatedAt": "2024-01-03T07:00:00\u002B07:00",
+      "Description": "Trung đoàn trực thuộc",
+      "CreatedAt": "2024-01-03T07:00:00+07:00",
       "RegionId": "66666666-0000-0000-0000-000000000003"
     },
     {
       "Id": "76141ab6-3775-49e8-b880-d5cef2a3bf52",
-      "Name": "S\u01B0 \u0110o\u00E0n 7",
+      "Name": "Sư Đoàn 7",
       "Code": "SD7",
       "Description": null,
-      "CreatedAt": "2026-06-01T22:06:57.066872\u002B07:00",
+      "CreatedAt": "2026-06-01T22:06:57.066872+07:00",
       "RegionId": "9e2301b4-e625-4840-8a77-ab6de2b0229b"
     },
     {
       "Id": "fac5518a-0394-4d93-a794-c3cfa7b553ab",
-      "Name": "B\u1ED9 binh 305",
+      "Name": "Bộ binh 305",
       "Code": "BB305",
       "Description": null,
-      "CreatedAt": "2026-06-05T21:39:45.994469\u002B07:00",
+      "CreatedAt": "2026-06-05T21:39:45.994469+07:00",
       "RegionId": "9e2301b4-e625-4840-8a77-ab6de2b0229b"
     }
   ],
   "tags": [
     {
       "Id": "eeeeeeee-0000-0000-0000-000000000001",
-      "Name": "Kh\u00E1ng chi\u1EBFn",
+      "Name": "Kháng chiến",
       "Type": "topic",
       "Slug": "khang-chien"
     },
     {
       "Id": "eeeeeeee-0000-0000-0000-000000000002",
-      "Name": "D\u00E2n t\u1ED9c",
+      "Name": "Dân tộc",
       "Type": "topic",
       "Slug": "dan-toc"
     },
     {
       "Id": "eeeeeeee-0000-0000-0000-000000000003",
-      "Name": "Mi\u1EC1n B\u1EAFc",
+      "Name": "Miền Bắc",
       "Type": "location",
       "Slug": "mien-bac"
     },
     {
       "Id": "eeeeeeee-0000-0000-0000-000000000004",
-      "Name": "\u0110i\u1EC7n Bi\u00EAn",
+      "Name": "Điện Biên",
       "Type": "location",
       "Slug": "dien-bien"
     },
     {
       "Id": "eeeeeeee-0000-0000-0000-000000000005",
-      "Name": "L\u1ECBch s\u1EED Vi\u1EC7t Nam",
+      "Name": "Lịch sử Việt Nam",
       "Type": "topic",
       "Slug": "lich-su-viet-nam"
     },
     {
       "Id": "fc4e06ed-842d-4a7c-bb39-2bfa7b4bf51b",
-      "Name": "C\u1EE7 Chi",
+      "Name": "Củ Chi",
       "Type": "location",
       "Slug": "cu-chi"
     },
@@ -212,118 +212,118 @@
     {
       "Id": "88888888-0000-0000-0000-000000000002",
       "UserId": null,
-      "FullName": "Tr\u1EA7n Quang Minh",
+      "FullName": "Trần Quang Minh",
       "BirthYear": 1950,
       "DeathYear": null,
-      "Hometown": "\u0110i\u1EC7n Bi\u00EAn",
-      "Achievements": "C\u00F4ng t\u00E1c h\u1EADu c\u1EA7n chi\u1EBFn d\u1ECBch",
+      "Hometown": "Điện Biên",
+      "Achievements": "Công tác hậu cần chiến dịch",
       "Status": "active",
-      "CreatedAt": "2024-01-04T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-04T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "88888888-0000-0000-0000-000000000003",
       "UserId": null,
-      "FullName": "Nguy\u1EC5n Th\u1ECB Lan",
+      "FullName": "Nguyễn Thị Lan",
       "BirthYear": 1955,
       "DeathYear": null,
-      "Hometown": "H\u00E0 N\u1ED9i",
-      "Achievements": "Tham gia thanh ni\u00EAn xung phong",
+      "Hometown": "Hà Nội",
+      "Achievements": "Tham gia thanh niên xung phong",
       "Status": "active",
-      "CreatedAt": "2024-01-04T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-04T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "88888888-0000-0000-0000-000000000004",
       "UserId": null,
-      "FullName": "Ph\u1EA1m V\u0103n T\u00E0i",
+      "FullName": "Phạm Văn Tài",
       "BirthYear": 1942,
       "DeathYear": null,
-      "Hometown": "Thanh H\u00F3a",
-      "Achievements": "C\u1EF1u chi\u1EBFn binh tuy\u1EBFn l\u1EEDa",
+      "Hometown": "Thanh Hóa",
+      "Achievements": "Cựu chiến binh tuyến lửa",
       "Status": "active",
-      "CreatedAt": "2024-01-04T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-04T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "88888888-0000-0000-0000-000000000005",
       "UserId": null,
-      "FullName": "\u0110o\u00E0n V\u0103n Ph\u00FAc",
+      "FullName": "Đoàn Văn Phúc",
       "BirthYear": 1958,
       "DeathYear": null,
-      "Hometown": "B\u1EAFc Giang",
-      "Achievements": "Nhi\u1EC1u n\u0103m tham gia h\u1ED9i CCB \u0111\u1ECBa ph\u01B0\u01A1ng",
+      "Hometown": "Bắc Giang",
+      "Achievements": "Nhiều năm tham gia hội CCB địa phương",
       "Status": "active",
-      "CreatedAt": "2024-01-04T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-04T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "e99c9776-6746-4fc8-81ec-d4ef05218f11",
       "UserId": null,
-      "FullName": "L\u00EA Tr\u1ECDng T\u00EDn",
+      "FullName": "Lê Trọng Tín",
       "BirthYear": 1940,
       "DeathYear": 2681,
-      "Hometown": "Thanh H\u00F3a",
-      "Achievements": "Tham gia 2 cu\u1ED9c kh\u00E1ng chi\u1EBFn ch\u1ED1ng Ph\u00E1p V\u00E0 ch\u1ED1ng M\u1EF9",
+      "Hometown": "Thanh Hóa",
+      "Achievements": "Tham gia 2 cuộc kháng chiến chống Pháp Và chống Mỹ",
       "Status": "deceased",
-      "CreatedAt": "2026-06-01T22:01:20.03473\u002B07:00",
-      "UpdatedAt": "2026-06-01T22:43:14.350624\u002B07:00",
+      "CreatedAt": "2026-06-01T22:01:20.03473+07:00",
+      "UpdatedAt": "2026-06-01T22:43:14.350624+07:00",
       "DeletedAt": null
     },
     {
       "Id": "88888888-0000-0000-0000-000000000001",
       "UserId": "22222222-2222-2222-2222-222222222222",
-      "FullName": "Nguy\u1EC5n V\u0103n C\u1EF1u Binh",
+      "FullName": "Nguyễn Văn Cựu Binh",
       "BirthYear": 1948,
       "DeathYear": null,
-      "Hometown": "H\u00E0 N\u1ED9i",
-      "Achievements": "Tham gia chi\u1EBFn d\u1ECBch \u0110i\u1EC7n Bi\u00EAn Ph\u1EE7 tr\u00EAn kh\u00F4ng",
+      "Hometown": "Hà Nội",
+      "Achievements": "Tham gia chiến dịch Điện Biên Phủ trên không",
       "Status": "active",
-      "CreatedAt": "2024-01-04T07:00:00\u002B07:00",
-      "UpdatedAt": "2026-06-02T23:57:19.645316\u002B07:00",
+      "CreatedAt": "2024-01-04T07:00:00+07:00",
+      "UpdatedAt": "2026-06-02T23:57:19.645316+07:00",
       "DeletedAt": null
     },
     {
       "Id": "02e1cc1f-9fe8-4f00-879e-ec5a862d9747",
       "UserId": null,
-      "FullName": "Nguy\u1EC5n Th\u1ECB V\u0169",
+      "FullName": "Nguyễn Thị Vũ",
       "BirthYear": 1940,
       "DeathYear": null,
-      "Hometown": "Thanh H\u00F3a",
+      "Hometown": "Thanh Hóa",
       "Achievements": null,
       "Status": "active",
-      "CreatedAt": "2026-06-04T22:18:18.934723\u002B07:00",
-      "UpdatedAt": "2026-06-04T22:18:44.662631\u002B07:00",
+      "CreatedAt": "2026-06-04T22:18:18.934723+07:00",
+      "UpdatedAt": "2026-06-04T22:18:44.662631+07:00",
       "DeletedAt": null
     },
     {
       "Id": "e33f008e-5838-4a67-aeef-d982c68ee1d6",
       "UserId": null,
-      "FullName": "H\u1ED3 Th\u1ECB K\u1EF7",
+      "FullName": "Hồ Thị Kỷ",
       "BirthYear": 1930,
       "DeathYear": null,
-      "Hometown": "\u0110\u1ED3ng Nai",
+      "Hometown": "Đồng Nai",
       "Achievements": null,
       "Status": "active",
-      "CreatedAt": "2026-06-02T23:57:46.89025\u002B07:00",
-      "UpdatedAt": "2026-06-04T22:34:14.74065\u002B07:00",
+      "CreatedAt": "2026-06-02T23:57:46.89025+07:00",
+      "UpdatedAt": "2026-06-04T22:34:14.74065+07:00",
       "DeletedAt": null
     },
     {
       "Id": "4b5a0433-8b6b-4000-b241-f1bb3d577be8",
       "UserId": null,
-      "FullName": "L\u00EA V\u0103n S\u0129",
+      "FullName": "Lê Văn Sĩ",
       "BirthYear": 1930,
       "DeathYear": null,
-      "Hometown": "\u0110\u1ED3ng Nai",
+      "Hometown": "Đồng Nai",
       "Achievements": null,
       "Status": "active",
-      "CreatedAt": "2026-06-04T21:19:48.959099\u002B07:00",
-      "UpdatedAt": "2026-06-04T22:34:17.884776\u002B07:00",
+      "CreatedAt": "2026-06-04T21:19:48.959099+07:00",
+      "UpdatedAt": "2026-06-04T22:34:17.884776+07:00",
       "DeletedAt": null
     }
   ],
@@ -336,8 +336,8 @@
       "PeriodId": "77777777-0000-0000-0000-000000000002",
       "StartYear": 1953,
       "EndYear": 1954,
-      "RoleTitle": "Chi\u1EBFn s\u0129 h\u1EADu c\u1EA7n",
-      "Note": "\u0110\u1EA3m b\u1EA3o ti\u1EBFp t\u1EBF cho chi\u1EBFn tr\u01B0\u1EDDng"
+      "RoleTitle": "Chiến sĩ hậu cần",
+      "Note": "Đảm bảo tiếp tế cho chiến trường"
     },
     {
       "Id": "99999999-0000-0000-0000-000000000003",
@@ -347,8 +347,8 @@
       "PeriodId": "77777777-0000-0000-0000-000000000004",
       "StartYear": 1979,
       "EndYear": 1985,
-      "RoleTitle": "C\u00E1n b\u1ED9 \u0111o\u00E0n",
-      "Note": "Tham gia c\u00F4ng t\u00E1c phong tr\u00E0o thanh ni\u00EAn"
+      "RoleTitle": "Cán bộ đoàn",
+      "Note": "Tham gia công tác phong trào thanh niên"
     },
     {
       "Id": "99999999-0000-0000-0000-000000000005",
@@ -358,8 +358,8 @@
       "PeriodId": "77777777-0000-0000-0000-000000000004",
       "StartYear": 1980,
       "EndYear": 1990,
-      "RoleTitle": "Ph\u00F3 ban li\u00EAn l\u1EA1c",
-      "Note": "K\u1EBFt n\u1ED1i h\u1ED9i vi\u00EAn CCB \u0111\u1ECBa ph\u01B0\u01A1ng"
+      "RoleTitle": "Phó ban liên lạc",
+      "Note": "Kết nối hội viên CCB địa phương"
     },
     {
       "Id": "99999999-0000-0000-0000-000000000004",
@@ -369,8 +369,8 @@
       "PeriodId": "77777777-0000-0000-0000-000000000003",
       "StartYear": 1971,
       "EndYear": 1975,
-      "RoleTitle": "Chi\u1EBFn s\u0129 b\u1ED9 binh",
-      "Note": "Gi\u1EEF ch\u1ED1t tr\u1ECDng \u0111i\u1EC3m"
+      "RoleTitle": "Chiến sĩ bộ binh",
+      "Note": "Giữ chốt trọng điểm"
     },
     {
       "Id": "99999999-0000-0000-0000-000000000001",
@@ -380,8 +380,8 @@
       "PeriodId": "77777777-0000-0000-0000-000000000003",
       "StartYear": 1968,
       "EndYear": 1975,
-      "RoleTitle": "Trung \u0111\u1ED9i ph\u00F3",
-      "Note": "Tham gia nhi\u1EC1u chi\u1EBFn d\u1ECBch l\u1EDBn"
+      "RoleTitle": "Trung đội phó",
+      "Note": "Tham gia nhiều chiến dịch lớn"
     },
     {
       "Id": "5f9ee5be-8ef5-43be-ad6c-ff372678f425",
@@ -391,7 +391,7 @@
       "PeriodId": "77777777-0000-0000-0000-000000000001",
       "StartYear": 2000,
       "EndYear": 2023,
-      "RoleTitle": "Binh nh\u00EC",
+      "RoleTitle": "Binh nhì",
       "Note": null
     },
     {
@@ -402,7 +402,7 @@
       "PeriodId": "77777777-0000-0000-0000-000000000003",
       "StartYear": 1975,
       "EndYear": 1980,
-      "RoleTitle": "Binh nh\u00EC",
+      "RoleTitle": "Binh nhì",
       "Note": null
     },
     {
@@ -424,7 +424,7 @@
       "PeriodId": "77777777-0000-0000-0000-000000000003",
       "StartYear": 1945,
       "EndYear": null,
-      "RoleTitle": "Binh nh\u00EC",
+      "RoleTitle": "Binh nhì",
       "Note": null
     },
     {
@@ -441,19 +441,36 @@
   ],
   "historicalEvents": [
     {
+      "Id": "44444444-4444-4444-4444-444444444441",
+      "PeriodId": "77777777-0000-0000-0000-000000000001",
+      "RegionId": "66666666-0000-0000-0000-000000000004",
+      "Title": "Ngày sinh Chủ tịch Hồ Chí Minh",
+      "Slug": "ngay-sinh-ho-chi-minh-1890",
+      "Overview": "19/05/1890 — điểm khởi nguồn của hành trình cách mạng Việt Nam hiện đại.",
+      "HistoricalContext": "Nguyễn Sinh Cung sinh ra tại làng Hoàng Trù, huyện Nam Đàn, tỉnh Nghệ An — mở đầu cho chương trình tìm đường cứu nước.",
+      "KeyDevelopments": "Từ một thanh niên yêu nước, Nguyễn Tất Thành — sau này là Hồ Chí Minh — trở thành lãnh tụ vĩ đại của dân tộc.",
+      "YearStart": 1890,
+      "YearEnd": 1890,
+      "Status": "published",
+      "ViewCount": 3120,
+      "CreatedAt": "2024-01-02T07:00:00+07:00",
+      "UpdatedAt": null,
+      "DeletedAt": null
+    },
+    {
       "Id": "44444444-4444-4444-4444-444444444442",
       "PeriodId": "77777777-0000-0000-0000-000000000001",
-      "RegionId": "66666666-0000-0000-0000-000000000001",
-      "Title": "Chi\u1EBFn th\u1EAFng B\u1EA1ch \u0110\u1EB1ng n\u0103m 938",
-      "Slug": "chien-thang-bach-dang-938",
-      "Overview": "Tr\u1EADn chi\u1EBFn quy\u1EBFt \u0111\u1ECBnh ch\u1EA5m d\u1EE9t h\u01A1n m\u1ED9t ngh\u00ECn n\u0103m B\u1EAFc thu\u1ED9c.",
-      "HistoricalContext": "Ng\u00F4 Quy\u1EC1n v\u1EADn d\u1EE5ng \u0111\u1ECBa h\u00ECnh s\u00F4ng B\u1EA1ch \u0110\u1EB1ng v\u00E0 c\u1ECDc g\u1ED7 \u0111\u1EC3 ti\u00EAu di\u1EC7t th\u1EE7y qu\u00E2n Nam H\u00E1n.",
-      "KeyDevelopments": "\u0110\u1ECBch sa v\u00E0o b\u00E3i c\u1ECDc khi th\u1EE7y tri\u1EC1u xu\u1ED1ng, qu\u00E2n ta ph\u1EA3n c\u00F4ng gi\u00E0nh to\u00E0n th\u1EAFng.",
-      "YearStart": 938,
-      "YearEnd": 938,
+      "RegionId": "473d766c-5142-4066-8dd7-42a089cbd2c8",
+      "Title": "Ra đi tìm đường cứu nước",
+      "Slug": "ra-di-tim-duong-cuu-nuoc-1911",
+      "Overview": "5/6/1911 — chàng thanh niên Nguyễn Tất Thành rời bến Nhà Rồng, Sài Gòn.",
+      "HistoricalContext": "Từ bến cảng Nhà Rồng trên con tàu Amiral Latouche-Tréville, Nguyễn Tất Thành bước sang bước đầu tiên của hành trình tìm con đường giải phóng dân tộc.",
+      "KeyDevelopments": "Hơn 30 năm hoạt động ở nhiều nước, hình thành chủ nghĩa Mác – Lênin và quyết tâm đưa cách mạng Việt Nam vào con đường đúng.",
+      "YearStart": 1911,
+      "YearEnd": 1911,
       "Status": "published",
-      "ViewCount": 2450,
-      "CreatedAt": "2024-01-02T07:00:00\u002B07:00",
+      "ViewCount": 2780,
+      "CreatedAt": "2024-01-02T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
@@ -461,16 +478,16 @@
       "Id": "44444444-4444-4444-4444-444444444443",
       "PeriodId": "77777777-0000-0000-0000-000000000002",
       "RegionId": "66666666-0000-0000-0000-000000000003",
-      "Title": "Chi\u1EBFn th\u1EAFng \u0110i\u1EC7n Bi\u00EAn Ph\u1EE7",
+      "Title": "Chiến thắng Điện Biên Phủ",
       "Slug": "chien-thang-dien-bien-phu",
-      "Overview": "Chi\u1EBFn d\u1ECBch l\u1EEBng l\u1EABy n\u0103m ch\u00E2u, ch\u1EA5n \u0111\u1ED9ng \u0111\u1ECBa c\u1EA7u c\u1EE7a qu\u00E2n v\u00E0 d\u00E2n Vi\u1EC7t Nam.",
-      "HistoricalContext": "Di\u1EC5n ra trong cu\u1ED9c kh\u00E1ng chi\u1EBFn ch\u1ED1ng th\u1EF1c d\u00E2n Ph\u00E1p, th\u1EC3 hi\u1EC7n s\u1EE9c m\u1EA1nh c\u1EE7a chi\u1EBFn tranh nh\u00E2n d\u00E2n.",
-      "KeyDevelopments": "Qu\u00E2n ta bao v\u00E2y t\u1EADp \u0111o\u00E0n c\u1EE9 \u0111i\u1EC3m, ti\u1EBFn c\u00F4ng li\u00EAn t\u1EE5c v\u00E0 bu\u1ED9c \u0111\u1ED1i ph\u01B0\u01A1ng \u0111\u1EA7u h\u00E0ng.",
+      "Overview": "Chiến dịch lừng lẫy năm châu, chấn động địa cầu của quân và dân Việt Nam.",
+      "HistoricalContext": "Diễn ra trong cuộc kháng chiến chống thực dân Pháp, thể hiện sức mạnh của chiến tranh nhân dân.",
+      "KeyDevelopments": "Quân ta bao vây tập đoàn cứ điểm, tiến công liên tục và buộc đối phương đầu hàng.",
       "YearStart": 1954,
       "YearEnd": 1954,
       "Status": "published",
       "ViewCount": 3890,
-      "CreatedAt": "2024-01-02T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-02T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
@@ -478,16 +495,16 @@
       "Id": "44444444-4444-4444-4444-444444444444",
       "PeriodId": "55a21485-fe6c-4ba1-9b47-616759a4b0c0",
       "RegionId": "66666666-0000-0000-0000-000000000004",
-      "Title": "Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp 1945",
+      "Title": "Tuyên ngôn Độc lập 1945",
       "Slug": "tuyen-ngon-doc-lap-1945",
-      "Overview": "S\u1EF1 ki\u1EC7n khai sinh n\u01B0\u1EDBc Vi\u1EC7t Nam D\u00E2n ch\u1EE7 C\u1ED9ng h\u00F2a.",
-      "HistoricalContext": "Ng\u00E0y 2/9/1945 t\u1EA1i Qu\u1EA3ng tr\u01B0\u1EDDng Ba \u0110\u00ECnh, Ch\u1EE7 t\u1ECBch H\u1ED3 Ch\u00ED Minh \u0111\u1ECDc Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp.",
-      "KeyDevelopments": "Ch\u00EDnh quy\u1EC1n m\u1EDBi ra \u0111\u1EDDi, m\u1EDF ra k\u1EF7 nguy\u00EAn \u0111\u1ED9c l\u1EADp t\u1EF1 do cho d\u00E2n t\u1ED9c.",
+      "Overview": "Sự kiện khai sinh nước Việt Nam Dân chủ Cộng hòa.",
+      "HistoricalContext": "Ngày 2/9/1945 tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập.",
+      "KeyDevelopments": "Chính quyền mới ra đời, mở ra kỷ nguyên độc lập tự do cho dân tộc.",
       "YearStart": 1945,
       "YearEnd": 1945,
       "Status": "published",
       "ViewCount": 5120,
-      "CreatedAt": "2024-01-02T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-02T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
@@ -495,34 +512,17 @@
       "Id": "44444444-4444-4444-4444-444444444445",
       "PeriodId": "77777777-0000-0000-0000-000000000003",
       "RegionId": "473d766c-5142-4066-8dd7-42a089cbd2c8",
-      "Title": "\u0110\u1EA1i th\u1EAFng m\u00F9a Xu\u00E2n 1975",
+      "Title": "Đại thắng mùa Xuân 1975",
       "Slug": "dai-thang-mua-xuan-1975",
-      "Overview": "Chi\u1EBFn d\u1ECBch k\u1EBFt th\u00FAc cu\u1ED9c kh\u00E1ng chi\u1EBFn ch\u1ED1ng M\u1EF9, th\u1ED1ng nh\u1EA5t \u0111\u1EA5t n\u01B0\u1EDBc.",
-      "HistoricalContext": "Chu\u1ED7i chi\u1EBFn d\u1ECBch gi\u1EA3i ph\u00F3ng mi\u1EC1n Nam trong n\u0103m 1975 t\u1EA1o b\u01B0\u1EDBc ngo\u1EB7t l\u1ECBch s\u1EED quy\u1EBFt \u0111\u1ECBnh.",
-      "KeyDevelopments": "Ti\u1EBFn c\u00F4ng th\u1EA7n t\u1ED1c, gi\u1EA3i ph\u00F3ng S\u00E0i G\u00F2n v\u00E0 ho\u00E0n th\u00E0nh th\u1ED1ng nh\u1EA5t qu\u1ED1c gia.",
+      "Overview": "Chiến dịch kết thúc cuộc kháng chiến chống Mỹ, thống nhất đất nước.",
+      "HistoricalContext": "Chuỗi chiến dịch giải phóng miền Nam trong năm 1975 tạo bước ngoặt lịch sử quyết định.",
+      "KeyDevelopments": "Tiến công thần tốc, giải phóng Sài Gòn và hoàn thành thống nhất quốc gia.",
       "YearStart": 1975,
       "YearEnd": 1975,
       "Status": "published",
       "ViewCount": 4675,
-      "CreatedAt": "2024-01-02T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-02T07:00:00+07:00",
       "UpdatedAt": null,
-      "DeletedAt": null
-    },
-    {
-      "Id": "44444444-4444-4444-4444-444444444441",
-      "PeriodId": "77777777-0000-0000-0000-000000000001",
-      "RegionId": "66666666-0000-0000-0000-000000000004",
-      "Title": "Kh\u1EDFi ngh\u0129a Hai B\u00E0 Tr\u01B0ng",
-      "Slug": "khoi-nghia-hai-ba-trung",
-      "Overview": "Cu\u1ED9c kh\u1EDFi ngh\u0129a m\u1EDF \u0111\u1EA7u cho truy\u1EC1n th\u1ED1ng \u0111\u1EA5u tranh gi\u00E0nh \u0111\u1ED9c l\u1EADp c\u1EE7a d\u00E2n t\u1ED9c Vi\u1EC7t Nam.",
-      "HistoricalContext": "Di\u1EC5n ra trong b\u1ED1i c\u1EA3nh n\u01B0\u1EDBc ta b\u1ECB \u0111\u00F4 h\u1ED9, Hai B\u00E0 Tr\u01B0ng \u0111\u00E3 ph\u1EA5t c\u1EDD kh\u1EDFi ngh\u0129a v\u00E0 nhanh ch\u00F3ng gi\u00E0nh \u0111\u01B0\u1EE3c nhi\u1EC1u th\u1EAFng l\u1EE3i.",
-      "KeyDevelopments": "Kh\u1EDFi ngh\u0129a b\u00F9ng n\u1ED5, nhi\u1EC1u qu\u1EADn huy\u1EC7n h\u01B0\u1EDFng \u1EE9ng, l\u1EADp l\u1EA1i quy\u1EC1n t\u1EF1 ch\u1EE7 trong m\u1ED9t th\u1EDDi gian ng\u1EAFn.",
-      "YearStart": 40,
-      "YearEnd": 43,
-      "Status": "published",
-      "ViewCount": 1280,
-      "CreatedAt": "2024-01-02T07:00:00\u002B07:00",
-      "UpdatedAt": "2026-06-01T22:27:33.5702\u002B07:00",
       "DeletedAt": null
     }
   ],
@@ -531,46 +531,46 @@
       "Id": "dddddddd-0000-0000-0000-000000000001",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444441",
       "VeteranId": null,
-      "Name": "Hai B\u00E0 Tr\u01B0ng",
-      "Biography": "Hai v\u1ECB n\u1EEF anh h\u00F9ng \u0111\u1EA7u ti\u00EAn trong l\u1ECBch s\u1EED ch\u1ED1ng ngo\u1EA1i x\u00E2m c\u1EE7a d\u00E2n t\u1ED9c.",
-      "RoleInEvent": "L\u00E3nh \u0111\u1EA1o kh\u1EDFi ngh\u0129a",
-      "CreatedAt": "2024-01-07T07:00:00\u002B07:00"
+      "Name": "Nguyễn Sinh Cung",
+      "Biography": "Thời niên thiếu của Nguyễn Ái Quốc — sau này là Chủ tịch Hồ Chí Minh.",
+      "RoleInEvent": "Nhân vật trung tâm",
+      "CreatedAt": "2024-01-07T07:00:00+07:00"
     },
     {
       "Id": "dddddddd-0000-0000-0000-000000000002",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444442",
       "VeteranId": null,
-      "Name": "Ng\u00F4 Quy\u1EC1n",
-      "Biography": "Ng\u01B0\u1EDDi l\u00E3nh \u0111\u1EA1o chi\u1EBFn th\u1EAFng B\u1EA1ch \u0110\u1EB1ng n\u0103m 938.",
-      "RoleInEvent": "Ch\u1EC9 huy",
-      "CreatedAt": "2024-01-07T07:00:00\u002B07:00"
+      "Name": "Nguyễn Tất Thành",
+      "Biography": "Chàng thanh niên 21 tuổi rời bến Nhà Rồng, bước đầu trên hành trình tìm đường cứu nước.",
+      "RoleInEvent": "Người khởi xướng hành trình",
+      "CreatedAt": "2024-01-07T07:00:00+07:00"
     },
     {
       "Id": "dddddddd-0000-0000-0000-000000000004",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444444",
       "VeteranId": null,
-      "Name": "H\u1ED3 Ch\u00ED Minh",
-      "Biography": "L\u00E3nh t\u1EE5 c\u00E1ch m\u1EA1ng, \u0111\u1ECDc Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp t\u1EA1i Ba \u0110\u00ECnh.",
-      "RoleInEvent": "Ch\u1EE7 tr\u00EC s\u1EF1 ki\u1EC7n",
-      "CreatedAt": "2024-01-07T07:00:00\u002B07:00"
+      "Name": "Hồ Chí Minh",
+      "Biography": "Lãnh tụ cách mạng, đọc Tuyên ngôn Độc lập tại Ba Đình.",
+      "RoleInEvent": "Chủ trì sự kiện",
+      "CreatedAt": "2024-01-07T07:00:00+07:00"
     },
     {
       "Id": "dddddddd-0000-0000-0000-000000000003",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444443",
       "VeteranId": "88888888-0000-0000-0000-000000000001",
-      "Name": "L\u00EA V\u0103n H\u00F9ng",
-      "Biography": "Nh\u00E2n v\u1EADt CCB li\u00EAn k\u1EBFt v\u1EDBi b\u00E0i h\u1ECDc l\u1ECBch s\u1EED \u0110i\u1EC7n Bi\u00EAn Ph\u1EE7.",
-      "RoleInEvent": "\u0110\u1EA1i di\u1EC7n truy\u1EC1n c\u1EA3m h\u1EE9ng",
-      "CreatedAt": "2024-01-07T07:00:00\u002B07:00"
+      "Name": "Lê Văn Hùng",
+      "Biography": "Nhân vật CCB liên kết với bài học lịch sử Điện Biên Phủ.",
+      "RoleInEvent": "Đại diện truyền cảm hứng",
+      "CreatedAt": "2024-01-07T07:00:00+07:00"
     },
     {
       "Id": "dddddddd-0000-0000-0000-000000000005",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444445",
       "VeteranId": "88888888-0000-0000-0000-000000000005",
-      "Name": "\u0110o\u00E0n V\u0103n Ph\u00FAc",
-      "Biography": "C\u1EF1u chi\u1EBFn binh th\u1EBF h\u1EC7 sau, g\u1EAFn k\u1EBFt n\u1ED9i dung l\u1ECBch s\u1EED v\u1EDBi c\u00E2u chuy\u1EC7n th\u1EF1c t\u1EBF.",
-      "RoleInEvent": "Nh\u00E2n v\u1EADt li\u00EAn k\u1EBFt",
-      "CreatedAt": "2024-01-07T07:00:00\u002B07:00"
+      "Name": "Đoàn Văn Phúc",
+      "Biography": "Cựu chiến binh thế hệ sau, gắn kết nội dung lịch sử với câu chuyện thực tế.",
+      "RoleInEvent": "Nhân vật liên kết",
+      "CreatedAt": "2024-01-07T07:00:00+07:00"
     }
   ],
   "historicalEventTags": [
@@ -599,90 +599,90 @@
     {
       "Id": "bbbbbbbb-0000-0000-0000-000000000003",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "H\u1ED9i th\u1EA3o l\u1ECBch s\u1EED s\u1ED1",
-      "Description": "Trao \u0111\u1ED5i v\u1EC1 chuy\u1EC3n \u0111\u1ED5i s\u1ED1 trong l\u01B0u tr\u1EEF l\u1ECBch s\u1EED.",
+      "Title": "Hội thảo lịch sử số",
+      "Description": "Trao đổi về chuyển đổi số trong lưu trữ lịch sử.",
       "EventType": "conference",
-      "Location": "Tr\u1EF1c tuy\u1EBFn",
+      "Location": "Trực tuyến",
       "RegionId": null,
-      "EventDate": "2024-04-20T20:00:00\u002B07:00",
+      "EventDate": "2024-04-20T20:00:00+07:00",
       "MaxParticipants": 300,
       "Status": "ongoing",
-      "CreatedAt": "2024-01-06T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-06T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "bbbbbbbb-0000-0000-0000-000000000001",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "G\u1EB7p m\u1EB7t CCB H\u00E0 N\u1ED9i \u0111\u1EA7u n\u0103m",
-      "Description": "Chia s\u1EBB truy\u1EC1n th\u1ED1ng v\u00E0 k\u1EBF ho\u1EA1ch ho\u1EA1t \u0111\u1ED9ng n\u0103m m\u1EDBi.",
+      "Title": "Gặp mặt CCB Hà Nội đầu năm",
+      "Description": "Chia sẻ truyền thống và kế hoạch hoạt động năm mới.",
       "EventType": "meeting",
-      "Location": "H\u00E0 N\u1ED9i",
+      "Location": "Hà Nội",
       "RegionId": "66666666-0000-0000-0000-000000000002",
-      "EventDate": "2024-02-01T15:00:00\u002B07:00",
+      "EventDate": "2024-02-01T15:00:00+07:00",
       "MaxParticipants": 200,
       "Status": "completed",
-      "CreatedAt": "2024-01-06T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-06T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "bbbbbbbb-0000-0000-0000-000000000002",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "L\u1EC5 tri \u00E2n \u0110i\u1EC7n Bi\u00EAn",
-      "Description": "T\u01B0\u1EDFng ni\u1EC7m v\u00E0 tri \u00E2n c\u00E1c th\u1EBF h\u1EC7 \u0111i tr\u01B0\u1EDBc.",
+      "Title": "Lễ tri ân Điện Biên",
+      "Description": "Tưởng niệm và tri ân các thế hệ đi trước.",
       "EventType": "commemoration",
-      "Location": "\u0110i\u1EC7n Bi\u00EAn",
+      "Location": "Điện Biên",
       "RegionId": "66666666-0000-0000-0000-000000000003",
-      "EventDate": "2024-03-07T14:00:00\u002B07:00",
+      "EventDate": "2024-03-07T14:00:00+07:00",
       "MaxParticipants": 150,
       "Status": "completed",
-      "CreatedAt": "2024-01-06T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-06T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "bbbbbbbb-0000-0000-0000-000000000005",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "Di\u1EC5n \u0111\u00E0n k\u1EF7 ni\u1EC7m 30/4",
-      "Description": "\u00D4n l\u1EA1i ch\u1EB7ng \u0111\u01B0\u1EDDng th\u1ED1ng nh\u1EA5t \u0111\u1EA5t n\u01B0\u1EDBc.",
+      "Title": "Diễn đàn kỷ niệm 30/4",
+      "Description": "Ôn lại chặng đường thống nhất đất nước.",
       "EventType": "commemoration",
-      "Location": "H\u00E0 N\u1ED9i",
+      "Location": "Hà Nội",
       "RegionId": "66666666-0000-0000-0000-000000000002",
-      "EventDate": "2024-04-30T21:00:00\u002B07:00",
+      "EventDate": "2024-04-30T21:00:00+07:00",
       "MaxParticipants": 250,
       "Status": "completed",
-      "CreatedAt": "2024-01-06T07:00:00\u002B07:00",
+      "CreatedAt": "2024-01-06T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "bbbbbbbb-0000-0000-0000-000000000004",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "Giao l\u01B0u CCB tr\u1EBB",
-      "Description": "K\u1EBFt n\u1ED1i c\u00E1c th\u1EBF h\u1EC7 c\u1EF1u chi\u1EBFn binh v\u00E0 thanh ni\u00EAn.",
+      "Title": "Giao lưu CCB trẻ",
+      "Description": "Kết nối các thế hệ cựu chiến binh và thanh niên.",
       "EventType": "social",
-      "Location": "Ba \u0110\u00ECnh",
+      "Location": "Ba Đình",
       "RegionId": "2107ebb9-0dda-4df7-a487-95669803dbde",
-      "EventDate": "2024-05-15T16:00:00\u002B07:00",
+      "EventDate": "2024-05-15T16:00:00+07:00",
       "MaxParticipants": 120,
       "Status": "ongoing",
-      "CreatedAt": "2024-01-06T07:00:00\u002B07:00",
-      "UpdatedAt": "2026-06-04T22:46:18.86602\u002B07:00",
+      "CreatedAt": "2024-01-06T07:00:00+07:00",
+      "UpdatedAt": "2026-06-04T22:46:18.86602+07:00",
       "DeletedAt": null
     },
     {
       "Id": "322fd7ad-85a1-4711-ab94-5f9e2baefeae",
       "CreatedBy": "11111111-1111-1111-1111-111111111111",
-      "Title": "Ch\u00E0o M\u1EEBng \u0110\u1EA3ng",
+      "Title": "Chào Mừng Đảng",
       "Description": null,
       "EventType": "commemoration",
-      "Location": "141 \u0110i\u1EC7n Bi\u00EAn",
+      "Location": "141 Điện Biên",
       "RegionId": "2107ebb9-0dda-4df7-a487-95669803dbde",
-      "EventDate": "2026-06-12T09:00:00\u002B07:00",
+      "EventDate": "2026-06-12T09:00:00+07:00",
       "MaxParticipants": 10,
       "Status": "upcoming",
-      "CreatedAt": "2026-06-05T00:01:18.954479\u002B07:00",
+      "CreatedAt": "2026-06-05T00:01:18.954479+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     }
@@ -693,110 +693,110 @@
       "EventId": "bbbbbbbb-0000-0000-0000-000000000003",
       "VeteranId": "88888888-0000-0000-0000-000000000003",
       "Status": "registered",
-      "RegisteredAt": "2024-03-20T07:00:00\u002B07:00"
+      "RegisteredAt": "2024-03-20T07:00:00+07:00"
     },
     {
       "Id": "cccccccc-0000-0000-0000-000000000001",
       "EventId": "bbbbbbbb-0000-0000-0000-000000000001",
       "VeteranId": "88888888-0000-0000-0000-000000000001",
       "Status": "attended",
-      "RegisteredAt": "2024-01-20T07:00:00\u002B07:00"
+      "RegisteredAt": "2024-01-20T07:00:00+07:00"
     },
     {
       "Id": "cccccccc-0000-0000-0000-000000000002",
       "EventId": "bbbbbbbb-0000-0000-0000-000000000002",
       "VeteranId": "88888888-0000-0000-0000-000000000002",
       "Status": "attended",
-      "RegisteredAt": "2024-02-20T07:00:00\u002B07:00"
+      "RegisteredAt": "2024-02-20T07:00:00+07:00"
     },
     {
       "Id": "cccccccc-0000-0000-0000-000000000005",
       "EventId": "bbbbbbbb-0000-0000-0000-000000000005",
       "VeteranId": "88888888-0000-0000-0000-000000000005",
       "Status": "attended",
-      "RegisteredAt": "2024-04-10T07:00:00\u002B07:00"
+      "RegisteredAt": "2024-04-10T07:00:00+07:00"
     },
     {
       "Id": "cccccccc-0000-0000-0000-000000000004",
       "EventId": "bbbbbbbb-0000-0000-0000-000000000004",
       "VeteranId": "88888888-0000-0000-0000-000000000004",
       "Status": "registered",
-      "RegisteredAt": "2024-04-01T07:00:00\u002B07:00"
+      "RegisteredAt": "2024-04-01T07:00:00+07:00"
     }
   ],
   "articles": [
     {
       "Id": "ffffffff-0000-0000-0000-000000000001",
       "AuthorId": "11111111-1111-1111-1111-111111111111",
-      "Title": "H\u00E0o kh\u00ED Hai B\u00E0 Tr\u01B0ng",
-      "Slug": "hao-khi-hai-ba-trung",
-      "Content": "B\u00E0i vi\u1EBFt gi\u1EDBi thi\u1EC7u tinh th\u1EA7n qu\u1EADt kh\u1EDFi c\u1EE7a Hai B\u00E0 Tr\u01B0ng.",
+      "Title": "Ngày sinh Bác Hồ — điểm tựa của hành trình 1890–1975",
+      "Slug": "ngay-sinh-bac-ho-diem-tua-hanh-trinh",
+      "Content": "Gới thiệu ý nghĩa ngày 19/5/1890 trong dòng thời gian cổng lịch số.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444441",
       "CommunityEventId": null,
       "Status": "published",
       "ViewCount": 320,
-      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
-      "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
+      "PublishedAt": "2024-01-08T07:00:00+07:00",
+      "CreatedAt": "2024-01-08T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "ffffffff-0000-0000-0000-000000000002",
       "AuthorId": "11111111-1111-1111-1111-111111111111",
-      "Title": "B\u1EA1ch \u0110\u1EB1ng v\u00E0 ngh\u1EC7 thu\u1EADt qu\u00E2n s\u1EF1",
-      "Slug": "bach-dang-va-nghe-thuat-quan-su",
-      "Content": "Ph\u00E2n t\u00EDch chi\u1EBFn l\u01B0\u1EE3c th\u1EE7y chi\u1EBFn c\u1EE7a Ng\u00F4 Quy\u1EC1n.",
+      "Title": "Bến Nhà Rồng 1911 — khởi đầu tìm đường cứu nước",
+      "Slug": "ben-nha-rong-1911-khoi-dau-tim-duong-cuu-nuoc",
+      "Content": "Tìm hiểu quyết định ra đi của Nguyễn Tất Thành và ý nghĩa lịch sử của sự kiện.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444442",
       "CommunityEventId": null,
       "Status": "published",
       "ViewCount": 450,
-      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
-      "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
+      "PublishedAt": "2024-01-08T07:00:00+07:00",
+      "CreatedAt": "2024-01-08T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "ffffffff-0000-0000-0000-000000000003",
       "AuthorId": "11111111-1111-1111-1111-111111111111",
-      "Title": "\u0110i\u1EC7n Bi\u00EAn Ph\u1EE7 - b\u1EA3n h\u00F9ng ca",
+      "Title": "Điện Biên Phủ - bản hùng ca",
       "Slug": "dien-bien-phu-ban-hung-ca",
-      "Content": "B\u00E0i vi\u1EBFt t\u1ED5ng quan chi\u1EBFn d\u1ECBch \u0110i\u1EC7n Bi\u00EAn Ph\u1EE7.",
+      "Content": "Bài viết tổng quan chiến dịch Điện Biên Phủ.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444443",
       "CommunityEventId": "bbbbbbbb-0000-0000-0000-000000000002",
       "Status": "published",
       "ViewCount": 610,
-      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
-      "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
+      "PublishedAt": "2024-01-08T07:00:00+07:00",
+      "CreatedAt": "2024-01-08T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "ffffffff-0000-0000-0000-000000000004",
       "AuthorId": "11111111-1111-1111-1111-111111111111",
-      "Title": "Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp v\u00E0 kh\u00E1t v\u1ECDng t\u1EF1 do",
+      "Title": "Tuyên ngôn Độc lập và khát vọng tự do",
       "Slug": "tuyen-ngon-doc-lap-va-khat-vong-tu-do",
-      "Content": "Ph\u00E2n t\u00EDch gi\u00E1 tr\u1ECB l\u1ECBch s\u1EED c\u1EE7a b\u1EA3n Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp.",
+      "Content": "Phân tích giá trị lịch sử của bản Tuyên ngôn Độc lập.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444444",
       "CommunityEventId": "bbbbbbbb-0000-0000-0000-000000000001",
       "Status": "published",
       "ViewCount": 540,
-      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
-      "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
+      "PublishedAt": "2024-01-08T07:00:00+07:00",
+      "CreatedAt": "2024-01-08T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     },
     {
       "Id": "ffffffff-0000-0000-0000-000000000005",
       "AuthorId": "11111111-1111-1111-1111-111111111111",
-      "Title": "\u0110\u1EA1i th\u1EAFng m\u00F9a Xu\u00E2n 1975 nh\u00ECn t\u1EEB h\u1EADu th\u1EBF",
+      "Title": "Đại thắng mùa Xuân 1975 nhìn từ hậu thế",
       "Slug": "dai-thang-mua-xuan-1975-nhin-tu-hau-the",
-      "Content": "G\u00F3c nh\u00ECn gi\u00E1o d\u1EE5c l\u1ECBch s\u1EED cho th\u1EBF h\u1EC7 tr\u1EBB.",
+      "Content": "Góc nhìn giáo dục lịch sử cho thế hệ trẻ.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444445",
       "CommunityEventId": "bbbbbbbb-0000-0000-0000-000000000005",
       "Status": "published",
       "ViewCount": 190,
-      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
-      "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
+      "PublishedAt": "2024-01-08T07:00:00+07:00",
+      "CreatedAt": "2024-01-08T07:00:00+07:00",
       "UpdatedAt": null,
       "DeletedAt": null
     }
@@ -830,7 +830,7 @@
       "VeteranId2": "88888888-0000-0000-0000-000000000004",
       "ConnectionType": "unit",
       "Status": "accepted",
-      "CreatedAt": "2024-01-05T07:00:00\u002B07:00"
+      "CreatedAt": "2024-01-05T07:00:00+07:00"
     },
     {
       "Id": "aaaaaaaa-0000-0000-0000-000000000002",
@@ -838,7 +838,7 @@
       "VeteranId2": "88888888-0000-0000-0000-000000000005",
       "ConnectionType": "region",
       "Status": "pending",
-      "CreatedAt": "2024-01-05T07:00:00\u002B07:00"
+      "CreatedAt": "2024-01-05T07:00:00+07:00"
     },
     {
       "Id": "aaaaaaaa-0000-0000-0000-000000000003",
@@ -846,7 +846,7 @@
       "VeteranId2": "88888888-0000-0000-0000-000000000001",
       "ConnectionType": "period",
       "Status": "accepted",
-      "CreatedAt": "2024-01-05T07:00:00\u002B07:00"
+      "CreatedAt": "2024-01-05T07:00:00+07:00"
     }
   ]
 }
