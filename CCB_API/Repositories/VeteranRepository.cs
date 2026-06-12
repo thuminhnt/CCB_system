@@ -36,6 +36,39 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
         if (request.RegionId.HasValue)
             query = query.Where(v => v.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
 
+        if (request.HometownRegionId.HasValue)
+        {
+            query = query.Where(v =>
+                v.UserId != null &&
+                v.User!.UserRoles.Any(ur => ur.Role.Name == "veteran"));
+
+            var hometownRegionId = request.HometownRegionId.Value;
+            var provinces = await _context.Regions
+                .AsNoTracking()
+                .Where(r => r.Type == "province")
+                .ToListAsync();
+            var provinceByName = provinces
+                .GroupBy(p => RegionNameNormalizer.Normalize(p.Name))
+                .ToDictionary(g => g.Key, g => g.First().Id);
+
+            var hometownCandidates = await query
+                .Where(v => v.Hometown != null && v.Hometown != "")
+                .Select(v => new { v.Id, v.Hometown })
+                .ToListAsync();
+
+            var matchingIds = new List<Guid>();
+            foreach (var candidate in hometownCandidates)
+            {
+                if (RegionNameNormalizer.TryResolveProvinceId(candidate.Hometown!, provinceByName, out var rid)
+                    && rid == hometownRegionId)
+                    matchingIds.Add(candidate.Id);
+            }
+
+            query = matchingIds.Count == 0
+                ? query.Where(_ => false)
+                : query.Where(v => matchingIds.Contains(v.Id));
+        }
+
         if (request.PeriodId.HasValue)
             query = query.Where(v => v.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
 
