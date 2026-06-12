@@ -4,6 +4,7 @@ public class UpdateArticleRequest
 {
     public string? Title { get; set; }
     public string? Content { get; set; }
+    public string? ImageUrl { get; set; }
     public Guid? HistoricalEventId { get; set; }
     public Guid? CommunityEventId { get; set; }
     public List<Guid>? TagIds { get; set; }

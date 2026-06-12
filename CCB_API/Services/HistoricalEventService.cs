@@ -122,6 +122,7 @@ public class HistoricalEventService : IHistoricalEventService
         if (request.Overview != null) entity.Overview = request.Overview;
         if (request.HistoricalContext != null) entity.HistoricalContext = request.HistoricalContext;
         if (request.KeyDevelopments != null) entity.KeyDevelopments = request.KeyDevelopments;
+        if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.YearStart.HasValue) entity.YearStart = request.YearStart.Value;
         if (request.YearEnd.HasValue) entity.YearEnd = request.YearEnd;
 
