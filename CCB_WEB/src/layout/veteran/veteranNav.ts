@@ -1,6 +1,11 @@
-import type { NavGroup } from "@/features/admin/_shared/shell/types";
+import type { NavGroup, NavSwitchLink } from "@/features/admin/_shared/shell/types";
 
-/** Menu cổng CCB — nhóm riêng veteran vs dùng chung với user. */
+export const VETERAN_SWITCH_TO_EXPLORE: NavSwitchLink = {
+  to: "/",
+  labelKey: "veteran_menu.switch_to_explore",
+};
+
+/** Menu cổng CCB — khám phá dùng shell user (`UserSidebar`) + nút quay lại. */
 export const VETERAN_NAV_GROUPS: NavGroup[] = [
   {
     labelKey: "veteran_menu.group.portal",
@@ -8,17 +13,6 @@ export const VETERAN_NAV_GROUPS: NavGroup[] = [
       { to: "/veteran/home", labelKey: "veteran_menu.home" },
       { to: "/veteran/registrations", labelKey: "veteran_menu.registrations" },
       { to: "/veteran/connections", labelKey: "veteran_menu.connections" },
-    ],
-  },
-  {
-    labelKey: "veteran_menu.group.discover",
-    items: [
-      { to: "/history", labelKey: "veteran_menu.history" },
-      { to: "/library", labelKey: "veteran_menu.library" },
-      { to: "/search", labelKey: "veteran_menu.search" },
-      { to: "/news", labelKey: "veteran_menu.news" },
-      { to: "/events", labelKey: "veteran_menu.events" },
-      { to: "/veterans", labelKey: "veteran_menu.lookup" },
     ],
   },
 ];

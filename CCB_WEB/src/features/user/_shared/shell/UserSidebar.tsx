@@ -1,7 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { CcbBrandLogoMark } from "@/shared/brand/CcbBrandLogoMark";
 import { useI18n } from "@/i18n/I18nProvider";
+import { isVeteran } from "@/lib/authStorage";
 import { cn } from "@/lib/utils";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
 import {
@@ -38,6 +39,20 @@ export function UserSidebar({
   const { t } = useI18n();
   const location = useLocation();
   const isCollapsed = collapsible && collapsed;
+  const showVeteranBack = isVeteran();
+  const backLabel = t("user_sidebar.back_to_ccb");
+
+  const veteranBackLink = showVeteranBack ? (
+    <Link
+      to="/veteran/home"
+      className="user-sidebar__back-link"
+      title={isCollapsed ? backLabel : undefined}
+      onClick={onNavigate}
+    >
+      <ArrowLeft className="user-sidebar__nav-icon size-4 shrink-0" strokeWidth={1.75} />
+      <span className="user-sidebar__nav-label">{backLabel}</span>
+    </Link>
+  ) : null;
 
   const nav = (
     <nav className="user-sidebar__nav" aria-label={t("user_header.nav_label")}>
@@ -100,6 +115,27 @@ export function UserSidebar({
       <div className="user-sidebar__body">
         {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}
       </div>
+
+      {showVeteranBack ? (
+        <div className="user-sidebar__footer">
+          {isCollapsed ? (
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>{veteranBackLink}</TooltipTrigger>
+                <TooltipContent
+                  side="right"
+                  sideOffset={10}
+                  className="user-sidebar__tooltip !animate-none"
+                >
+                  {backLabel}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            veteranBackLink
+          )}
+        </div>
+      ) : null}
 
       {collapsible ? (
         <button

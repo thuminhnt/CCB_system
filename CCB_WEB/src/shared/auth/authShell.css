@@ -1,0 +1,441 @@
+/* ============================================================
+ * Public auth shell — login / register / forgot (+ float controls for forbidden)
+ * Tokens: colors.json → --brand-* (doc/frontend/brand_palette.md)
+ * Mọi rgba/opacity gom một lần tại .auth-shell — phần còn lại dùng var(--auth-*)
+ * ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap");
+
+.auth-shell {
+  --auth-cream: var(--brand-cream);
+  --auth-warm: var(--brand-warm);
+  --auth-red: var(--brand-red);
+  --auth-red-dark: var(--brand-red-dark);
+  --auth-gold: var(--brand-gold);
+  --auth-gold-muted: var(--brand-gold-muted);
+  --auth-brown: var(--brand-brown);
+  --auth-maroon: var(--brand-maroon);
+  --auth-ink-hero: var(--brand-cream);
+  --auth-ink-hero-muted: color-mix(in srgb, var(--brand-cream) 78%, transparent);
+  --auth-hero-overlay: color-mix(in srgb, var(--brand-maroon) 72%, transparent);
+  --auth-hero-overlay-deep: color-mix(in srgb, var(--brand-maroon) 55%, transparent);
+  --auth-hero-overlay-mid: color-mix(in srgb, var(--brand-maroon) 50%, transparent);
+  --auth-line-gold: color-mix(in srgb, var(--brand-gold) 35%, transparent);
+  --auth-card-border: color-mix(in srgb, var(--brand-gold-muted) 22%, transparent);
+  --auth-card-surface: color-mix(in srgb, var(--brand-cream) 88%, transparent);
+  --auth-input-border: color-mix(in srgb, var(--brand-brown) 14%, transparent);
+  --auth-shadow: color-mix(in srgb, var(--brand-maroon) 12%, transparent);
+  --auth-shadow-strong: color-mix(in srgb, var(--brand-maroon) 42%, transparent);
+  --auth-surface-input: color-mix(in srgb, var(--background) 72%, transparent);
+  --auth-surface-muted: color-mix(in srgb, var(--background) 65%, transparent);
+  --auth-surface-strong: color-mix(in srgb, var(--background) 92%, transparent);
+  --auth-note-surface: color-mix(in srgb, var(--brand-maroon) 88%, transparent);
+  --auth-dark-shadow: color-mix(in srgb, var(--foreground) 35%, transparent);
+
+  min-height: 100svh;
+  display: grid;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--auth-brown);
+  background: var(--auth-cream);
+}
+
+.auth-shell__font-display {
+  font-family: "Tinos", Georgia, serif;
+}
+
+@media (min-width: 1024px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+}
+
+/* ---- Float controls (theme + language) ---- */
+
+.auth-shell__float-controls {
+  position: fixed;
+  top: clamp(0.85rem, 2.5vw, 1.25rem);
+  right: clamp(0.85rem, 2.5vw, 1.25rem);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 9999px;
+  border: 1px solid var(--auth-card-border);
+  background: var(--auth-card-surface);
+  box-shadow: 0 10px 28px -18px var(--auth-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.auth-shell__float-controls button {
+  color: var(--auth-brown);
+}
+
+.auth-shell__float-controls button:hover {
+  color: var(--auth-red-dark);
+  background: color-mix(in srgb, var(--auth-warm) 65%, transparent);
+}
+
+.auth-shell__float-controls button span {
+  display: none;
+}
+
+.dark .auth-shell__float-controls {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow: 0 10px 28px -18px var(--auth-dark-shadow);
+}
+
+.dark .auth-shell__float-controls button {
+  color: var(--foreground);
+}
+
+.dark .auth-shell__float-controls button:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+/* ---- Hero ---- */
+
+.auth-shell__hero {
+  position: relative;
+  display: none;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (min-width: 1024px) {
+  .auth-shell__hero {
+    display: flex;
+  }
+}
+
+.auth-shell__hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("/user-home/trongdong.jpg");
+  background-size: cover;
+  background-position: center 42%;
+  transform: scale(1.04);
+}
+
+.auth-shell--register .auth-shell__hero-bg {
+  background-image: url("/user-home/bacho.jpg");
+  background-position: center 35%;
+}
+
+.auth-shell--forgot .auth-shell__hero-bg {
+  background-image: url("/user-home/background1.jpg");
+  background-position: center 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-shell__hero-bg {
+    animation: auth-shell-hero-drift 28s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes auth-shell-hero-drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.auth-shell__hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(155deg, var(--auth-hero-overlay-deep) 0%, transparent 48%),
+    linear-gradient(to top, var(--auth-maroon) 0%, var(--auth-hero-overlay) 42%, var(--auth-hero-overlay-mid) 100%);
+}
+
+.auth-shell__hero-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("/user-home/drum-pattern.png");
+  background-size: 280px;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.auth-shell__hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  padding: clamp(2.5rem, 5vw, 4rem);
+}
+
+.auth-shell__hero-code {
+  position: absolute;
+  top: clamp(2rem, 8vh, 4rem);
+  right: clamp(1.5rem, 4vw, 3rem);
+  font-family: "Tinos", Georgia, serif;
+  font-size: clamp(5rem, 14vw, 9rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--auth-ink-hero) 12%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-shell__hero-eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--auth-gold);
+}
+
+.auth-shell__hero-title {
+  margin: 0;
+  max-width: 14ch;
+  font-family: "Tinos", Georgia, serif;
+  font-size: clamp(2.25rem, 4.2vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--auth-ink-hero);
+  text-wrap: balance;
+}
+
+.auth-shell__hero-motto {
+  margin: 1.25rem 0 0;
+  max-width: min(26rem, 100%);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: var(--auth-gold);
+  text-wrap: pretty;
+}
+
+.auth-shell__hero-desc {
+  margin: 0.85rem 0 0;
+  max-width: min(28rem, 100%);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--auth-ink-hero-muted);
+  text-wrap: pretty;
+}
+
+.auth-shell__hero-rule {
+  width: 4.5rem;
+  height: 2px;
+  margin-top: 2rem;
+  background: linear-gradient(90deg, var(--auth-gold), transparent);
+}
+
+/* ---- Panel ---- */
+
+.auth-shell__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.auth-shell__panel-inner {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.auth-shell__mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .auth-shell__mobile-brand {
+    display: none;
+  }
+}
+
+.auth-shell__mobile-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  line-height: 1.2;
+}
+
+/* ---- Card / form surface ---- */
+
+.auth-shell__card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--auth-card-border);
+  background: var(--auth-card-surface);
+  box-shadow: 0 24px 48px -28px var(--auth-shadow);
+  backdrop-filter: blur(10px);
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.auth-shell__card-header {
+  margin-bottom: 1.75rem;
+}
+
+.auth-shell__surface {
+  position: relative;
+  z-index: 1;
+  border-radius: 1.25rem;
+  border: 1px solid var(--auth-card-border);
+  background: var(--auth-card-surface);
+  box-shadow: 0 24px 48px -30px var(--auth-shadow);
+  backdrop-filter: blur(10px);
+  padding: clamp(1.35rem, 3vw, 2.15rem);
+}
+
+.auth-shell__surface--wide {
+  border-radius: 1.35rem;
+  box-shadow: 0 28px 56px -34px var(--auth-shadow);
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.auth-shell__page-eyebrow {
+  margin: 0 0 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--auth-gold-muted);
+}
+
+@media (min-width: 1024px) {
+  .auth-shell__page-eyebrow {
+    display: none;
+  }
+}
+
+.auth-shell__page-head {
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.auth-shell__footer {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--auth-brown);
+  opacity: 0.55;
+}
+
+/* ---- Inputs (FormField + @/ui/input) ---- */
+
+.auth-shell .auth-shell__input {
+  height: 2.75rem;
+  border-color: var(--auth-input-border);
+  background: var(--auth-surface-input);
+}
+
+.auth-shell .auth-shell__input:focus-visible {
+  border-color: color-mix(in srgb, var(--auth-red) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-red) 14%, transparent);
+}
+
+.auth-shell .auth-shell__input--lg {
+  height: 3rem;
+  font-size: 0.9375rem;
+}
+
+.auth-shell .auth-shell__divider-label {
+  background: var(--auth-card-surface);
+  color: var(--auth-brown);
+  opacity: 0.55;
+}
+
+/* ---- Offset notes (register / forgot) ---- */
+
+.auth-shell__offset-note {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .auth-shell__offset-note {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    padding: 1rem 0.95rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--auth-line-gold);
+    background: var(--auth-note-surface);
+    color: var(--auth-ink-hero-muted);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    box-shadow: 0 18px 36px -24px var(--auth-shadow-strong);
+  }
+
+  .auth-shell__offset-note-mark {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--auth-gold);
+  }
+
+  .auth-shell__offset-note--start {
+    top: 2.5rem;
+    left: -0.25rem;
+    width: min(11.5rem, 28vw);
+    padding-inline: 1rem 1.15rem;
+    transform: translateX(calc(-100% - 1.25rem));
+  }
+
+  .auth-shell__offset-note--end {
+    right: 0;
+    bottom: 1.25rem;
+    width: min(11rem, 26vw);
+    transform: translateX(calc(100% + 1.15rem));
+  }
+}
+
+/* ---- Dev accounts (login only) ---- */
+
+.auth-shell .auth-shell__dev-panel {
+  margin-top: 2rem;
+  border-radius: 0.85rem;
+  border: 1px dashed var(--auth-card-border);
+  background: color-mix(in srgb, var(--auth-warm) 55%, transparent);
+  padding: 1rem;
+}
+
+.auth-shell .auth-shell__dev-item {
+  border-radius: 0.65rem;
+  border: 1px solid var(--auth-input-border);
+  background: var(--auth-surface-muted);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.auth-shell .auth-shell__dev-item:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--auth-red) 35%, transparent);
+  background: var(--auth-surface-strong);
+}
+
+/* ---- CTA — cream trên nền đỏ đô (login / forbidden) ---- */
+
+.auth-shell__cta {
+  border: 1px solid color-mix(in srgb, var(--auth-gold) 48%, transparent);
+  background: var(--auth-cream);
+  color: var(--auth-red-dark);
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, black 50%, transparent);
+}
+
+.auth-shell__cta:hover {
+  border-color: color-mix(in srgb, var(--auth-gold) 72%, transparent);
+  background: var(--auth-warm);
+  color: var(--auth-maroon);
+}

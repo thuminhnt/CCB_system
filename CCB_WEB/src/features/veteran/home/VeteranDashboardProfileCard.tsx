@@ -39,7 +39,7 @@ export function VeteranDashboardProfileCard({
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-lg font-semibold text-brand-brown">{veteran.fullName}</p>
+            <p className="text-lg font-semibold text-foreground">{veteran.fullName}</p>
             <p className="text-sm text-muted-foreground">{account.email}</p>
             <Badge variant="outline" className="mt-2">
               {veteranStatusLabel}

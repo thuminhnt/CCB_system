@@ -8,6 +8,15 @@
   "veteran_app": {
     "title": "CCB Veteran Portal"
   },
+  "veteran_portal": {
+    "eyebrow": "Veteran portal",
+    "dossier_label": "Mission dossier",
+    "mission_label": "Field order",
+    "registrations_aside_title": "Join events",
+    "registrations_aside_desc": "Register early to secure your place at reunions, commemorations, and comrade meetups.",
+    "profile_id_meta": "CCB member card",
+    "profile_eyebrow": "Personal dossier"
+  },
   "veteran_menu": {
     "group": {
       "portal": "Veteran portal",
@@ -24,7 +33,8 @@
     "news": "News",
     "events": "Events",
     "lookup": "Veteran lookup",
-    "map": "Distribution map"
+    "map": "Distribution map",
+    "switch_to_explore": "Switch to explore"
   },
   "veteran_home": {
     "title": "Overview",
@@ -156,7 +166,11 @@
     "list_description": "Status and registration time for each event.",
     "empty": "You have not registered for any events yet.",
     "browse_events": "Browse events",
+    "event_type": "Event type",
+    "event_date": "Event date",
+    "location": "Location",
     "registered_at": "Registered at",
+    "view_event": "View details",
     "load_failed": "Could not load your registrations."
   },
   "notifications": {
@@ -456,6 +470,27 @@
     },
     "saving": "Processing...",
     "app_brand": "CCB System",
+    "hero_brand_primary": "VIETNAM VETERANS ASSOCIATION",
+    "hero_brand_secondary": "VIETNAM · EST. 1989",
+    "hero_eyebrow": "Information portal",
+    "hero_title": "Preserving memory, connecting generations",
+    "register_hero_eyebrow": "Join the community",
+    "register_hero_title": "One account, your whole journey",
+    "register_hero_desc": "Register to explore history, events, and connect with the Vietnam Veterans community.",
+    "register_hero_note": "Personal information is protected under association regulations.",
+    "register_step_profile": "Personal details",
+    "register_step_profile_hint": "Full name, email, and national ID for account verification.",
+    "register_step_security": "Security",
+    "register_step_security_hint": "Choose a strong password — at least 6 characters with upper and lower case.",
+    "forgot_hero_eyebrow": "Account recovery",
+    "forgot_hero_title": "We'll send instructions to your email",
+    "forgot_hero_motto": "Secure — quick — protected",
+    "forgot_hero_desc": "Enter your registered email. If it exists in our system, you will receive a password reset link.",
+    "forgot_recovery_note": "Check your spam folder if you do not see the email within a few minutes.",
+    "forgot_steps_label": "Password recovery steps",
+    "forgot_step_email": "Enter your registered email",
+    "forgot_step_inbox": "Open your inbox and find the email from CCB",
+    "forgot_step_reset": "Follow the link to set a new password",
     "google_login_failed": "Google sign-in failed.",
     "full_name_placeholder": "John Doe",
     "email_example_placeholder": "name@example.com"
@@ -463,7 +498,10 @@
   "forbidden": {
     "title": "Access denied",
     "description": "Your account does not have permission to view this page.",
-    "back_home": "Back to home"
+    "back_home": "Back to home",
+    "eyebrow": "Access denied",
+    "hero_title": "This area is reserved for another role",
+    "hero_desc": "The system limits access by role to protect the CCB community data."
   },
   "errors": {
     "unknown": "An unexpected error occurred. Please try again later.",
@@ -1195,6 +1233,7 @@
   },
   "user_sidebar": {
     "drawer_title": "Navigation menu",
+    "back_to_ccb": "Back to CCB portal",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "search_section": "Information search",
@@ -1494,7 +1533,7 @@
       "view_all_events": "View all events",
       "read_article": "Read",
       "banner_title": "VIETNAM VETERANS COMMUNITY INFORMATION PORTAL",
-      "banner_motto": "Unity — Loyalty — Exemplary conduct",
+      "banner_motto": "Unity — Loyalty — Exemplary\u00a0conduct",
       "footer_description": "Official portal of the Vietnam Veterans community — preserving memories and connecting generations."
     },
     "history": {

@@ -1,24 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchVeteranParticipation } from "@/features/admin/veterans/veteransService";
 import type { VeteranParticipation } from "@/features/admin/veterans/veteransService";
+import { VeteranParticipationListItem } from "@/features/veteran/_shared/VeteranParticipationListItem";
 import { CardEmptyState } from "@/shared/ui";
-import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { communityEventTypeLabel } from "@/shared/media/eventTypeLabel";
-import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
 type VeteranParticipationPanelProps = {
   veteranId: string;
   showHeader?: boolean;
+  showRegisteredAt?: boolean;
 };
+
+function sortByEventDateDesc(items: VeteranParticipation[]) {
+  return [...items].sort(
+    (a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime()
+  );
+}
 
 export function VeteranParticipationPanel({
   veteranId,
   showHeader = true,
+  showRegisteredAt = true,
 }: VeteranParticipationPanelProps) {
   const { t, locale } = useI18n();
   const [items, setItems] = useState<VeteranParticipation[]>([]);
@@ -46,60 +52,35 @@ export function VeteranParticipationPanel({
     };
   }, [veteranId, t]);
 
-  const statusLabel = (status: string) => {
-    const key = `event_registrations.status.${status}`;
-    const label = t(key);
-    return label === key ? status : label;
-  };
+  const sortedItems = useMemo(() => sortByEventDateDesc(items), [items]);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full flex-col gap-4">
       {showHeader ? (
         <div>
-          <h3 className="uc-portal__section-kicker">{t("veteran_registrations.list_title")}</h3>
-          <p className="mt-1 text-sm text-[var(--uc-canvas-ink-muted)]">
-            {t("veteran_registrations.list_description")}
-          </p>
+          <h2 className="text-lg font-semibold text-foreground">{t("veteran_registrations.list_title")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("veteran_registrations.list_description")}</p>
         </div>
       ) : null}
       {loading ? (
-        <div className="uc-portal-empty min-h-28">{t("common.loading")}</div>
-      ) : items.length === 0 ? (
-        <CardEmptyState bordered={false} minHeightClass="min-h-28">
-          <p>{t("veteran_registrations.empty")}</p>
-          <Button asChild variant="link" className="h-auto p-0 text-[var(--uc-canvas-red)]">
+        <div className="vcb-portal-empty min-h-28">{t("common.loading")}</div>
+      ) : sortedItems.length === 0 ? (
+        <CardEmptyState bordered minHeightClass="min-h-40">
+          <p className="text-muted-foreground">{t("veteran_registrations.empty")}</p>
+          <Button asChild variant="outline" size="sm">
             <Link to="/events">{t("veteran_registrations.browse_events")}</Link>
           </Button>
         </CardEmptyState>
       ) : (
-        <ul className="uc-portal-media-list">
-          {items.map((row) => (
-            <li key={row.id} className="uc-portal-media-row items-start">
-              <div className="min-w-0 flex-1">
-                <Link
-                  to={`/events/${row.eventId}`}
-                  className="font-serif text-base font-semibold text-[var(--uc-canvas-ink)] hover:text-[var(--uc-canvas-red)]"
-                >
-                  {row.eventTitle}
-                </Link>
-                <p className="mt-0.5 text-xs text-[var(--uc-canvas-ink-muted)]">
-                  {communityEventTypeLabel(t, row.eventType)}
-                  {" · "}
-                  {formatLocaleDateTime(row.eventDate, locale)}
-                  {row.location ? ` · ${row.location}` : ""}
-                </p>
-                <p className="text-xs text-[var(--uc-canvas-ink-muted)]">
-                  {t("veteran_registrations.registered_at")}:{" "}
-                  {formatLocaleDateTime(row.registeredAt, locale)}
-                </p>
-              </div>
-              <Badge
-                variant="outline"
-                className="shrink-0 border-[var(--uc-canvas-line-gold)] bg-[color-mix(in_srgb,var(--story-gold)_18%,var(--uc-canvas-paper))]"
-              >
-                {statusLabel(row.status)}
-              </Badge>
-            </li>
+        <ul className="flex w-full flex-col gap-3">
+          {sortedItems.map((row) => (
+            <VeteranParticipationListItem
+              key={row.id}
+              row={row}
+              t={t}
+              locale={locale}
+              showRegisteredAt={showRegisteredAt}
+            />
           ))}
         </ul>
       )}

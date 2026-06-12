@@ -26,7 +26,7 @@ export function LoginGoogleSection({ t, handleGoogleSuccess }: LoginGoogleSectio
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-background px-3 text-xs uppercase tracking-widest text-muted-foreground">
+          <span className="auth-shell__divider-label px-3 text-xs uppercase tracking-widest">
             {t("auth.or_login_with_account")}
           </span>
         </div>

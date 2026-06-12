@@ -1,0 +1,95 @@
+/* Trống đồng + LED đỏ — dùng chung forbidden + auth hero (login/register) */
+
+.auth-drum {
+  --auth-drum-led-core: color-mix(in srgb, var(--brand-red) 92%, white);
+  --auth-drum-led-hot: color-mix(in srgb, var(--brand-red) 70%, transparent);
+  --auth-drum-led-mid: color-mix(in srgb, var(--brand-red) 42%, transparent);
+  --auth-drum-led-outer: color-mix(in srgb, var(--brand-red) 22%, transparent);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-drum__wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.auth-drum__unit {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+.auth-drum__led {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--auth-drum-led-core) 0%,
+    var(--auth-drum-led-hot) 38%,
+    var(--auth-drum-led-mid) 62%,
+    transparent 78%
+  );
+  -webkit-mask-image: url("/brand/drum.svg");
+  mask-image: url("/brand/drum.svg");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  opacity: 0.82;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.auth-drum__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 6px var(--auth-drum-led-core))
+    drop-shadow(0 0 16px var(--auth-drum-led-hot))
+    drop-shadow(0 0 32px var(--auth-drum-led-outer));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Forbidden — full stage compose */
+.auth-drum--stage {
+  width: 100%;
+  height: 100%;
+}
+
+/* Auth hero column — login / register split layout */
+.auth-drum--hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.auth-drum--hero .auth-drum__wrap {
+  width: min(118%, 38rem);
+  max-height: 92%;
+}
+
+@media (min-width: 1024px) {
+  .auth-drum--hero .auth-drum__wrap {
+    width: min(92vmin, 46rem);
+    max-height: min(88svh, 46rem);
+  }
+}
+
+@media (max-width: 1023px) {
+  .auth-shell--register .auth-drum--hero .auth-drum__wrap {
+    width: min(72vw, 17rem);
+    opacity: 0.62;
+  }
+}

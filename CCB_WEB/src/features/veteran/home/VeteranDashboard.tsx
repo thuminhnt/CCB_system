@@ -8,6 +8,7 @@ import { VeteranDashboardStatsRow } from "@/features/veteran/home/VeteranDashboa
 import { VeteranDashboardUpcomingEventsCard } from "@/features/veteran/home/VeteranDashboardUpcomingEventsCard";
 import { useVeteranDashboardViewModel } from "@/features/veteran/home/useVeteranDashboardViewModel";
 import type { VeteranDashboardData } from "@/features/veteran/home/useVeteranDashboardData";
+import { PageViewHeader } from "@/shared/ui/PageViewHeader";
 import { Button } from "@/ui/button";
 
 type VeteranDashboardProps = {
@@ -18,11 +19,11 @@ export function VeteranDashboard({ data }: VeteranDashboardProps) {
   const vm = useVeteranDashboardViewModel(data);
 
   return (
-    <div className="veteran-dashboard mx-auto max-w-6xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-brand-brown">{vm.t("veteran_home.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{vm.t("veteran_home.description")}</p>
-      </header>
+    <div className="veteran-dashboard flex w-full flex-col gap-6">
+      <PageViewHeader
+        title={vm.t("veteran_home.title")}
+        description={vm.t("veteran_home.description")}
+      />
 
       <VeteranDashboardStatsRow
         t={vm.t}
@@ -63,15 +64,13 @@ export function VeteranDashboard({ data }: VeteranDashboardProps) {
           t={vm.t}
           locale={vm.locale}
           upcomingEvents={vm.upcomingEvents}
-          registrationStatusLabel={vm.registrationStatusLabel}
-          eventTypeLabel={vm.eventTypeLabel}
         />
       </div>
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-brand-brown">
+            <h2 className="text-lg font-semibold text-foreground">
               {vm.t("veteran_home.calendar_section")}
             </h2>
             <p className="text-sm text-muted-foreground">{vm.t("veteran_home.calendar_section_desc")}</p>

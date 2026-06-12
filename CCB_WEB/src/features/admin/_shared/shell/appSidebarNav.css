@@ -52,3 +52,29 @@
   gap: 0.25rem;
   padding: 0.75rem;
 }
+
+.admin-sidebar-nav__switch-link {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklch, var(--primary) 32%, transparent);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: color-mix(in oklch, var(--primary) 78%, var(--foreground));
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.admin-sidebar-nav__switch-link:hover {
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  border-color: color-mix(in oklch, var(--primary) 48%, transparent);
+  color: var(--foreground);
+}

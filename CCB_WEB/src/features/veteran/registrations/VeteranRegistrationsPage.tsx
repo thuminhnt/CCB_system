@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { CalendarDays } from "lucide-react";
 import { fetchMyVeteranProfile } from "@/features/admin/veterans/veteransService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { VeteranParticipationPanel } from "@/features/user/veteran/VeteranParticipationPanel";
+import { VeteranPortalPageShell } from "@/features/veteran/_shared/shell/VeteranPortalPageShell";
+import { useReveal } from "@/shared/motion/useReveal";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -12,6 +15,8 @@ export function VeteranRegistrationsPage() {
   const [profile, setProfile] = useState<Veteran | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileMissing, setProfileMissing] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, { duration: 0.55, stagger: 0.06 }, [loading, profileMissing]);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,35 +43,47 @@ export function VeteranRegistrationsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Spinner className="size-4 text-muted-foreground" />
+      <div className="vcb-portal-empty min-h-[50vh]">
+        <Spinner className="size-4" />
       </div>
     );
   }
 
   if (profileMissing || !profile) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-3">
-        <h1 className="text-xl font-semibold">{t("veteran_registrations.page_title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("profile.veteran_not_linked")}</p>
-      </div>
+      <VeteranPortalPageShell
+        rootRef={rootRef}
+        eyebrow={t("veteran_portal.eyebrow")}
+        title={t("veteran_registrations.page_title")}
+        description={t("profile.veteran_not_linked")}
+      >
+        <div className="vcb-portal-empty" data-reveal>
+          <Button asChild variant="outline">
+            <Link to="/profile">{t("user_connections.go_profile")}</Link>
+          </Button>
+        </div>
+      </VeteranPortalPageShell>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("veteran_registrations.page_title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("veteran_registrations.page_description")}
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/events">{t("veteran_registrations.browse_events")}</Link>
+    <VeteranPortalPageShell
+      rootRef={rootRef}
+      eyebrow={t("veteran_portal.eyebrow")}
+      title={t("veteran_registrations.page_title")}
+      description={t("veteran_registrations.page_description")}
+      actions={
+        <Button asChild size="sm" variant="outline">
+          <Link to="/events">
+            <CalendarDays data-icon="inline-start" className="size-4" />
+            {t("veteran_registrations.browse_events")}
+          </Link>
         </Button>
-      </header>
-      <VeteranParticipationPanel veteranId={profile.id} showHeader={false} />
-    </div>
+      }
+    >
+      <div className="w-full" data-reveal>
+        <VeteranParticipationPanel veteranId={profile.id} showHeader={false} />
+      </div>
+    </VeteranPortalPageShell>
   );
 }

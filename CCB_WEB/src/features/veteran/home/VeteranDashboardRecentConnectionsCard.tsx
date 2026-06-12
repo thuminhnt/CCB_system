@@ -52,7 +52,7 @@ export function VeteranDashboardRecentConnectionsCard({
                   <li key={row.id} className="flex items-start gap-3 rounded-md border p-3">
                     <VeteranAvatar fullName={otherName} avatarUrl={otherAvatarUrl} size="sm" />
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-brand-brown">{otherName}</p>
+                      <p className="font-medium text-foreground">{otherName}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {connectionTypeLabel(row.connectionType)}
                         {" · "}

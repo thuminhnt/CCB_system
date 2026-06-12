@@ -13,7 +13,7 @@ type SegmentToggleProps<T extends string> = {
   className?: string;
   ariaLabel?: string;
   /** Portal chrome band — outline pill tabs on maroon header */
-  variant?: "default" | "chrome";
+  variant?: "default" | "chrome" | "vcb";
 };
 
 /** Segmented control — cùng pattern toggle tab trên admin (vd. UsersPage). */
@@ -25,6 +25,34 @@ export function SegmentToggle<T extends string>({
   ariaLabel,
   variant = "default",
 }: SegmentToggleProps<T>) {
+  if (variant === "vcb") {
+    return (
+      <div
+        className={cn("vcb-portal-segment", className)}
+        role="group"
+        aria-label={ariaLabel}
+      >
+        {options.map((option) => {
+          const isActive = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={isActive}
+              className={cn(
+                "vcb-portal-segment__btn",
+                isActive && "vcb-portal-segment__btn--active"
+              )}
+              onClick={() => onChange(option.value)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (variant === "chrome") {
     return (
       <div

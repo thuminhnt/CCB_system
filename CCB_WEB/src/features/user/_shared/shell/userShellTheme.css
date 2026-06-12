@@ -30,8 +30,8 @@ body[data-app-shell="user"] {
   --uc-canvas-red: var(--user-canvas-red);
   --uc-canvas-red-deep: var(--story-crimson-dark);
   --uc-canvas-red-hot: var(--user-canvas-red-hot);
-  --uc-canvas-line: rgba(58, 16, 16, 0.12);
-  --uc-canvas-line-gold: rgba(139, 26, 26, 0.2);
+  --uc-canvas-line: color-mix(in srgb, var(--user-canvas-ink) 12%, transparent);
+  --uc-canvas-line-gold: color-mix(in srgb, var(--story-gold) 28%, transparent);
 
   /* ---- Shared accents (chrome + content) ---- */
   --uc-ink: var(--user-ink);

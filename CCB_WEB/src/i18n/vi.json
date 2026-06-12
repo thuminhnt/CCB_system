@@ -8,6 +8,15 @@
   "veteran_app": {
     "title": "CCB Cựu chiến binh"
   },
+  "veteran_portal": {
+    "eyebrow": "Cổng CCB",
+    "dossier_label": "Hồ sơ nhiệm vụ",
+    "mission_label": "Chỉ thị",
+    "registrations_aside_title": "Tham gia sự kiện",
+    "registrations_aside_desc": "Đăng ký sớm để giữ suất các hoạt động gặp mặt, tri ân và kết nối đồng đội.",
+    "profile_id_meta": "Thẻ hội viên CCB",
+    "profile_eyebrow": "Hồ sơ cá nhân"
+  },
   "veteran_menu": {
     "group": {
       "portal": "Cổng CCB",
@@ -24,7 +33,8 @@
     "news": "Tin tức",
     "events": "Sự kiện",
     "lookup": "Tra cứu CCB",
-    "map": "Bản đồ phân bố"
+    "map": "Bản đồ phân bố",
+    "switch_to_explore": "Chuyển sang khám phá"
   },
   "veteran_home": {
     "title": "Tổng quan",
@@ -156,7 +166,11 @@
     "list_description": "Trạng thái và thời gian đăng ký từng sự kiện.",
     "empty": "Bạn chưa đăng ký sự kiện nào.",
     "browse_events": "Xem danh sách sự kiện",
+    "event_type": "Loại sự kiện",
+    "event_date": "Thời gian diễn ra",
+    "location": "Địa điểm",
     "registered_at": "Đăng ký lúc",
+    "view_event": "Xem chi tiết",
     "load_failed": "Không tải được danh sách đăng ký."
   },
   "notifications": {
@@ -456,6 +470,27 @@
     },
     "saving": "Đang xử lý...",
     "app_brand": "CCB System",
+    "hero_brand_primary": "HỘI CỰU CHIẾN BINH",
+    "hero_brand_secondary": "VIỆT NAM · EST. 1989",
+    "hero_eyebrow": "Cổng thông tin",
+    "hero_title": "Gìn giữ ký ức, kết nối thế hệ",
+    "register_hero_eyebrow": "Gia nhập cộng đồng",
+    "register_hero_title": "Một tài khoản, kết nối cả hành trình",
+    "register_hero_desc": "Đăng ký để khám phá lịch sử, sự kiện và kết nối với cộng đồng Cựu chiến binh Việt Nam.",
+    "register_hero_note": "Thông tin cá nhân được bảo mật theo quy định của Hội.",
+    "register_step_profile": "Thông tin cá nhân",
+    "register_step_profile_hint": "Họ tên, email và số CCCD để xác thực tài khoản.",
+    "register_step_security": "Bảo mật",
+    "register_step_security_hint": "Đặt mật khẩu mạnh — tối thiểu 6 ký tự, có chữ hoa và chữ thường.",
+    "forgot_hero_eyebrow": "Khôi phục tài khoản",
+    "forgot_hero_title": "Chúng tôi sẽ gửi hướng dẫn đến email của bạn",
+    "forgot_hero_motto": "An toàn — nhanh chóng — bảo mật",
+    "forgot_hero_desc": "Nhập email đã đăng ký. Nếu tồn tại trong hệ thống, bạn sẽ nhận link đặt lại mật khẩu.",
+    "forgot_recovery_note": "Kiểm tra cả thư mục spam nếu không thấy email trong vài phút.",
+    "forgot_steps_label": "Các bước khôi phục mật khẩu",
+    "forgot_step_email": "Nhập email đã đăng ký",
+    "forgot_step_inbox": "Mở hộp thư và tìm email từ CCB",
+    "forgot_step_reset": "Làm theo link để đặt mật khẩu mới",
     "google_login_failed": "Đăng nhập Google thất bại.",
     "full_name_placeholder": "Nguyễn Văn A",
     "email_example_placeholder": "ten@example.com"
@@ -463,7 +498,10 @@
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
     "description": "Tài khoản của bạn không được phép xem trang này.",
-    "back_home": "Về trang chủ"
+    "back_home": "Về trang chủ",
+    "eyebrow": "Truy cập bị từ chối",
+    "hero_title": "Khu vực này dành cho vai trò khác",
+    "hero_desc": "Hệ thống giới hạn quyền theo vai trò để bảo vệ dữ liệu cộng đồng CCB."
   },
   "errors": {
     "unknown": "Có lỗi xảy ra. Vui lòng thử lại sau.",
@@ -1194,6 +1232,7 @@
   },
   "user_sidebar": {
     "drawer_title": "Menu điều hướng",
+    "back_to_ccb": "Quay lại chức năng CCB",
     "collapse": "Thu gọn sidebar",
     "expand": "Mở rộng sidebar",
     "search_section": "Tìm kiếm thông tin",
@@ -1493,8 +1532,8 @@
       "view_all_events": "Xem tất cả sự kiện",
       "read_article": "Đọc",
       "banner_title": "CỔNG THÔNG TIN CỘNG ĐỒNG CỰU CHIẾN BINH VIỆT NAM",
-      "banner_motto": "Đoàn kết — Trung thành — Gương mẫu",
-      "footer_description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế hệ."
+      "banner_motto": "Đoàn kết — Trung thành — Gương\u00a0mẫu",
+      "footer_description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế\u00a0hệ."
     },
     "history": {
       "eyebrow": "Sự kiện lịch sử",

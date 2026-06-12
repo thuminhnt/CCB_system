@@ -1,14 +1,22 @@
 ﻿import { useI18n } from "@/i18n/I18nProvider";
 import { AppSidebarNav } from "@/features/admin/_shared/shell/AppSidebarNav";
-import type { NavGroup, NavItem } from "@/features/admin/_shared/shell/types";
+import { AppSidebarSwitchLink } from "@/features/admin/_shared/shell/AppSidebarSwitchLink";
+import type { NavGroup, NavItem, NavSwitchLink } from "@/features/admin/_shared/shell/types";
+import "./appSidebarNav.css";
 
 type AppSidebarProps = {
   groups?: NavGroup[];
   items?: NavItem[];
   titleKey?: string;
+  switchLink?: NavSwitchLink;
 };
 
-export function AppSidebar({ groups, items, titleKey = "app.title" }: AppSidebarProps) {
+export function AppSidebar({
+  groups,
+  items,
+  titleKey = "app.title",
+  switchLink,
+}: AppSidebarProps) {
   const { t } = useI18n();
 
   return (
@@ -19,6 +27,11 @@ export function AppSidebar({ groups, items, titleKey = "app.title" }: AppSidebar
       <div className="min-h-0 flex-1 overflow-y-auto">
         <AppSidebarNav groups={groups} items={items} />
       </div>
+      {switchLink ? (
+        <div className="shrink-0 border-t p-3">
+          <AppSidebarSwitchLink link={switchLink} />
+        </div>
+      ) : null}
     </aside>
   );
 }
