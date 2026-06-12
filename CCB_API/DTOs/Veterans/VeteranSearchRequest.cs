@@ -6,6 +6,7 @@ public class VeteranSearchRequest : PaginationRequest
 {
     public Guid? UnitId { get; set; }
     public Guid? RegionId { get; set; }
+    public Guid? HometownRegionId { get; set; }
     public Guid? PeriodId { get; set; }
     public string? Status { get; set; }
     public Guid? SameAsVeteranId { get; set; }
