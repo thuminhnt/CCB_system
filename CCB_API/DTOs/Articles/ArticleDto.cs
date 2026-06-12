@@ -8,6 +8,7 @@ public class ArticleDto
     public string Title { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? Content { get; set; }
+    public string? ImageUrl { get; set; }
     public Guid? HistoricalEventId { get; set; }
     public string? HistoricalEventTitle { get; set; }
     public Guid? CommunityEventId { get; set; }

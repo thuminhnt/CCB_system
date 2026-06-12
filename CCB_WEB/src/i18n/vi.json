@@ -2,6 +2,9 @@
   "app": {
     "title": "CCB Admin"
   },
+  "brand": {
+    "logo_view": "Xem logo"
+  },
   "veteran_app": {
     "title": "CCB Cựu chiến binh"
   },
@@ -74,6 +77,7 @@
     }
   },
   "user_hub": {
+    "eyebrow": "— CHỨC NĂNG CỔNG —",
     "title": "Tất cả chức năng",
     "description": "Danh mục đầy đủ các mục bạn có thể sử dụng trên cổng lịch sử số.",
     "view_all": "Xem tất cả chức năng"
@@ -172,6 +176,34 @@
     "admin": "Quản trị",
     "veteran": "Cựu chiến binh",
     "user": "Người dùng"
+  },
+  "admin": {
+    "import": {
+      "button": "Import từ Excel",
+      "download_template": "Tải file mẫu",
+      "upload_button": "Chọn file Excel",
+      "uploading": "Đang import...",
+      "failed": "Import thất bại.",
+      "template_failed": "Không tải được file mẫu.",
+      "result_download_failed": "Không tải được file kết quả.",
+      "download_result": "Tải file kết quả",
+      "result_summary": "Thành công: {success} · Thất bại: {failed} · Bỏ qua: {skipped}",
+      "status_column": "Trạng thái",
+      "reason_column": "Ghi chú",
+      "success": "Import hoàn tất.",
+      "duplicate_skipped": "Bản ghi đã tồn tại — bỏ qua.",
+      "parent_not_found": "Không tìm thấy đơn vị/khu vực cha.",
+      "region_not_found": "Không tìm thấy khu vực.",
+      "period_not_found": "Không tìm thấy giai đoạn.",
+      "event_not_found": "Không tìm thấy sự kiện.",
+      "veteran_not_found": "Không tìm thấy cựu chiến binh.",
+      "tags_partial": "Một số tag không tìm thấy — đã gán tag hợp lệ.",
+      "status": {
+        "success": "Thành công",
+        "failed": "Thất bại",
+        "skipped": "Bỏ qua"
+      }
+    }
   },
   "menu": {
     "users": "Người dùng",
@@ -348,7 +380,8 @@
     "empty_dash": "—",
     "file_size_b": "{size} B",
     "file_size_kb": "{size} KB",
-    "file_size_mb": "{size} MB"
+    "file_size_mb": "{size} MB",
+    "upload_image": "Tải ảnh từ máy"
   },
   "table": {
     "empty_title": "Không có dữ liệu",
@@ -368,6 +401,11 @@
     "login_button": "Đăng nhập",
     "logging_in": "Đang đăng nhập...",
     "login_failed": "Đăng nhập thất bại.",
+    "google_login_failed": "Đăng nhập Google thất bại.",
+    "registration_failed": "Đăng ký thất bại.",
+    "forgot_password_failed": "Không gửi được yêu cầu đặt lại mật khẩu.",
+    "reset_password_failed": "Đặt lại mật khẩu thất bại.",
+    "refresh_failed": "Không làm mới được phiên đăng nhập.",
     "password": "Mật khẩu",
     "email_already_used": "Email đã được sử dụng.",
     "invalid_credentials": "Email/CCCD hoặc mật khẩu không đúng.",
@@ -412,7 +450,7 @@
     "reset_password_button": "Đặt lại mật khẩu",
     "dev_accounts_title": "Tài khoản dev (xóa sau khi hoàn thiện)",
     "dev_role": {
-      "admin": "Admin",
+      "admin": "Quản trị",
       "veteran": "Cựu chiến binh",
       "user": "Người dùng"
     },
@@ -556,6 +594,7 @@
       "type": "Loại",
       "size": "Kích thước",
       "entity": "Gắn với",
+      "entity_id": "ID thực thể",
       "uploader": "Người tải",
       "created_at": "Thời gian tải"
     }
@@ -606,6 +645,8 @@
       "id": "ID",
       "full_name": "Họ tên",
       "email": "Email",
+      "national_id": "Số CCCD",
+      "phone": "Số điện thoại",
       "roles": "Vai trò",
       "role_select": "Chọn vai trò",
       "status": "Trạng thái",
@@ -632,7 +673,7 @@
       "veterans": "Cựu chiến binh"
     },
     "import": {
-      "button": "Import Excel",
+      "button": "Import từ Excel",
       "title": "Import cựu chiến binh từ Excel",
       "description": "Tải file mẫu, điền danh sách hội viên rồi upload. Tài khoản import được xác thực tự động và bắt buộc đổi mật khẩu lần đầu.",
       "download_template": "Tải file mẫu",
@@ -684,12 +725,14 @@
     "entity_name": "hồ sơ",
     "fields": {
       "full_name": "Họ tên",
+      "email": "Email",
       "birth_year": "Năm sinh",
       "death_year": "Năm mất",
       "years": "Năm",
       "hometown": "Quê quán",
       "achievements": "Thành tích",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "created_at": "Ngày tạo"
     },
     "status": {
       "active": "Còn sống",
@@ -748,6 +791,13 @@
     "empty_description": "Thêm sự kiện hoặc đổi bộ lọc.",
     "delete_description": "Xóa sự kiện \"{name}\"?",
     "entity_name": "sự kiện",
+    "import": {
+      "title": "Import sự kiện cộng đồng từ Excel",
+      "description": "Tải file mẫu, điền danh sách sự kiện. Loại sự kiện: meeting, commemoration, conference hoặc social.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import sự kiện thất bại.",
+      "template_failed": "Không tải được file mẫu sự kiện."
+    },
     "already_registered": "Đã đăng ký sự kiện này.",
     "event_full": "Sự kiện đã đầy.",
     "registered": "Đăng ký sự kiện thành công.",
@@ -761,7 +811,9 @@
       "max_participants": "Số người tối đa",
       "description": "Mô tả",
       "status": "Trạng thái",
-      "participants": "Đăng ký"
+      "participants": "Đăng ký",
+      "creator": "Người tạo",
+      "created_at": "Ngày tạo"
     },
     "types": {
       "meeting": "Họp mặt",
@@ -794,6 +846,13 @@
     "no_event_title": "Chưa chọn sự kiện",
     "no_event_description": "Chọn một sự kiện ở trên để xem đăng ký.",
     "entity_name": "đăng ký",
+    "import": {
+      "title": "Import đăng ký sự kiện từ Excel",
+      "description": "Tải file mẫu, điền tên sự kiện và CCCD hoặc họ tên cựu chiến binh. Trạng thái: registered, attended hoặc cancelled.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import đăng ký thất bại.",
+      "template_failed": "Không tải được file mẫu đăng ký."
+    },
     "fields": {
       "veteran": "Cựu chiến binh",
       "event": "Sự kiện",
@@ -853,6 +912,13 @@
     "empty_description": "Thêm giai đoạn mới hoặc đổi từ khóa tìm kiếm.",
     "delete_description": "Xóa giai đoạn \"{name}\"?",
     "entity_name": "giai đoạn",
+    "import": {
+      "title": "Import giai đoạn lịch sử từ Excel",
+      "description": "Tải file mẫu, điền danh sách giai đoạn (tên, năm bắt đầu, năm kết thúc) rồi upload.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import giai đoạn thất bại.",
+      "template_failed": "Không tải được file mẫu giai đoạn."
+    },
     "fields": {
       "name": "Tên",
       "years": "Năm",
@@ -863,7 +929,7 @@
   },
   "units": {
     "page_title": "Đơn vị quân đội",
-    "page_description": "Danh sách đơn vị (tên, mã, tỉnh/thành hoạt động).",
+    "page_description": "Danh sách đơn vị quân đội và quan hệ đơn vị cấp trên.",
     "load_failed": "Không tải được danh sách đơn vị.",
     "create_button": "Thêm đơn vị",
     "create_title": "Thêm đơn vị",
@@ -879,12 +945,20 @@
     "empty_description": "Thêm đơn vị mới hoặc đổi từ khóa tìm kiếm.",
     "delete_description": "Xóa đơn vị \"{name}\"?",
     "entity_name": "đơn vị",
+    "import": {
+      "title": "Import đơn vị quân đội từ Excel",
+      "description": "Tải file mẫu, điền danh sách đơn vị rồi upload. Cột đơn vị cha dùng tên đơn vị đã có trong hệ thống.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import đơn vị thất bại.",
+      "template_failed": "Không tải được file mẫu đơn vị."
+    },
     "fields": {
       "name": "Tên",
       "code": "Mã",
-      "province": "Tỉnh / thành",
-      "province_none": "Chưa chọn",
-      "description": "Mô tả"
+      "parent": "Đơn vị cấp trên",
+      "parent_none": "Không có",
+      "description": "Mô tả",
+      "created_at": "Ngày tạo"
     }
   },
   "historical_events": {
@@ -907,8 +981,16 @@
     "empty_description": "Thêm sự kiện hoặc đổi bộ lọc.",
     "delete_description": "Xóa \"{name}\"?",
     "entity_name": "sự kiện",
+    "import": {
+      "title": "Import sự kiện lịch sử từ Excel",
+      "description": "Tải file mẫu, điền danh sách sự kiện lịch sử. Giai đoạn, khu vực, tags (phân cách bằng dấu ;) và URL ảnh minh họa (tùy chọn).",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import sự kiện lịch sử thất bại.",
+      "template_failed": "Không tải được file mẫu sự kiện lịch sử."
+    },
     "fields": {
       "title": "Tiêu đề",
+      "slug": "Slug",
       "years": "Năm",
       "year_start": "Năm bắt đầu",
       "year_end": "Năm kết thúc",
@@ -918,8 +1000,12 @@
       "overview": "Tóm tắt",
       "historical_context": "Bối cảnh lịch sử",
       "key_developments": "Diễn biến chính",
+      "image_url": "Ảnh minh họa",
+      "image_url_hint": "URL ảnh hoặc đường dẫn /uploads/...",
       "status": "Trạng thái",
-      "tags": "Thẻ"
+      "tags": "Thẻ",
+      "view_count": "Lượt xem",
+      "created_at": "Ngày tạo"
     },
     "status": {
       "draft": "Nháp",
@@ -952,13 +1038,23 @@
     "no_event_description": "Chọn sự kiện lịch sử ở trên.",
     "delete_description": "Xóa nhân vật \"{name}\"?",
     "entity_name": "nhân vật",
+    "import": {
+      "title": "Import nhân vật lịch sử từ Excel",
+      "description": "Tải file mẫu, điền tên sự kiện lịch sử, tên nhân vật, URL ảnh (tùy chọn) và CCCD để liên kết cựu chiến binh.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import nhân vật thất bại.",
+      "template_failed": "Không tải được file mẫu nhân vật."
+    },
     "fields": {
       "name": "Tên",
       "event": "Sự kiện lịch sử",
       "role": "Vai trò trong sự kiện",
       "biography": "Tiểu sử",
+      "image_url": "Ảnh minh họa",
+      "image_url_hint": "URL ảnh hoặc đường dẫn /uploads/...",
       "veteran": "Liên kết CCB",
-      "veteran_none": "Nhập tay (không liên kết CCB)"
+      "veteran_none": "Nhập tay (không liên kết CCB)",
+      "created_at": "Ngày tạo"
     },
     "view_by_event": "Theo sự kiện",
     "view_all": "Tất cả",
@@ -987,14 +1083,29 @@
     "empty_description": "Thêm bài viết hoặc đổi bộ lọc.",
     "delete_description": "Xóa bài \"{name}\"?",
     "entity_name": "bài viết",
+    "import": {
+      "title": "Import bài viết từ Excel",
+      "description": "Tải file mẫu, điền tiêu đề, nội dung, URL ảnh (tùy chọn) và liên kết sự kiện/tags theo tên đã có trong hệ thống.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import bài viết thất bại.",
+      "template_failed": "Không tải được file mẫu bài viết."
+    },
     "fields": {
       "title": "Tiêu đề",
+      "slug": "Slug",
+      "author": "Tác giả",
       "content": "Nội dung",
+      "image_url": "Ảnh minh họa",
+      "image_url_hint": "URL ảnh hoặc đường dẫn /uploads/...",
       "status": "Trạng thái",
+      "related": "Liên kết",
       "historical_event": "Sự kiện lịch sử",
       "community_event": "Sự kiện cộng đồng",
       "none": "Không liên kết",
-      "tags": "Thẻ"
+      "tags": "Thẻ",
+      "view_count": "Lượt xem",
+      "published_at": "Ngày xuất bản",
+      "created_at": "Ngày tạo"
     },
     "status": {
       "draft": "Nháp",
@@ -1019,10 +1130,18 @@
     "save_failed": "Không thể lưu khu vực.",
     "delete_failed": "Không thể xóa khu vực.",
     "search_placeholder": "Tìm theo tên, loại hoặc tọa độ...",
+    "filter_type": "Loại khu vực",
     "empty_title": "Không có khu vực",
     "empty_description": "Thêm khu vực mới hoặc đổi từ khóa tìm kiếm.",
     "delete_description": "Xóa khu vực \"{name}\"?",
     "entity_name": "khu vực",
+    "import": {
+      "title": "Import khu vực từ Excel",
+      "description": "Tải file mẫu, điền danh sách khu vực. Loại: province, district hoặc battlefield. Khu vực cha dùng tên đã có trong hệ thống.",
+      "summary": "Import xong: {success}/{total} dòng thành công.",
+      "failed": "Import khu vực thất bại.",
+      "template_failed": "Không tải được file mẫu khu vực."
+    },
     "fields": {
       "name": "Tên",
       "type": "Loại",
@@ -1057,11 +1176,18 @@
     "event_date_future": "Ngày sự kiện phải trong tương lai.",
     "year_start_positive": "Năm bắt đầu phải lớn hơn 0.",
     "year_end_after_start": "Năm kết thúc phải ≥ năm bắt đầu.",
+    "period_year_range": "Giai đoạn lịch sử đã chọn không bao trọn khoảng năm được nhập.",
+    "hierarchy_cycle": "Đơn vị hoặc khu vực cấp trên đã chọn tạo thành vòng lặp.",
+    "region_type_invalid": "Loại khu vực không hợp lệ.",
+    "province_parent_not_allowed": "Tỉnh hoặc thành phố không được có khu vực cha.",
+    "region_parent_required": "Huyện, quận hoặc chiến trường phải có khu vực cha.",
+    "registration_status_invalid": "Trạng thái đăng ký không hợp lệ.",
     "veteran_id_required": "Cần chọn cựu chiến binh.",
     "role_required": "Vai trò là bắt buộc.",
     "role_invalid": "Vai trò phải là admin, veteran hoặc user."
   },
   "user_sidebar": {
+    "drawer_title": "Menu điều hướng",
     "collapse": "Thu gọn sidebar",
     "expand": "Mở rộng sidebar",
     "search_section": "Tìm kiếm thông tin",
@@ -1105,7 +1231,7 @@
     "error": "Không thể tải nội dung trang chủ. Vui lòng thử lại sau.",
     "hero": {
       "aria": "Banner trang chủ",
-      "badge": "Kỷ niệm {years} năm thành lập QĐND Việt Nam {foundedYear} - {currentYear}",
+      "badge": "Kỷ niệm {years} năm thành lập Quân đội Nhân dân Việt Nam {foundedYear} - {currentYear}",
       "title_line1": "Gìn giữ ký ức,",
       "title_line2": "kết nối thế hệ",
       "title_line3": "người lính Cụ Hồ",
@@ -1231,6 +1357,8 @@
       "register_failed": "Không thể đăng ký sự kiện.",
       "register_requires_veteran": "Chỉ cựu chiến binh mới có thể đăng ký sự kiện.",
       "registered": "{count} người đã đăng ký",
+      "participants_with_max": "{current} / {max} người đã đăng ký",
+      "organizer": "Tổ chức: {name}",
       "empty": "Chưa có sự kiện sắp diễn ra.",
       "types": {
         "meeting": "Hội nghị",
@@ -1252,9 +1380,12 @@
     "description": "Tra cứu sự kiện lịch sử theo từ khóa, giai đoạn và loại sự kiện.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
-    "load_failed": "Không tải được dữ liệu lịch sử."
+    "load_failed": "Không tải được dữ liệu lịch sử.",
+    "load_more": "Xem thêm",
+    "filter_region": "Khu vực / chiến trường"
   },
   "user_connections": {
+    "eyebrow": "— KẾT NỐI CCB —",
     "title": "Kết nối đồng đội",
     "description": "Gửi yêu cầu kết nối, duyệt lời mời và theo dõi trạng thái kết nối.",
     "tabs": {
@@ -1286,7 +1417,10 @@
       "images": "Hình ảnh",
       "videos": "Video",
       "documents": "Tài liệu"
-    }
+    },
+    "open_article": "Đọc bài viết: {title}",
+    "view_media": "Xem tư liệu: {name}",
+    "download_file": "Tải tài liệu: {name}"
   },
   "user_footer": {
     "brand_title": "HỘI CCB VIỆT NAM",
@@ -1359,10 +1493,18 @@
     "history": {
       "eyebrow": "Sự kiện lịch sử",
       "not_found": "Không tìm thấy sự kiện",
+      "back_list": "Quay lại cổng lịch sử",
+      "sidebar_meta": "Thông tin sự kiện",
+      "developments_kicker": "Diễn biến",
+      "gallery_kicker": "Hình ảnh tư liệu",
+      "figures_kicker": "Nhân vật",
+      "step_label": "Mốc {step}",
       "context": "Bối cảnh lịch sử",
       "developments": "Diễn biến chính",
       "figures": "Nhân vật tiêu biểu",
-      "related": "Sự kiện liên quan"
+      "related": "Sự kiện liên quan",
+      "view_veteran_profile": "Xem hồ sơ CCB",
+      "view_count": "{count} lượt xem"
     },
     "news": {
       "eyebrow": "— TIN TỨC & NGHIÊN CỨU —",
@@ -1373,6 +1515,10 @@
       "back_list": "Quay lại danh sách tin",
       "related": "Bài viết liên quan",
       "linked_event": "Sự kiện lịch sử",
+      "linked_community_event": "Sự kiện cộng đồng",
+      "view_count": "{count} lượt xem",
+      "open_article": "Đọc bài viết: {title}",
+      "sidebar_links": "Liên kết liên quan",
       "load_failed": "Không tải được tin tức."
     },
     "search": {
@@ -1424,6 +1570,8 @@
       "filter_unit": "Đơn vị",
       "filter_region": "Khu vực",
       "filter_period": "Giai đoạn",
+      "filter_status": "Trạng thái",
+      "historical_events": "Sự kiện lịch sử liên quan",
       "clear_filters": "Xóa bộ lọc"
     },
     "veterans_map": {
@@ -1444,7 +1592,15 @@
       "registered_badge": "Bạn đã đăng ký",
       "cancel_register": "Hủy đăng ký",
       "cancel_success": "Đã hủy đăng ký sự kiện.",
-      "cancel_failed": "Không hủy được đăng ký."
+      "cancel_failed": "Không hủy được đăng ký.",
+      "status_filter_label": "Lọc theo trạng thái sự kiện",
+      "organizer": "Tổ chức: {name}",
+      "detail_about": "Giới thiệu sự kiện",
+      "sidebar_meta": "Thông tin sự kiện",
+      "sidebar_register": "Đăng ký tham gia",
+      "capacity_label": "Sức chứa",
+      "field_organizer": "Tổ chức",
+      "related": "Sự kiện khác"
     }
   },
   "theme": {

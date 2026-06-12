@@ -40,6 +40,7 @@ export function DataTable<T>({
   }
 
   return (
+    <div className="w-full overflow-x-auto">
     <Table>
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
@@ -69,5 +70,6 @@ export function DataTable<T>({
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }

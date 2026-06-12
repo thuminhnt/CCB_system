@@ -1,13 +1,32 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Calendar, MapPin, User, Users } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import {
   cancelCommunityEventRegistration,
   fetchCommunityEventById,
+  fetchCommunityEvents,
   registerForCommunityEvent,
 } from "@/features/admin/community-events/communityEventsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
+import {
+  pickGalleryImageUrls,
+  pickHeroImageUrl,
+  UserPortalDetailBody,
+  UserPortalDetailEmpty,
+  UserPortalDetailGallery,
+  UserPortalDetailHero,
+  UserPortalDetailHeroMetaItem,
+  UserPortalDetailPanel,
+  UserPortalDetailProse,
+  UserPortalDetailRelated,
+  UserPortalDetailRoot,
+  UserPortalDetailSection,
+} from "@/features/user/_shared/portal/UserPortalDetail";
+import { fetchMediaFiles } from "@/shared/media/mediaService";
+import type { MediaFile } from "@/shared/media/media.types";
+import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { useReveal } from "@/shared/motion/useReveal";
 import {
   fetchMyVeteranProfile,
   fetchVeteranParticipation,
@@ -17,17 +36,33 @@ import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { getAccessToken, hasRole } from "@/lib/authStorage";
-import "@/features/public/_shared/publicPages.css";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
+
+function excerptText(text: string | null | undefined, maxLength = 220): string | undefined {
+  if (!text?.trim()) return undefined;
+  const trimmed = text.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  return `${trimmed.slice(0, maxLength).trimEnd()}…`;
+}
 
 export function EventDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { t, locale } = useI18n();
   const [event, setEvent] = useState<CommunityEvent | null>(null);
+  const [related, setRelated] = useState<CommunityEvent[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, { duration: 0.85, stagger: 0.07 }, [loading, event?.id, related.length]);
+
+  const relatedIds = useMemo(() => related.map((item) => item.id), [related]);
+  const relatedCovers = useEntityCoverUrls("community_event", relatedIds);
 
   useEffect(() => {
     if (!id) return;
@@ -37,9 +72,22 @@ export function EventDetailPage() {
 
     const load = async () => {
       try {
-        const data = await fetchCommunityEventById(id);
+        const [data, media] = await Promise.all([
+          fetchCommunityEventById(id),
+          fetchMediaFiles({ entityType: "community_event", entityId: id }),
+        ]);
         if (cancelled) return;
         setEvent(data);
+        setMediaFiles(media);
+
+        const relatedPage = await fetchCommunityEvents({
+          page: 1,
+          pageSize: 8,
+          status: data.status === "cancelled" ? undefined : data.status,
+        });
+        if (!cancelled) {
+          setRelated(relatedPage.data.filter((row) => row.id !== data.id && row.status !== "cancelled"));
+        }
 
         if (getAccessToken() && hasRole("veteran")) {
           try {
@@ -47,11 +95,7 @@ export function EventDetailPage() {
             const participation = await fetchVeteranParticipation(profile.id);
             if (!cancelled) {
               setIsRegistered(
-                participation.some(
-                  (row) =>
-                    row.eventId === id &&
-                    row.status !== "cancelled"
-                )
+                participation.some((row) => row.eventId === id && row.status !== "cancelled")
               );
             }
           } catch {
@@ -117,10 +161,21 @@ export function EventDetailPage() {
     return label === key ? type : label;
   };
 
+  const heroUrl = pickHeroImageUrl(mediaFiles);
+  const galleryUrls = pickGalleryImageUrls(mediaFiles);
+  const locationLine = event
+    ? [event.location, event.regionName].filter(Boolean).join(" · ")
+    : "";
+
   const canManageRegistration =
     event?.status === "upcoming" &&
     getAccessToken() &&
     (hasRole("veteran") || hasRole("admin"));
+
+  const capacityPercent =
+    event?.maxParticipants && event.maxParticipants > 0
+      ? Math.min(100, Math.round((event.currentParticipants / event.maxParticipants) * 100))
+      : null;
 
   return (
     <>
@@ -128,82 +183,173 @@ export function EventDetailPage() {
         title={event?.title ?? t("public.events.not_found")}
         description={event?.description ?? undefined}
       />
-      <div className="public-page">
+      <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <p className="public-empty">{t("common.loading")}</p>
-        ) : notFound || !event ? (
-          <div className="public-page__header">
-            <h1 className="public-page__title">{t("public.events.not_found")}</h1>
-            <Link to="/events" className="mt-4 inline-block text-brand-red hover:underline">
-              {t("public.events.back_list")}
-            </Link>
+          <div className="uc-detail-empty">
+            <p>{t("common.loading")}</p>
           </div>
+        ) : notFound || !event ? (
+          <UserPortalDetailEmpty
+            title={t("public.events.not_found")}
+            backTo="/events"
+            backLabel={t("public.events.back_list")}
+          />
         ) : (
-          <article className="public-page__body max-w-3xl">
-            <header className="public-card">
-              <span className="inline-block rounded-full bg-brand-red/10 px-3 py-1 text-xs font-medium text-brand-red">
-                {eventTypeLabel(event.eventType)}
-              </span>
-              <h1 className="font-display mt-4 text-3xl font-bold text-brand-red-dark">
-                {event.title}
-              </h1>
-              <ul className="mt-6 space-y-3 text-sm text-brand-brown/80">
-                <li className="flex items-center gap-2">
-                  <Calendar className="size-4 text-brand-red" />
-                  {formatLocaleDateTime(event.eventDate, locale)}
-                </li>
-                {event.location ? (
-                  <li className="flex items-center gap-2">
-                    <MapPin className="size-4 text-brand-red" />
-                    {event.location}
-                    {event.regionName ? ` (${event.regionName})` : ""}
-                  </li>
-                ) : null}
-                <li className="flex items-center gap-2">
-                  <Users className="size-4 text-brand-red" />
-                  {t("user_home.events.registered", { count: event.currentParticipants })}
-                  {event.maxParticipants
-                    ? ` / ${event.maxParticipants}`
-                    : ""}
-                </li>
-              </ul>
-              {canManageRegistration ? (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {isRegistered ? (
-                    <>
-                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-4 py-2 text-sm font-medium text-emerald-800">
-                        {t("public.events.registered_badge")}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={acting}
-                        onClick={() => void handleCancelRegistration()}
-                        className="rounded-full border border-brand-red/30 px-6 py-3 text-sm font-medium text-brand-red hover:bg-brand-red/5 disabled:opacity-60"
-                      >
-                        {t("public.events.cancel_register")}
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={acting}
-                      onClick={() => void handleRegister()}
-                      className="rounded-full bg-brand-red px-8 py-3 font-medium text-brand-cream transition-opacity hover:opacity-90 disabled:opacity-60"
-                    >
-                      {t("user_home.events.register")}
-                    </button>
-                  )}
+          <>
+            <UserPortalDetailHero
+              backTo="/events"
+              backLabel={t("public.events.back_list")}
+              eyebrow={eventTypeLabel(event.eventType)}
+              title={event.title}
+              lead={excerptText(event.description)}
+              coverUrl={heroUrl}
+              fallbackIcon={Calendar}
+              tags={[t(`community_events.status.${event.status}`)]}
+              meta={
+                <>
+                  <UserPortalDetailHeroMetaItem icon={Calendar}>
+                    {formatLocaleDateTime(event.eventDate, locale)}
+                  </UserPortalDetailHeroMetaItem>
+                  {locationLine ? (
+                    <UserPortalDetailHeroMetaItem icon={MapPin}>
+                      {locationLine}
+                    </UserPortalDetailHeroMetaItem>
+                  ) : null}
+                  <UserPortalDetailHeroMetaItem icon={Users}>
+                    {event.maxParticipants
+                      ? t("user_home.events.participants_with_max", {
+                          current: event.currentParticipants,
+                          max: event.maxParticipants,
+                        })
+                      : t("user_home.events.registered", {
+                          count: event.currentParticipants,
+                        })}
+                  </UserPortalDetailHeroMetaItem>
+                  {event.creatorName ? (
+                    <UserPortalDetailHeroMetaItem icon={User}>
+                      {t("public.events.organizer", { name: event.creatorName })}
+                    </UserPortalDetailHeroMetaItem>
+                  ) : null}
+                </>
+              }
+            />
+
+            <UserPortalDetailBody
+              main={
+                event.description ? (
+                  <UserPortalDetailSection
+                    kicker={t("public.events.eyebrow")}
+                    title={t("public.events.detail_about")}
+                  >
+                    <UserPortalDetailProse>{event.description}</UserPortalDetailProse>
+                    <UserPortalDetailGallery imageUrls={galleryUrls} />
+                  </UserPortalDetailSection>
+                ) : (
+                  <UserPortalDetailGallery imageUrls={galleryUrls} />
+                )
+              }
+              aside={
+                <div className="uc-detail-aside-stack">
+                  <UserPortalDetailPanel title={t("public.events.sidebar_meta")}>
+                    <div className="uc-detail-panel__links">
+                      <div>
+                        <p>{t("community_events.fields.event_type")}</p>
+                        <span>{eventTypeLabel(event.eventType)}</span>
+                      </div>
+                      <div>
+                        <p>{t("community_events.fields.status")}</p>
+                        <span>{t(`community_events.status.${event.status}`)}</span>
+                      </div>
+                      <div>
+                        <p>{t("community_events.fields.event_date")}</p>
+                        <span>{formatLocaleDateTime(event.eventDate, locale)}</span>
+                      </div>
+                      {locationLine ? (
+                        <div>
+                          <p>{t("community_events.fields.location")}</p>
+                          <span>{locationLine}</span>
+                        </div>
+                      ) : null}
+                      {event.creatorName ? (
+                        <div>
+                          <p>{t("public.events.field_organizer")}</p>
+                          <span>{event.creatorName}</span>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {event.maxParticipants ? (
+                      <div className="uc-detail-event-capacity">
+                        <div className="uc-detail-event-capacity__label">
+                          <span>{t("public.events.capacity_label")}</span>
+                          <span>
+                            {t("user_home.events.participants_with_max", {
+                              current: event.currentParticipants,
+                              max: event.maxParticipants,
+                            })}
+                          </span>
+                        </div>
+                        <div className="uc-detail-event-capacity__bar">
+                          <div
+                            className="uc-detail-event-capacity__fill"
+                            style={{ width: `${capacityPercent ?? 0}%` }}
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+                  </UserPortalDetailPanel>
+
+                  {canManageRegistration ? (
+                    <UserPortalDetailPanel title={t("public.events.sidebar_register")}>
+                      <div className="uc-detail-event-actions">
+                        {isRegistered ? (
+                          <>
+                            <Badge variant="secondary" className="w-fit bg-success/15 text-success">
+                              {t("public.events.registered_badge")}
+                            </Badge>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={acting}
+                              onClick={() => void handleCancelRegistration()}
+                              className="w-full"
+                            >
+                              {acting && <Spinner data-icon="inline-start" />}
+                              {acting ? t("common.loading") : t("public.events.cancel_register")}
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            type="button"
+                            disabled={acting}
+                            onClick={() => void handleRegister()}
+                            className="w-full"
+                          >
+                            {acting && <Spinner data-icon="inline-start" />}
+                            {acting ? t("common.loading") : t("user_home.events.register")}
+                          </Button>
+                        )}
+                      </div>
+                    </UserPortalDetailPanel>
+                  ) : null}
                 </div>
-              ) : null}
-            </header>
-            {event.description ? (
-              <div className="public-card mt-6 public-prose whitespace-pre-wrap">
-                {event.description}
-              </div>
-            ) : null}
-          </article>
+              }
+            />
+
+            <UserPortalDetailRelated
+              title={t("public.events.related")}
+              items={related.map((item) => ({
+                id: item.id,
+                to: `/events/${item.id}`,
+                title: item.title,
+                meta: formatLocaleDateTime(item.eventDate, locale),
+                coverUrl: relatedCovers[item.id],
+                fallbackIcon: Calendar,
+              }))}
+            />
+          </>
         )}
-      </div>
+      </UserPortalDetailRoot>
     </>
   );
 }

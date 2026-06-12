@@ -150,11 +150,15 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 /events, /events/:id
 ```
 
-### User shell
+### User shell (cập nhật routing 2026-06)
 
 ```
-/user/explore, /user/history, /user/library, /user/connections
+/  /history  /library  /story  /news  /search  /veterans  /events   (UserLayout — không bắt buộc login)
+/user/hub   (auth — role user)
+/veteran/home, /veteran/registrations, /veteran/connections   (auth — role veteran)
 ```
+
+Chi tiết gap dữ liệu FE: [`doc/frontend/user/user_data_coverage_audit.md`](frontend/user/user_data_coverage_audit.md).
 
 ### Admin
 
@@ -196,9 +200,10 @@ Tài liệu tổng hợp chức năng theo **đề tài 1 / đề tài 2**, tr�
 ## 9. Checklist khi nhận task mới
 
 1. Đọc `doc/frontend/RULES_FRONTEND.md` (§4.1, §9.3 filter, §9.1 toast).
-2. Đối chiếu API Swagger / `CCB_API/tests/api/test_all_apis.ps1`.
-3. Cập nhật mục tương ứng trong file này + `PHAN_TICH` §10.9.
-4. `npm run build` + test tay trên browser.
+2. **User/veteran portal:** đối chiếu field API ↔ UI — [`doc/frontend/user/user_data_coverage_audit.md`](frontend/user/user_data_coverage_audit.md).
+3. Đối chiếu API Swagger / `CCB_API/tests/api/test_all_apis.ps1`.
+4. Cập nhật mục tương ứng trong file này + `PHAN_TICH` §10.9.
+5. `npm run build` + test tay trên browser.
 
 ---
 

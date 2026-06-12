@@ -67,6 +67,7 @@ export function useHistoricalEventsPageCrud(refresh: () => void | Promise<void>)
       overview: row.overview ?? "",
       historicalContext: row.historicalContext ?? "",
       keyDevelopments: row.keyDevelopments ?? "",
+      imageUrl: row.imageUrl ?? "",
       yearStart: String(row.yearStart),
       yearEnd: row.yearEnd != null ? String(row.yearEnd) : "",
       periodId: row.periodId ?? NONE,

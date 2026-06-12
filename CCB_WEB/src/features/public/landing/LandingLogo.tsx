@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { CcbBrandLogoMark } from "@/shared/brand/CcbBrandLogoMark";
 import { cn } from "@/lib/utils";
 
 type LandingLogoProps = {
@@ -10,16 +10,9 @@ export function LandingLogo({ variant = "dark", className }: LandingLogoProps) {
   const isLight = variant === "light";
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <div
-        className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-full border-[1.6px]",
-          isLight
-            ? "border-brand-gold bg-brand-red"
-            : "border-brand-gold bg-brand-red shadow-lg shadow-brand-red/30"
-        )}
-      >
-        <Star className="size-7 fill-brand-gold text-brand-gold" strokeWidth={1.5} />
-      </div>
+      <CcbBrandLogoMark
+        className={cn("size-12", !isLight && "shadow-lg shadow-brand-red/30")}
+      />
       <div className="flex flex-col leading-tight">
         <span
           className={cn(

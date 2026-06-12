@@ -7,6 +7,11 @@ import {
   FormField,
   adminActionsColumn,
 } from "@/features/admin/_shared/crud";
+import {
+  AdminImportDialog,
+  ImportExcelButton,
+  eventRegistrationsImportConfig,
+} from "@/features/admin/_shared/import";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { Badge } from "@/ui/badge";
 import {
@@ -35,6 +40,7 @@ const emptyForm: StatusForm = { status: "registered", veteranName: "" };
 
 export function EventRegistrationsPage() {
   const { t, locale } = useI18n();
+  const [importOpen, setImportOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const [eventFilterId, setEventFilterId] = useState(
     () => searchParams.get("eventId") ?? ""
@@ -168,9 +174,11 @@ export function EventRegistrationsPage() {
   );
 
   return (
+    <>
     <AdminListPageShell
       title={t("event_registrations.page_title")}
       description={t("event_registrations.page_description")}
+      headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("event_registrations.search_placeholder")}
       list={list}
       columns={columns}
@@ -192,5 +200,12 @@ export function EventRegistrationsPage() {
         showDelete={false}
       />
     </AdminListPageShell>
+    <AdminImportDialog
+      open={importOpen}
+      onOpenChange={setImportOpen}
+      onImported={list.refresh}
+      {...eventRegistrationsImportConfig}
+    />
+    </>
   );
 }

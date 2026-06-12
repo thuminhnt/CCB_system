@@ -61,6 +61,7 @@ public class HistoricalFiguresController : ControllerBase
         if (request.Name != null) entity.Name = request.Name;
         if (request.Biography != null) entity.Biography = request.Biography;
         if (request.RoleInEvent != null) entity.RoleInEvent = request.RoleInEvent;
+        if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.VeteranId.HasValue) entity.VeteranId = request.VeteranId;
 
         await _repo.UpdateAsync(entity);

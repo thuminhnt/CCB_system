@@ -6,14 +6,14 @@ Tài liệu **bắt buộc** khi làm việc trên repo này. Mô tả workspace
 
 ## Cho AI agent — đọc trước khi code
 
-Khi user đính kèm `RULES_FRONTEND.md` và/hoặc `RULES_BACKEND.md`, **vẫn phải đọc file này** (`doc/folder_structure.md`) để biết **đặt file ở đâu**.
+Cursor **tự áp dụng** `.cursor/rules/CCB-frontend.mdc` và `.cursor/rules/CCB-backend.mdc` (`alwaysApply`). **Vẫn phải đọc file này** (`doc/folder_structure.md`) để biết **đặt file ở đâu**.
 
 | Thứ tự đọc | File | Nội dung |
 |------------|------|----------|
 | 1 | **`doc/folder_structure.md`** (file này) | Cây thư mục, vai trò từng loại file, checklist tạo module mới |
 | 2 | `doc/PROJECT_SPEC.md` | Đặc tả nghiệp vụ: schema, API, routing mục tiêu, feature ĐT1/ĐT2 |
-| 3 | `doc/frontend/RULES_FRONTEND.md` | TypeScript, React, CRUD, toast, theme, test |
-| 4 | `doc/backend/RULES_BACKEND.md` | ApiResponse, `messageKey`, validation, exception |
+| 3 | `.cursor/rules/CCB-frontend.mdc` | TypeScript, React, CRUD, toast, theme, test |
+| 4 | `.cursor/rules/CCB-backend.mdc` | ApiResponse, `messageKey`, validation, exception |
 
 **Không** tạo file theo cấu trúc cũ (`src/pages/`, `src/hooks/`, `src/services/` gốc, `src/components/`). Repo **đã migrate** sang `features/<role>/<feature>/`.
 
@@ -62,12 +62,12 @@ doc/
 |---------------|---------|
 | `PROJECT_SPEC.md` | Spec ĐT1/ĐT2: tech stack, schema 22 bảng, endpoints, routing mục tiêu |
 | `list_features.md` | Checklist feature đã/ chưa làm |
-| `backend/RULES_BACKEND.md` | Quy chuẩn bắt buộc API: ApiResponse, validation, exception, auth |
+| `.cursor/rules/CCB-backend.mdc` | Quy chuẩn bắt buộc API: ApiResponse, validation, exception, auth |
 | `backend/error_message_key_guide.md` | Cách đặt và dùng `messageKey` backend |
 | `backend/multilang_theme_guide.md` | Đa ngôn ngữ + theme preferences |
 | `backend/implementation_checklist.md` | Checklist triển khai endpoint mới |
 | `backend/prompt_backend.md` | Prompt/context cho AI khi làm backend |
-| `frontend/RULES_FRONTEND.md` | Quy chuẩn React, CRUD admin, toast, theme, test |
+| `.cursor/rules/CCB-frontend.mdc` | Quy chuẩn React, CRUD admin, toast, theme, test |
 | `frontend/admin/clone_crud_page_checklist.md` | Clone trang CRUD admin từ feature mẫu |
 | `frontend/admin/admin_crud_batches.md` | Kế hoạch triển khai admin theo lô |
 | `frontend/admin/admin_crud_page_prompt.md` | Prompt tạo trang CRUD admin |
@@ -1043,4 +1043,4 @@ Trong cùng feature: ưu tiên relative `./useTagsList`, `./tagsService`.
 | `features/veteran/` | Kế hoạch sau |
 | CCB_API | **Đã mô tả chi tiết** — cây thư mục + từng file code (phần trên) |
 
-**Tham chiếu thêm:** `doc/frontend/RULES_FRONTEND.md`, `doc/backend/RULES_BACKEND.md`, `doc/frontend/admin/clone_crud_page_checklist.md`, `doc/PROJECT_SPEC.md`.
+**Tham chiếu thêm:** `.cursor/rules/CCB-frontend.mdc`, `.cursor/rules/CCB-backend.mdc`, `doc/frontend/admin/clone_crud_page_checklist.md`, `doc/PROJECT_SPEC.md`.

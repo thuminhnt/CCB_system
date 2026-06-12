@@ -14,7 +14,6 @@ export function VeteransListPage() {
       <PageMeta title={list.t("public.veterans.title")} description={list.t("public.veterans.description")} />
       <div className="public-page">
         <div className="public-page__header">
-          <p className="public-page__eyebrow">{list.t("public.veterans.eyebrow")}</p>
           <h1 className="public-page__title">{list.t("public.veterans.title")}</h1>
           <p className="public-page__desc">{list.t("public.veterans.description")}</p>
           <div className="mt-5 flex justify-center">
@@ -43,8 +42,10 @@ export function VeteransListPage() {
                 unitId={list.unitId}
                 regionId={list.regionId}
                 periodId={list.periodId}
+                statusFilter={list.statusFilter}
                 hasFilters={list.hasFilters}
                 updateFilter={list.updateFilter}
+                updateStatusFilter={list.updateStatusFilter}
                 clearFilters={list.clearFilters}
               />
               <VeteransListGrid
@@ -54,6 +55,7 @@ export function VeteransListPage() {
                 loadingMore={list.loadingMore}
                 hasMore={list.hasMore}
                 totalCount={list.totalCount}
+                serviceSummaries={list.serviceSummaries}
                 loadMore={list.loadMore}
               />
             </>

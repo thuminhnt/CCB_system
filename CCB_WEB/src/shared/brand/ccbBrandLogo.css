@@ -1,0 +1,31 @@
+.ccb-brand-logo-mark {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 10px;
+  background: transparent;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ccb-brand-logo-mark:hover {
+  opacity: 0.9;
+}
+
+.ccb-brand-logo-mark:focus-visible {
+  outline: 2px solid var(--uc-gold, var(--brand-gold));
+  outline-offset: 2px;
+}
+
+.ccb-brand-logo-mark img {
+  border-radius: inherit;
+}
+
+.ccb-brand-logo-mark__preview {
+  display: block;
+  width: min(100%, 20rem);
+  margin-inline: auto;
+  border-radius: 12px;
+}

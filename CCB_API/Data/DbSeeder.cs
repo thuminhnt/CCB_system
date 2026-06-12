@@ -114,6 +114,245 @@ public static class DbSeeder
     }
 
     /// <summary>
+    /// Idempotent dev enrichment: copy portal images, attach media to entities, fill missing metadata.
+    /// Runs on fresh seed and on existing DBs that lack demo media.
+    /// </summary>
+    public static async Task EnsureDemoEnrichmentAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!env.IsDevelopment())
+            return;
+
+        var sourceDir = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "CCB_WEB", "public", "user-home"));
+        var destDir = Path.Combine(env.ContentRootPath, "wwwroot", "uploads", "user-home");
+        CopySeedAssets(sourceDir, destDir, logger);
+
+        var images = GetSeedImageFiles(destDir);
+        if (images.Count == 0)
+        {
+            logger.LogWarning("No seed images in {DestDir}; skipping demo media enrichment.", destDir);
+            return;
+        }
+
+        var alreadyEnriched = await db.MediaFiles.AnyAsync(m =>
+            m.FileUrl.Contains("/uploads/user-home/"));
+
+        await EnrichHistoricalEventMetadataAsync(db, logger);
+        await PublishPendingDemoArticlesAsync(db, logger);
+
+        if (alreadyEnriched)
+        {
+            logger.LogDebug("Demo media enrichment already present.");
+            await db.SaveChangesAsync();
+            return;
+        }
+
+        var adminId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var imageIndex = 0;
+        string NextImage() => images[imageIndex++ % images.Count];
+
+        var historicalEvents = await db.HistoricalEvents
+            .Where(e => e.DeletedAt == null)
+            .OrderBy(e => e.Slug)
+            .ToListAsync();
+        foreach (var historicalEvent in historicalEvents)
+        {
+            await AddEntityMediaIfMissingAsync(db, adminId, destDir, "historical_event", historicalEvent.Id, NextImage());
+        }
+
+        var communityEvents = await db.CommunityEvents
+            .Where(e => e.DeletedAt == null)
+            .OrderBy(e => e.Title)
+            .ToListAsync();
+        foreach (var communityEvent in communityEvents)
+        {
+            await AddEntityMediaIfMissingAsync(db, adminId, destDir, "community_event", communityEvent.Id, NextImage());
+        }
+
+        var articles = await db.Articles
+            .Where(a => a.DeletedAt == null && a.Status == "published")
+            .OrderBy(a => a.Slug)
+            .ToListAsync();
+        foreach (var article in articles)
+        {
+            await AddEntityMediaIfMissingAsync(db, adminId, destDir, "article", article.Id, NextImage());
+        }
+
+        for (var i = 0; i < 3; i++)
+        {
+            db.MediaFiles.Add(CreateMediaFile(adminId, destDir, NextImage(), null, null));
+        }
+
+        var seedUsers = await db.Users
+            .Where(u => SeedUserIds.Contains(u.Id))
+            .OrderBy(u => u.Email)
+            .ToListAsync();
+        foreach (var user in seedUsers)
+        {
+            if (string.IsNullOrWhiteSpace(user.AvatarUrl))
+                user.AvatarUrl = $"/uploads/user-home/{NextImage()}";
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogInformation(
+            "Demo media enrichment applied using {Count} images from user-home.",
+            images.Count);
+    }
+
+    private static void CopySeedAssets(string sourceDir, string destDir, ILogger logger)
+    {
+        if (!Directory.Exists(sourceDir))
+        {
+            logger.LogDebug("Seed image source not found at {SourceDir}.", sourceDir);
+            return;
+        }
+
+        Directory.CreateDirectory(destDir);
+        foreach (var sourcePath in Directory.EnumerateFiles(sourceDir))
+        {
+            var fileName = Path.GetFileName(sourcePath);
+            if (fileName is "drum-pattern.png" or "military-panels.png")
+                continue;
+
+            var ext = Path.GetExtension(fileName).ToLowerInvariant();
+            if (ext is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+                continue;
+
+            var destPath = Path.Combine(destDir, fileName);
+            if (!File.Exists(destPath) || new FileInfo(sourcePath).Length != new FileInfo(destPath).Length)
+                File.Copy(sourcePath, destPath, overwrite: true);
+        }
+    }
+
+    private static List<string> GetSeedImageFiles(string destDir)
+    {
+        if (!Directory.Exists(destDir))
+            return [];
+
+        return Directory.GetFiles(destDir)
+            .Select(Path.GetFileName)
+            .Where(name => name is not null && name is not "drum-pattern.png" and not "military-panels.png")
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .Select(name => name!)
+            .ToList();
+    }
+
+    private static async Task EnrichHistoricalEventMetadataAsync(AppDbContext db, ILogger logger)
+    {
+        var metadataBySlug = new Dictionary<string, (Guid PeriodId, Guid RegionId)>
+        {
+            ["khoi-nghia-hai-ba-trung"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000001"),
+                Guid.Parse("66666666-0000-0000-0000-000000000004")),
+            ["chien-thang-bach-dang-938"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000001"),
+                Guid.Parse("66666666-0000-0000-0000-000000000001")),
+            ["chien-thang-dien-bien-phu"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000002"),
+                Guid.Parse("66666666-0000-0000-0000-000000000003")),
+            ["tuyen-ngon-doc-lap-1945"] = (
+                Guid.Parse("55a21485-fe6c-4ba1-9b47-616759a4b0c0"),
+                Guid.Parse("66666666-0000-0000-0000-000000000004")),
+            ["dai-thang-mua-xuan-1975"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
+                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
+        };
+
+        var events = await db.HistoricalEvents
+            .Where(e => e.DeletedAt == null)
+            .ToListAsync();
+
+        var updated = 0;
+        foreach (var historicalEvent in events)
+        {
+            if (!metadataBySlug.TryGetValue(historicalEvent.Slug, out var meta))
+                continue;
+
+            var changed = false;
+            if (historicalEvent.PeriodId == null)
+            {
+                historicalEvent.PeriodId = meta.PeriodId;
+                changed = true;
+            }
+            if (historicalEvent.RegionId == null)
+            {
+                historicalEvent.RegionId = meta.RegionId;
+                changed = true;
+            }
+            if (changed)
+                updated++;
+        }
+
+        if (updated > 0)
+            logger.LogInformation("Filled period/region metadata for {Count} historical events.", updated);
+    }
+
+    private static async Task PublishPendingDemoArticlesAsync(AppDbContext db, ILogger logger)
+    {
+        var drafts = await db.Articles
+            .Where(a => a.DeletedAt == null && a.Status == "draft" && a.HistoricalEventId != null)
+            .ToListAsync();
+
+        if (drafts.Count == 0)
+            return;
+
+        foreach (var article in drafts)
+        {
+            article.Status = "published";
+            article.PublishedAt ??= DateTime.UtcNow;
+        }
+
+        logger.LogInformation("Published {Count} demo articles that were still draft.", drafts.Count);
+    }
+
+    private static async Task AddEntityMediaIfMissingAsync(
+        AppDbContext db,
+        Guid adminId,
+        string destDir,
+        string entityType,
+        Guid entityId,
+        string fileName)
+    {
+        var exists = await db.MediaFiles.AnyAsync(m =>
+            m.EntityType == entityType && m.EntityId == entityId);
+        if (exists)
+            return;
+
+        db.MediaFiles.Add(CreateMediaFile(adminId, destDir, fileName, entityType, entityId));
+    }
+
+    private static MediaFile CreateMediaFile(
+        Guid adminId,
+        string destDir,
+        string fileName,
+        string? entityType,
+        Guid? entityId)
+    {
+        var filePath = Path.Combine(destDir, fileName);
+        var fileSize = File.Exists(filePath) ? new FileInfo(filePath).Length : 0L;
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+        var fileType = extension switch
+        {
+            ".mp4" or ".webm" or ".mov" => "video",
+            ".pdf" or ".doc" or ".docx" => "document",
+            _ => "image",
+        };
+
+        return new MediaFile
+        {
+            Id = Guid.NewGuid(),
+            UploadedBy = adminId,
+            UploaderId = adminId,
+            FileUrl = $"/uploads/user-home/{fileName}",
+            FileType = fileType,
+            OriginalName = fileName,
+            FileSize = fileSize,
+            EntityType = entityType,
+            EntityId = entityId,
+            CreatedAt = DateTime.UtcNow,
+        };
+    }
+
+    /// <summary>
     /// JSON seed uses offset datetimes (+07:00) which deserialize as Kind=Local;
     /// Npgsql requires UTC for timestamptz columns.
     /// </summary>

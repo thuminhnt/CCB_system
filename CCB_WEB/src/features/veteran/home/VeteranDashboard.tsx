@@ -64,6 +64,7 @@ export function VeteranDashboard({ data }: VeteranDashboardProps) {
           locale={vm.locale}
           upcomingEvents={vm.upcomingEvents}
           registrationStatusLabel={vm.registrationStatusLabel}
+          eventTypeLabel={vm.eventTypeLabel}
         />
       </div>
 

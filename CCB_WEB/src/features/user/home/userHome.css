@@ -652,6 +652,7 @@
 
 .uc-hero__content {
   position: relative;
+  z-index: 2;
   width: 100%;
   padding-block: clamp(6rem, 16vh, 9rem) clamp(4rem, 10vh, 6rem);
   padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
@@ -679,7 +680,7 @@
   letter-spacing: clamp(0.08em, 0.2vw, 0.14em);
   line-height: 1.35;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: "lnum" 1, "tnum" 1;
   color: var(--brand-cream);
@@ -767,6 +768,16 @@
   .uc-hero__flag-cloth {
     filter: none;
   }
+
+  .uc-hero__line-mask {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 520px) {
+  .uc-hero__line-mask:last-child .uc-hero__line {
+    white-space: normal;
+  }
 }
 
 .uc-vn-flag--sm {
@@ -807,15 +818,22 @@
   font-family: var(--uc-serif);
   font-weight: 500;
   font-size: clamp(2.7rem, 7.4vw, 6.1rem);
-  line-height: 1.02;
+  line-height: 1.14;
   letter-spacing: -0.018em;
   color: var(--uc-ink);
 }
 
+/* Mask chỉ để reveal GSAP — padding đủ cho dấu VI + serif; bỏ clip sau animation */
 .uc-hero__line-mask {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
+  overflow: clip;
+  padding-block: 0.18em 0.1em;
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+}
+
+.uc-hero__line-mask.is-revealed {
+  overflow: visible;
 }
 
 .uc-hero__line {
@@ -825,14 +843,19 @@
 .uc-hero__line-mask:last-child .uc-hero__line {
   white-space: nowrap;
   font-size: clamp(2.2rem, 6.2vw, 5.5rem);
+  padding-inline-end: 0.22em;
 }
 
 .uc-hero__line--gold {
+  display: inline-block;
   font-style: italic;
   color: transparent;
+  padding-inline: 0.06em 0.2em;
   background: linear-gradient(92deg, var(--uc-gold) 8%, var(--uc-gold-soft) 60%, var(--uc-red) 130%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .uc-hero__lead {
@@ -1446,7 +1469,7 @@
   left: clamp(1.25rem, 4vw, 3rem);
   bottom: clamp(1.4rem, 4vh, 2.6rem);
   z-index: 3;
-  max-width: min(42ch, 88%);
+  max-width: min(100%, calc(100% - 2.5rem));
   opacity: 0;
   transform: translateY(28px);
   pointer-events: none;
@@ -1454,9 +1477,9 @@
 
 .uc-liberation__date {
   margin: 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  font-size: clamp(0.95rem, 1.65vw, 1.28rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--uc-gold-soft);
 }
@@ -1473,10 +1496,10 @@
 
 .uc-liberation__subtitle {
   margin: 0.65rem 0 0;
-  max-width: 38ch;
-  font-size: clamp(0.82rem, 1.1vw, 0.95rem);
+  font-size: clamp(0.72rem, 1.35vw, 0.95rem);
   font-weight: 300;
-  line-height: 1.65;
+  line-height: 1.35;
+  white-space: nowrap;
   color: color-mix(in srgb, var(--brand-cream) 72%, transparent);
 }
 
@@ -1946,6 +1969,22 @@
 .uc-voice__years {
   font-size: 0.78rem;
   color: var(--uc-ink-muted);
+}
+
+.uc-voice__service-lines {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uc-voice__service-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.uc-voice__service-line + .uc-voice__service-line {
+  margin-top: 0.15rem;
 }
 
 /* ============================================================

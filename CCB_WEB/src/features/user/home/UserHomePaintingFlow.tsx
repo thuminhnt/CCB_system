@@ -89,10 +89,20 @@ export function UserHomePaintingFlow({
                         <ul className="uc-event__meta">
                           <li>{full}</li>
                           {event.location ? <li>{event.location}</li> : null}
+                          {event.creatorName ? (
+                            <li>
+                              {t("user_home.events.organizer", { name: event.creatorName })}
+                            </li>
+                          ) : null}
                           <li>
-                            {t("user_home.events.registered", {
-                              count: event.currentParticipants,
-                            })}
+                            {event.maxParticipants
+                              ? t("user_home.events.participants_with_max", {
+                                  current: event.currentParticipants,
+                                  max: event.maxParticipants,
+                                })
+                              : t("user_home.events.registered", {
+                                  count: event.currentParticipants,
+                                })}
                           </li>
                         </ul>
                       </div>

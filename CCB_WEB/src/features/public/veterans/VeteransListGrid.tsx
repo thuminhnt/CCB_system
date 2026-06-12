@@ -4,7 +4,14 @@ import type { useVeteransListPage } from "@/features/public/veterans/useVeterans
 
 type VeteransListGridProps = Pick<
   ReturnType<typeof useVeteransListPage>,
-  "t" | "items" | "loading" | "loadingMore" | "hasMore" | "totalCount" | "loadMore"
+  | "t"
+  | "items"
+  | "loading"
+  | "loadingMore"
+  | "hasMore"
+  | "totalCount"
+  | "serviceSummaries"
+  | "loadMore"
 >;
 
 export function VeteransListGrid({
@@ -14,6 +21,7 @@ export function VeteransListGrid({
   loadingMore,
   hasMore,
   totalCount,
+  serviceSummaries,
   loadMore,
 }: VeteransListGridProps) {
   if (loading) {
@@ -60,7 +68,17 @@ export function VeteransListGrid({
                     {v.deathYear ? ` — ${v.deathYear}` : ""}
                   </p>
                 ) : null}
-                {v.achievements ? (
+                {serviceSummaries[v.id]?.length ? (
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-brand-brown/65">
+                    {serviceSummaries[v.id].map((line) => (
+                      <li key={line.id}>
+                        {line.label ? <span>{line.label}</span> : null}
+                        {line.label && line.years ? <span> · </span> : null}
+                        {line.years ? <span>{line.years}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : v.achievements ? (
                   <p className="mt-1.5 line-clamp-2 text-xs text-brand-brown/70">{v.achievements}</p>
                 ) : null}
               </div>

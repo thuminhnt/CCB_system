@@ -17,6 +17,13 @@ body[data-app-shell="user"] {
   --success-foreground: var(--user-shell-success-foreground);
   --input: rgba(236, 230, 218, 0.16);
   --ring: color-mix(in srgb, var(--uc-red) 55%, transparent);
+  /* Portal dropdowns (language, theme, user menu) — không kế thừa accent xanh global */
+  --border: var(--uc-line);
+  --accent: var(--ushell-surface-hover);
+  --accent-foreground: var(--uc-ink);
+  --muted-foreground: var(--uc-ink-muted);
+  --secondary: rgba(236, 230, 218, 0.1);
+  --secondary-foreground: var(--uc-ink);
 
   --brand-gold: var(--uc-gold);
   --brand-red: var(--uc-red);
@@ -24,6 +31,22 @@ body[data-app-shell="user"] {
   --brand-teal: var(--uc-gold);
 
   color-scheme: dark;
+}
+
+/* Dropdown header — viền khớp nền; hover kem/trắng */
+body[data-app-shell="user"] [data-slot="dropdown-menu-content"] {
+  border-color: var(--popover);
+}
+
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"][data-highlighted],
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"]:focus {
+  background-color: rgba(236, 230, 218, 0.12);
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive[data-highlighted],
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive:focus {
+  color: var(--destructive);
 }
 
 /* Content column — be + đỏ, chữ nâu đậm */

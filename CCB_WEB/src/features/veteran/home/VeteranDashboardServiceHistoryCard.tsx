@@ -12,7 +12,7 @@ export function VeteranDashboardServiceHistoryCard({
   serviceHistory,
 }: VeteranDashboardServiceHistoryCardProps) {
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col" data-reveal>
       <CardHeader className="shrink-0">
         <CardTitle className="text-base">{t("public.veterans.service_history")}</CardTitle>
         <CardDescription>{t("veteran_home.service_history_desc")}</CardDescription>

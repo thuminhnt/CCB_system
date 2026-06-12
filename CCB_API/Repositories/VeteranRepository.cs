@@ -14,56 +14,38 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
 
     public async Task<PaginatedResponse<Veteran>> SearchAsync(VeteranSearchRequest request)
     {
-        var userQuery = _context.Users
-            .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
-            .Include(u => u.Veteran)
-            .Where(u => u.UserRoles.Any(ur => ur.Role.Name == "veteran"));
+        var query = _dbSet
+            .Include(v => v.User)
+            .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(request.Search))
+        if (SearchQueryHelper.HasTerm(request.Search))
         {
-            userQuery = userQuery.Where(u =>
-                u.FullName.Contains(request.Search) ||
-                u.Email.Contains(request.Search) ||
-                (u.Veteran != null && u.Veteran.Hometown != null && u.Veteran.Hometown.Contains(request.Search)));
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(request.Search!));
+            query = query.Where(v =>
+                EF.Functions.ILike(v.FullName, pattern) ||
+                (v.Hometown != null && EF.Functions.ILike(v.Hometown, pattern)) ||
+                (v.User != null && v.User.Email != null && EF.Functions.ILike(v.User.Email, pattern)));
         }
 
         if (!string.IsNullOrWhiteSpace(request.Status))
-        {
-            userQuery = userQuery.Where(u =>
-                u.Veteran != null
-                    ? u.Veteran.Status == request.Status
-                    : request.Status == "active");
-        }
+            query = query.Where(v => v.Status == request.Status);
 
         if (request.UnitId.HasValue)
-            userQuery = userQuery.Where(u => u.Veteran != null &&
-                u.Veteran.ServiceHistories.Any(sh => sh.UnitId == request.UnitId));
+            query = query.Where(v => v.ServiceHistories.Any(sh => sh.UnitId == request.UnitId));
 
         if (request.RegionId.HasValue)
-            userQuery = userQuery.Where(u => u.Veteran != null &&
-                u.Veteran.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
+            query = query.Where(v => v.ServiceHistories.Any(sh => sh.RegionId == request.RegionId));
 
         if (request.PeriodId.HasValue)
-            userQuery = userQuery.Where(u => u.Veteran != null &&
-                u.Veteran.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
+            query = query.Where(v => v.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
 
-        userQuery = userQuery.OrderByDescending(u => u.CreatedAt);
+        query = query.OrderByDescending(v => v.CreatedAt);
 
-        var total = await userQuery.CountAsync();
-        var users = await userQuery
+        var total = await query.CountAsync();
+        var veterans = await query
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .ToListAsync();
-
-        // Pure read: do NOT create/persist profiles here. Veteran profiles are
-        // provisioned on role assignment (UserService) and backfilled at startup.
-        var veterans = new List<Veteran>();
-        foreach (var user in users)
-        {
-            var veteran = user.Veteran ?? BuildTransientProfile(user);
-            veteran.User = user;
-            veterans.Add(veteran);
-        }
 
         return new PaginatedResponse<Veteran>
         {

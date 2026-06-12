@@ -1,4 +1,6 @@
 @import "./userShellTheme.css";
+@import "../portal/userPortalPages.css";
+@import "../portal/userPortalDetail.css";
 
 /* ============================================================
  * Cinematic portal shell — chrome giữ đỏ đô, main = be + đỏ

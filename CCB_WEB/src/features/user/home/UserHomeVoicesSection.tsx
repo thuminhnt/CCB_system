@@ -41,8 +41,20 @@ export function UserHomeVoicesSection({ t, veterans }: UserHomeVoicesSectionProp
                   </span>
                   <span className="uc-voice__info">
                     <span className="uc-voice__name">{veteran.name}</span>
-                    {veteran.unit ? <span className="uc-voice__unit">{veteran.unit}</span> : null}
-                    {veteran.years ? <span className="uc-voice__years">{veteran.years}</span> : null}
+                    {veteran.serviceLines.length > 0 ? (
+                      <ul className="uc-voice__service-lines">
+                        {veteran.serviceLines.map((line) => (
+                          <li key={line.id} className="uc-voice__service-line">
+                            {line.label ? (
+                              <span className="uc-voice__unit">{line.label}</span>
+                            ) : null}
+                            {line.years ? (
+                              <span className="uc-voice__years">{line.years}</span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </span>
                 </span>
               </Link>

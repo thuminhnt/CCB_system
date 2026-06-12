@@ -3,6 +3,6 @@ export type MilitaryUnit = {
   name: string;
   code?: string | null;
   description?: string | null;
-  regionId?: string | null;
+  parentId?: string | null;
   createdAt: string;
 };

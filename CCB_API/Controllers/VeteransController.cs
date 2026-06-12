@@ -116,6 +116,14 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("{id:guid}/historical-figures")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetHistoricalFigures(Guid id)
+    {
+        var result = await _veteranService.GetHistoricalFiguresAsync(id);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet("{id:guid}/registrations")]
     [Authorize]
     public async Task<IActionResult> GetParticipation(Guid id)

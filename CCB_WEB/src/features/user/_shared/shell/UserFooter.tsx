@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Facebook, Mail, MapPin, Phone, Star, Youtube } from "lucide-react";
+import { Facebook, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { CcbBrandLogoMark } from "@/shared/brand/CcbBrandLogoMark";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
   USER_FOOTER_LEGAL_LINKS,
@@ -51,9 +52,7 @@ export function UserFooter() {
         <div className="user-footer__grid">
           <div>
             <div className="user-footer__brand-row">
-              <div className="user-footer__logo" aria-hidden>
-                <Star className="size-7 fill-brand-gold text-brand-gold" strokeWidth={1.5} />
-              </div>
+              <CcbBrandLogoMark className="user-footer__logo" />
               <div>
                 <p className="user-footer__brand-title">{t("user_footer.brand_title")}</p>
                 <p className="user-footer__brand-subtitle">

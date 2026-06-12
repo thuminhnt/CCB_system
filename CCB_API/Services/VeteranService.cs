@@ -2,6 +2,7 @@ using AutoMapper;
 using CCB_API.Constants;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
+using CCB_API.DTOs.HistoricalEvents;
 using CCB_API.DTOs.Veterans;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
@@ -12,11 +13,16 @@ namespace CCB_API.Services;
 public class VeteranService : IVeteranService
 {
     private readonly IVeteranRepository _veteranRepository;
+    private readonly IHistoricalFigureRepository _figureRepository;
     private readonly IMapper _mapper;
 
-    public VeteranService(IVeteranRepository veteranRepository, IMapper mapper)
+    public VeteranService(
+        IVeteranRepository veteranRepository,
+        IHistoricalFigureRepository figureRepository,
+        IMapper mapper)
     {
         _veteranRepository = veteranRepository;
+        _figureRepository = figureRepository;
         _mapper = mapper;
     }
 
@@ -116,5 +122,15 @@ public class VeteranService : IVeteranService
     {
         var veterans = await _veteranRepository.GetForMapAsync();
         return ApiResponse<List<VeteranMapDto>>.Ok(_mapper.Map<List<VeteranMapDto>>(veterans));
+    }
+
+    public async Task<ApiResponse<List<HistoricalFigureDto>>> GetHistoricalFiguresAsync(Guid veteranId)
+    {
+        var veteran = await _veteranRepository.GetByIdAsync(veteranId);
+        if (veteran == null)
+            return ApiResponse<List<HistoricalFigureDto>>.Fail(ApiErrors.NotFound("veteran"));
+
+        var figures = await _figureRepository.GetByVeteranIdAsync(veteranId);
+        return ApiResponse<List<HistoricalFigureDto>>.Ok(_mapper.Map<List<HistoricalFigureDto>>(figures));
     }
 }

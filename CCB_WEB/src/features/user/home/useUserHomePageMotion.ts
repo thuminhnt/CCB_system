@@ -26,9 +26,17 @@ export function useUserHomePageMotion(
     () => {
       if (prefersReducedMotion()) return;
 
-      const tl = gsap.timeline({ defaults: { ease: CINEMATIC_EASE_EXPO } });
+      const lineMasks = gsap.utils.toArray<HTMLElement>(".uc-hero__line-mask");
+      const revealHeroLines = () => {
+        lineMasks.forEach((mask) => mask.classList.add("is-revealed"));
+      };
+
+      const tl = gsap.timeline({
+        defaults: { ease: CINEMATIC_EASE_EXPO },
+        onComplete: revealHeroLines,
+      });
       tl.from(".uc-hero__eyebrow", { xPercent: -45, autoAlpha: 0, duration: 1.1 })
-        .from(".uc-hero__line", { yPercent: 118, duration: 1.2, stagger: 0.13 }, "-=0.65")
+        .from(".uc-hero__line", { yPercent: 110, duration: 1.2, stagger: 0.13 }, "-=0.65")
         .from(".uc-hero__lead", { y: 34, autoAlpha: 0, duration: 1 }, "-=0.7")
         .from(".uc-hero__cta", { y: 26, autoAlpha: 0, duration: 0.9 }, "-=0.72");
 

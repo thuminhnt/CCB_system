@@ -8,6 +8,7 @@ import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { communityEventTypeLabel } from "@/shared/media/eventTypeLabel";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
 type VeteranParticipationPanelProps = {
@@ -55,45 +56,49 @@ export function VeteranParticipationPanel({
     <div className="flex flex-col gap-3">
       {showHeader ? (
         <div>
-          <h3 className="text-sm font-semibold">{t("veteran_registrations.list_title")}</h3>
-          <p className="text-xs text-muted-foreground">
+          <h3 className="uc-portal__section-kicker">{t("veteran_registrations.list_title")}</h3>
+          <p className="mt-1 text-sm text-[var(--uc-canvas-ink-muted)]">
             {t("veteran_registrations.list_description")}
           </p>
         </div>
       ) : null}
       {loading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        <div className="uc-portal-empty min-h-28">{t("common.loading")}</div>
       ) : items.length === 0 ? (
-        <CardEmptyState>
+        <CardEmptyState bordered={false} minHeightClass="min-h-28">
           <p>{t("veteran_registrations.empty")}</p>
-          <Button asChild variant="link" className="h-auto p-0">
+          <Button asChild variant="link" className="h-auto p-0 text-[var(--uc-canvas-red)]">
             <Link to="/events">{t("veteran_registrations.browse_events")}</Link>
           </Button>
         </CardEmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="uc-portal-media-list">
           {items.map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/20 px-3 py-2"
-            >
-              <div className="min-w-0">
+            <li key={row.id} className="uc-portal-media-row items-start">
+              <div className="min-w-0 flex-1">
                 <Link
                   to={`/events/${row.eventId}`}
-                  className="text-sm font-medium hover:underline"
+                  className="font-serif text-base font-semibold text-[var(--uc-canvas-ink)] hover:text-[var(--uc-canvas-red)]"
                 >
                   {row.eventTitle}
                 </Link>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-0.5 text-xs text-[var(--uc-canvas-ink-muted)]">
+                  {communityEventTypeLabel(t, row.eventType)}
+                  {" · "}
                   {formatLocaleDateTime(row.eventDate, locale)}
                   {row.location ? ` · ${row.location}` : ""}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-[var(--uc-canvas-ink-muted)]">
                   {t("veteran_registrations.registered_at")}:{" "}
                   {formatLocaleDateTime(row.registeredAt, locale)}
                 </p>
               </div>
-              <Badge variant="secondary">{statusLabel(row.status)}</Badge>
+              <Badge
+                variant="outline"
+                className="shrink-0 border-[var(--uc-canvas-line-gold)] bg-[color-mix(in_srgb,var(--story-gold)_18%,var(--uc-canvas-paper))]"
+              >
+                {statusLabel(row.status)}
+              </Badge>
             </li>
           ))}
         </ul>

@@ -1,4 +1,5 @@
 import { FormField } from "@/features/admin/_shared/crud";
+import { ImageUrlField } from "@/features/admin/_shared/ImageUrlField";
 import { TagMultiSelect } from "@/features/admin/_shared/TagMultiSelect";
 import { Input } from "@/ui/input";
 import {
@@ -30,6 +31,7 @@ type ArticleFormFieldsProps = {
   historicalEvents: EventOption[];
   communityEvents: EventOption[];
   tags: Tag[];
+  entityId?: string | null;
 };
 
 export function ArticleFormFields({
@@ -38,6 +40,7 @@ export function ArticleFormFields({
   historicalEvents,
   communityEvents,
   tags,
+  entityId,
 }: ArticleFormFieldsProps) {
   const { t } = useI18n();
 
@@ -53,6 +56,19 @@ export function ArticleFormFields({
           aria-invalid={!!crud.fieldErrors.title}
           value={crud.form.title}
           onChange={(e) => crud.patchForm({ title: e.target.value })}
+        />
+      </FormField>
+      <FormField
+        label={t("articles.fields.image_url")}
+        htmlFor={`${idPrefix}-imageUrl`}
+      >
+        <ImageUrlField
+          id={`${idPrefix}-imageUrl`}
+          placeholder={t("articles.fields.image_url_hint")}
+          value={crud.form.imageUrl}
+          onChange={(imageUrl) => crud.patchForm({ imageUrl })}
+          entityType="article"
+          entityId={entityId ?? undefined}
         />
       </FormField>
       <FormField

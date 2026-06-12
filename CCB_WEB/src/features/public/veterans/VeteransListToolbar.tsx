@@ -14,8 +14,10 @@ type VeteransListToolbarProps = Pick<
   | "unitId"
   | "regionId"
   | "periodId"
+  | "statusFilter"
   | "hasFilters"
   | "updateFilter"
+  | "updateStatusFilter"
   | "clearFilters"
 >;
 
@@ -30,8 +32,10 @@ export function VeteransListToolbar({
   unitId,
   regionId,
   periodId,
+  statusFilter,
   hasFilters,
   updateFilter,
+  updateStatusFilter,
   clearFilters,
 }: VeteransListToolbarProps) {
   return (
@@ -58,7 +62,19 @@ export function VeteransListToolbar({
         </button>
       </form>
 
-      <div className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
+          {t("public.veterans.filter_status")}
+          <select
+            value={statusFilter ?? VETERANS_LIST_ALL_VALUE}
+            onChange={(e) => updateStatusFilter(e.target.value)}
+            className="rounded-lg border border-brand-red/20 px-2 py-2 text-sm outline-none focus:border-brand-red/50"
+          >
+            <option value={VETERANS_LIST_ALL_VALUE}>{t("common.all")}</option>
+            <option value="active">{t("veterans.status.active")}</option>
+            <option value="deceased">{t("veterans.status.deceased")}</option>
+          </select>
+        </label>
         <label className="flex flex-col gap-1 text-xs font-medium text-brand-brown/80">
           {t("public.veterans.filter_unit")}
           <select
@@ -108,7 +124,7 @@ export function VeteransListToolbar({
           <button
             type="button"
             onClick={clearFilters}
-            className="text-left text-xs font-medium text-brand-red hover:underline sm:col-span-3"
+            className="text-left text-xs font-medium text-brand-red hover:underline sm:col-span-2 lg:col-span-4"
           >
             {t("public.veterans.clear_filters")}
           </button>

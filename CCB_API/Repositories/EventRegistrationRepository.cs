@@ -1,4 +1,5 @@
 using CCB_API.Data;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -57,11 +58,12 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(er => er.Status == status);
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (SearchQueryHelper.HasTerm(search))
         {
-            var term = search.Trim();
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
             query = query.Where(er =>
-                er.Veteran.FullName.Contains(term) || er.Event.Title.Contains(term));
+                EF.Functions.ILike(er.Veteran.FullName, pattern) ||
+                EF.Functions.ILike(er.Event.Title, pattern));
         }
 
         var total = await query.CountAsync();

@@ -23,18 +23,9 @@
   text-align: center;
 }
 
-.public-page__eyebrow {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--uc-canvas-red-hot);
-}
-
 .public-page__title {
   font-family: var(--uc-serif);
-  margin-top: 0.9rem;
+  margin-top: 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   line-height: 1.08;
@@ -73,10 +64,6 @@ body[data-app-shell="user"] .public-page__header {
   padding-bottom: clamp(2rem, 4.5vh, 2.75rem);
   padding-inline: 1.5rem;
   background: var(--uc-chrome-0);
-}
-
-body[data-app-shell="user"] .public-page__eyebrow {
-  color: var(--uc-gold);
 }
 
 body[data-app-shell="user"] .public-page__title {

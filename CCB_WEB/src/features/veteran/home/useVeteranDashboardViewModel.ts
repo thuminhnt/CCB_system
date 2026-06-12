@@ -3,6 +3,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import type { VeteranDashboardData } from "@/features/veteran/home/useVeteranDashboardData";
 import { translateEnumLabel } from "@/features/veteran/home/veteranDashboardLabels";
+import { communityEventTypeLabel } from "@/shared/media/eventTypeLabel";
 import {
   buildConnectionStatusChart,
   buildConnectionTypeChart,
@@ -72,5 +73,6 @@ export function useVeteranDashboardViewModel(data: VeteranDashboardData) {
     connectionStatusLabel: (status: string) =>
       translateEnumLabel(t, "connections.status", status),
     connectionTypeLabel: (type: string) => translateEnumLabel(t, "connections.type", type),
+    eventTypeLabel: (eventType: string) => communityEventTypeLabel(t, eventType),
   };
 }

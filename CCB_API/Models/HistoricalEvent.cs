@@ -10,6 +10,7 @@ public class HistoricalEvent
     public string? Overview { get; set; }
     public string? HistoricalContext { get; set; }
     public string? KeyDevelopments { get; set; }
+    public string? ImageUrl { get; set; }
     public int YearStart { get; set; }
     public int? YearEnd { get; set; }
     public string Status { get; set; } = "draft"; // draft|published

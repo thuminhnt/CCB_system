@@ -130,7 +130,6 @@ export function SearchPage() {
       <PageMeta title={t("public.search.title")} description={t("public.search.description")} />
       <div className="public-page">
         <div className="public-page__header">
-          <p className="public-page__eyebrow">{t("public.search.eyebrow")}</p>
           <h1 className="public-page__title">{t("public.search.title")}</h1>
           <p className="public-page__desc">{t("public.search.description")}</p>
         </div>

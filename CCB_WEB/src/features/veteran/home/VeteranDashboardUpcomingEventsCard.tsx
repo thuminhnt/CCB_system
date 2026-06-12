@@ -9,7 +9,7 @@ import type { useVeteranDashboardViewModel } from "@/features/veteran/home/useVe
 
 type VeteranDashboardUpcomingEventsCardProps = Pick<
   ReturnType<typeof useVeteranDashboardViewModel>,
-  "t" | "locale" | "upcomingEvents" | "registrationStatusLabel"
+  "t" | "locale" | "upcomingEvents" | "registrationStatusLabel" | "eventTypeLabel"
 >;
 
 export function VeteranDashboardUpcomingEventsCard({
@@ -17,6 +17,7 @@ export function VeteranDashboardUpcomingEventsCard({
   locale,
   upcomingEvents,
   registrationStatusLabel,
+  eventTypeLabel,
 }: VeteranDashboardUpcomingEventsCardProps) {
   return (
     <Card className="flex flex-col">
@@ -47,6 +48,9 @@ export function VeteranDashboardUpcomingEventsCard({
                       >
                         {row.eventTitle}
                       </Link>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {eventTypeLabel(row.eventType)}
+                      </p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <CalendarDays className="size-3.5 shrink-0" />
                         {formatLocaleDateTime(row.eventDate, locale)}

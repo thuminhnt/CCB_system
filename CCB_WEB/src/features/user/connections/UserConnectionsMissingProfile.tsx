@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
+import { Button } from "@/ui/button";
 
 type UserConnectionsMissingProfileProps = {
   t: (key: string, params?: Record<string, string | number>) => string;
@@ -6,15 +8,16 @@ type UserConnectionsMissingProfileProps = {
 
 export function UserConnectionsMissingProfile({ t }: UserConnectionsMissingProfileProps) {
   return (
-    <div className="w-full max-w-2xl">
-      <h1 className="text-2xl font-semibold text-brand-brown">{t("user_connections.title")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t("user_connections.no_profile")}</p>
-      <Link
-        to="/profile"
-        className="mt-4 inline-block text-sm font-medium text-brand-red hover:underline"
-      >
-        {t("user_connections.go_profile")}
-      </Link>
-    </div>
+    <UserPortalPageShell
+      eyebrow={t("user_connections.eyebrow")}
+      title={t("user_connections.title")}
+      description={t("user_connections.no_profile")}
+    >
+      <div className="uc-portal-empty" data-reveal>
+        <Button asChild variant="outline">
+          <Link to="/profile">{t("user_connections.go_profile")}</Link>
+        </Button>
+      </div>
+    </UserPortalPageShell>
   );
 }

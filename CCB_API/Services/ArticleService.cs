@@ -31,8 +31,13 @@ public class ArticleService : IArticleService
             .Include(a => a.CommunityEvent)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(a => a.Title.Contains(search) || (a.Content != null && a.Content.Contains(search)));
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
+            query = query.Where(a =>
+                EF.Functions.ILike(a.Title, pattern) ||
+                (a.Content != null && EF.Functions.ILike(a.Content, pattern)));
+        }
         if (tagId.HasValue)
             query = query.Where(a => a.ArticleTags.Any(at => at.TagId == tagId));
         if (historicalEventId.HasValue)
@@ -109,6 +114,7 @@ public class ArticleService : IArticleService
             entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title, id);
         }
         if (request.Content != null) entity.Content = request.Content;
+        if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.HistoricalEventId.HasValue) entity.HistoricalEventId = request.HistoricalEventId;
         if (request.CommunityEventId.HasValue) entity.CommunityEventId = request.CommunityEventId;
         if (request.Status != null) entity.Status = request.Status;

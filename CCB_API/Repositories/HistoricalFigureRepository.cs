@@ -1,4 +1,5 @@
 using CCB_API.Data;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,18 @@ public class HistoricalFigureRepository : GenericRepository<HistoricalFigure>, I
             .ToListAsync();
     }
 
+    public async Task<List<HistoricalFigure>> GetByVeteranIdAsync(Guid veteranId)
+    {
+        return await _dbSet
+            .Include(hf => hf.HistoricalEvent)
+            .Where(hf =>
+                hf.VeteranId == veteranId &&
+                hf.HistoricalEvent.Status == "published")
+            .OrderBy(hf => hf.HistoricalEvent.YearStart)
+            .ThenBy(hf => hf.Name)
+            .ToListAsync();
+    }
+
     public async Task<(List<HistoricalFigure> Items, int Total)> SearchAsync(
         int page,
         int pageSize,
@@ -32,13 +45,13 @@ public class HistoricalFigureRepository : GenericRepository<HistoricalFigure>, I
         if (eventId.HasValue)
             query = query.Where(hf => hf.HistoricalEventId == eventId.Value);
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (SearchQueryHelper.HasTerm(search))
         {
-            var term = search.Trim();
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
             query = query.Where(hf =>
-                hf.Name.Contains(term)
-                || (hf.RoleInEvent != null && hf.RoleInEvent.Contains(term))
-                || hf.HistoricalEvent.Title.Contains(term));
+                EF.Functions.ILike(hf.Name, pattern)
+                || (hf.RoleInEvent != null && EF.Functions.ILike(hf.RoleInEvent, pattern))
+                || EF.Functions.ILike(hf.HistoricalEvent.Title, pattern));
         }
 
         var total = await query.CountAsync();

@@ -49,6 +49,9 @@ namespace CCB_API.Migrations
                     b.Property<Guid?>("HistoricalEventId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -261,6 +264,9 @@ namespace CCB_API.Migrations
                     b.Property<string>("HistoricalContext")
                         .HasColumnType("text");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("KeyDevelopments")
                         .HasColumnType("text");
 
@@ -348,6 +354,9 @@ namespace CCB_API.Migrations
 
                     b.Property<Guid>("HistoricalEventId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()

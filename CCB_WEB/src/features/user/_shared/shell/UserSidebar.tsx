@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CcbBrandLogoMark } from "@/shared/brand/CcbBrandLogoMark";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
@@ -83,20 +84,18 @@ export function UserSidebar({
       className={cn("user-sidebar", isCollapsed && "is-collapsed", className)}
       data-collapsed={isCollapsed ? "true" : "false"}
     >
-      <Link
-        to="/"
-        className="user-sidebar__brand"
-        title={isCollapsed ? t("user_footer.brand_title") : undefined}
-        onClick={onNavigate}
-      >
-        <div className="user-sidebar__brand-mark" aria-hidden="true">
-          <Star className="size-5 fill-brand-gold text-brand-gold" strokeWidth={1.5} />
-        </div>
-        <div className="user-sidebar__brand-text">
+      <div className="user-sidebar__brand">
+        <CcbBrandLogoMark className="user-sidebar__brand-mark" />
+        <Link
+          to="/"
+          className="user-sidebar__brand-text"
+          title={isCollapsed ? t("user_footer.brand_title") : undefined}
+          onClick={onNavigate}
+        >
           <p className="user-sidebar__brand-title">{t("user_footer.brand_title")}</p>
           <p className="user-sidebar__brand-subtitle">{t("user_footer.brand_subtitle")}</p>
-        </div>
-      </Link>
+        </Link>
+      </div>
 
       <div className="user-sidebar__body">
         {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}

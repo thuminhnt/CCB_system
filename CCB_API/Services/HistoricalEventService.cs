@@ -32,8 +32,13 @@ public class HistoricalEventService : IHistoricalEventService
             .Include(he => he.HistoricalEventTags).ThenInclude(t => t.Tag)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(he => he.Title.Contains(search) || (he.Overview != null && he.Overview.Contains(search)));
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
+            query = query.Where(he =>
+                EF.Functions.ILike(he.Title, pattern) ||
+                (he.Overview != null && EF.Functions.ILike(he.Overview, pattern)));
+        }
         if (periodId.HasValue)
             query = query.Where(he => he.PeriodId == periodId);
         if (regionId.HasValue)
@@ -122,6 +127,7 @@ public class HistoricalEventService : IHistoricalEventService
         if (request.Overview != null) entity.Overview = request.Overview;
         if (request.HistoricalContext != null) entity.HistoricalContext = request.HistoricalContext;
         if (request.KeyDevelopments != null) entity.KeyDevelopments = request.KeyDevelopments;
+        if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.YearStart.HasValue) entity.YearStart = request.YearStart.Value;
         if (request.YearEnd.HasValue) entity.YearEnd = request.YearEnd;
 

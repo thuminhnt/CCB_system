@@ -442,8 +442,8 @@
   "historicalEvents": [
     {
       "Id": "44444444-4444-4444-4444-444444444442",
-      "PeriodId": null,
-      "RegionId": null,
+      "PeriodId": "77777777-0000-0000-0000-000000000001",
+      "RegionId": "66666666-0000-0000-0000-000000000001",
       "Title": "Chi\u1EBFn th\u1EAFng B\u1EA1ch \u0110\u1EB1ng n\u0103m 938",
       "Slug": "chien-thang-bach-dang-938",
       "Overview": "Tr\u1EADn chi\u1EBFn quy\u1EBFt \u0111\u1ECBnh ch\u1EA5m d\u1EE9t h\u01A1n m\u1ED9t ngh\u00ECn n\u0103m B\u1EAFc thu\u1ED9c.",
@@ -459,8 +459,8 @@
     },
     {
       "Id": "44444444-4444-4444-4444-444444444443",
-      "PeriodId": null,
-      "RegionId": null,
+      "PeriodId": "77777777-0000-0000-0000-000000000002",
+      "RegionId": "66666666-0000-0000-0000-000000000003",
       "Title": "Chi\u1EBFn th\u1EAFng \u0110i\u1EC7n Bi\u00EAn Ph\u1EE7",
       "Slug": "chien-thang-dien-bien-phu",
       "Overview": "Chi\u1EBFn d\u1ECBch l\u1EEBng l\u1EABy n\u0103m ch\u00E2u, ch\u1EA5n \u0111\u1ED9ng \u0111\u1ECBa c\u1EA7u c\u1EE7a qu\u00E2n v\u00E0 d\u00E2n Vi\u1EC7t Nam.",
@@ -476,8 +476,8 @@
     },
     {
       "Id": "44444444-4444-4444-4444-444444444444",
-      "PeriodId": null,
-      "RegionId": null,
+      "PeriodId": "55a21485-fe6c-4ba1-9b47-616759a4b0c0",
+      "RegionId": "66666666-0000-0000-0000-000000000004",
       "Title": "Tuy\u00EAn ng\u00F4n \u0110\u1ED9c l\u1EADp 1945",
       "Slug": "tuyen-ngon-doc-lap-1945",
       "Overview": "S\u1EF1 ki\u1EC7n khai sinh n\u01B0\u1EDBc Vi\u1EC7t Nam D\u00E2n ch\u1EE7 C\u1ED9ng h\u00F2a.",
@@ -493,8 +493,8 @@
     },
     {
       "Id": "44444444-4444-4444-4444-444444444445",
-      "PeriodId": null,
-      "RegionId": null,
+      "PeriodId": "77777777-0000-0000-0000-000000000003",
+      "RegionId": "473d766c-5142-4066-8dd7-42a089cbd2c8",
       "Title": "\u0110\u1EA1i th\u1EAFng m\u00F9a Xu\u00E2n 1975",
       "Slug": "dai-thang-mua-xuan-1975",
       "Overview": "Chi\u1EBFn d\u1ECBch k\u1EBFt th\u00FAc cu\u1ED9c kh\u00E1ng chi\u1EBFn ch\u1ED1ng M\u1EF9, th\u1ED1ng nh\u1EA5t \u0111\u1EA5t n\u01B0\u1EDBc.",
@@ -793,9 +793,9 @@
       "Content": "G\u00F3c nh\u00ECn gi\u00E1o d\u1EE5c l\u1ECBch s\u1EED cho th\u1EBF h\u1EC7 tr\u1EBB.",
       "HistoricalEventId": "44444444-4444-4444-4444-444444444445",
       "CommunityEventId": "bbbbbbbb-0000-0000-0000-000000000005",
-      "Status": "draft",
+      "Status": "published",
       "ViewCount": 190,
-      "PublishedAt": null,
+      "PublishedAt": "2024-01-08T07:00:00\u002B07:00",
       "CreatedAt": "2024-01-08T07:00:00\u002B07:00",
       "UpdatedAt": null,
       "DeletedAt": null
