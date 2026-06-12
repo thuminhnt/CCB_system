@@ -114,6 +114,107 @@ public static class DbSeeder
     }
 
     /// <summary>
+    /// Idempotent dev supplement: merge extra demo rows by slug/id on every API start.
+    /// </summary>
+    public static async Task SeedSupplementalDemoDataAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!env.IsDevelopment())
+            return;
+
+        var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data_supplement.json");
+        if (!File.Exists(seedPath))
+        {
+            logger.LogDebug("Supplemental seed file not found at {SeedPath}.", seedPath);
+            return;
+        }
+
+        var json = await File.ReadAllTextAsync(seedPath);
+        var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+        if (data == null)
+            return;
+
+        NormalizeSeedDateTimes(data);
+
+        var addedEvents = 0;
+        var existingEventSlugs = await db.HistoricalEvents
+            .Where(e => e.DeletedAt == null)
+            .Select(e => e.Slug)
+            .ToListAsync();
+        var newEvents = data.HistoricalEvents.Where(e => !existingEventSlugs.Contains(e.Slug)).ToList();
+        if (newEvents.Count > 0)
+        {
+            db.HistoricalEvents.AddRange(newEvents);
+            addedEvents = newEvents.Count;
+        }
+
+        await db.SaveChangesAsync();
+
+        var existingFigureIds = await db.HistoricalFigures.Select(f => f.Id).ToListAsync();
+        var newFigures = data.HistoricalFigures.Where(f => !existingFigureIds.Contains(f.Id)).ToList();
+        if (newFigures.Count > 0)
+            db.HistoricalFigures.AddRange(newFigures);
+
+        var existingEventTagKeys = await db.HistoricalEventTags
+            .Select(t => new { t.HistoricalEventId, t.TagId })
+            .ToListAsync();
+        var newEventTags = data.HistoricalEventTags
+            .Where(t => !existingEventTagKeys.Any(k =>
+                k.HistoricalEventId == t.HistoricalEventId && k.TagId == t.TagId))
+            .ToList();
+        if (newEventTags.Count > 0)
+            db.HistoricalEventTags.AddRange(newEventTags);
+
+        var existingArticleSlugs = await db.Articles
+            .Where(a => a.DeletedAt == null)
+            .Select(a => a.Slug)
+            .ToListAsync();
+        var newArticles = data.Articles.Where(a => !existingArticleSlugs.Contains(a.Slug)).ToList();
+        var addedArticles = newArticles.Count;
+        if (newArticles.Count > 0)
+            db.Articles.AddRange(newArticles);
+
+        var existingArticleTagKeys = await db.ArticleTags
+            .Select(t => new { t.ArticleId, t.TagId })
+            .ToListAsync();
+        var newArticleTags = data.ArticleTags
+            .Where(t => !existingArticleTagKeys.Any(k =>
+                k.ArticleId == t.ArticleId && k.TagId == t.TagId))
+            .ToList();
+        if (newArticleTags.Count > 0)
+            db.ArticleTags.AddRange(newArticleTags);
+
+        var existingCommunityEventIds = await db.CommunityEvents
+            .Where(e => e.DeletedAt == null)
+            .Select(e => e.Id)
+            .ToListAsync();
+        var newCommunityEvents = data.CommunityEvents
+            .Where(e => !existingCommunityEventIds.Contains(e.Id))
+            .ToList();
+        var addedCommunityEvents = newCommunityEvents.Count;
+        if (newCommunityEvents.Count > 0)
+            db.CommunityEvents.AddRange(newCommunityEvents);
+
+        var existingRegistrationIds = await db.EventRegistrations.Select(r => r.Id).ToListAsync();
+        var newRegistrations = data.EventRegistrations
+            .Where(r => !existingRegistrationIds.Contains(r.Id))
+            .ToList();
+        if (newRegistrations.Count > 0)
+            db.EventRegistrations.AddRange(newRegistrations);
+
+        await db.SaveChangesAsync();
+
+        if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents > 0)
+        {
+            logger.LogInformation(
+                "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events.",
+                addedEvents,
+                newFigures.Count,
+                addedArticles,
+                addedCommunityEvents);
+        }
+    }
+
+    /// <summary>
     /// Idempotent dev enrichment: copy portal images, attach media to entities, fill missing metadata.
     /// Runs on fresh seed and on existing DBs that lack demo media.
     /// </summary>
@@ -133,22 +234,13 @@ public static class DbSeeder
             return;
         }
 
-        var alreadyEnriched = await db.MediaFiles.AnyAsync(m =>
-            m.FileUrl.Contains("/uploads/user-home/"));
-
         await EnrichHistoricalEventMetadataAsync(db, logger);
         await PublishPendingDemoArticlesAsync(db, logger);
-
-        if (alreadyEnriched)
-        {
-            logger.LogDebug("Demo media enrichment already present.");
-            await db.SaveChangesAsync();
-            return;
-        }
 
         var adminId = Guid.Parse("11111111-1111-1111-1111-111111111111");
         var imageIndex = 0;
         string NextImage() => images[imageIndex++ % images.Count];
+        string NextImageUrl() => $"/uploads/user-home/{NextImage()}";
 
         var historicalEvents = await db.HistoricalEvents
             .Where(e => e.DeletedAt == null)
@@ -156,7 +248,18 @@ public static class DbSeeder
             .ToListAsync();
         foreach (var historicalEvent in historicalEvents)
         {
+            if (string.IsNullOrWhiteSpace(historicalEvent.ImageUrl))
+                historicalEvent.ImageUrl = NextImageUrl();
             await AddEntityMediaIfMissingAsync(db, adminId, destDir, "historical_event", historicalEvent.Id, NextImage());
+        }
+
+        var historicalFigures = await db.HistoricalFigures
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+        foreach (var figure in historicalFigures)
+        {
+            if (string.IsNullOrWhiteSpace(figure.ImageUrl))
+                figure.ImageUrl = NextImageUrl();
         }
 
         var communityEvents = await db.CommunityEvents
@@ -174,12 +277,17 @@ public static class DbSeeder
             .ToListAsync();
         foreach (var article in articles)
         {
+            if (string.IsNullOrWhiteSpace(article.ImageUrl))
+                article.ImageUrl = NextImageUrl();
             await AddEntityMediaIfMissingAsync(db, adminId, destDir, "article", article.Id, NextImage());
         }
 
-        for (var i = 0; i < 3; i++)
+        var orphanMediaCount = await db.MediaFiles.CountAsync(m =>
+            m.EntityId == null && m.FileUrl.Contains("/uploads/user-home/"));
+        if (orphanMediaCount < 3)
         {
-            db.MediaFiles.Add(CreateMediaFile(adminId, destDir, NextImage(), null, null));
+            for (var i = orphanMediaCount; i < 3; i++)
+                db.MediaFiles.Add(CreateMediaFile(adminId, destDir, NextImage(), null, null));
         }
 
         var seedUsers = await db.Users
@@ -189,7 +297,7 @@ public static class DbSeeder
         foreach (var user in seedUsers)
         {
             if (string.IsNullOrWhiteSpace(user.AvatarUrl))
-                user.AvatarUrl = $"/uploads/user-home/{NextImage()}";
+                user.AvatarUrl = NextImageUrl();
         }
 
         await db.SaveChangesAsync();
@@ -255,6 +363,30 @@ public static class DbSeeder
             ["dai-thang-mua-xuan-1975"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000003"),
                 Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
+            ["chien-thang-nham-dan-1288"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000001"),
+                Guid.Parse("66666666-0000-0000-0000-000000000002")),
+            ["chien-thang-lam-son-1428"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000001"),
+                Guid.Parse("f1fb5461-3ddb-45d5-8223-eeebee6023a3")),
+            ["khoi-nghia-yen-bai-1930"] = (
+                Guid.Parse("55a21485-fe6c-4ba1-9b47-616759a4b0c0"),
+                Guid.Parse("66666666-0000-0000-0000-000000000004")),
+            ["hiep-dinh-geneve-1954"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000002"),
+                Guid.Parse("66666666-0000-0000-0000-000000000001")),
+            ["tong-tien-cong-tet-mau-than-1968"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
+                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
+            ["dien-bien-phu-tren-khong-1972"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
+                Guid.Parse("66666666-0000-0000-0000-000000000002")),
+            ["dia-dao-cu-chi"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000004"),
+                Guid.Parse("4f876308-26d2-4210-bb50-187a4d17481c")),
+            ["chien-tranh-bien-gioi-1979"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000004"),
+                Guid.Parse("66666666-0000-0000-0000-000000000003")),
         };
 
         var events = await db.HistoricalEvents

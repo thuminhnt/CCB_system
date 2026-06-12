@@ -1377,7 +1377,7 @@
   "user_history": {
     "eyebrow": "— CỔNG LỊCH SỬ —",
     "title": "Cổng lịch sử",
-    "description": "Tra cứu sự kiện lịch sử theo từ khóa, giai đoạn và loại sự kiện.",
+    "description": "Dòng thời gian sự kiện lịch sử và các mốc nổi bật. Dùng Tra cứu để lọc theo giai đoạn, khu vực hoặc từ khóa.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
     "load_failed": "Không tải được dữ liệu lịch sử.",
@@ -1524,9 +1524,14 @@
     "search": {
       "eyebrow": "— TÌM KIẾM —",
       "title": "Tra cứu toàn hệ thống",
-      "description": "Tìm cựu chiến binh, sự kiện cộng đồng, sự kiện lịch sử và bài viết.",
-      "placeholder": "Nhập từ khóa...",
-      "submit": "Tìm kiếm",
+      "description": "Tìm cựu chiến binh, bài viết, sự kiện cộng đồng và lọc sự kiện lịch sử theo giai đoạn, khu vực, chủ đề.",
+      "filters_title": "Tìm kiếm thông tin",
+      "hint": "Nhập từ khóa và chọn bộ lọc, sau đó bấm Tra cứu để xem kết quả trên toàn hệ thống và dòng thời gian lịch sử.",
+      "global_results_title": "Kết quả toàn hệ thống",
+      "historical_results_title": "Sự kiện lịch sử (đã lọc)",
+      "open_filters": "Tra cứu & lọc",
+      "placeholder": "Từ khóa, nhân vật, sự kiện...",
+      "submit": "Tra cứu",
       "empty": "Không có kết quả cho \"{q}\".",
       "load_failed": "Không thực hiện được tìm kiếm.",
       "groups": {
@@ -1572,7 +1577,12 @@
       "filter_period": "Giai đoạn",
       "filter_status": "Trạng thái",
       "historical_events": "Sự kiện lịch sử liên quan",
-      "clear_filters": "Xóa bộ lọc"
+      "clear_filters": "Xóa bộ lọc",
+      "profile_meta": "Hồ sơ CCB",
+      "no_achievements": "Chưa có thông tin thành tích được công khai.",
+      "portrait_alt": "Chân dung {name}",
+      "sidebar_meta": "Đơn vị phục vụ",
+      "no_service_aside": "Chưa có thông tin quá trình phục vụ."
     },
     "veterans_map": {
       "eyebrow": "— BẢN ĐỒ CCB —",
@@ -1600,7 +1610,8 @@
       "sidebar_register": "Đăng ký tham gia",
       "capacity_label": "Sức chứa",
       "field_organizer": "Tổ chức",
-      "related": "Sự kiện khác"
+      "related": "Sự kiện khác",
+      "no_description": "Chưa có mô tả chi tiết cho sự kiện này."
     }
   },
   "theme": {

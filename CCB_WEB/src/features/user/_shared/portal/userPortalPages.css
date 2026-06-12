@@ -54,6 +54,20 @@
   flex-shrink: 0;
 }
 
+/* shadcn Button/Link on maroon band — tránh chữ cream trên nền cream (outline) */
+.uc-portal__band-actions [data-slot="button"] {
+  border-color: var(--uc-line-gold);
+  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
+  color: var(--uc-gold-soft);
+  box-shadow: none;
+}
+
+.uc-portal__band-actions [data-slot="button"]:hover {
+  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+  color: var(--uc-ink);
+}
+
 .uc-portal__eyebrow {
   margin: 0 0 0.85rem;
   font-size: 0.68rem;
@@ -851,4 +865,126 @@
   display: flex;
   justify-content: center;
   margin-top: 2rem;
+}
+
+/* ---- Chrome band segment toggle — cùng visual nút Tra cứu & lọc (HistoryPage) ---- */
+.uc-portal-segment {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--uc-line-gold);
+  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
+  box-shadow: none;
+}
+
+.uc-portal-segment__btn {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0.42rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--uc-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--uc-gold-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.uc-portal-segment__btn:hover:not(.uc-portal-segment__btn--active) {
+  color: var(--uc-ink-soft);
+}
+
+.uc-portal-segment__btn--active {
+  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+  color: var(--uc-ink);
+}
+
+.uc-portal-segment__btn:focus-visible {
+  outline: 2px solid var(--uc-gold-soft);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .uc-portal-segment {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .uc-portal-segment__btn {
+    padding-inline: 0.65rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* ---- Category panel crossfade ---- */
+@keyframes uc-portal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uc-portal-panel {
+  animation: uc-portal-panel-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uc-portal-panel--loading {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.uc-portal-panel .uc-portal-article,
+.uc-portal-panel .uc-portal-bento__item,
+.uc-portal-panel .uc-portal-media-row {
+  animation: uc-portal-panel-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uc-portal-panel .uc-portal-article:nth-child(1),
+.uc-portal-panel .uc-portal-bento__item:nth-child(1),
+.uc-portal-panel .uc-portal-media-row:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.uc-portal-panel .uc-portal-article:nth-child(2),
+.uc-portal-panel .uc-portal-bento__item:nth-child(2),
+.uc-portal-panel .uc-portal-media-row:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.uc-portal-panel .uc-portal-article:nth-child(3),
+.uc-portal-panel .uc-portal-bento__item:nth-child(3),
+.uc-portal-panel .uc-portal-media-row:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uc-portal-panel,
+  .uc-portal-panel .uc-portal-article,
+  .uc-portal-panel .uc-portal-bento__item,
+  .uc-portal-panel .uc-portal-media-row {
+    animation: none;
+  }
+
+  .uc-portal-panel--loading {
+    transition: none;
+  }
 }

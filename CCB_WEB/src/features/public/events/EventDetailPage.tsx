@@ -12,16 +12,11 @@ import type { CommunityEvent } from "@/features/admin/community-events/community
 import {
   pickGalleryImageUrls,
   pickHeroImageUrl,
-  UserPortalDetailBody,
   UserPortalDetailEmpty,
   UserPortalDetailGallery,
   UserPortalDetailHero,
-  UserPortalDetailHeroMetaItem,
-  UserPortalDetailPanel,
-  UserPortalDetailProse,
   UserPortalDetailRelated,
   UserPortalDetailRoot,
-  UserPortalDetailSection,
 } from "@/features/user/_shared/portal/UserPortalDetail";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
@@ -40,11 +35,144 @@ import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 
-function excerptText(text: string | null | undefined, maxLength = 220): string | undefined {
-  if (!text?.trim()) return undefined;
-  const trimmed = text.trim();
-  if (trimmed.length <= maxLength) return trimmed;
-  return `${trimmed.slice(0, maxLength).trimEnd()}…`;
+type EventDetailFactsProps = {
+  event: CommunityEvent;
+  eventTypeLabel: string;
+  locationLine: string;
+  locale: string;
+  t: ReturnType<typeof useI18n>["t"];
+};
+
+function EventDetailFacts({
+  event,
+  eventTypeLabel,
+  locationLine,
+  locale,
+  t,
+}: EventDetailFactsProps) {
+  const participantsLabel = event.maxParticipants
+    ? t("user_home.events.participants_with_max", {
+        current: event.currentParticipants,
+        max: event.maxParticipants,
+      })
+    : t("user_home.events.registered", { count: event.currentParticipants });
+
+  return (
+    <dl className="uc-event-facts" data-reveal>
+      <div className="uc-event-facts__item">
+        <dt>
+          <Calendar className="size-3.5" strokeWidth={1.75} />
+          {t("community_events.fields.event_date")}
+        </dt>
+        <dd>{formatLocaleDateTime(event.eventDate, locale)}</dd>
+      </div>
+      {locationLine ? (
+        <div className="uc-event-facts__item">
+          <dt>
+            <MapPin className="size-3.5" strokeWidth={1.75} />
+            {t("community_events.fields.location")}
+          </dt>
+          <dd>{locationLine}</dd>
+        </div>
+      ) : null}
+      <div className="uc-event-facts__item">
+        <dt>
+          <Users className="size-3.5" strokeWidth={1.75} />
+          {t("public.events.capacity_label")}
+        </dt>
+        <dd>{participantsLabel}</dd>
+      </div>
+      <div className="uc-event-facts__item">
+        <dt>
+          <User className="size-3.5" strokeWidth={1.75} />
+          {t("public.events.field_organizer")}
+        </dt>
+        <dd>{event.creatorName || eventTypeLabel}</dd>
+      </div>
+    </dl>
+  );
+}
+
+type EventDetailAsideProps = {
+  event: CommunityEvent;
+  eventTypeLabel: string;
+  capacityPercent: number | null;
+  isRegistered: boolean;
+  acting: boolean;
+  onRegister: () => void;
+  onCancel: () => void;
+  t: ReturnType<typeof useI18n>["t"];
+};
+
+function EventDetailAside({
+  event,
+  eventTypeLabel,
+  capacityPercent,
+  isRegistered,
+  acting,
+  onRegister,
+  onCancel,
+  t,
+}: EventDetailAsideProps) {
+  const showRegistration = event.status === "upcoming";
+
+  return (
+    <aside className="uc-event-aside" data-reveal>
+      <div className="uc-event-aside__status">
+        <span className="uc-event-aside__type">{eventTypeLabel}</span>
+        <span className="uc-event-aside__badge">
+          {t(`community_events.status.${event.status}`)}
+        </span>
+      </div>
+
+      {event.maxParticipants ? (
+        <div className="uc-event-aside__capacity">
+          <div className="uc-event-aside__capacity-head">
+            <span>{t("public.events.capacity_label")}</span>
+            <span>
+              {t("user_home.events.participants_with_max", {
+                current: event.currentParticipants,
+                max: event.maxParticipants,
+              })}
+            </span>
+          </div>
+          <div className="uc-event-aside__capacity-bar">
+            <div
+              className="uc-event-aside__capacity-fill"
+              style={{ width: `${capacityPercent ?? 0}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {showRegistration ? (
+        <div className="uc-event-aside__actions">
+          {isRegistered ? (
+            <>
+              <Badge variant="secondary" className="w-fit bg-success/15 text-success">
+                {t("public.events.registered_badge")}
+              </Badge>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={acting}
+                onClick={onCancel}
+                className="w-full"
+              >
+                {acting && <Spinner data-icon="inline-start" />}
+                {acting ? t("common.loading") : t("public.events.cancel_register")}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" disabled={acting} onClick={onRegister} className="w-full">
+              {acting && <Spinner data-icon="inline-start" />}
+              {acting ? t("common.loading") : t("user_home.events.register")}
+            </Button>
+          )}
+        </div>
+      ) : null}
+    </aside>
+  );
 }
 
 export function EventDetailPage() {
@@ -167,15 +295,12 @@ export function EventDetailPage() {
     ? [event.location, event.regionName].filter(Boolean).join(" · ")
     : "";
 
-  const canManageRegistration =
-    event?.status === "upcoming" &&
-    getAccessToken() &&
-    (hasRole("veteran") || hasRole("admin"));
-
   const capacityPercent =
     event?.maxParticipants && event.maxParticipants > 0
       ? Math.min(100, Math.round((event.currentParticipants / event.maxParticipants) * 100))
       : null;
+
+  const typeLabel = event ? eventTypeLabel(event.eventType) : "";
 
   return (
     <>
@@ -197,144 +322,59 @@ export function EventDetailPage() {
         ) : (
           <>
             <UserPortalDetailHero
+              size="compact"
               backTo="/events"
               backLabel={t("public.events.back_list")}
-              eyebrow={eventTypeLabel(event.eventType)}
+              eyebrow={typeLabel}
               title={event.title}
-              lead={excerptText(event.description)}
               coverUrl={heroUrl}
               fallbackIcon={Calendar}
               tags={[t(`community_events.status.${event.status}`)]}
-              meta={
-                <>
-                  <UserPortalDetailHeroMetaItem icon={Calendar}>
-                    {formatLocaleDateTime(event.eventDate, locale)}
-                  </UserPortalDetailHeroMetaItem>
-                  {locationLine ? (
-                    <UserPortalDetailHeroMetaItem icon={MapPin}>
-                      {locationLine}
-                    </UserPortalDetailHeroMetaItem>
-                  ) : null}
-                  <UserPortalDetailHeroMetaItem icon={Users}>
-                    {event.maxParticipants
-                      ? t("user_home.events.participants_with_max", {
-                          current: event.currentParticipants,
-                          max: event.maxParticipants,
-                        })
-                      : t("user_home.events.registered", {
-                          count: event.currentParticipants,
-                        })}
-                  </UserPortalDetailHeroMetaItem>
-                  {event.creatorName ? (
-                    <UserPortalDetailHeroMetaItem icon={User}>
-                      {t("public.events.organizer", { name: event.creatorName })}
-                    </UserPortalDetailHeroMetaItem>
-                  ) : null}
-                </>
-              }
             />
 
-            <UserPortalDetailBody
-              main={
-                event.description ? (
-                  <UserPortalDetailSection
-                    kicker={t("public.events.eyebrow")}
-                    title={t("public.events.detail_about")}
-                  >
-                    <UserPortalDetailProse>{event.description}</UserPortalDetailProse>
+            <section className="uc-event-sheet" aria-label={t("public.events.detail_about")}>
+              <EventDetailFacts
+                event={event}
+                eventTypeLabel={typeLabel}
+                locationLine={locationLine}
+                locale={locale}
+                t={t}
+              />
+
+              <div className="uc-event-sheet__grid">
+                <div className="uc-event-sheet__main">
+                  <header className="uc-event-sheet__head" data-reveal>
+                    <p className="uc-event-sheet__kicker">{t("public.events.eyebrow")}</p>
+                    <h2 className="uc-event-sheet__title">{t("public.events.detail_about")}</h2>
+                  </header>
+
+                  {event.description?.trim() ? (
+                    <article className="uc-event-prose" data-reveal>
+                      {event.description}
+                    </article>
+                  ) : (
+                    <p className="uc-event-prose uc-event-prose--empty" data-reveal>
+                      {t("public.events.no_description")}
+                    </p>
+                  )}
+
+                  {galleryUrls.length > 0 ? (
                     <UserPortalDetailGallery imageUrls={galleryUrls} />
-                  </UserPortalDetailSection>
-                ) : (
-                  <UserPortalDetailGallery imageUrls={galleryUrls} />
-                )
-              }
-              aside={
-                <div className="uc-detail-aside-stack">
-                  <UserPortalDetailPanel title={t("public.events.sidebar_meta")}>
-                    <div className="uc-detail-panel__links">
-                      <div>
-                        <p>{t("community_events.fields.event_type")}</p>
-                        <span>{eventTypeLabel(event.eventType)}</span>
-                      </div>
-                      <div>
-                        <p>{t("community_events.fields.status")}</p>
-                        <span>{t(`community_events.status.${event.status}`)}</span>
-                      </div>
-                      <div>
-                        <p>{t("community_events.fields.event_date")}</p>
-                        <span>{formatLocaleDateTime(event.eventDate, locale)}</span>
-                      </div>
-                      {locationLine ? (
-                        <div>
-                          <p>{t("community_events.fields.location")}</p>
-                          <span>{locationLine}</span>
-                        </div>
-                      ) : null}
-                      {event.creatorName ? (
-                        <div>
-                          <p>{t("public.events.field_organizer")}</p>
-                          <span>{event.creatorName}</span>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    {event.maxParticipants ? (
-                      <div className="uc-detail-event-capacity">
-                        <div className="uc-detail-event-capacity__label">
-                          <span>{t("public.events.capacity_label")}</span>
-                          <span>
-                            {t("user_home.events.participants_with_max", {
-                              current: event.currentParticipants,
-                              max: event.maxParticipants,
-                            })}
-                          </span>
-                        </div>
-                        <div className="uc-detail-event-capacity__bar">
-                          <div
-                            className="uc-detail-event-capacity__fill"
-                            style={{ width: `${capacityPercent ?? 0}%` }}
-                          />
-                        </div>
-                      </div>
-                    ) : null}
-                  </UserPortalDetailPanel>
-
-                  {canManageRegistration ? (
-                    <UserPortalDetailPanel title={t("public.events.sidebar_register")}>
-                      <div className="uc-detail-event-actions">
-                        {isRegistered ? (
-                          <>
-                            <Badge variant="secondary" className="w-fit bg-success/15 text-success">
-                              {t("public.events.registered_badge")}
-                            </Badge>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              disabled={acting}
-                              onClick={() => void handleCancelRegistration()}
-                              className="w-full"
-                            >
-                              {acting && <Spinner data-icon="inline-start" />}
-                              {acting ? t("common.loading") : t("public.events.cancel_register")}
-                            </Button>
-                          </>
-                        ) : (
-                          <Button
-                            type="button"
-                            disabled={acting}
-                            onClick={() => void handleRegister()}
-                            className="w-full"
-                          >
-                            {acting && <Spinner data-icon="inline-start" />}
-                            {acting ? t("common.loading") : t("user_home.events.register")}
-                          </Button>
-                        )}
-                      </div>
-                    </UserPortalDetailPanel>
                   ) : null}
                 </div>
-              }
-            />
+
+                <EventDetailAside
+                  event={event}
+                  eventTypeLabel={typeLabel}
+                  capacityPercent={capacityPercent}
+                  isRegistered={isRegistered}
+                  acting={acting}
+                  onRegister={() => void handleRegister()}
+                  onCancel={() => void handleCancelRegistration()}
+                  t={t}
+                />
+              </div>
+            </section>
 
             <UserPortalDetailRelated
               title={t("public.events.related")}

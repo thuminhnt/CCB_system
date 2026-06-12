@@ -1,103 +1,56 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Calendar, Eye } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
-import { fetchHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
-import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
-import { HistorySearchPanel } from "@/features/user/history/HistorySearchPanel";
-import { eventMatchesTag } from "@/features/user/history/historyFilters";
+import { HistoricalEventsTimeline } from "@/features/user/history/HistoricalEventsTimeline";
+import { useHistoricalEventsList } from "@/features/user/history/useHistoricalEventsList";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
-import { EntityListCover } from "@/shared/media/EntityListCover";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { useReveal } from "@/shared/motion/useReveal";
 import { Button } from "@/ui/button";
-import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
-import { formatApiError } from "@/lib/apiError";
-import { appToast } from "@/lib/appToast";
-
-const HISTORY_PAGE_SIZE = 20;
 
 export function HistoryPage() {
   const { t, locale } = useI18n();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { featuredEvents, tags, loading: featuredLoading } = useUserSidebarData();
-  const [items, setItems] = useState<HistoricalEvent[]>([]);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  useReveal(rootRef, {}, [loading, featuredLoading, items.length, featuredEvents.length]);
 
-  const keyword = searchParams.get("keyword") ?? "";
-  const periodId = searchParams.get("periodId") ?? undefined;
-  const regionId = searchParams.get("regionId") ?? undefined;
-  const tagId = searchParams.get("tagId") ?? undefined;
   const slug = searchParams.get("slug") ?? undefined;
+  const legacyKeyword = searchParams.get("keyword");
+  const legacyPeriodId = searchParams.get("periodId");
+  const legacyRegionId = searchParams.get("regionId");
+  const legacyTagId = searchParams.get("tagId");
 
-  const eventIds = useMemo(() => items.map((event) => event.id), [items]);
+  useEffect(() => {
+    if (!legacyKeyword && !legacyPeriodId && !legacyRegionId && !legacyTagId) return;
+    const params = new URLSearchParams();
+    if (legacyKeyword) params.set("q", legacyKeyword);
+    if (legacyPeriodId) params.set("periodId", legacyPeriodId);
+    if (legacyRegionId) params.set("regionId", legacyRegionId);
+    if (legacyTagId) params.set("tagId", legacyTagId);
+    navigate(`/search?${params.toString()}`, { replace: true });
+  }, [legacyKeyword, legacyPeriodId, legacyRegionId, legacyTagId, navigate]);
+
+  const historyList = useHistoricalEventsList({
+    slug,
+    tags,
+    enabled: true,
+    loadFailedKey: "user_history.load_failed",
+    t,
+  });
+
+  const eventIds = useMemo(() => historyList.items.map((event) => event.id), [historyList.items]);
   const covers = useEntityCoverUrls("historical_event", eventIds);
 
-  const filterPage = useCallback(
-    (data: HistoricalEvent[]) => {
-      let filtered = data;
-      if (slug) {
-        filtered = filtered.filter((e) => e.slug === slug);
-      }
-      if (tagId) {
-        filtered = filtered.filter((e) => eventMatchesTag(e, tagId, tags));
-      }
-      return filtered;
-    },
-    [slug, tagId, tags]
-  );
+  useReveal(rootRef, {}, [historyList.loading, featuredLoading, historyList.items.length, featuredEvents.length]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [keyword, periodId, regionId, tagId, slug]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const isFirstPage = page === 1;
-    if (isFirstPage) setLoading(true);
-    else setLoadingMore(true);
-
-    async function loadHistory() {
-      try {
-        const result = await fetchHistoricalEvents({
-          page,
-          pageSize: HISTORY_PAGE_SIZE,
-          search: keyword || undefined,
-          periodId,
-          regionId,
-          status: "published",
-        });
-        if (cancelled) return;
-        const filtered = filterPage(result.data);
-        setTotal(result.total);
-        setItems((prev) => (page === 1 ? filtered : [...prev, ...filtered]));
-      } catch (e: unknown) {
-        if (!cancelled) {
-          if (page === 1) setItems([]);
-          appToast.error(formatApiError(e, t, "user_history.load_failed"));
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-          setLoadingMore(false);
-        }
-      }
-    }
-    void loadHistory();
-    return () => {
-      cancelled = true;
-    };
-  }, [keyword, periodId, regionId, tagId, slug, page, filterPage, t]);
-
-  const hasMore = page * HISTORY_PAGE_SIZE < total;
+  const formatViewCount = (count: number) =>
+    t("public.history.view_count", {
+      count: formatLocaleNumber(count, locale),
+    });
 
   return (
     <>
@@ -107,11 +60,12 @@ export function HistoryPage() {
         eyebrow={t("user_history.eyebrow")}
         title={t("user_history.title")}
         description={t("user_history.description")}
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link to="/search">{t("public.search.open_filters")}</Link>
+          </Button>
+        }
       >
-        <section className="uc-portal__section" data-reveal>
-          <HistorySearchPanel />
-        </section>
-
         <section className="uc-portal__section" data-reveal>
           <div className="uc-portal__section-head">
             <h2 className="uc-portal__section-kicker">{t("user_sidebar.featured_section")}</h2>
@@ -140,100 +94,18 @@ export function HistoryPage() {
           <div className="uc-portal__section-head">
             <h2 className="uc-portal__section-kicker">{t("user_history.results_title")}</h2>
           </div>
-          {loading ? (
-            <div className="uc-portal-empty">{t("common.loading")}</div>
-          ) : items.length === 0 ? (
-            <div className="uc-portal-empty">{t("user_history.empty")}</div>
-          ) : (
-            <>
-              <ul className="uc-portal-timeline">
-                {items.map((event) => {
-                  const yearLabel =
-                    event.yearEnd && event.yearEnd !== event.yearStart
-                      ? `${event.yearStart}–${event.yearEnd}`
-                      : event.yearStart;
-
-                  return (
-                    <li key={event.id} className="uc-portal-timeline__item" data-reveal>
-                      <div className="uc-portal-timeline__rail">
-                        <span className="uc-portal-timeline__year">{yearLabel}</span>
-                      </div>
-                      <article className="uc-portal-timeline__card">
-                        <div className="uc-portal-timeline__split">
-                          <div className="uc-portal-timeline__content">
-                            <div className="uc-portal-timeline__meta">
-                              {event.periodName || event.regionName ? (
-                                <span>
-                                  {[event.periodName, event.regionName].filter(Boolean).join(" · ")}
-                                </span>
-                              ) : null}
-                              {event.viewCount > 0 ? (
-                                <span className="inline-flex items-center gap-1">
-                                  <Eye className="size-3 shrink-0" />
-                                  {t("public.history.view_count", {
-                                    count: formatLocaleNumber(event.viewCount, locale),
-                                  })}
-                                </span>
-                              ) : null}
-                            </div>
-                            <Link
-                              to={`/history/${event.slug}`}
-                              className="uc-portal-timeline__card-title"
-                            >
-                              {event.title}
-                            </Link>
-                            {event.tags.length > 0 ? (
-                              <div className="uc-portal-timeline__tags">
-                                {event.tags.map((tag) => (
-                                  <span key={tag} className="uc-portal-timeline__tag">
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : null}
-                            {event.overview ? (
-                              <p className="uc-portal-timeline__excerpt">{event.overview}</p>
-                            ) : null}
-                          </div>
-                          <Link
-                            to={`/history/${event.slug}`}
-                            className="uc-portal-timeline__cover"
-                            aria-label={event.title}
-                          >
-                            <EntityListCover
-                              coverUrl={covers[event.id]}
-                              fallbackIcon={Calendar}
-                              className="uc-portal-split-cover"
-                              imageClassName="uc-portal-split-cover"
-                            />
-                          </Link>
-                        </div>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-              {hasMore ? (
-                <div className="uc-portal-load-more">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={loadingMore}
-                    onClick={() => setPage((current) => current + 1)}
-                  >
-                    {loadingMore ? (
-                      <>
-                        <Spinner data-icon="inline-start" />
-                        {t("common.loading")}
-                      </>
-                    ) : (
-                      t("user_history.load_more")
-                    )}
-                  </Button>
-                </div>
-              ) : null}
-            </>
-          )}
+          <HistoricalEventsTimeline
+            items={historyList.items}
+            covers={covers}
+            loading={historyList.loading}
+            loadingMore={historyList.loadingMore}
+            hasMore={historyList.hasMore}
+            emptyLabel={t("user_history.empty")}
+            loadingLabel={t("common.loading")}
+            loadMoreLabel={t("user_history.load_more")}
+            formatViewCount={formatViewCount}
+            onLoadMore={historyList.loadMore}
+          />
         </section>
       </UserPortalPageShell>
     </>

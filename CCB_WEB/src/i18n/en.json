@@ -1378,7 +1378,7 @@
   "user_history": {
     "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Search historical events by keyword, period, and event type.",
+    "description": "Timeline of historical events and featured milestones. Use Search to filter by period, region, or keyword.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data.",
@@ -1525,8 +1525,13 @@
     "search": {
       "eyebrow": "— SEARCH —",
       "title": "Global search",
-      "description": "Find veterans, community events, historical events, and articles.",
-      "placeholder": "Enter keywords...",
+      "description": "Find veterans, articles, community events, and filter historical events by period, region, and topic.",
+      "filters_title": "Search & filters",
+      "hint": "Enter keywords, choose filters, then search to see system-wide matches and a filtered history timeline.",
+      "global_results_title": "Across the system",
+      "historical_results_title": "Historical events (filtered)",
+      "open_filters": "Search & filter",
+      "placeholder": "Keywords, figures, events...",
       "submit": "Search",
       "empty": "No results for \"{q}\".",
       "load_failed": "Search failed.",
@@ -1573,7 +1578,12 @@
       "filter_period": "Period",
       "filter_status": "Status",
       "historical_events": "Related historical events",
-      "clear_filters": "Clear filters"
+      "clear_filters": "Clear filters",
+      "profile_meta": "Veteran profile",
+      "no_achievements": "No public achievements on record.",
+      "portrait_alt": "Portrait of {name}",
+      "sidebar_meta": "Service units",
+      "no_service_aside": "No service history on record."
     },
     "veterans_map": {
       "eyebrow": "— VETERAN MAP —",
@@ -1601,7 +1611,8 @@
       "sidebar_register": "Registration",
       "capacity_label": "Capacity",
       "field_organizer": "Organizer",
-      "related": "Other events"
+      "related": "Other events",
+      "no_description": "No detailed description is available for this event yet."
     }
   },
   "theme": {

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Award, Calendar, MapPin, Shield } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchHistoricalFiguresByVeteran } from "@/features/admin/historical-figures/historicalFiguresService";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
@@ -7,9 +8,14 @@ import { fetchServiceHistoryByVeteran } from "@/features/admin/veterans/serviceH
 import { fetchVeteranById } from "@/features/admin/veterans/veteransService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import type { ServiceHistory } from "@/features/admin/veterans/serviceHistory.types";
-import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
+import {
+  UserPortalDetailEmpty,
+  UserPortalDetailRoot,
+} from "@/features/user/_shared/portal/UserPortalDetail";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
-import "@/features/public/_shared/publicPages.css";
+import { VeteranDetailPortrait } from "@/features/public/veterans/VeteranDetailPortrait";
+import "@/features/public/veterans/veteransPortal.css";
 
 export function VeteranDetailPage() {
   const { id = "" } = useParams();
@@ -19,6 +25,13 @@ export function VeteranDetailPage() {
   const [figures, setFigures] = useState<HistoricalFigure[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, { duration: 0.85, stagger: 0.07 }, [
+    loading,
+    veteran?.id,
+    history.length,
+    figures.length,
+  ]);
 
   useEffect(() => {
     if (!id) return;
@@ -52,133 +65,237 @@ export function VeteranDetailPage() {
     };
   }, [id]);
 
+  const yearLine =
+    veteran && veteran.birthYear
+      ? `${veteran.birthYear}${veteran.deathYear ? ` — ${veteran.deathYear}` : ""}`
+      : null;
+  const statusLabel =
+    veteran?.status === "deceased"
+      ? t("public.veterans.deceased_badge")
+      : veteran
+        ? t(`veterans.status.${veteran.status}`)
+        : "";
+
   return (
     <>
       <PageMeta
         title={veteran?.fullName ?? t("public.veterans.not_found")}
         description={veteran?.achievements ?? veteran?.hometown ?? undefined}
       />
-      <div className="public-page">
+      <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <p className="public-empty">{t("common.loading")}</p>
-        ) : notFound || !veteran ? (
-          <div className="public-page__header">
-            <h1 className="public-page__title">{t("public.veterans.not_found")}</h1>
-            <Link to="/veterans" className="mt-4 inline-block text-brand-red hover:underline">
-              {t("public.veterans.back_list")}
-            </Link>
+          <div className="uc-detail-empty">
+            <p>{t("common.loading")}</p>
           </div>
+        ) : notFound || !veteran ? (
+          <UserPortalDetailEmpty
+            title={t("public.veterans.not_found")}
+            backTo="/veterans"
+            backLabel={t("public.veterans.back_list")}
+          />
         ) : (
-          <div className="public-page__body max-w-3xl space-y-6">
-            <header className="public-card">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                <VeteranAvatar
+          <>
+            <header className="uc-veteran-detail-chrome" data-reveal>
+              <Link to="/veterans" className="uc-detail-back uc-detail-back--hero">
+                <ArrowLeft className="size-3.5" strokeWidth={1.75} />
+                {t("public.veterans.back_list")}
+              </Link>
+            </header>
+
+            <section className="uc-veteran-profile" aria-label={veteran.fullName}>
+              <div className="uc-veteran-masthead" data-reveal>
+                <VeteranDetailPortrait
                   fullName={veteran.fullName}
                   avatarUrl={veteran.avatarUrl}
-                  size="lg"
+                  portraitAlt={t("public.veterans.portrait_alt", { name: veteran.fullName })}
+                  statusBadge={
+                    veteran.status === "deceased" ? t("public.veterans.deceased_badge") : undefined
+                  }
                 />
-                <h1 className="font-display text-3xl font-bold text-brand-red-dark">
-                  {veteran.fullName}
-                </h1>
+
+                <div className="uc-veteran-masthead__identity">
+                  <h1 className="uc-veteran-masthead__title">{veteran.fullName}</h1>
+
+                  <ul className="uc-veteran-masthead__meta">
+                    {veteran.hometown ? (
+                      <li>
+                        <MapPin className="size-3.5" strokeWidth={1.75} />
+                        {veteran.hometown}
+                      </li>
+                    ) : null}
+                    {yearLine ? (
+                      <li>
+                        <Calendar className="size-3.5" strokeWidth={1.75} />
+                        {yearLine}
+                      </li>
+                    ) : null}
+                    <li>
+                      <Shield className="size-3.5" strokeWidth={1.75} />
+                      {statusLabel}
+                    </li>
+                  </ul>
+
+                  {history.length > 0 ? (
+                    <p className="uc-veteran-masthead__lead">
+                      {history[0].unitName ?? t("public.veterans.unknown_unit")}
+                      {history[0].periodName ? ` · ${history[0].periodName}` : ""}
+                    </p>
+                  ) : veteran.achievements?.trim() ? (
+                    <p className="uc-veteran-masthead__lead uc-veteran-masthead__lead--clamp">
+                      {veteran.achievements}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+
+              <dl className="uc-veteran-profile__facts">
                 {veteran.hometown ? (
-                  <div>
-                    <dt className="text-brand-brown/60">{t("public.veterans.hometown")}</dt>
-                    <dd className="font-medium text-brand-red-dark">{veteran.hometown}</dd>
+                  <div className="uc-veteran-profile__fact">
+                    <dt>
+                      <MapPin className="size-3.5" strokeWidth={1.75} />
+                      {t("public.veterans.hometown")}
+                    </dt>
+                    <dd>{veteran.hometown}</dd>
                   </div>
                 ) : null}
-                {veteran.birthYear ? (
-                  <div>
-                    <dt className="text-brand-brown/60">{t("public.veterans.years")}</dt>
-                    <dd className="font-medium text-brand-red-dark">
-                      {veteran.birthYear}
-                      {veteran.deathYear ? ` — ${veteran.deathYear}` : ""}
+                {yearLine ? (
+                  <div className="uc-veteran-profile__fact">
+                    <dt>
+                      <Calendar className="size-3.5" strokeWidth={1.75} />
+                      {t("public.veterans.years")}
+                    </dt>
+                    <dd>{yearLine}</dd>
+                  </div>
+                ) : null}
+                <div className="uc-veteran-profile__fact">
+                  <dt>
+                    <Shield className="size-3.5" strokeWidth={1.75} />
+                    {t("public.veterans.status")}
+                  </dt>
+                  <dd>{t(`veterans.status.${veteran.status}`)}</dd>
+                </div>
+                {history.length > 0 ? (
+                  <div className="uc-veteran-profile__fact">
+                    <dt>
+                      <Award className="size-3.5" strokeWidth={1.75} />
+                      {t("public.veterans.service_history")}
+                    </dt>
+                    <dd>
+                      {history[0].unitName ?? t("public.veterans.unknown_unit")}
                     </dd>
                   </div>
                 ) : null}
-                <div>
-                  <dt className="text-brand-brown/60">{t("public.veterans.status")}</dt>
-                  <dd className="font-medium text-brand-red-dark">
-                    {t(`veterans.status.${veteran.status}`)}
-                  </dd>
-                </div>
               </dl>
-              {veteran.achievements ? (
-                <div className="mt-6 border-t border-brand-red/10 pt-6">
-                  <h2 className="font-display text-lg font-bold text-brand-red-dark">
-                    {t("public.veterans.achievements")}
-                  </h2>
-                  <p className="public-prose mt-2 whitespace-pre-wrap">{veteran.achievements}</p>
+
+              <div className="uc-veteran-profile__grid">
+                <div className="uc-veteran-profile__main">
+                  {veteran.achievements?.trim() ? (
+                    <section data-reveal>
+                      <h2 className="uc-veteran-profile__section-title">
+                        {t("public.veterans.achievements")}
+                      </h2>
+                      <p className="uc-veteran-profile__prose">{veteran.achievements}</p>
+                    </section>
+                  ) : (
+                    <p className="uc-veteran-profile__prose uc-veteran-profile__prose--empty" data-reveal>
+                      {t("public.veterans.no_achievements")}
+                    </p>
+                  )}
+
+                  {history.length > 0 ? (
+                    <section className="uc-veteran-profile__block" data-reveal>
+                      <h2 className="uc-veteran-profile__section-title">
+                        {t("public.veterans.service_history")}
+                      </h2>
+                      <ul className="uc-veteran-timeline">
+                        {history.map((row) => (
+                          <li key={row.id} className="uc-veteran-timeline__item">
+                            <p className="uc-veteran-timeline__title">
+                              {row.unitName ?? t("public.veterans.unknown_unit")}
+                            </p>
+                            <p className="uc-veteran-timeline__meta">
+                              {row.startYear}
+                              {row.endYear ? ` — ${row.endYear}` : ""}
+                              {row.regionName ? ` · ${row.regionName}` : ""}
+                              {row.periodName ? ` · ${row.periodName}` : ""}
+                            </p>
+                            {row.roleTitle ? (
+                              <p className="uc-veteran-timeline__note">{row.roleTitle}</p>
+                            ) : null}
+                            {row.note ? (
+                              <p className="uc-veteran-timeline__note">{row.note}</p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null}
+
+                  {figures.length > 0 ? (
+                    <section className="uc-veteran-profile__block" data-reveal>
+                      <h2 className="uc-veteran-profile__section-title">
+                        {t("public.veterans.historical_events")}
+                      </h2>
+                      <ul className="uc-veteran-figures">
+                        {figures.map((figure) => (
+                          <li key={figure.id} className="uc-veteran-figure">
+                            {figure.eventSlug ? (
+                              <Link
+                                to={`/history/${figure.eventSlug}`}
+                                className="uc-veteran-figure__link"
+                              >
+                                {figure.eventTitle ?? figure.name}
+                              </Link>
+                            ) : (
+                              <p className="uc-veteran-figure__link">
+                                {figure.eventTitle ?? figure.name}
+                              </p>
+                            )}
+                            {figure.roleInEvent ? (
+                              <p className="uc-veteran-figure__role">{figure.roleInEvent}</p>
+                            ) : null}
+                            {figure.biography ? (
+                              <p className="uc-veteran-figure__bio">{figure.biography}</p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null}
                 </div>
-              ) : null}
-            </header>
 
-            {figures.length > 0 ? (
-              <section>
-                <h2 className="font-display text-xl font-bold text-brand-red-dark">
-                  {t("public.veterans.historical_events")}
-                </h2>
-                <ul className="mt-4 space-y-3">
-                  {figures.map((figure) => (
-                    <li key={figure.id} className="public-card">
-                      {figure.eventSlug ? (
-                        <Link
-                          to={`/history/${figure.eventSlug}`}
-                          className="public-card__title hover:text-brand-red"
-                        >
-                          {figure.eventTitle ?? figure.name}
-                        </Link>
-                      ) : (
-                        <p className="public-card__title">{figure.eventTitle ?? figure.name}</p>
-                      )}
-                      {figure.roleInEvent ? (
-                        <p className="public-card__meta">{figure.roleInEvent}</p>
-                      ) : null}
-                      {figure.biography ? (
-                        <p className="mt-2 line-clamp-3 text-sm text-brand-brown/75">
-                          {figure.biography}
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {history.length > 0 ? (
-              <section>
-                <h2 className="font-display text-xl font-bold text-brand-red-dark">
-                  {t("public.veterans.service_history")}
-                </h2>
-                <ul className="mt-4 space-y-3">
-                  {history.map((row) => (
-                    <li key={row.id} className="public-card">
-                      <p className="public-card__title">
-                        {row.unitName ?? t("public.veterans.unknown_unit")}
-                      </p>
-                      <p className="public-card__meta">
-                        {row.startYear}
-                        {row.endYear ? ` — ${row.endYear}` : ""}
-                        {row.regionName ? ` · ${row.regionName}` : ""}
-                        {row.periodName ? ` · ${row.periodName}` : ""}
-                      </p>
-                      {row.roleTitle ? (
-                        <p className="mt-1 text-sm text-brand-brown/75">{row.roleTitle}</p>
-                      ) : null}
-                      {row.note ? (
-                        <p className="mt-2 whitespace-pre-wrap text-sm text-brand-brown/75">
-                          {row.note}
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-          </div>
+                <aside className="uc-veteran-profile__aside" data-reveal>
+                  <h2 className="uc-veteran-profile__aside-title">
+                    {t("public.veterans.sidebar_meta")}
+                  </h2>
+                  {history.length > 0 ? (
+                    <ul className="uc-veteran-aside-units">
+                      {history.slice(0, 4).map((row) => (
+                        <li key={row.id}>
+                          <p className="uc-veteran-aside-units__name">
+                            {row.unitName ?? t("public.veterans.unknown_unit")}
+                          </p>
+                          <p className="uc-veteran-aside-units__years">
+                            {row.startYear}
+                            {row.endYear ? ` — ${row.endYear}` : ""}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="uc-veteran-profile__aside-muted">
+                      {t("public.veterans.no_service_aside")}
+                    </p>
+                  )}
+                  <Link to="/veterans" className="uc-veteran-profile__aside-link">
+                    {t("public.veterans.back_list")}
+                  </Link>
+                </aside>
+              </div>
+            </section>
+          </>
         )}
-      </div>
+      </UserPortalDetailRoot>
     </>
   );
 }

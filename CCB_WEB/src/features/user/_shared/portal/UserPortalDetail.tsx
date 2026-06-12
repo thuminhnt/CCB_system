@@ -29,6 +29,8 @@ type UserPortalDetailHeroProps = {
   fallbackIcon?: LucideIcon;
   meta?: ReactNode;
   tags?: string[];
+  /** Shorter hero for list-style entities (community events) */
+  size?: "default" | "compact";
 };
 
 export function UserPortalDetailHero({
@@ -41,6 +43,7 @@ export function UserPortalDetailHero({
   fallbackIcon: FallbackIcon,
   meta,
   tags,
+  size = "default",
 }: UserPortalDetailHeroProps) {
   const hasCover = Boolean(coverUrl);
 
@@ -48,6 +51,7 @@ export function UserPortalDetailHero({
     <header
       className={cn(
         "uc-detail-hero",
+        size === "compact" && "uc-detail-hero--compact",
         hasCover && "uc-detail-hero--cover",
         !hasCover && !FallbackIcon && "uc-detail-hero--no-media"
       )}

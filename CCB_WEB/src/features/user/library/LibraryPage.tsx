@@ -135,6 +135,7 @@ export function LibraryPage() {
         description={t("user_library.description")}
         actions={
           <SegmentToggle
+            variant="chrome"
             value={category}
             onChange={setCategory}
             options={categoryOptions}
@@ -142,19 +143,19 @@ export function LibraryPage() {
           />
         }
       >
-        {loading ? (
-          <div className="uc-portal-empty" data-reveal>
-            {t("common.loading")}
-          </div>
-        ) : category === "articles" ? (
+        <div
+          key={category}
+          className={loading ? "uc-portal-panel uc-portal-panel--loading" : "uc-portal-panel"}
+        >
+          {loading ? (
+            <div className="uc-portal-empty">{t("common.loading")}</div>
+          ) : category === "articles" ? (
           articles.length === 0 ? (
-            <div className="uc-portal-empty" data-reveal>
-              {t("user_library.empty")}
-            </div>
+            <div className="uc-portal-empty">{t("user_library.empty")}</div>
           ) : (
             <ul className="uc-portal-articles">
               {articles.map((article, index) => (
-                <li key={article.id} className="uc-portal-article" data-reveal>
+                <li key={article.id} className="uc-portal-article">
                   <div className="uc-portal-article__body">
                     <span className="uc-portal-article__index" aria-hidden="true">
                       {String(index + 1).padStart(2, "0")}
@@ -213,22 +214,21 @@ export function LibraryPage() {
             </ul>
           )
         ) : media.length === 0 ? (
-          <div className="uc-portal-empty" data-reveal>
-            {t("user_library.empty")}
-          </div>
+          <div className="uc-portal-empty">{t("user_library.empty")}</div>
         ) : isVisualCategory(category) ? (
           <ul className="uc-portal-bento">
             {media.map((file) => (
               <LibraryBentoItem key={file.id} file={file} category={category} />
             ))}
           </ul>
-        ) : (
+          ) : (
           <ul className="uc-portal-media-list">
             {media.map((file) => (
               <LibraryMediaRow key={file.id} file={file} category={category} />
             ))}
           </ul>
         )}
+        </div>
       </UserPortalPageShell>
     </>
   );
@@ -253,7 +253,7 @@ function LibraryBentoItem({
       : t("user_library.view_media", { name: file.originalName });
 
   return (
-    <li className="uc-portal-bento__item" data-reveal>
+    <li className="uc-portal-bento__item">
       <a
         href={url ?? undefined}
         target="_blank"
@@ -301,7 +301,7 @@ function LibraryMediaRow({
       : t("user_library.view_media", { name: file.originalName });
 
   return (
-    <li className="uc-portal-media-row" data-reveal>
+    <li className="uc-portal-media-row">
       <div className="shrink-0">
         {isImageFile(file) && url ? (
           <a

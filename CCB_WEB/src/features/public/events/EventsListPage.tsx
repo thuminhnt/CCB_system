@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, User, Users } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
@@ -7,8 +7,10 @@ import {
   EVENT_STATUSES,
   type CommunityEvent,
 } from "@/features/admin/community-events/communityEvent.types";
+import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { SegmentToggle } from "@/shared/ui";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
@@ -33,6 +35,8 @@ export function EventsListPage() {
   const [items, setItems] = useState<CommunityEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<EventStatusFilter>("upcoming");
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, {}, [loading, statusFilter, items.length]);
 
   const statusOptions = useMemo(
     () =>
@@ -81,76 +85,80 @@ export function EventsListPage() {
   return (
     <>
       <PageMeta title={t("public.events.title")} description={t("public.events.description")} />
-      <div className="public-page">
-        <div className="public-page__header">
-          <h1 className="public-page__title">{t("public.events.title")}</h1>
-          <p className="public-page__desc">{t("public.events.description")}</p>
-          <div className="mt-5 flex justify-center">
-            <SegmentToggle
-              value={statusFilter}
-              onChange={setStatusFilter}
-              options={statusOptions}
-              ariaLabel={t("public.events.status_filter_label")}
-            />
+      <UserPortalPageShell
+        rootRef={rootRef}
+        eyebrow={t("public.events.eyebrow")}
+        title={t("public.events.title")}
+        description={t("public.events.description")}
+        actions={
+          <SegmentToggle
+            variant="chrome"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={statusOptions}
+            ariaLabel={t("public.events.status_filter_label")}
+          />
+        }
+      >
+        {loading ? (
+          <div className="uc-portal-empty" data-reveal>
+            {t("common.loading")}
           </div>
-        </div>
-        <div className="public-page__body">
-          {loading ? (
-            <p className="public-empty">{t("common.loading")}</p>
-          ) : items.length === 0 ? (
-            <p className="public-empty">{t("public.events.empty")}</p>
-          ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {items.map((event) => {
-                const descriptionExcerpt = excerptText(event.description);
-                const coverUrl = covers[event.id];
-                return (
-                  <Link key={event.id} to={`/events/${event.id}`} className="public-card block">
-                    {coverUrl ? (
-                      <img
-                        src={coverUrl}
-                        alt=""
-                        loading="lazy"
-                        className="mb-3 aspect-video w-full rounded-lg object-cover ring-1 ring-border"
-                      />
-                    ) : null}
-                    <span className="inline-block rounded-full bg-brand-red/10 px-2 py-0.5 text-xs text-brand-red">
-                      {eventTypeLabel(event.eventType)}
-                    </span>
-                    <h2 className="public-card__title mt-3">{event.title}</h2>
-                    {descriptionExcerpt ? (
-                      <p className="public-card__excerpt">{descriptionExcerpt}</p>
-                    ) : null}
-                    <ul className="mt-4 space-y-2 text-sm text-brand-brown/70">
+        ) : items.length === 0 ? (
+          <div className="uc-portal-empty" data-reveal>
+            {t("public.events.empty")}
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {items.map((event) => {
+              const descriptionExcerpt = excerptText(event.description);
+              const coverUrl = covers[event.id];
+              return (
+                <Link key={event.id} to={`/events/${event.id}`} className="public-card block" data-reveal>
+                  {coverUrl ? (
+                    <img
+                      src={coverUrl}
+                      alt=""
+                      loading="lazy"
+                      className="mb-3 aspect-video w-full rounded-lg object-cover ring-1 ring-border"
+                    />
+                  ) : null}
+                  <span className="inline-block rounded-full bg-brand-red/10 px-2 py-0.5 text-xs text-brand-red">
+                    {eventTypeLabel(event.eventType)}
+                  </span>
+                  <h2 className="public-card__title mt-3">{event.title}</h2>
+                  {descriptionExcerpt ? (
+                    <p className="public-card__excerpt">{descriptionExcerpt}</p>
+                  ) : null}
+                  <ul className="mt-4 space-y-2 text-sm text-brand-brown/70">
+                    <li className="flex items-center gap-2">
+                      <Calendar className="size-4 shrink-0 text-brand-red" />
+                      {formatLocaleDateTime(event.eventDate, locale)}
+                    </li>
+                    {event.location || event.regionName ? (
                       <li className="flex items-center gap-2">
-                        <Calendar className="size-4 shrink-0 text-brand-red" />
-                        {formatLocaleDateTime(event.eventDate, locale)}
+                        <MapPin className="size-4 shrink-0 text-brand-red" />
+                        {[event.location, event.regionName].filter(Boolean).join(" · ")}
                       </li>
-                      {event.location || event.regionName ? (
-                        <li className="flex items-center gap-2">
-                          <MapPin className="size-4 shrink-0 text-brand-red" />
-                          {[event.location, event.regionName].filter(Boolean).join(" · ")}
-                        </li>
-                      ) : null}
-                      {event.creatorName ? (
-                        <li className="flex items-center gap-2">
-                          <User className="size-4 shrink-0 text-brand-red" />
-                          {event.creatorName}
-                        </li>
-                      ) : null}
+                    ) : null}
+                    {event.creatorName ? (
                       <li className="flex items-center gap-2">
-                        <Users className="size-4 shrink-0 text-brand-red" />
-                        {t("user_home.events.registered", { count: event.currentParticipants })}
-                        {event.maxParticipants ? ` / ${event.maxParticipants}` : ""}
+                        <User className="size-4 shrink-0 text-brand-red" />
+                        {event.creatorName}
                       </li>
-                    </ul>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+                    ) : null}
+                    <li className="flex items-center gap-2">
+                      <Users className="size-4 shrink-0 text-brand-red" />
+                      {t("user_home.events.registered", { count: event.currentParticipants })}
+                      {event.maxParticipants ? ` / ${event.maxParticipants}` : ""}
+                    </li>
+                  </ul>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </UserPortalPageShell>
     </>
   );
 }
