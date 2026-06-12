@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, User as UserIcon } from "lucide-react";
 import { FormField } from "@/features/admin/_shared/crud";
 import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
+import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { uploadMedia } from "@/shared/media/mediaService";
 import {
   fetchMyVeteranProfile,
@@ -19,9 +20,8 @@ import {
   type VeteranFieldErrors,
   type VeteranProfileForm,
 } from "@/shared/profile/profileValidation";
-import { Badge } from "@/ui/badge";
+import { useReveal } from "@/shared/motion/useReveal";
 import { Button } from "@/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import {
   Select,
@@ -37,12 +37,19 @@ import { hasRole, updateStoredUser } from "@/lib/authStorage";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
-import { useI18n } from "@/i18n/I18nProvider";
+import { LOCALES, useI18n, type Locale } from "@/i18n/I18nProvider";
+import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
+import "@/features/user/_shared/portal/userPortalPages.css";
+import "@/shared/profile/profilePage.css";
+
+const THEME_MODES: ThemeMode[] = ["light", "dark", "system"];
 
 const emptyAccount: AccountForm = {
   fullName: "",
   email: "",
   avatarUrl: "",
+  preferredLanguage: "vi",
+  preferredTheme: "system",
 };
 
 const emptyVeteran: VeteranProfileForm = {
@@ -54,8 +61,17 @@ const emptyVeteran: VeteranProfileForm = {
   status: "active",
 };
 
+function isLocale(value: string): value is Locale {
+  return LOCALES.includes(value as Locale);
+}
+
+function isThemeMode(value: string): value is ThemeMode {
+  return THEME_MODES.includes(value as ThemeMode);
+}
+
 export function ProfilePage() {
-  const { t } = useI18n();
+  const { t, setLocale } = useI18n();
+  const { setMode } = useTheme();
   const isVeteran = hasRole("veteran");
 
   const [account, setAccount] = useState<AccountForm>(emptyAccount);
@@ -67,6 +83,8 @@ export function ProfilePage() {
   const [submitting, setSubmitting] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [serviceHistoryOpen, setServiceHistoryOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, { duration: 0.75, stagger: 0.06 }, [loading, isVeteran, veteranId]);
 
   const patchAccount = (patch: Partial<AccountForm>) => {
     setAccount((f) => ({ ...f, ...patch }));
@@ -100,7 +118,18 @@ export function ProfilePage() {
       fullName: data.fullName.trim(),
       email: data.email.trim(),
       avatarUrl: data.avatarUrl.trim() || null,
+      preferredLanguage: data.preferredLanguage,
+      preferredTheme: data.preferredTheme,
     };
+  };
+
+  const syncPreferences = (language: string, theme: string) => {
+    if (isLocale(language)) {
+      setLocale(language);
+    }
+    if (isThemeMode(theme)) {
+      setMode(theme);
+    }
   };
 
   useEffect(() => {
@@ -112,10 +141,15 @@ export function ProfilePage() {
         const me = await fetchProfile();
         if (cancelled) return;
 
+        const preferredLanguage = isLocale(me.preferredLanguage) ? me.preferredLanguage : "vi";
+        const preferredTheme = isThemeMode(me.preferredTheme) ? me.preferredTheme : "system";
+
         setAccount({
           fullName: me.fullName,
           email: me.email,
           avatarUrl: me.avatarUrl ?? "",
+          preferredLanguage,
+          preferredTheme,
         });
         updateStoredUser({
           fullName: me.fullName,
@@ -213,6 +247,8 @@ export function ProfilePage() {
         roles: updated.roles,
       });
 
+      syncPreferences(updated.preferredLanguage, updated.preferredTheme);
+
       appToast.success(t("profile.save_success"));
     } catch (err: unknown) {
       const parsed = parseApiFieldErrors(err, t);
@@ -233,241 +269,290 @@ export function ProfilePage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center">
-        <Spinner className="size-4 text-muted-foreground" />
-      </div>
-    );
-  }
+  const avatarUrl = resolveMediaUrl(account.avatarUrl);
 
   return (
-    <form
-      onSubmit={(e) => void handleSubmit(e)}
-      className="mx-auto flex w-full max-w-2xl flex-col gap-6"
+    <UserPortalPageShell
+      rootRef={rootRef}
+      title={t("profile.title")}
+      description={t("profile.description")}
     >
+      {loading ? (
+        <div className="uc-portal-empty" data-reveal>
+          {t("common.loading")}
+        </div>
+      ) : (
+        <form onSubmit={(e) => void handleSubmit(e)} className="uc-profile">
+          <section className="uc-profile__card" data-reveal>
+            <header className="uc-profile__card-head">
+              <h2 className="uc-profile__card-title">{t("profile.account_section")}</h2>
+              <p className="uc-profile__card-desc">{t("profile.account_section_desc")}</p>
+            </header>
 
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("profile.account_section")}</CardTitle>
-          <CardDescription>{t("profile.account_section_desc")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col items-center gap-3">
-            <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-secondary">
-              {(() => {
-                const avatarUrl = resolveMediaUrl(account.avatarUrl);
-                return avatarUrl ? (
-                  <img
-                    key={account.avatarUrl}
-                    src={avatarUrl}
-                    alt=""
-                    className="aspect-square h-full w-full object-cover"
-                  />
-                ) : (
-                  <UserIcon className="size-10 text-muted-foreground" />
-                );
-              })()}
-              {avatarUploading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-                  <Spinner className="size-4" />
+            <div className="uc-profile__account-layout">
+              <div className="uc-profile__avatar-col">
+                <div className="uc-profile__avatar">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt="" />
+                  ) : (
+                    <UserIcon className="uc-profile__avatar-fallback size-14" strokeWidth={1.15} />
+                  )}
+                  {avatarUploading ? (
+                    <div className="uc-profile__avatar-overlay">
+                      <Spinner className="size-4" />
+                    </div>
+                  ) : null}
                 </div>
-              )}
-            </div>
-            <div className="relative">
-              <Input
-                type="file"
-                accept="image/*"
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                onChange={(e) => void handleAvatarUpload(e)}
-                disabled={avatarUploading || submitting}
-              />
-              <Badge variant="outline" className="pointer-events-none gap-2 px-3 py-1 text-sm font-normal">
-                <Camera className="h-4 w-4" />
-                {t("profile.change_avatar")}
-              </Badge>
-            </div>
-          </div>
+                <label className="uc-profile__avatar-btn">
+                  <Camera className="size-3.5" strokeWidth={1.75} />
+                  {t("profile.change_avatar")}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={avatarUploading || submitting}
+                    onChange={(e) => void handleAvatarUpload(e)}
+                  />
+                </label>
+              </div>
 
-          <FormField
-            label={t("users.fields.full_name")}
-            htmlFor="profile-full-name"
-            error={accountErrors.fullName}
-          >
-            <Input
-              id="profile-full-name"
-              aria-invalid={!!accountErrors.fullName}
-              value={account.fullName}
-              disabled={submitting}
-              onChange={(e) => patchAccount({ fullName: e.target.value })}
-            />
-          </FormField>
-
-          <FormField
-            label={t("users.fields.email")}
-            htmlFor="profile-email"
-            error={accountErrors.email}
-          >
-            <Input
-              id="profile-email"
-              type="email"
-              autoComplete="email"
-              aria-invalid={!!accountErrors.email}
-              value={account.email}
-              disabled={submitting}
-              onChange={(e) => patchAccount({ email: e.target.value })}
-            />
-          </FormField>
-        </CardContent>
-      </Card>
-
-      {isVeteran && veteranId && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("profile.veteran_section")}</CardTitle>
-            <CardDescription>{t("profile.veteran_section_desc")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <FormField
-              label={t("veterans.fields.full_name")}
-              htmlFor="profile-veteran-name"
-              error={veteranErrors.fullName}
-            >
-              <Input
-                id="profile-veteran-name"
-                aria-invalid={!!veteranErrors.fullName}
-                value={veteranForm.fullName}
-                disabled={submitting}
-                onChange={(e) => patchVeteran({ fullName: e.target.value })}
-              />
-            </FormField>
-            <div className="grid grid-cols-2 gap-4">
+              <div className="uc-profile__fields uc-profile__fields--split">
               <FormField
-                label={t("veterans.fields.birth_year")}
-                htmlFor="profile-veteran-birth"
-                error={veteranErrors.birthYear}
+                label={t("users.fields.full_name")}
+                htmlFor="profile-full-name"
+                error={accountErrors.fullName}
               >
                 <Input
-                  id="profile-veteran-birth"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="yyyy"
-                  aria-invalid={!!veteranErrors.birthYear}
-                  value={veteranForm.birthYear}
+                  id="profile-full-name"
+                  aria-invalid={!!accountErrors.fullName}
+                  value={account.fullName}
                   disabled={submitting}
-                  onChange={(e) =>
-                    patchVeteran({
-                      birthYear: e.target.value.replace(/\D/g, "").slice(0, 4),
-                    })
-                  }
+                  onChange={(e) => patchAccount({ fullName: e.target.value })}
                 />
               </FormField>
+
               <FormField
-                label={t("veterans.fields.death_year")}
-                htmlFor="profile-veteran-death"
-                error={veteranErrors.deathYear}
+                label={t("users.fields.email")}
+                htmlFor="profile-email"
+                error={accountErrors.email}
               >
                 <Input
-                  id="profile-veteran-death"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="yyyy"
-                  aria-invalid={!!veteranErrors.deathYear}
-                  value={veteranForm.deathYear}
-                  disabled={submitting || !deathYearRequired}
-                  onChange={(e) =>
-                    patchVeteran({
-                      deathYear: e.target.value.replace(/\D/g, "").slice(0, 4),
-                    })
-                  }
+                  id="profile-email"
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={!!accountErrors.email}
+                  value={account.email}
+                  disabled={submitting}
+                  onChange={(e) => patchAccount({ email: e.target.value })}
                 />
               </FormField>
-            </div>
-            <FormField
-              label={t("veterans.fields.hometown")}
-              htmlFor="profile-veteran-home"
-            >
-              <Input
-                id="profile-veteran-home"
-                value={veteranForm.hometown}
-                disabled={submitting}
-                onChange={(e) => patchVeteran({ hometown: e.target.value })}
-              />
-            </FormField>
-            <FormField
-              label={t("veterans.fields.status")}
-              htmlFor="profile-veteran-status"
-              error={veteranErrors.status}
-            >
-              <Select
-                value={veteranForm.status}
-                disabled={submitting}
-                onValueChange={handleVeteranStatusChange}
-              >
-                <SelectTrigger
-                  id="profile-veteran-status"
-                  aria-invalid={!!veteranErrors.status}
+
+              <FormField label={t("profile.preferred_language")} htmlFor="profile-language">
+                <Select
+                  value={account.preferredLanguage}
+                  disabled={submitting}
+                  onValueChange={(value) => patchAccount({ preferredLanguage: value })}
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {VETERAN_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {statusLabel(s)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormField>
-            <FormField
-              label={t("veterans.fields.achievements")}
-              htmlFor="profile-veteran-achievements"
-            >
-              <Textarea
-                id="profile-veteran-achievements"
-                rows={3}
-                value={veteranForm.achievements}
-                disabled={submitting}
-                onChange={(e) => patchVeteran({ achievements: e.target.value })}
-              />
-            </FormField>
-            <div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-4">
-              <p className="text-sm text-muted-foreground">
-                {t("profile.service_history_desc")}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={submitting}
-                onClick={() => setServiceHistoryOpen(true)}
-              >
-                {t("profile.service_history_button")}
-              </Button>
+                  <SelectTrigger id="profile-language">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LOCALES.map((locale) => (
+                      <SelectItem key={locale} value={locale}>
+                        {t(`language.${locale}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+
+              <FormField label={t("profile.preferred_theme")} htmlFor="profile-theme">
+                <Select
+                  value={account.preferredTheme}
+                  disabled={submitting}
+                  onValueChange={(value) => patchAccount({ preferredTheme: value })}
+                >
+                  <SelectTrigger id="profile-theme">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {THEME_MODES.map((mode) => (
+                      <SelectItem key={mode} value={mode}>
+                        {t(`theme.${mode}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
 
-      {isVeteran && veteranId && (
-        <ServiceHistoryDialog
-          open={serviceHistoryOpen}
-          onOpenChange={setServiceHistoryOpen}
-          veteranId={veteranId}
-          veteranName={veteranForm.fullName}
-        />
-      )}
+            {!(isVeteran && veteranId) ? (
+              <div className="uc-profile__actions">
+                <Button type="submit" disabled={submitting || avatarUploading}>
+                  {submitting && <Spinner data-icon="inline-start" />}
+                  {submitting ? t("common.loading") : t("common.save")}
+                </Button>
+              </div>
+            ) : null}
+          </section>
 
-      {isVeteran && !veteranId && (
-        <p className="text-sm text-muted-foreground">{t("profile.veteran_not_linked")}</p>
-      )}
+          {isVeteran && veteranId ? (
+            <section className="uc-profile__card" data-reveal>
+              <header className="uc-profile__card-head">
+                <h2 className="uc-profile__card-title">{t("profile.veteran_section")}</h2>
+                <p className="uc-profile__card-desc">{t("profile.veteran_section_desc")}</p>
+              </header>
 
-      <Button type="submit" disabled={submitting || avatarUploading} className="w-full sm:w-auto">
-        {submitting && <Spinner data-icon="inline-start" />}
-        {submitting ? t("common.loading") : t("common.save")}
-      </Button>
-    </form>
+              <div className="uc-profile__fields">
+                <FormField
+                  label={t("veterans.fields.full_name")}
+                  htmlFor="profile-veteran-name"
+                  error={veteranErrors.fullName}
+                >
+                  <Input
+                    id="profile-veteran-name"
+                    aria-invalid={!!veteranErrors.fullName}
+                    value={veteranForm.fullName}
+                    disabled={submitting}
+                    onChange={(e) => patchVeteran({ fullName: e.target.value })}
+                  />
+                </FormField>
+
+                <div className="uc-profile__fields uc-profile__fields--split">
+                  <FormField
+                    label={t("veterans.fields.birth_year")}
+                    htmlFor="profile-veteran-birth"
+                    error={veteranErrors.birthYear}
+                  >
+                    <Input
+                      id="profile-veteran-birth"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="yyyy"
+                      aria-invalid={!!veteranErrors.birthYear}
+                      value={veteranForm.birthYear}
+                      disabled={submitting}
+                      onChange={(e) =>
+                        patchVeteran({
+                          birthYear: e.target.value.replace(/\D/g, "").slice(0, 4),
+                        })
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label={t("veterans.fields.death_year")}
+                    htmlFor="profile-veteran-death"
+                    error={veteranErrors.deathYear}
+                  >
+                    <Input
+                      id="profile-veteran-death"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="yyyy"
+                      aria-invalid={!!veteranErrors.deathYear}
+                      value={veteranForm.deathYear}
+                      disabled={submitting || !deathYearRequired}
+                      onChange={(e) =>
+                        patchVeteran({
+                          deathYear: e.target.value.replace(/\D/g, "").slice(0, 4),
+                        })
+                      }
+                    />
+                  </FormField>
+                </div>
+
+                <FormField
+                  label={t("veterans.fields.hometown")}
+                  htmlFor="profile-veteran-home"
+                >
+                  <Input
+                    id="profile-veteran-home"
+                    value={veteranForm.hometown}
+                    disabled={submitting}
+                    onChange={(e) => patchVeteran({ hometown: e.target.value })}
+                  />
+                </FormField>
+
+                <FormField
+                  label={t("veterans.fields.status")}
+                  htmlFor="profile-veteran-status"
+                  error={veteranErrors.status}
+                >
+                  <Select
+                    value={veteranForm.status}
+                    disabled={submitting}
+                    onValueChange={handleVeteranStatusChange}
+                  >
+                    <SelectTrigger
+                      id="profile-veteran-status"
+                      aria-invalid={!!veteranErrors.status}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {VETERAN_STATUSES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {statusLabel(s)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+
+                <FormField
+                  label={t("veterans.fields.achievements")}
+                  htmlFor="profile-veteran-achievements"
+                >
+                  <Textarea
+                    id="profile-veteran-achievements"
+                    rows={4}
+                    value={veteranForm.achievements}
+                    disabled={submitting}
+                    onChange={(e) => patchVeteran({ achievements: e.target.value })}
+                  />
+                </FormField>
+
+                <div className="uc-profile__service-block">
+                  <p className="uc-profile__service-desc">{t("profile.service_history_desc")}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={submitting}
+                    onClick={() => setServiceHistoryOpen(true)}
+                  >
+                    {t("profile.service_history_button")}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="uc-profile__actions">
+                <Button type="submit" disabled={submitting || avatarUploading}>
+                  {submitting && <Spinner data-icon="inline-start" />}
+                  {submitting ? t("common.loading") : t("common.save")}
+                </Button>
+              </div>
+            </section>
+          ) : null}
+
+          {isVeteran && !veteranId ? (
+            <p className="uc-profile__hint" data-reveal>
+              {t("profile.veteran_not_linked")}
+            </p>
+          ) : null}
+
+          {isVeteran && veteranId ? (
+            <ServiceHistoryDialog
+              open={serviceHistoryOpen}
+              onOpenChange={setServiceHistoryOpen}
+              veteranId={veteranId}
+              veteranName={veteranForm.fullName}
+            />
+          ) : null}
+        </form>
+      )}
+    </UserPortalPageShell>
   );
 }

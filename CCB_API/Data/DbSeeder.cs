@@ -14,6 +14,33 @@ public static class DbSeeder
         Guid.Parse("33333333-3333-3333-3333-333333333333")
     ];
 
+    private static readonly Guid[] HomePortalCommunityEventIds =
+    [
+        Guid.Parse("bbbbbbbb-0000-0000-0000-000000000006"),
+        Guid.Parse("bbbbbbbb-0000-0000-0000-000000000007"),
+        Guid.Parse("bbbbbbbb-0000-0000-0000-000000000008"),
+        Guid.Parse("bbbbbbbb-0000-0000-0000-000000000009"),
+    ];
+
+    private static readonly Guid[] HomePortalVeteranIds =
+    [
+        Guid.Parse("88888888-0000-0000-0000-000000000001"),
+        Guid.Parse("88888888-0000-0000-0000-000000000002"),
+        Guid.Parse("88888888-0000-0000-0000-000000000003"),
+        Guid.Parse("88888888-0000-0000-0000-000000000004"),
+        Guid.Parse("88888888-0000-0000-0000-000000000005"),
+    ];
+
+    private static readonly Dictionary<Guid, string> HomePortalVeteranAchievementPatches = new()
+    {
+        [Guid.Parse("02e1cc1f-9fe8-4f00-879e-ec5a862d9747")] =
+            "Từng ngày đi bộ đội, tôi mang theo lời dạy của Bác: kiên trì, nhân ái và tin vào ngày mai tươi sáng.",
+        [Guid.Parse("e33f008e-5838-4a67-aeef-d982c68ee1d6")] =
+            "Mỗi vết sẹo là một câu chuyện — chúng tôi kể không phải để khoe chiến công, mà để thế hệ sau hiểu giá trị hòa bình.",
+        [Guid.Parse("4b5a0433-8b6b-4000-b241-f1bb3d577be8")] =
+            "Đồng đội là gia đình thứ hai. Có CCB, không ai phải đi một mình trên hành trình tuổi già.",
+    };
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -489,6 +516,204 @@ public static class DbSeeder
     }
 
     /// <summary>
+    /// Idempotent dev fix: ensure user home portal has ≥3 upcoming events and ≥3 active veterans with quotes.
+    /// </summary>
+    public static async Task EnsureHomePortalDemoDataAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!env.IsDevelopment())
+            return;
+
+        var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data_supplement.json");
+        if (!File.Exists(seedPath))
+            return;
+
+        var json = await File.ReadAllTextAsync(seedPath);
+        var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+        if (data == null)
+            return;
+
+        NormalizeSeedDateTimes(data);
+
+        var now = DateTime.UtcNow;
+        var eventTemplates = data.CommunityEvents
+            .Where(e => HomePortalCommunityEventIds.Contains(e.Id))
+            .ToDictionary(e => e.Id);
+        var veteranTemplates = data.Veterans
+            .Where(v => HomePortalVeteranIds.Contains(v.Id))
+            .ToDictionary(v => v.Id);
+
+        var insertedEvents = 0;
+        var fixedEvents = 0;
+        foreach (var template in eventTemplates.Values)
+        {
+            var entity = await db.CommunityEvents.FirstOrDefaultAsync(e => e.Id == template.Id);
+            if (entity == null)
+            {
+                db.CommunityEvents.Add(CloneCommunityEvent(template));
+                insertedEvents++;
+                continue;
+            }
+
+            if (entity.DeletedAt != null
+                || entity.Status != "upcoming"
+                || entity.EventDate <= now)
+            {
+                ApplyCommunityEventTemplate(entity, template);
+                fixedEvents++;
+            }
+        }
+
+        var insertedVeterans = 0;
+        var restoredVeterans = 0;
+        foreach (var template in veteranTemplates.Values)
+        {
+            var entity = await db.Veterans.FirstOrDefaultAsync(v => v.Id == template.Id);
+            if (entity == null)
+            {
+                var veteran = CloneVeteran(template);
+                if (veteran.UserId is { } userId && !SeedUserIds.Contains(userId))
+                    veteran.UserId = null;
+                db.Veterans.Add(veteran);
+                insertedVeterans++;
+                continue;
+            }
+
+            var changed = false;
+            if (entity.DeletedAt != null)
+            {
+                entity.DeletedAt = null;
+                changed = true;
+            }
+            if (entity.Status != "active")
+            {
+                entity.Status = "active";
+                changed = true;
+            }
+            if (string.IsNullOrWhiteSpace(entity.Achievements)
+                && !string.IsNullOrWhiteSpace(template.Achievements))
+            {
+                entity.Achievements = template.Achievements;
+                changed = true;
+            }
+            if (changed)
+                restoredVeterans++;
+        }
+
+        var patchedAchievements = 0;
+        foreach (var (veteranId, quote) in HomePortalVeteranAchievementPatches)
+        {
+            var entity = await db.Veterans.FirstOrDefaultAsync(v => v.Id == veteranId);
+            if (entity == null || !string.IsNullOrWhiteSpace(entity.Achievements))
+                continue;
+            entity.Achievements = quote;
+            if (entity.Status != "active")
+                entity.Status = "active";
+            if (entity.DeletedAt != null)
+                entity.DeletedAt = null;
+            patchedAchievements++;
+        }
+
+        await db.SaveChangesAsync();
+
+        foreach (var template in data.ServiceHistories.Where(s =>
+                     veteranTemplates.ContainsKey(s.VeteranId)))
+        {
+            if (await db.ServiceHistories.AnyAsync(s => s.Id == template.Id))
+                continue;
+            db.ServiceHistories.Add(CloneServiceHistory(template));
+        }
+
+        await db.SaveChangesAsync();
+
+        var upcomingCount = await db.CommunityEvents.CountAsync(e =>
+            e.DeletedAt == null && e.Status == "upcoming" && e.EventDate > now);
+        var activeVeteranCount = await db.Veterans.CountAsync(v =>
+            v.DeletedAt == null && v.Status == "active");
+
+        if (insertedEvents + fixedEvents + insertedVeterans + restoredVeterans + patchedAchievements > 0)
+        {
+            logger.LogInformation(
+                "Home portal demo data ensured: +{InsertedEvents} events, fixed {FixedEvents}, +{InsertedVeterans} veterans, restored {RestoredVeterans}, patched {PatchedAchievements} veteran quotes. Totals: {UpcomingEvents} upcoming events, {ActiveVeterans} active veterans.",
+                insertedEvents,
+                fixedEvents,
+                insertedVeterans,
+                restoredVeterans,
+                patchedAchievements,
+                upcomingCount,
+                activeVeteranCount);
+        }
+        else if (upcomingCount < 3 || activeVeteranCount < 3)
+        {
+            logger.LogWarning(
+                "Home portal demo data still sparse: {UpcomingEvents} upcoming events, {ActiveVeterans} active veterans.",
+                upcomingCount,
+                activeVeteranCount);
+        }
+    }
+
+    private static CommunityEvent CloneCommunityEvent(CommunityEvent source) =>
+        new()
+        {
+            Id = source.Id,
+            CreatedBy = source.CreatedBy,
+            Title = source.Title,
+            Description = source.Description,
+            EventType = source.EventType,
+            Location = source.Location,
+            RegionId = source.RegionId,
+            EventDate = source.EventDate,
+            MaxParticipants = source.MaxParticipants,
+            Status = source.Status,
+            CreatedAt = source.CreatedAt,
+            UpdatedAt = source.UpdatedAt,
+            DeletedAt = source.DeletedAt,
+        };
+
+    private static void ApplyCommunityEventTemplate(CommunityEvent entity, CommunityEvent template)
+    {
+        entity.DeletedAt = null;
+        entity.Status = "upcoming";
+        entity.Title = template.Title;
+        entity.Description = template.Description;
+        entity.EventType = template.EventType;
+        entity.Location = template.Location;
+        entity.RegionId = template.RegionId;
+        entity.EventDate = template.EventDate;
+        entity.MaxParticipants = template.MaxParticipants;
+        entity.UpdatedAt = DateTime.UtcNow;
+    }
+
+    private static Veteran CloneVeteran(Veteran source) =>
+        new()
+        {
+            Id = source.Id,
+            UserId = source.UserId,
+            FullName = source.FullName,
+            BirthYear = source.BirthYear,
+            DeathYear = source.DeathYear,
+            Hometown = source.Hometown,
+            Achievements = source.Achievements,
+            Status = source.Status,
+            CreatedAt = source.CreatedAt,
+            UpdatedAt = source.UpdatedAt,
+            DeletedAt = source.DeletedAt,
+        };
+
+    private static ServiceHistory CloneServiceHistory(ServiceHistory source) =>
+        new()
+        {
+            Id = source.Id,
+            VeteranId = source.VeteranId,
+            UnitId = source.UnitId,
+            RegionId = source.RegionId,
+            PeriodId = source.PeriodId,
+            StartYear = source.StartYear,
+            EndYear = source.EndYear,
+            RoleTitle = source.RoleTitle,
+            Note = source.Note,
+        };
+
+    /// <summary>
     /// Idempotent dev enrichment: copy portal images, attach media to entities, fill missing metadata.
     /// Runs on fresh seed and on existing DBs that lack demo media.
     /// </summary>
@@ -618,16 +843,122 @@ public static class DbSeeder
             .ToList();
     }
 
+    private const int PortalHistoryYearMin = 1890;
+    private const int PortalHistoryYearMax = 1975;
+
+    /// <summary>
+    /// Idempotent: sync demo historical events from seed JSON (1890–1975 portal range).
+    /// </summary>
+    public static Task AlignPortalHistoricalEventsOnStartupAsync(
+        AppDbContext db,
+        IWebHostEnvironment env,
+        ILogger logger) =>
+        AlignPortalHistoricalEventsAsync(db, env, logger);
+
+    private static async Task AlignPortalHistoricalEventsAsync(
+        AppDbContext db,
+        IWebHostEnvironment env,
+        ILogger logger)
+    {
+        var patchesById = new Dictionary<Guid, HistoricalEvent>();
+        foreach (var fileName in new[] { "demo_data.json", "demo_data_supplement.json" })
+        {
+            var path = Path.Combine(env.ContentRootPath, "Data", "Seed", fileName);
+            if (!File.Exists(path))
+                continue;
+
+            var json = await File.ReadAllTextAsync(path);
+            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            if (data == null)
+                continue;
+
+            foreach (var seedEvent in data.HistoricalEvents)
+                patchesById[seedEvent.Id] = seedEvent;
+        }
+
+        if (patchesById.Count == 0)
+            return;
+
+        var patchIds = patchesById.Keys.ToList();
+        var events = await db.HistoricalEvents
+            .Where(e => e.DeletedAt == null && patchIds.Contains(e.Id))
+            .ToListAsync();
+
+        var updated = 0;
+        foreach (var entity in events)
+        {
+            if (!patchesById.TryGetValue(entity.Id, out var patch))
+                continue;
+
+            entity.Title = patch.Title;
+            entity.Slug = patch.Slug;
+            entity.Overview = patch.Overview;
+            entity.HistoricalContext = patch.HistoricalContext;
+            entity.KeyDevelopments = patch.KeyDevelopments;
+            entity.YearStart = patch.YearStart;
+            entity.YearEnd = patch.YearEnd;
+            entity.PeriodId = patch.PeriodId;
+            entity.RegionId = patch.RegionId;
+            entity.Status = patch.Status;
+            if (!string.IsNullOrWhiteSpace(patch.ImageUrl))
+                entity.ImageUrl = patch.ImageUrl;
+            updated++;
+        }
+
+        var portalPeriodId = Guid.Parse("77777777-0000-0000-0000-000000000001");
+        var portalPeriod = await db.HistoricalPeriods.FindAsync(portalPeriodId);
+        if (portalPeriod != null)
+        {
+            portalPeriod.Name = "Hình thành và chuẩn bị cách mạng";
+            portalPeriod.YearStart = PortalHistoryYearMin;
+            portalPeriod.YearEnd = 1945;
+            portalPeriod.Description = "Từ ngày sinh Chủ tịch Hồ Chí Minh đến Cách mạng Tháng Tám";
+        }
+
+        var staleDemoEvents = await db.HistoricalEvents
+            .Where(e =>
+                e.DeletedAt == null
+                && e.Status == "published"
+                && !patchIds.Contains(e.Id)
+                && (e.YearStart < PortalHistoryYearMin || e.YearStart > PortalHistoryYearMax))
+            .ToListAsync();
+
+        foreach (var stale in staleDemoEvents)
+        {
+            stale.Status = "draft";
+            updated++;
+        }
+
+        if (updated > 0 || portalPeriod != null)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation(
+                "Portal history demo aligned: {Count} updates, range {Min}–{Max}.",
+                updated,
+                PortalHistoryYearMin,
+                PortalHistoryYearMax);
+        }
+    }
+
     private static async Task EnrichHistoricalEventMetadataAsync(AppDbContext db, ILogger logger)
     {
         var metadataBySlug = new Dictionary<string, (Guid PeriodId, Guid RegionId)>
         {
-            ["khoi-nghia-hai-ba-trung"] = (
+            ["ngay-sinh-ho-chi-minh-1890"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000001"),
                 Guid.Parse("66666666-0000-0000-0000-000000000004")),
-            ["chien-thang-bach-dang-938"] = (
+            ["ra-di-tim-duong-cuu-nuoc-1911"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("66666666-0000-0000-0000-000000000001")),
+                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
+            ["thanh-lap-dang-cong-san-viet-nam-1930"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000001"),
+                Guid.Parse("66666666-0000-0000-0000-000000000004")),
+            ["phong-trao-dong-khoi-1960"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
+                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
+            ["hiep-dinh-paris-1973"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
+                Guid.Parse("66666666-0000-0000-0000-000000000002")),
             ["chien-thang-dien-bien-phu"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000002"),
                 Guid.Parse("66666666-0000-0000-0000-000000000003")),
@@ -637,12 +968,6 @@ public static class DbSeeder
             ["dai-thang-mua-xuan-1975"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000003"),
                 Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
-            ["chien-thang-nham-dan-1288"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("66666666-0000-0000-0000-000000000002")),
-            ["chien-thang-lam-son-1428"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("f1fb5461-3ddb-45d5-8223-eeebee6023a3")),
             ["khoi-nghia-yen-bai-1930"] = (
                 Guid.Parse("55a21485-fe6c-4ba1-9b47-616759a4b0c0"),
                 Guid.Parse("66666666-0000-0000-0000-000000000004")),
@@ -656,7 +981,7 @@ public static class DbSeeder
                 Guid.Parse("77777777-0000-0000-0000-000000000003"),
                 Guid.Parse("66666666-0000-0000-0000-000000000002")),
             ["dia-dao-cu-chi"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000004"),
+                Guid.Parse("77777777-0000-0000-0000-000000000003"),
                 Guid.Parse("4f876308-26d2-4210-bb50-187a4d17481c")),
             ["chien-tranh-bien-gioi-1979"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000004"),
