@@ -10,6 +10,13 @@ export async function fetchHistoricalFiguresByEvent(eventId: string) {
   return unwrapApi(data);
 }
 
+export async function fetchHistoricalFiguresByVeteran(veteranId: string) {
+  const { data } = await apiClient.get<ApiResponse<HistoricalFigure[]>>(
+    `/api/veterans/${veteranId}/historical-figures`
+  );
+  return unwrapApi(data);
+}
+
 export type HistoricalFiguresQuery = {
   page: number;
   pageSize: number;

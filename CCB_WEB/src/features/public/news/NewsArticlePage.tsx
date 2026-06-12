@@ -1,50 +1,98 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Calendar, Eye, FileText, User } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchArticleBySlug, fetchRelatedArticles } from "@/features/admin/articles/articlesService";
+import { fetchHistoricalEventById } from "@/features/admin/historical-events/historicalEventsService";
 import type { Article } from "@/features/admin/articles/article.types";
+import {
+  pickGalleryImageUrls,
+  pickHeroImageUrl,
+  UserPortalDetailBody,
+  UserPortalDetailEmpty,
+  UserPortalDetailGallery,
+  UserPortalDetailHero,
+  UserPortalDetailHeroMetaItem,
+  UserPortalDetailPanel,
+  UserPortalDetailProse,
+  UserPortalDetailRelated,
+  UserPortalDetailRoot,
+  UserPortalDetailSection,
+} from "@/features/user/_shared/portal/UserPortalDetail";
+import { fetchMediaFiles } from "@/shared/media/mediaService";
+import type { MediaFile } from "@/shared/media/media.types";
+import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatLocaleDate } from "@/lib/formatLocaleDate";
-import "@/features/public/_shared/publicPages.css";
+import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
 
 export function NewsArticlePage() {
   const { slug = "" } = useParams();
   const { t, locale } = useI18n();
   const [article, setArticle] = useState<Article | null>(null);
   const [related, setRelated] = useState<Article[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
+  const [historicalEventSlug, setHistoricalEventSlug] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef, { duration: 0.85, stagger: 0.07 }, [loading, article?.id, related.length]);
+
+  const relatedIds = useMemo(() => related.map((item) => item.id), [related]);
+  const relatedCovers = useEntityCoverUrls("article", relatedIds);
 
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
+    setHistoricalEventSlug(null);
 
-    void fetchArticleBySlug(slug)
-      .then(async (data) => {
+    async function loadArticle() {
+      try {
+        const data = await fetchArticleBySlug(slug);
         if (cancelled) return;
         if (data.status !== "published") {
           setNotFound(true);
           return;
         }
         setArticle(data);
-        const rel = await fetchRelatedArticles(data.id);
+        const tasks: [
+          Promise<Article[]>,
+          Promise<MediaFile[]>,
+          Promise<string | null>,
+        ] = [
+          fetchRelatedArticles(data.id),
+          fetchMediaFiles({ entityType: "article", entityId: data.id }),
+          data.historicalEventId
+            ? fetchHistoricalEventById(data.historicalEventId)
+                .then((event) => event.slug)
+                .catch(() => null)
+            : Promise.resolve(null),
+        ];
+        const [rel, media, histSlug] = await Promise.all(tasks);
         if (!cancelled) {
           setRelated(rel.filter((a) => a.id !== data.id && a.status === "published"));
+          setMediaFiles(media);
+          setHistoricalEventSlug(histSlug);
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadArticle();
 
     return () => {
       cancelled = true;
     };
   }, [slug]);
+
+  const heroUrl = pickHeroImageUrl(mediaFiles);
+  const galleryUrls = pickGalleryImageUrls(mediaFiles);
+  const hasAsideLinks =
+    Boolean(article?.historicalEventTitle) || Boolean(article?.communityEventTitle);
 
   return (
     <>
@@ -52,73 +100,113 @@ export function NewsArticlePage() {
         title={article?.title ?? t("public.news.not_found")}
         description={article?.content?.slice(0, 160) ?? undefined}
       />
-      <div className="public-page">
+      <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <p className="public-empty">{t("common.loading")}</p>
-        ) : notFound || !article ? (
-          <div className="public-page__header">
-            <h1 className="public-page__title">{t("public.news.not_found")}</h1>
-            <Link to="/news" className="mt-4 inline-block text-brand-red hover:underline">
-              {t("public.news.back_list")}
-            </Link>
+          <div className="uc-detail-empty">
+            <p>{t("common.loading")}</p>
           </div>
+        ) : notFound || !article ? (
+          <UserPortalDetailEmpty
+            title={t("public.news.not_found")}
+            backTo="/news"
+            backLabel={t("public.news.back_list")}
+          />
         ) : (
-          <article className="public-page__body max-w-3xl">
-            <header className="public-card">
-              {article.tags.length > 0 ? (
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {article.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-brand-gold/30 px-2 py-0.5 text-xs text-brand-red-dark"
+          <>
+            <UserPortalDetailHero
+              backTo="/news"
+              backLabel={t("public.news.back_list")}
+              eyebrow={article.tags[0] ?? t("public.news.eyebrow")}
+              title={article.title}
+              lead={article.content?.slice(0, 220)}
+              coverUrl={heroUrl}
+              fallbackIcon={FileText}
+              tags={article.tags.length > 1 ? article.tags.slice(1) : undefined}
+              meta={
+                <>
+                  {article.authorName ? (
+                    <UserPortalDetailHeroMetaItem icon={User}>
+                      {article.authorName}
+                    </UserPortalDetailHeroMetaItem>
+                  ) : null}
+                  {article.publishedAt ? (
+                    <UserPortalDetailHeroMetaItem icon={Calendar}>
+                      {formatLocaleDate(article.publishedAt, locale)}
+                    </UserPortalDetailHeroMetaItem>
+                  ) : null}
+                  {article.viewCount > 0 ? (
+                    <UserPortalDetailHeroMetaItem icon={Eye}>
+                      {t("public.news.view_count", {
+                        count: formatLocaleNumber(article.viewCount, locale),
+                      })}
+                    </UserPortalDetailHeroMetaItem>
+                  ) : null}
+                </>
+              }
+            />
+
+            <UserPortalDetailBody
+              main={
+                <>
+                  {article.content ? (
+                    <UserPortalDetailSection
+                      kicker={t("public.news.eyebrow")}
+                      title={article.title}
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-              <h1 className="font-display text-3xl font-bold text-brand-red-dark">
-                {article.title}
-              </h1>
-              <p className="mt-3 text-sm text-brand-brown/70">
-                {article.authorName}
-                {article.publishedAt
-                  ? ` · ${formatLocaleDate(article.publishedAt, locale)}`
-                  : ""}
-              </p>
-              {article.historicalEventTitle ? (
-                <p className="mt-2 text-sm text-brand-red">
-                  {t("public.news.linked_event")}: {article.historicalEventTitle}
-                </p>
-              ) : null}
-            </header>
-            {article.content ? (
-              <div className="public-card mt-6 public-prose whitespace-pre-wrap">
-                {article.content}
-              </div>
-            ) : null}
-            {related.length > 0 ? (
-              <section className="mt-10">
-                <h2 className="font-display text-xl font-bold text-brand-red-dark">
-                  {t("public.news.related")}
-                </h2>
-                <ul className="mt-4 space-y-2">
-                  {related.map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        to={`/news/${item.slug}`}
-                        className="text-brand-red hover:underline"
-                      >
-                        {item.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-          </article>
+                      <UserPortalDetailProse>{article.content}</UserPortalDetailProse>
+                      <UserPortalDetailGallery imageUrls={galleryUrls} />
+                    </UserPortalDetailSection>
+                  ) : (
+                    <UserPortalDetailGallery imageUrls={galleryUrls} />
+                  )}
+                </>
+              }
+              aside={
+                hasAsideLinks ? (
+                  <UserPortalDetailPanel title={t("public.news.sidebar_links")}>
+                    <div className="uc-detail-panel__links">
+                      {article.historicalEventTitle ? (
+                        <div>
+                          <p>{t("public.news.linked_event")}</p>
+                          {historicalEventSlug ? (
+                            <Link to={`/history/${historicalEventSlug}`}>
+                              {article.historicalEventTitle}
+                            </Link>
+                          ) : (
+                            <span>{article.historicalEventTitle}</span>
+                          )}
+                        </div>
+                      ) : null}
+                      {article.communityEventTitle && article.communityEventId ? (
+                        <div>
+                          <p>{t("public.news.linked_community_event")}</p>
+                          <Link to={`/events/${article.communityEventId}`}>
+                            {article.communityEventTitle}
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
+                  </UserPortalDetailPanel>
+                ) : undefined
+              }
+            />
+
+            <UserPortalDetailRelated
+              title={t("public.news.related")}
+              items={related.map((item) => ({
+                id: item.id,
+                to: `/news/${item.slug}`,
+                title: item.title,
+                meta: item.publishedAt
+                  ? formatLocaleDate(item.publishedAt, locale)
+                  : undefined,
+                coverUrl: relatedCovers[item.id],
+                fallbackIcon: FileText,
+              }))}
+            />
+          </>
         )}
-      </div>
+      </UserPortalDetailRoot>
     </>
   );
 }

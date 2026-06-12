@@ -212,14 +212,14 @@ export function UnitsPage() {
       emptyTitle={t("units.empty_title")}
       emptyDescription={t("units.empty_description")}
     >
-      <AdminCrudDialogs
-        crud={crud}
-        createTitle={t("units.create_title")}
-        editTitle={t("units.edit_title")}
+      <AdminCrudDialogs<MilitaryUnit>
+        crud={page.crud}
+        createTitle={page.t("units.create_title")}
+        editTitle={page.t("units.edit_title")}
         renderForm={renderForm}
         formIdPrefix={{ create: "create-unit", edit: "edit-unit" }}
         deleteDescription={(unit) =>
-          t("units.delete_description", { name: unit.name })
+          page.t("units.delete_description", { name: unit.name })
         }
       />
     </AdminListPageShell>

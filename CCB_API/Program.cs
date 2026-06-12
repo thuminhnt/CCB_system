@@ -154,6 +154,7 @@ using (var scope = app.Services.CreateScope())
     var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
     await DbSeeder.SeedDemoDataAsync(db, env, logger);
+    await DbSeeder.EnsureDemoEnrichmentAsync(db, env, logger);
 }
 
 // Ensure every veteran-role user has a persisted veteran profile so that

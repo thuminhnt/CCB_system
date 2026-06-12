@@ -5,6 +5,7 @@ import { USER_PORTAL_GROUPS } from "@/features/user/_shared/portal/portalFeature
 export function UserHubPage() {
   return (
     <PortalFeatureGrid
+      eyebrowKey="user_hub.eyebrow"
       titleKey="user_hub.title"
       descriptionKey="user_hub.description"
       groups={USER_PORTAL_GROUPS}

@@ -6,7 +6,10 @@ import { CardEmptyState, CardListScroll } from "@/shared/ui";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
+import {
+  formatLocaleDateTime,
+  formatLocaleWeekdayDate,
+} from "@/lib/formatLocaleDate";
 import {
   buildMonthGrid,
   groupParticipationByDay,
@@ -135,11 +138,7 @@ export function VeteranEventCalendar({ items, embedded = false }: VeteranEventCa
       <section className="veteran-event-calendar__day-panel">
         <h2 className="veteran-event-calendar__day-title shrink-0">
           {t("veteran_home.day_events", {
-            date: new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            }).format(new Date(selectedKey)),
+            date: formatLocaleWeekdayDate(selectedKey, locale),
           })}
         </h2>
         {selectedEvents.length === 0 ? (

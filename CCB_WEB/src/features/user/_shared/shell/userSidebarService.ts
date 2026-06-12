@@ -11,9 +11,12 @@ import type {
 } from "@/features/user/_shared/shell/userSidebar.types";
 
 function formatPeriodChipLabel(period: HistoricalPeriod): string {
+  const name = period.name.trim();
+  if (name) return name;
+
   const start = period.yearStart;
   const end = period.yearEnd;
-  if (end >= 2020 || /hiện đại|modern/i.test(period.name)) {
+  if (end >= 2020 || /hiện đại|modern/i.test(name)) {
     return `Sau ${start}`;
   }
   if (start === end) {

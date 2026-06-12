@@ -19,12 +19,8 @@ export function LandingHeader() {
     <header className="sticky top-0 z-50 border-b border-brand-red/20 bg-brand-cream/95 backdrop-blur-md">
       <div className="bg-brand-red-dark px-6 py-1.5">
         <div className="container-ccb flex flex-wrap items-center justify-between gap-2 text-sm text-brand-cream">
-          <span className="tracking-wide">
-            CỔNG THÔNG TIN CỘNG ĐỒNG CỰU CHIẾN BINH VIỆT NAM
-          </span>
-          <span className="opacity-80">
-            Đoàn kết — Trung thành — Gương mẫu
-          </span>
+          <span className="tracking-wide">{t("public.landing.banner_title")}</span>
+          <span className="opacity-80">{t("public.landing.banner_motto")}</span>
         </div>
       </div>
       <div className="container-ccb flex h-20 items-center justify-between gap-4">

@@ -90,7 +90,7 @@ export function ResetPasswordPage() {
       });
       appToast.success(t("auth.reset_password_success"));
       navigate("/login", { replace: true });
-    } catch (err) {
+    } catch (err: unknown) {
       const apiFieldErrors = parseApiFieldErrors(err, t);
       if (apiFieldErrors.newPassword) {
         apiFieldErrors.password = apiFieldErrors.newPassword;

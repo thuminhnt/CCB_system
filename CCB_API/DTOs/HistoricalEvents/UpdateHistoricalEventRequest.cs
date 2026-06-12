@@ -19,6 +19,7 @@ public class HistoricalFigureDto
     public Guid Id { get; set; }
     public Guid HistoricalEventId { get; set; }
     public string? EventTitle { get; set; }
+    public string? EventSlug { get; set; }
     public Guid? VeteranId { get; set; }
     public string? VeteranName { get; set; }
     public string Name { get; set; } = string.Empty;

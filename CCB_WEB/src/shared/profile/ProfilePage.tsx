@@ -145,7 +145,7 @@ export function ProfilePage() {
             }
           }
         }
-      } catch (err) {
+      } catch (err: unknown) {
         if (!cancelled) {
           appToast.error(formatApiError(err, t, "profile.load_failed"));
         }
@@ -214,7 +214,7 @@ export function ProfilePage() {
       });
 
       appToast.success(t("profile.save_success"));
-    } catch (err) {
+    } catch (err: unknown) {
       const parsed = parseApiFieldErrors(err, t);
       const { _form, ...fields } = parsed;
       const acc: AccountFieldErrors = {};

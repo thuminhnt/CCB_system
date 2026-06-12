@@ -1,4 +1,3 @@
-import { useCallback, useState } from "react";
 import { FileSpreadsheetIcon } from "lucide-react";
 import {
   AdminCrudDialogs,
@@ -6,135 +5,70 @@ import {
 } from "@/features/admin/_shared/crud";
 import { UserDetailDialog } from "@/features/admin/users/UserDetailDialog";
 import { UserCreateForm, UserEditForm } from "@/features/admin/users/UserFormFields";
-import type { User } from "@/features/admin/users/user.types";
 import { VeteranImportDialog } from "@/features/admin/users/VeteranImportDialog";
-import { useUsersColumns } from "@/features/admin/users/useUsersColumns";
-import { useUsersList } from "@/features/admin/users/useUsersList";
-import { useUsersPageCrud } from "@/features/admin/users/useUsersPageCrud";
-import { roleLabel } from "@/features/admin/users/usersPage.utils";
-import { useVeteransAdminList } from "@/features/admin/users/useVeteransAdminList";
-import { useVeteransColumns } from "@/features/admin/users/useVeteransColumns";
+import { roleLabel, useUsersPage } from "@/features/admin/users/useUsersPage";
 import { VeteranProfileDialog } from "@/features/admin/veterans/VeteranProfileDialog";
 import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
-import type { Veteran } from "@/features/admin/veterans/veteran.types";
-import { useI18n } from "@/i18n/I18nProvider";
-import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { SegmentToggle } from "@/shared/ui";
 import { Button } from "@/ui/button";
 
-type UsersTab = "accounts" | "veterans";
-
 export function UsersPage() {
-  const { t, locale } = useI18n();
-  const [tab, setTab] = useState<UsersTab>("accounts");
-  const [importOpen, setImportOpen] = useState(false);
-  const formatDate = useCallback(
-    (iso: string) => formatLocaleDate(iso, locale),
-    [locale]
-  );
-
-  const accountsList = useUsersList();
-  const veteransList = useVeteransAdminList();
-  const {
-    roleOptions,
-    avatarUploading,
-    serviceHistory,
-    setServiceHistory,
-    createCrud,
-    editCrud,
-    handleAvatarUpload,
-    openServiceHistory,
-    toggleStatus,
-  } = useUsersPageCrud(accountsList.refresh);
-
-  const [viewUser, setViewUser] = useState<User | null>(null);
-  const [veteranProfileUserId, setVeteranProfileUserId] = useState<string | null>(
-    null
-  );
-  const [veteranProfileId, setVeteranProfileId] = useState<string | null>(null);
-
-  const openVeteranProfile = useCallback((veteran: Veteran) => {
-    if (veteran.userId) {
-      setVeteranProfileUserId(veteran.userId);
-      setVeteranProfileId(null);
-    } else {
-      setVeteranProfileId(veteran.id);
-      setVeteranProfileUserId(null);
-    }
-  }, []);
-
-  const accountColumns = useUsersColumns({
-    formatDate,
-    onView: setViewUser,
-    onEdit: editCrud.openEdit,
-    onVeteranProfile: setVeteranProfileUserId,
-    onServiceHistory: openServiceHistory,
-    onToggleStatus: toggleStatus,
-  });
-
-  const veteranColumns = useVeteransColumns({
-    onProfile: openVeteranProfile,
-    onServiceHistory: (veteran) =>
-      setServiceHistory({
-        veteranId: veteran.id,
-        veteranName: veteran.fullName,
-      }),
-  });
+  const page = useUsersPage();
 
   const tabToggle = (
     <SegmentToggle
-      value={tab}
-      onChange={setTab}
+      value={page.tab}
+      onChange={page.setTab}
       options={[
-        { value: "accounts", label: t("users.tabs.accounts") },
-        { value: "veterans", label: t("users.tabs.veterans") },
+        { value: "accounts", label: page.t("users.tabs.accounts") },
+        { value: "veterans", label: page.t("users.tabs.veterans") },
       ]}
     />
   );
 
   const importButton = (
-    <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+    <Button type="button" variant="outline" onClick={() => page.setImportOpen(true)}>
       <FileSpreadsheetIcon data-icon="inline-start" />
-      {t("users.import.button")}
+      {page.t("users.import.button")}
     </Button>
   );
 
   return (
     <>
-      {tab === "accounts" ? (
+      {page.tab === "accounts" ? (
         <AdminListPageShell
-          title={t("users.page_title")}
-          description={t("users.page_description")}
-          onCreate={createCrud.openCreate}
-          createLabel={t("users.create_button")}
+          title={page.t("users.page_title")}
+          description={page.t("users.page_description")}
+          onCreate={page.createCrud.openCreate}
+          createLabel={page.t("users.create_button")}
           headerActions={importButton}
-          searchPlaceholder={t("users.search_placeholder")}
-          list={accountsList}
-          columns={accountColumns}
-          emptyTitle={t("users.empty_title")}
-          emptyDescription={t("users.empty_description")}
-          statusFilterLabel={t("users.filters.status")}
+          searchPlaceholder={page.t("users.search_placeholder")}
+          list={page.accountsList}
+          columns={page.accountColumns}
+          emptyTitle={page.t("users.empty_title")}
+          emptyDescription={page.t("users.empty_description")}
+          statusFilterLabel={page.t("users.filters.status")}
           filterOptions={[
-            { value: "active", label: t("users.status.active") },
-            { value: "inactive", label: t("users.status.inactive") },
+            { value: "active", label: page.t("users.status.active") },
+            { value: "inactive", label: page.t("users.status.inactive") },
           ]}
-          roleFilterLabel={t("users.filters.role")}
-          roleFilterOptions={roleOptions.map((role) => ({
+          roleFilterLabel={page.t("users.filters.role")}
+          roleFilterOptions={page.roleOptions.map((role) => ({
             value: role.name,
-            label: roleLabel(t, role.name),
+            label: roleLabel(page.t, role.name),
           }))}
           toolbarInlineExtra={tabToggle}
         >
           <AdminCrudDialogs
-            crud={createCrud}
-            createTitle={t("users.create_title")}
-            editTitle={t("users.create_title")}
-            createDescription={t("users.create_hint")}
+            crud={page.createCrud}
+            createTitle={page.t("users.create_title")}
+            editTitle={page.t("users.create_title")}
+            createDescription={page.t("users.create_hint")}
             renderForm={(idPrefix) => (
               <UserCreateForm
                 idPrefix={idPrefix}
-                crud={createCrud}
-                roleOptions={roleOptions}
+                crud={page.createCrud}
+                roleOptions={page.roleOptions}
               />
             )}
             formIdPrefix={{ create: "create-user", edit: "create-user" }}
@@ -143,14 +77,14 @@ export function UsersPage() {
           />
 
           <AdminCrudDialogs
-            crud={editCrud}
-            editTitle={t("users.edit_title")}
-            editDescription={t("users.edit_hint")}
+            crud={page.editCrud}
+            editTitle={page.t("users.edit_title")}
+            editDescription={page.t("users.edit_hint")}
             renderForm={() => (
               <UserEditForm
-                crud={editCrud}
-                avatarUploading={avatarUploading}
-                onAvatarUpload={handleAvatarUpload}
+                crud={page.editCrud}
+                avatarUploading={page.avatarUploading}
+                onAvatarUpload={page.handleAvatarUpload}
               />
             )}
             formIdPrefix={{ create: "edit-user", edit: "edit-user" }}
@@ -160,57 +94,49 @@ export function UsersPage() {
           />
 
           <UserDetailDialog
-            user={viewUser}
-            onClose={() => setViewUser(null)}
-            formatDate={formatDate}
+            user={page.viewUser}
+            onClose={() => page.setViewUser(null)}
+            formatDate={page.formatDate}
           />
         </AdminListPageShell>
       ) : (
         <AdminListPageShell
-          title={t("users.page_title")}
-          description={t("users.page_description")}
-          searchPlaceholder={t("veterans.search_placeholder")}
-          list={veteransList}
-          columns={veteranColumns}
-          emptyTitle={t("veterans.empty_title")}
-          emptyDescription={t("veterans.empty_description")}
-          statusFilterLabel={t("veterans.filters.status")}
+          title={page.t("users.page_title")}
+          description={page.t("users.page_description")}
+          searchPlaceholder={page.t("veterans.search_placeholder")}
+          list={page.veteransList}
+          columns={page.veteranColumns}
+          emptyTitle={page.t("veterans.empty_title")}
+          emptyDescription={page.t("veterans.empty_description")}
+          statusFilterLabel={page.t("veterans.filters.status")}
           filterOptions={[
-            { value: "active", label: t("veterans.status.active") },
-            { value: "deceased", label: t("veterans.status.deceased") },
-            { value: "unknown", label: t("veterans.status.unknown") },
+            { value: "active", label: page.t("veterans.status.active") },
+            { value: "deceased", label: page.t("veterans.status.deceased") },
+            { value: "unknown", label: page.t("veterans.status.unknown") },
           ]}
           toolbarInlineExtra={tabToggle}
         />
       )}
 
       <VeteranProfileDialog
-        open={!!veteranProfileUserId || !!veteranProfileId}
-        onOpenChange={(open) => {
-          if (!open) {
-            setVeteranProfileUserId(null);
-            setVeteranProfileId(null);
-          }
-        }}
-        userId={veteranProfileUserId}
-        veteranId={veteranProfileId}
-        onSaved={() => {
-          void accountsList.refresh();
-          void veteransList.refresh();
-        }}
+        open={!!page.veteranProfileUserId || !!page.veteranProfileId}
+        onOpenChange={(open) => !open && page.closeVeteranProfile()}
+        userId={page.veteranProfileUserId}
+        veteranId={page.veteranProfileId}
+        onSaved={page.refreshAfterVeteranSave}
       />
 
       <ServiceHistoryDialog
-        open={!!serviceHistory}
-        onOpenChange={(open) => !open && setServiceHistory(null)}
-        veteranId={serviceHistory?.veteranId ?? null}
-        veteranName={serviceHistory?.veteranName ?? ""}
+        open={!!page.serviceHistory}
+        onOpenChange={(open) => !open && page.setServiceHistory(null)}
+        veteranId={page.serviceHistory?.veteranId ?? null}
+        veteranName={page.serviceHistory?.veteranName ?? ""}
       />
 
       <VeteranImportDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        onImported={accountsList.refresh}
+        open={page.importOpen}
+        onOpenChange={page.setImportOpen}
+        onImported={page.accountsList.refresh}
       />
     </>
   );

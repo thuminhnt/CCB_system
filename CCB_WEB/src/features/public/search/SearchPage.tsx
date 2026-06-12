@@ -84,22 +84,23 @@ export function SearchPage() {
     }
     let cancelled = false;
     setLoading(true);
-    void globalSearch(q)
-      .then((data) => {
+    async function search() {
+      try {
+        const data = await globalSearch(q);
         if (!cancelled) {
           setResult(data);
           setSearched(true);
         }
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!cancelled) {
           setResult(EMPTY_RESULT);
           appToast.error(formatApiError(e, t, "public.search.load_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void search();
     return () => {
       cancelled = true;
     };
@@ -129,7 +130,6 @@ export function SearchPage() {
       <PageMeta title={t("public.search.title")} description={t("public.search.description")} />
       <div className="public-page">
         <div className="public-page__header">
-          <p className="public-page__eyebrow">{t("public.search.eyebrow")}</p>
           <h1 className="public-page__title">{t("public.search.title")}</h1>
           <p className="public-page__desc">{t("public.search.description")}</p>
         </div>

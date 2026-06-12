@@ -10,8 +10,9 @@ export function useCommunityEventsPicker(searchParams: URLSearchParams) {
     let cancelled = false;
     const fromUrl = searchParams.get("eventId");
 
-    void fetchCommunityEvents({ page: 1, pageSize: 200 })
-      .then((res) => {
+    async function loadEvents() {
+      try {
+        const res = await fetchCommunityEvents({ page: 1, pageSize: 200 });
         if (cancelled) return;
         setEvents(res.data);
         if (fromUrl && res.data.some((event) => event.id === fromUrl)) {
@@ -19,10 +20,11 @@ export function useCommunityEventsPicker(searchParams: URLSearchParams) {
         } else {
           setEventId((current) => current || res.data[0]?.id || "");
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setEvents([]);
-      });
+      }
+    }
+    void loadEvents();
 
     return () => {
       cancelled = true;

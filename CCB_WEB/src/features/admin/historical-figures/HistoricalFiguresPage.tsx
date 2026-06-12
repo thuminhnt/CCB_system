@@ -1,7 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import type { ColumnDef } from "@tanstack/react-table";
-import {
+﻿import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
@@ -281,8 +278,6 @@ export function HistoricalFiguresPage() {
     </Select>
   );
 
-  const canCreate = !!eventFilterId;
-
   return (
     <>
     <AdminListPageShell
@@ -299,14 +294,14 @@ export function HistoricalFiguresPage() {
       toolbarInlineExtra={eventSelector}
       loadingColumns={showEventColumn ? 4 : 3}
     >
-      <AdminCrudDialogs
-        crud={crud}
-        createTitle={t("historical_figures.create_title")}
-        editTitle={t("historical_figures.edit_title")}
+      <AdminCrudDialogs<HistoricalFigure>
+        crud={page.crud}
+        createTitle={page.t("historical_figures.create_title")}
+        editTitle={page.t("historical_figures.edit_title")}
         renderForm={renderForm}
         formIdPrefix={{ create: "create-figure", edit: "edit-figure" }}
         deleteDescription={(row) =>
-          t("historical_figures.delete_description", { name: row.name })
+          page.t("historical_figures.delete_description", { name: row.name })
         }
       />
     </AdminListPageShell>

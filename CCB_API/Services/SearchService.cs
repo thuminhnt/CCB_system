@@ -1,5 +1,6 @@
 using CCB_API.DTOs.Common;
 using CCB_API.DTOs.Search;
+using CCB_API.Helpers;
 using CCB_API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,15 +18,16 @@ public class SearchService : ISearchService
     public async Task<ApiResponse<GlobalSearchResultDto>> SearchAsync(string? query, int limitPerType)
     {
         var result = new GlobalSearchResultDto();
-        if (string.IsNullOrWhiteSpace(query))
+        if (!SearchQueryHelper.HasTerm(query))
             return ApiResponse<GlobalSearchResultDto>.Ok(result);
 
-        var term = query.Trim();
+        var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(query!));
         var limit = limitPerType is < 1 or > 50 ? 10 : limitPerType;
 
         result.Veterans = await _context.Veterans
             .Where(v => v.Status == "active" &&
-                        (v.FullName.Contains(term) || (v.Hometown != null && v.Hometown.Contains(term))))
+                        (EF.Functions.ILike(v.FullName, pattern) ||
+                         (v.Hometown != null && EF.Functions.ILike(v.Hometown, pattern))))
             .OrderBy(v => v.FullName)
             .Take(limit)
             .Select(v => new SearchItemDto
@@ -38,7 +40,8 @@ public class SearchService : ISearchService
             .ToListAsync();
 
         result.CommunityEvents = await _context.CommunityEvents
-            .Where(e => e.Title.Contains(term) || (e.Description != null && e.Description.Contains(term)))
+            .Where(e => EF.Functions.ILike(e.Title, pattern) ||
+                        (e.Description != null && EF.Functions.ILike(e.Description, pattern)))
             .OrderByDescending(e => e.EventDate)
             .Take(limit)
             .Select(e => new SearchItemDto
@@ -52,7 +55,8 @@ public class SearchService : ISearchService
 
         result.HistoricalEvents = await _context.HistoricalEvents
             .Where(he => he.Status == "published" &&
-                         (he.Title.Contains(term) || (he.Overview != null && he.Overview.Contains(term))))
+                         (EF.Functions.ILike(he.Title, pattern) ||
+                          (he.Overview != null && EF.Functions.ILike(he.Overview, pattern))))
             .OrderBy(he => he.YearStart)
             .Take(limit)
             .Select(he => new SearchItemDto
@@ -67,7 +71,8 @@ public class SearchService : ISearchService
 
         result.Articles = await _context.Articles
             .Where(a => a.Status == "published" &&
-                        (a.Title.Contains(term) || (a.Content != null && a.Content.Contains(term))))
+                        (EF.Functions.ILike(a.Title, pattern) ||
+                         (a.Content != null && EF.Functions.ILike(a.Content, pattern))))
             .OrderByDescending(a => a.PublishedAt)
             .Take(limit)
             .Select(a => new SearchItemDto

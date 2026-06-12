@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   AdminCrudDialogs,
@@ -29,32 +29,8 @@ import {
   updateRegion,
 } from "@/features/admin/regions/regionsService";
 import type { Region } from "@/features/admin/regions/region.types";
-
-const NO_PARENT = "__none__";
-const REGION_TYPES = ["province", "district", "battlefield"] as const;
-
-type RegionForm = {
-  name: string;
-  type: string;
-  coordinates: string;
-  parentId: string;
-};
-
-const emptyForm: RegionForm = {
-  name: "",
-  type: "province",
-  coordinates: "",
-  parentId: NO_PARENT,
-};
-
-function toPayload(form: RegionForm) {
-  return {
-    name: form.name.trim(),
-    type: form.type,
-    coordinates: form.coordinates.trim() || null,
-    parentId: form.parentId === NO_PARENT ? null : form.parentId,
-  };
-}
+import { RegionsFormFields } from "@/features/admin/regions/RegionsFormFields";
+import { useRegionsPage } from "@/features/admin/regions/useRegionsPage";
 
 export function RegionsPage() {
   const { t } = useI18n();
@@ -251,14 +227,14 @@ export function RegionsPage() {
       emptyTitle={t("regions.empty_title")}
       emptyDescription={t("regions.empty_description")}
     >
-      <AdminCrudDialogs
-        crud={crud}
-        createTitle={t("regions.create_title")}
-        editTitle={t("regions.edit_title")}
+      <AdminCrudDialogs<Region>
+        crud={page.crud}
+        createTitle={page.t("regions.create_title")}
+        editTitle={page.t("regions.edit_title")}
         renderForm={renderForm}
         formIdPrefix={{ create: "create-region", edit: "edit-region" }}
         deleteDescription={(region) =>
-          t("regions.delete_description", { name: region.name })
+          page.t("regions.delete_description", { name: region.name })
         }
       />
     </AdminListPageShell>

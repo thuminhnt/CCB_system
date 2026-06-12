@@ -8,40 +8,41 @@
 .user-shell,
 body[data-app-shell="user"] {
   /* ---- Chrome — sidebar, header, footer ---- */
-  --uc-chrome-0: #2a0a0c;
-  --uc-chrome-1: #3a1010;
-  --uc-chrome-2: #48181c;
+  /* Nguồn: colors.json userChrome* — không alias qua --brand-maroon (tránh vòng với userShellAccent) */
+  --uc-chrome-0: var(--user-chrome-0);
+  --uc-chrome-1: var(--user-chrome-1);
+  --uc-chrome-2: var(--user-chrome-2);
 
   /* Legacy bg ladder — chrome + hero scrim */
   --uc-bg-0: var(--uc-chrome-0);
   --uc-bg-1: var(--uc-chrome-1);
   --uc-bg-2: var(--uc-chrome-2);
-  --uc-bg-3: #562024;
+  --uc-bg-3: var(--user-chrome-3);
 
   /* ---- Content canvas — be + đỏ tương phản ---- */
-  --uc-canvas-base: #efe3d2;
-  --uc-canvas-paper: #f5ebe0;
-  --uc-canvas-cream: #faf4e8;
-  --uc-canvas-warm: #e4d4bc;
-  --uc-canvas-ink: #2a1e14;
-  --uc-canvas-ink-soft: #4a3828;
-  --uc-canvas-ink-muted: #6e5a48;
-  --uc-canvas-red: #7a1818;
-  --uc-canvas-red-deep: #5c1014;
-  --uc-canvas-red-hot: #b82e24;
+  --uc-canvas-base: var(--user-canvas-base);
+  --uc-canvas-paper: var(--user-canvas-paper);
+  --uc-canvas-cream: var(--user-canvas-cream);
+  --uc-canvas-warm: var(--user-canvas-warm);
+  --uc-canvas-ink: var(--user-canvas-ink);
+  --uc-canvas-ink-soft: var(--user-canvas-ink-soft);
+  --uc-canvas-ink-muted: var(--user-canvas-ink-muted);
+  --uc-canvas-red: var(--user-canvas-red);
+  --uc-canvas-red-deep: var(--story-crimson-dark);
+  --uc-canvas-red-hot: var(--user-canvas-red-hot);
   --uc-canvas-line: rgba(58, 16, 16, 0.12);
   --uc-canvas-line-gold: rgba(139, 26, 26, 0.2);
 
   /* ---- Shared accents (chrome + content) ---- */
-  --uc-ink: #ece6da;
+  --uc-ink: var(--user-ink);
   --uc-ink-soft: rgba(236, 230, 218, 0.74);
   --uc-ink-muted: rgba(236, 230, 218, 0.52);
   --uc-ink-faint: rgba(236, 230, 218, 0.32);
-  --uc-red: #c23b26;
-  --uc-red-bright: #d8482f;
-  --uc-red-deep: #8f2a1b;
-  --uc-gold: #c9933a;
-  --uc-gold-soft: #e0b56a;
+  --uc-red: var(--story-crimson-bright);
+  --uc-red-bright: var(--user-red-bright);
+  --uc-red-deep: var(--user-red-deep);
+  --uc-gold: var(--story-gold);
+  --uc-gold-soft: var(--story-gold-soft);
   --uc-line: rgba(236, 230, 218, 0.1);
   --uc-line-soft: rgba(236, 230, 218, 0.06);
   --uc-line-gold: rgba(201, 147, 58, 0.22);

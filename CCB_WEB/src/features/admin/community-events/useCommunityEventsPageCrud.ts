@@ -25,13 +25,15 @@ export function useCommunityEventsPageCrud(refresh: () => void | Promise<void>) 
 
   useEffect(() => {
     let cancelled = false;
-    void fetchRegions()
-      .then((data) => {
+    async function loadRegions() {
+      try {
+        const data = await fetchRegions();
         if (!cancelled) setRegions(data);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setRegions([]);
-      });
+      }
+    }
+    void loadRegions();
     return () => {
       cancelled = true;
     };

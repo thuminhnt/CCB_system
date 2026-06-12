@@ -25,12 +25,13 @@ export function useLandingData() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void Promise.all([
-      fetchHistoricalEvents({ page: 1, pageSize: 6, status: "published" }),
-      fetchCommunityEvents({ page: 1, pageSize: 3, status: "upcoming" }),
-      fetchArticles({ page: 1, pageSize: 3, status: "published" }),
-    ])
-      .then(([history, events, articles]) => {
+    async function loadLandingData() {
+      try {
+        const [history, events, articles] = await Promise.all([
+          fetchHistoricalEvents({ page: 1, pageSize: 6, status: "published" }),
+          fetchCommunityEvents({ page: 1, pageSize: 3, status: "upcoming" }),
+          fetchArticles({ page: 1, pageSize: 3, status: "published" }),
+        ]);
         if (!cancelled) {
           setData({
             historyEvents: history.data,
@@ -38,13 +39,13 @@ export function useLandingData() {
             articles: articles.data,
           });
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setData(EMPTY);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadLandingData();
     return () => {
       cancelled = true;
     };

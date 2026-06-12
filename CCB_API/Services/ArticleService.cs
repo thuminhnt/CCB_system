@@ -31,8 +31,13 @@ public class ArticleService : IArticleService
             .Include(a => a.CommunityEvent)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(a => a.Title.Contains(search) || (a.Content != null && a.Content.Contains(search)));
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
+            query = query.Where(a =>
+                EF.Functions.ILike(a.Title, pattern) ||
+                (a.Content != null && EF.Functions.ILike(a.Content, pattern)));
+        }
         if (tagId.HasValue)
             query = query.Where(a => a.ArticleTags.Any(at => at.TagId == tagId));
         if (historicalEventId.HasValue)

@@ -272,12 +272,12 @@ public class DashboardService : IDashboardService
                         sh.RegionId == request.RegionId && sh.UnitId == request.UnitId));
             }
 
-            if (!string.IsNullOrWhiteSpace(request.Search))
+            if (SearchQueryHelper.HasTerm(request.Search))
             {
-                var search = request.Search.Trim();
+                var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(request.Search!));
                 veteranQuery = veteranQuery.Where(v =>
-                    v.FullName.Contains(search) ||
-                    (v.User != null && v.User.Email.Contains(search)));
+                    EF.Functions.ILike(v.FullName, pattern) ||
+                    (v.User != null && v.User.Email != null && EF.Functions.ILike(v.User.Email, pattern)));
             }
 
             veteranQuery = veteranQuery.OrderBy(v => v.FullName);
@@ -340,14 +340,14 @@ public class DashboardService : IDashboardService
                 && rid == request.RegionId)
             .ToList();
 
-        if (!string.IsNullOrWhiteSpace(request.Search))
+        if (SearchQueryHelper.HasTerm(request.Search))
         {
-            var search = request.Search.Trim();
+            var search = SearchQueryHelper.NormalizeTerm(request.Search!);
             matched = matched
                 .Where(v =>
-                    v.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                    (v.User?.Email?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (v.Hometown?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
+                    SearchQueryHelper.MatchesIgnoreCase(v.FullName, search) ||
+                    SearchQueryHelper.MatchesIgnoreCase(v.User?.Email, search) ||
+                    SearchQueryHelper.MatchesIgnoreCase(v.Hometown, search))
                 .ToList();
         }
 

@@ -1,19 +1,17 @@
-import { LANDING_IMAGES } from "@/features/public/landing/landingContent";
-
 export const USER_HOME_IMAGES = {
   hero: "/user-home/solider.png",
   bodoi: "/user-home/bodoi.jpg",
   militaryPanels: "/user-home/military-panels.png",
   drumPattern: "/user-home/drum-pattern.png",
   eventFallbacks: [
-    LANDING_IMAGES.eventAug,
-    LANDING_IMAGES.eventSep,
-    LANDING_IMAGES.eventOct,
+    "/user-home/military-panels.png",
+    "/user-home/bodoi.jpg",
+    "/user-home/solider.png",
   ],
   veteranFallbacks: [
-    LANDING_IMAGES.veteran1,
-    LANDING_IMAGES.veteran2,
-    LANDING_IMAGES.veteran3,
+    "/user-home/bodoi.jpg",
+    "/user-home/military-panels.png",
+    "/user-home/solider.png",
   ],
 } as const;
 
@@ -61,3 +59,19 @@ export const EVENT_TYPE_LABEL_KEYS: Record<string, string> = {
 
 /** Năm thành lập Quân đội Nhân dân Việt Nam (22/12/1944). */
 export const VPNA_FOUNDED_YEAR = 1944;
+
+/** Mốc lịch sử cố định trên landing — copy qua i18n `user_home.timeline.items.*`. */
+export const USER_HOME_TIMELINE_YEARS = [
+  "1890",
+  "1911",
+  "1930",
+  "1945",
+  "1954",
+  "1960",
+  "1968",
+  "1972",
+  "1973",
+  "1975",
+] as const;
+
+export type UserHomeTimelineYear = (typeof USER_HOME_TIMELINE_YEARS)[number];

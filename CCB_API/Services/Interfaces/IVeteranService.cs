@@ -1,4 +1,5 @@
 using CCB_API.DTOs.Common;
+using CCB_API.DTOs.HistoricalEvents;
 using CCB_API.DTOs.Veterans;
 
 namespace CCB_API.Services.Interfaces;
@@ -13,4 +14,5 @@ public interface IVeteranService
     Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy);
     Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId);
     Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync();
+    Task<ApiResponse<List<HistoricalFigureDto>>> GetHistoricalFiguresAsync(Guid veteranId);
 }

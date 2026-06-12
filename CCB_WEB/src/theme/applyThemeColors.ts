@@ -4,9 +4,13 @@ export type ResolvedTheme = "light" | "dark";
 
 type Palette = Record<string, string>;
 
-/** camelCase → kebab-case for CSS variable names */
+/** camelCase → kebab-case for CSS variable names (incl. digits: userChrome0 → user-chrome-0) */
 export function tokenToCssVar(token: string): string {
-  return token.replace(/([A-Z])/g, "-$1").toLowerCase();
+  return token
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .replace(/([a-zA-Z])(\d)/g, "$1-$2")
+    .toLowerCase();
 }
 
 export function applyThemeColors(theme: ResolvedTheme, root: HTMLElement = document.documentElement) {

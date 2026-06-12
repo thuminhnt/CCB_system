@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
-import { fetchVeteranById } from "@/features/admin/veterans/veteransService";
+import { fetchHistoricalFiguresByVeteran } from "@/features/admin/historical-figures/historicalFiguresService";
+import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
 import { fetchServiceHistoryByVeteran } from "@/features/admin/veterans/serviceHistoryService";
+import { fetchVeteranById } from "@/features/admin/veterans/veteransService";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import type { ServiceHistory } from "@/features/admin/veterans/serviceHistory.types";
+import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { useI18n } from "@/i18n/I18nProvider";
 import "@/features/public/_shared/publicPages.css";
 
@@ -13,6 +16,7 @@ export function VeteranDetailPage() {
   const { t } = useI18n();
   const [veteran, setVeteran] = useState<Veteran | null>(null);
   const [history, setHistory] = useState<ServiceHistory[]>([]);
+  const [figures, setFigures] = useState<HistoricalFigure[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -22,19 +26,26 @@ export function VeteranDetailPage() {
     setLoading(true);
     setNotFound(false);
 
-    void fetchVeteranById(id)
-      .then(async (data) => {
+    async function loadVeteran() {
+      try {
+        const data = await fetchVeteranById(id);
         if (cancelled) return;
         setVeteran(data);
-        const svc = await fetchServiceHistoryByVeteran(data.id);
-        if (!cancelled) setHistory(svc);
-      })
-      .catch(() => {
+        const [svc, linkedFigures] = await Promise.all([
+          fetchServiceHistoryByVeteran(data.id),
+          fetchHistoricalFiguresByVeteran(data.id).catch(() => [] as HistoricalFigure[]),
+        ]);
+        if (!cancelled) {
+          setHistory(svc);
+          setFigures(linkedFigures);
+        }
+      } catch {
         if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadVeteran();
 
     return () => {
       cancelled = true;
@@ -60,9 +71,16 @@ export function VeteranDetailPage() {
         ) : (
           <div className="public-page__body max-w-3xl space-y-6">
             <header className="public-card">
-              <h1 className="font-display text-3xl font-bold text-brand-red-dark">
-                {veteran.fullName}
-              </h1>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <VeteranAvatar
+                  fullName={veteran.fullName}
+                  avatarUrl={veteran.avatarUrl}
+                  size="lg"
+                />
+                <h1 className="font-display text-3xl font-bold text-brand-red-dark">
+                  {veteran.fullName}
+                </h1>
+              </div>
               <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 {veteran.hometown ? (
                   <div>
@@ -96,6 +114,38 @@ export function VeteranDetailPage() {
               ) : null}
             </header>
 
+            {figures.length > 0 ? (
+              <section>
+                <h2 className="font-display text-xl font-bold text-brand-red-dark">
+                  {t("public.veterans.historical_events")}
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {figures.map((figure) => (
+                    <li key={figure.id} className="public-card">
+                      {figure.eventSlug ? (
+                        <Link
+                          to={`/history/${figure.eventSlug}`}
+                          className="public-card__title hover:text-brand-red"
+                        >
+                          {figure.eventTitle ?? figure.name}
+                        </Link>
+                      ) : (
+                        <p className="public-card__title">{figure.eventTitle ?? figure.name}</p>
+                      )}
+                      {figure.roleInEvent ? (
+                        <p className="public-card__meta">{figure.roleInEvent}</p>
+                      ) : null}
+                      {figure.biography ? (
+                        <p className="mt-2 line-clamp-3 text-sm text-brand-brown/75">
+                          {figure.biography}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
             {history.length > 0 ? (
               <section>
                 <h2 className="font-display text-xl font-bold text-brand-red-dark">
@@ -115,6 +165,11 @@ export function VeteranDetailPage() {
                       </p>
                       {row.roleTitle ? (
                         <p className="mt-1 text-sm text-brand-brown/75">{row.roleTitle}</p>
+                      ) : null}
+                      {row.note ? (
+                        <p className="mt-2 whitespace-pre-wrap text-sm text-brand-brown/75">
+                          {row.note}
+                        </p>
                       ) : null}
                     </li>
                   ))}

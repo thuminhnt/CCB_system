@@ -1,4 +1,5 @@
 using CCB_API.Data;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using CCB_API.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -42,12 +43,15 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     {
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
             query = query.Where(u =>
-                u.FullName.Contains(search) ||
-                (u.Email != null && u.Email.Contains(search)) ||
-                (u.NationalId != null && u.NationalId.Contains(search)) ||
-                (u.Phone != null && u.Phone.Contains(search)));
+                EF.Functions.ILike(u.FullName, pattern) ||
+                (u.Email != null && EF.Functions.ILike(u.Email, pattern)) ||
+                (u.NationalId != null && EF.Functions.ILike(u.NationalId, pattern)) ||
+                (u.Phone != null && EF.Functions.ILike(u.Phone, pattern)));
+        }
 
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
@@ -68,12 +72,15 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     public async Task<int> CountAsync(string? search, bool? isActive = null, string? role = null)
     {
         var query = _dbSet.Include(u => u.UserRoles).ThenInclude(ur => ur.Role).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(search))
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
             query = query.Where(u =>
-                u.FullName.Contains(search) ||
-                (u.Email != null && u.Email.Contains(search)) ||
-                (u.NationalId != null && u.NationalId.Contains(search)) ||
-                (u.Phone != null && u.Phone.Contains(search)));
+                EF.Functions.ILike(u.FullName, pattern) ||
+                (u.Email != null && EF.Functions.ILike(u.Email, pattern)) ||
+                (u.NationalId != null && EF.Functions.ILike(u.NationalId, pattern)) ||
+                (u.Phone != null && EF.Functions.ILike(u.Phone, pattern)));
+        }
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
         if (!string.IsNullOrWhiteSpace(role))

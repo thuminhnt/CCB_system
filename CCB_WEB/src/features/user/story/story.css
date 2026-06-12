@@ -8,15 +8,15 @@
 
 /* ─── ROOT TOKENS ─────────────────────────────────────────────────── */
 .stp {
-  --stp-bg: #0d0508;
-  --stp-bg-deep: #080305;
-  --stp-crimson: #8b1a1a;
-  --stp-crimson-bright: #c23b26;
-  --stp-crimson-hot: #e04830;
-  --stp-gold: #c9933a;
-  --stp-gold-soft: #e0b56a;
-  --stp-gold-pale: #f0d898;
-  --stp-ink: #f0e8d8;
+  --stp-bg: var(--story-bg);
+  --stp-bg-deep: var(--story-bg-deep);
+  --stp-crimson: var(--story-crimson);
+  --stp-crimson-bright: var(--story-crimson-bright);
+  --stp-crimson-hot: var(--story-crimson-hot);
+  --stp-gold: var(--story-gold);
+  --stp-gold-soft: var(--story-gold-soft);
+  --stp-gold-pale: var(--story-gold-pale);
+  --stp-ink: var(--story-ink);
   --stp-ink-soft: rgba(240, 232, 216, 0.78);
   --stp-ink-muted: rgba(240, 232, 216, 0.5);
   --stp-ink-faint: rgba(240, 232, 216, 0.28);
@@ -166,8 +166,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 80% at 50% 60%, #3a0a0a 0%, var(--stp-bg-deep) 70%),
-    radial-gradient(circle at 20% 80%, #1a0505 0%, transparent 50%);
+    linear-gradient(180deg, var(--uc-chrome-0) 0%, rgba(42, 10, 12, 0) 22%),
+    radial-gradient(ellipse 70% 80% at 50% 60%, var(--story-glow-crimson) 0%, var(--stp-bg-deep) 70%),
+    radial-gradient(circle at 20% 80%, var(--story-glow-deep) 0%, transparent 50%);
 }
 
 .stp__prologue-stars {
@@ -270,6 +271,10 @@
   background: var(--stp-gold);
 }
 
+.stp__prologue-years-sep {
+  color: color-mix(in srgb, var(--story-gold) 40%, transparent);
+}
+
 /* ─── CHAPTER SECTION (generic) ──────────────────────────────────── */
 .stp__chapter {
   position: relative;
@@ -280,10 +285,42 @@
   overflow: hidden;
 }
 
-.stp__chapter--crimson { background: linear-gradient(180deg, #12040404 0%, #1a0508 30%, #250810 60%, #0d0508 100%); }
-.stp__chapter--gold    { background: linear-gradient(180deg, #0d0508 0%, #140a04 35%, #1c1004 65%, #0d0508 100%); }
-.stp__chapter--ink     { background: linear-gradient(180deg, #0d0508 0%, #080a10 40%, #0c1018 65%, #0d0508 100%); }
-.stp__chapter--dusk    { background: linear-gradient(180deg, #0d0508 0%, #0e0c14 40%, #14101c 65%, #0d0508 100%); }
+.stp__chapter--crimson {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--story-bg-deep) 8%, transparent) 0%,
+    var(--story-chapter-crimson-mid) 30%,
+    var(--story-chapter-crimson-deep) 60%,
+    var(--stp-bg) 100%
+  );
+}
+.stp__chapter--gold {
+  background: linear-gradient(
+    180deg,
+    var(--stp-bg) 0%,
+    var(--story-chapter-gold-mid) 35%,
+    var(--story-chapter-gold-deep) 65%,
+    var(--stp-bg) 100%
+  );
+}
+.stp__chapter--ink {
+  background: linear-gradient(
+    180deg,
+    var(--stp-bg) 0%,
+    var(--story-chapter-ink-mid) 40%,
+    var(--story-chapter-ink-deep) 65%,
+    var(--stp-bg) 100%
+  );
+}
+.stp__chapter--dusk {
+  background: linear-gradient(
+    180deg,
+    var(--stp-bg) 0%,
+    var(--story-chapter-dusk-mid) 40%,
+    var(--story-chapter-dusk-deep) 65%,
+    var(--stp-bg) 100%
+  );
+}
 
 .stp__chapter-inner {
   position: relative;
@@ -555,7 +592,7 @@
 .stp__epilogue-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 50%, #3d0d0d 0%, #0d0508 100%);
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, var(--story-radial-crimson) 0%, var(--stp-bg) 100%);
   opacity: 0;
   transition: opacity 1.5s ease;
 }
@@ -639,7 +676,7 @@
 
 .stp-btn--primary {
   background: var(--stp-gold);
-  color: #0d0508;
+  color: var(--stp-bg);
   box-shadow: 0 8px 32px rgba(201, 147, 58, 0.4);
 }
 
@@ -685,7 +722,7 @@
   border-radius: 12px;
   border: 1px solid rgba(201, 147, 58, 0.28);
   background: linear-gradient(135deg, rgba(139, 26, 26, 0.4) 0%, rgba(30, 8, 8, 0.6) 100%);
-  color: var(--ushell-gold, #c9933a);
+  color: var(--ushell-gold);
   cursor: pointer;
   font-family: var(--uc-sans, system-ui);
   font-size: 13px;
@@ -730,7 +767,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: linear-gradient(135deg, #8b1a1a, #5c1014);
+  background: linear-gradient(135deg, var(--stp-crimson), var(--story-crimson-dark));
   font-size: 16px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
@@ -761,7 +798,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: var(--ushell-gold, #c9933a);
+  color: var(--ushell-gold);
   line-height: 1;
   white-space: nowrap;
 }
@@ -784,7 +821,7 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.8px;
-  color: var(--ushell-gold, #c9933a);
+  color: var(--ushell-gold);
   text-transform: uppercase;
   margin-left: auto;
   flex-shrink: 0;
@@ -821,7 +858,7 @@
 }
 
 .stp-modal-card {
-  background: linear-gradient(135deg, #1a0810 0%, #12040c 100%);
+  background: linear-gradient(135deg, var(--story-epilogue-start) 0%, var(--story-epilogue-end) 100%);
   border: 1px solid rgba(201, 147, 58, 0.3);
   border-radius: 20px;
   padding: 36px 32px;
@@ -850,7 +887,7 @@
   font-family: "Playfair Display", Georgia, serif;
   font-size: 22px;
   font-weight: 700;
-  color: #f0e8d8;
+  color: var(--stp-ink);
   margin: 0 0 12px;
 }
 
@@ -883,12 +920,12 @@
 }
 
 .stp-modal-btn--primary {
-  background: linear-gradient(135deg, #c9933a, #e0b56a);
-  color: #0d0508;
+  background: linear-gradient(135deg, var(--stp-gold), var(--stp-gold-soft));
+  color: var(--stp-bg);
 }
 
 .stp-modal-btn--primary:hover {
-  background: linear-gradient(135deg, #e0b56a, #f0d898);
+  background: linear-gradient(135deg, var(--stp-gold-soft), var(--stp-gold-pale));
   transform: translateY(-1px);
 }
 

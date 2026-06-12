@@ -2,6 +2,9 @@
   "app": {
     "title": "CCB Admin"
   },
+  "brand": {
+    "logo_view": "View logo"
+  },
   "veteran_app": {
     "title": "CCB Veteran Portal"
   },
@@ -74,6 +77,7 @@
     }
   },
   "user_hub": {
+    "eyebrow": "— PORTAL FEATURES —",
     "title": "All features",
     "description": "Full list of features available on the history portal.",
     "view_all": "View all features"
@@ -434,6 +438,8 @@
     "forgot_password_button": "Send reset link",
     "forgot_password_link": "Forgot password?",
     "register_link": "Create a new account",
+    "no_account_yet": "Don't have an account?",
+    "have_account_already": "Already have an account?",
     "already_have_account": "Already have an account? Sign in.",
     "back_to_login": "Back to sign in.",
     "full_name": "Full name",
@@ -448,7 +454,11 @@
       "veteran": "Veteran",
       "user": "User"
     },
-    "saving": "Processing..."
+    "saving": "Processing...",
+    "app_brand": "CCB System",
+    "google_login_failed": "Google sign-in failed.",
+    "full_name_placeholder": "John Doe",
+    "email_example_placeholder": "name@example.com"
   },
   "forbidden": {
     "title": "Access denied",
@@ -1251,10 +1261,10 @@
       }
     },
     "liberation": {
-      "aria": "Animated scene: Tank 843 breaching the Independence Palace gate",
+      "aria": "Animated scene: Tank 390 breaching the main Independence Palace gate",
       "date": "30 · 4 · 1975",
       "title": "Liberation of the South, reunification of the nation",
-      "subtitle": "The tank that crashed through the palace gates — a moment in history"
+      "subtitle": "Tank 390 crashing through the palace gate — a moment in history"
     },
     "features": {
       "eyebrow": "— PLATFORM FEATURES —",
@@ -1292,7 +1302,51 @@
       "title_years": "1890 - 1975",
       "description": "A digital gateway to the nation's landmark historical events.",
       "cta": "Open history portal",
-      "empty": "No published historical events yet."
+      "story_cta": "Historical journey",
+      "story_cta_aria": "Open the interactive history story",
+      "list_aria": "Historical timeline 1890–1975",
+      "items": {
+        "1890": {
+          "title": "Birth of President Ho Chi Minh",
+          "description": "19 May 1890 — the starting point of the journey."
+        },
+        "1911": {
+          "title": "Departure to seek national salvation",
+          "description": "Young Nguyen Tat Thanh leaves Nha Rong Wharf."
+        },
+        "1930": {
+          "title": "Founding of the Communist Party of Vietnam",
+          "description": "3 February 1930 — a turning point for the revolution."
+        },
+        "1945": {
+          "title": "August Revolution & Independence Day",
+          "description": "Birth of the Democratic Republic of Vietnam."
+        },
+        "1954": {
+          "title": "Dien Bien Phu victory",
+          "description": "A triumph heard around the world — end of the war against France."
+        },
+        "1960": {
+          "title": "Dong Khoi movement",
+          "description": "The southern revolution erupts, exemplified in Ben Tre."
+        },
+        "1968": {
+          "title": "Tet Mau Than general offensive",
+          "description": "A surprise blow that shifted the course of the war."
+        },
+        "1972": {
+          "title": "Dien Bien Phu in the air",
+          "description": "Twelve days and nights defending Hanoi's skies."
+        },
+        "1973": {
+          "title": "Paris Peace Accords signed",
+          "description": "U.S. withdrawal set the stage for reunification."
+        },
+        "1975": {
+          "title": "Spring 1975 great victory",
+          "description": "Complete liberation of the South and national reunification."
+        }
+      }
     },
     "events": {
       "eyebrow": "— UPCOMING ACTIVITIES —",
@@ -1304,6 +1358,8 @@
       "register_failed": "Could not register for the event.",
       "register_requires_veteran": "Only veterans can register for events.",
       "registered": "{count} people registered",
+      "participants_with_max": "{current} / {max} registered",
+      "organizer": "Organized by {name}",
       "empty": "No upcoming events yet.",
       "types": {
         "meeting": "Meeting",
@@ -1325,9 +1381,12 @@
     "description": "Search historical events by keyword, period, and event type.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
-    "load_failed": "Could not load history data."
+    "load_failed": "Could not load history data.",
+    "load_more": "Load more",
+    "filter_region": "Region / battlefield"
   },
   "user_connections": {
+    "eyebrow": "— CCB CONNECTIONS —",
     "title": "Veteran connections",
     "description": "Send connection requests, review invitations, and track connection status.",
     "tabs": {
@@ -1359,7 +1418,10 @@
       "images": "Images",
       "videos": "Videos",
       "documents": "Documents"
-    }
+    },
+    "open_article": "Read article: {title}",
+    "view_media": "View media: {name}",
+    "download_file": "Download file: {name}"
   },
   "user_footer": {
     "brand_title": "VIETNAM VETERANS ASSOCIATION",
@@ -1424,15 +1486,26 @@
       "history_count": "Showing {count} historical events",
       "view_detail": "View details",
       "view_all_events": "View all events",
-      "read_article": "Read"
+      "read_article": "Read",
+      "banner_title": "VIETNAM VETERANS COMMUNITY INFORMATION PORTAL",
+      "banner_motto": "Unity — Loyalty — Exemplary conduct",
+      "footer_description": "Official portal of the Vietnam Veterans community — preserving memories and connecting generations."
     },
     "history": {
       "eyebrow": "Historical event",
       "not_found": "Event not found",
+      "back_list": "Back to history portal",
+      "sidebar_meta": "Event details",
+      "developments_kicker": "Timeline",
+      "gallery_kicker": "Archival images",
+      "figures_kicker": "Key figures",
+      "step_label": "Milestone {step}",
       "context": "Historical context",
       "developments": "Key developments",
       "figures": "Notable figures",
-      "related": "Related events"
+      "related": "Related events",
+      "view_veteran_profile": "View veteran profile",
+      "view_count": "{count} views"
     },
     "news": {
       "eyebrow": "— NEWS & RESEARCH —",
@@ -1443,6 +1516,10 @@
       "back_list": "Back to news list",
       "related": "Related articles",
       "linked_event": "Historical event",
+      "linked_community_event": "Community event",
+      "view_count": "{count} views",
+      "open_article": "Read article: {title}",
+      "sidebar_links": "Related links",
       "load_failed": "Could not load news."
     },
     "search": {
@@ -1494,6 +1571,8 @@
       "filter_unit": "Unit",
       "filter_region": "Region",
       "filter_period": "Period",
+      "filter_status": "Status",
+      "historical_events": "Related historical events",
       "clear_filters": "Clear filters"
     },
     "veterans_map": {
@@ -1514,7 +1593,15 @@
       "registered_badge": "You are registered",
       "cancel_register": "Cancel registration",
       "cancel_success": "Event registration cancelled.",
-      "cancel_failed": "Could not cancel registration."
+      "cancel_failed": "Could not cancel registration.",
+      "status_filter_label": "Filter events by status",
+      "organizer": "Organized by {name}",
+      "detail_about": "About this event",
+      "sidebar_meta": "Event details",
+      "sidebar_register": "Registration",
+      "capacity_label": "Capacity",
+      "field_organizer": "Organizer",
+      "related": "Other events"
     }
   },
   "theme": {
@@ -1523,5 +1610,150 @@
     "dark": "Dark",
     "system": "System",
     "toggle": "Toggle theme"
+  },
+  "story": {
+    "meta": {
+      "title": "Historical Journey — 1890 to 1975",
+      "description": "A cinematic storytelling journey through Vietnam's history, from Uncle Ho's birth to victory on 30 April 1975.",
+      "mobile_warning": "The History Story page uses advanced graphics. For the best experience, use a desktop or landscape tablet."
+    },
+    "nav": {
+      "chapter_nav": "Chapter navigation",
+      "prologue": "Prologue"
+    },
+    "prologue": {
+      "eyebrow": "— THE STORY OF VIETNAM —",
+      "title_line1": "An extraordinary",
+      "title_line2": "85-year",
+      "title_line3": "journey",
+      "lead": "There are people born to make history. There are generations willing to sacrifice everything so their children may live in peace.",
+      "scroll_cue": "Scroll down"
+    },
+    "modal": {
+      "title": "Best experienced on desktop",
+      "confirm": "Got it, continue →",
+      "cancel": "Go back"
+    },
+    "chapters_ui": {
+      "birth": {
+        "eyebrow": "Chapter I"
+      },
+      "departure": {
+        "eyebrow": "Chapter II"
+      },
+      "party": {
+        "eyebrow": "Chapter III"
+      },
+      "revolution": {
+        "eyebrow": "Chapter IV · Climax"
+      },
+      "french-war": {
+        "eyebrow": "Chapter V · Resistance"
+      },
+      "american-war": {
+        "eyebrow": "Chapter VI · Long march"
+      }
+    },
+    "chapters": {
+      "birth": {
+        "title": "One person, one nation's destiny",
+        "subtitle": "Nguyen Sinh Cung born in Kim Lien village, Nam Dan, Nghe An",
+        "quote": "I have only one fervent desire: to make our country fully independent and our people fully free.",
+        "quote_author": "— President Ho Chi Minh",
+        "body": "On 19 May 1890, a child was born in Nghe An province. No one knew that cry would echo through the century as a call for national independence — Nguyen Sinh Cung, later Nguyen Ai Quoc and Ho Chi Minh."
+      },
+      "departure": {
+        "title": "Setting out to save the nation",
+        "subtitle": "Nha Rong Wharf — the start of a long journey",
+        "quote": "Behind me is the Fatherland. Ahead is a long road, but however hard it may be, I must go on.",
+        "quote_author": "— Historical record",
+        "body": "On 5 June 1911, a 21-year-old stepped aboard the Amiral Latouche-Tréville at Nha Rong Wharf, Saigon. Thirty years across five continents — from Paris to Moscow, Guangzhou to Kunming — he found the path to national salvation."
+      },
+      "party": {
+        "title": "Founding of the Communist Party of Vietnam",
+        "subtitle": "Cuu Long Conference, Hong Kong — a torch lighting the way",
+        "quote": "From here, the Vietnamese nation had a helmsman for the revolutionary ship.",
+        "quote_author": "— Party history",
+        "body": "On 3 February 1930 in Hong Kong, under Nguyen Ai Quoc's chairmanship, the Communist Party of Vietnam was founded — a historic turning point ending decades of crisis over the path to national salvation."
+      },
+      "revolution": {
+        "title": "August Revolution — Birth of the Democratic Republic of Vietnam",
+        "subtitle": "Ba Dinh Square, 2 September 1945",
+        "quote": "All people are born equal. Among those rights are life, liberty, and the pursuit of happiness.",
+        "quote_author": "— Declaration of Independence, read by Ho Chi Minh on 2/9/1945",
+        "body": "Autumn 1945: the entire nation rose as one in the great August Revolution. On 2 September at Ba Dinh Square, President Ho Chi Minh proclaimed independence and the Democratic Republic of Vietnam."
+      },
+      "french-war": {
+        "title": "Nine years of resistance — Dien Bien Phu resounds worldwide",
+        "subtitle": "56 days and nights that decided Indochina's fate",
+        "quote": "Ready to die so the Fatherland may live.",
+        "quote_author": "— Oath of the National Defence forces",
+        "body": "Nine years of resistance against French colonialism ended with the resounding victory at Dien Bien Phu on 7 May 1954. Under General Vo Nguyen Giap, our forces shattered the strongest fortress in Indochina."
+      },
+      "american-war": {
+        "title": "The second long march — the legendary Ho Chi Minh Trail",
+        "subtitle": "Twenty-one years — a generation sacrificed for freedom",
+        "quote": "Even if we must burn the entire Truong Son range, we will win independence.",
+        "quote_author": "— President Ho Chi Minh",
+        "body": "Twenty-one years of resistance against the US (1954–1975) was the greatest people's war of the 20th century. The Ho Chi Minh Trail became the lifeline of the struggle — millions of tons of supplies and hundreds of thousands of soldiers under constant bombardment. Over three million martyrs fell so the nation could endure."
+      }
+    },
+    "reel_battles": {
+      "1946": {
+        "event": "Nationwide resistance",
+        "desc": "President Ho Chi Minh's call echoed across the land."
+      },
+      "1947": {
+        "event": "Viet Bac Campaign",
+        "desc": "French forces defeated in Viet Bac; blitz strategy failed."
+      },
+      "1950": {
+        "event": "Border Campaign",
+        "desc": "The border line was opened; we seized the initiative."
+      },
+      "1951": {
+        "event": "Trung Du Campaign",
+        "desc": "The strength of people's war was affirmed."
+      },
+      "1953": {
+        "event": "Great victory at Dien Bien Phu",
+        "desc": "56 heroic days — victory flag raised 7 May 1954."
+      }
+    },
+    "truong_son": {
+      "1959": {
+        "event": "Ho Chi Minh Trail opened"
+      },
+      "1961": {
+        "event": "Logistics route expanded"
+      },
+      "1965": {
+        "event": "Endured heaviest US bombing"
+      },
+      "1968": {
+        "event": "Victory of the long-route movement"
+      },
+      "1972": {
+        "event": "General counter-offensive in the South"
+      }
+    },
+    "epilogue": {
+      "date": "30 · 4 · 1975",
+      "title_peace": "Peace",
+      "title_unity": "Reunification",
+      "title_freedom": "Freedom",
+      "quote": "North and South reunited — decades on, the nation still honours those who gave their lives for its survival.",
+      "cta": "Meet historical witnesses",
+      "cta_secondary": "Explore historical events"
+    },
+    "map": {
+      "hanoi": "HANOI",
+      "saigon": "SAIGON",
+      "north": "N",
+      "reel_aria": "Notable campaigns"
+    }
+  },
+  "user_shell": {
+    "sidebar_drawer_title": "Navigation menu"
   }
 }

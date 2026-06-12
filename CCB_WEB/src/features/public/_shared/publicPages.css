@@ -23,18 +23,9 @@
   text-align: center;
 }
 
-.public-page__eyebrow {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--uc-canvas-red-hot);
-}
-
 .public-page__title {
   font-family: var(--uc-serif);
-  margin-top: 0.9rem;
+  margin-top: 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   line-height: 1.08;
@@ -60,6 +51,29 @@
   padding-inline: 1.5rem;
 }
 
+/* User shell — bandeau đầu trang khớp sidebar (header sticky trong suốt) */
+body[data-app-shell="user"] .public-page {
+  padding-top: 0;
+}
+
+body[data-app-shell="user"] .public-page__header {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-top: clamp(2rem, 5vh, 3rem);
+  padding-bottom: clamp(2rem, 4.5vh, 2.75rem);
+  padding-inline: 1.5rem;
+  background: var(--uc-chrome-0);
+}
+
+body[data-app-shell="user"] .public-page__title {
+  color: var(--uc-ink);
+}
+
+body[data-app-shell="user"] .public-page__desc {
+  color: var(--uc-ink-soft);
+}
+
 /* ---- Card ---- */
 .public-card {
   border-radius: 1rem;
@@ -74,7 +88,7 @@
 
 .public-card:hover {
   border-color: var(--uc-canvas-line-gold);
-  background: #fff9f0;
+  background: var(--public-card-hover);
   transform: translateY(-2px);
 }
 

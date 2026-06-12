@@ -32,8 +32,13 @@ public class HistoricalEventService : IHistoricalEventService
             .Include(he => he.HistoricalEventTags).ThenInclude(t => t.Tag)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(he => he.Title.Contains(search) || (he.Overview != null && he.Overview.Contains(search)));
+        if (SearchQueryHelper.HasTerm(search))
+        {
+            var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
+            query = query.Where(he =>
+                EF.Functions.ILike(he.Title, pattern) ||
+                (he.Overview != null && EF.Functions.ILike(he.Overview, pattern)));
+        }
         if (periodId.HasValue)
             query = query.Where(he => he.PeriodId == periodId);
         if (regionId.HasValue)

@@ -29,13 +29,15 @@ export function useUsersPageCrud(refresh: () => void | Promise<void>) {
 
   useEffect(() => {
     let cancelled = false;
-    void fetchRoles()
-      .then((roles) => {
+    async function loadRoles() {
+      try {
+        const roles = await fetchRoles();
         if (!cancelled) setRoleOptions(roles);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setRoleOptions([]);
-      });
+      }
+    }
+    void loadRoles();
     return () => {
       cancelled = true;
     };

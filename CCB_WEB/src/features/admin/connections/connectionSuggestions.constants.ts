@@ -1,0 +1,2 @@
+export const CONNECTION_SUGGESTIONS_ALL_VALUE = "__all__";
+export const CONNECTION_SUGGESTIONS_PAGE_SIZE = 20;

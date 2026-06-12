@@ -24,7 +24,8 @@ export function RelatedContentPanel(props: RelatedContentPanelProps) {
   const [events, setEvents] = useState<HistoricalEvent[]>([]);
 
   useEffect(() => {
-    if (!props.entityId) {
+    const entityId = props.entityId;
+    if (!entityId) {
       setArticles([]);
       setEvents([]);
       return;
@@ -33,26 +34,27 @@ export function RelatedContentPanel(props: RelatedContentPanelProps) {
     let cancelled = false;
     setLoading(true);
 
-    const load =
-      props.kind === "article"
-        ? fetchRelatedArticles(props.entityId).then((items) => {
-            if (!cancelled) setArticles(items);
-          })
-        : fetchRelatedHistoricalEvents(props.entityId).then((items) => {
-            if (!cancelled) setEvents(items);
-          });
-
-    void load
-      .catch((e: unknown) => {
+    async function load(resolvedId: string) {
+      try {
+        if (props.kind === "article") {
+          const items = await fetchRelatedArticles(resolvedId);
+          if (!cancelled) setArticles(items);
+        } else {
+          const items = await fetchRelatedHistoricalEvents(resolvedId);
+          if (!cancelled) setEvents(items);
+        }
+      } catch (e: unknown) {
         if (!cancelled) {
           setArticles([]);
           setEvents([]);
           appToast.error(formatApiError(e, t, "common.request_failed"));
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+
+    void load(entityId);
 
     return () => {
       cancelled = true;
