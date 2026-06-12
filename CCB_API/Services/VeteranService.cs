@@ -30,6 +30,8 @@ public class VeteranService : IVeteranService
     {
         var result = await _veteranRepository.SearchAsync(request);
         var data = _mapper.Map<List<VeteranDto>>(result.Data);
+        if (request.IncludeServiceSummary)
+            ApplyServiceSummaries(data, result.Data);
         if (!includeSensitive)
             data.ForEach(RemoveSensitiveData);
 
@@ -115,7 +117,41 @@ public class VeteranService : IVeteranService
     public async Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId)
     {
         var suggestions = await _veteranRepository.GetSuggestionsAsync(veteranId);
-        return ApiResponse<List<VeteranDto>>.Ok(_mapper.Map<List<VeteranDto>>(suggestions));
+        var data = _mapper.Map<List<VeteranDto>>(suggestions);
+        ApplyServiceSummaries(data, suggestions);
+        return ApiResponse<List<VeteranDto>>.Ok(data);
+    }
+
+    private static void ApplyServiceSummaries(List<VeteranDto> dtos, List<Veteran> veterans)
+    {
+        var byId = veterans.ToDictionary(v => v.Id);
+        foreach (var dto in dtos)
+        {
+            if (byId.TryGetValue(dto.Id, out var veteran))
+                dto.ServiceSummary = BuildServiceSummary(veteran);
+        }
+    }
+
+    private static VeteranServiceSummaryDto BuildServiceSummary(Veteran veteran)
+    {
+        var histories = veteran.ServiceHistories;
+        return new VeteranServiceSummaryDto
+        {
+            UnitsLabel = JoinDistinctLabels(histories.Select(sh => sh.Unit?.Name)),
+            RegionsLabel = JoinDistinctLabels(histories.Select(sh => sh.Region?.Name)),
+            PeriodsLabel = JoinDistinctLabels(histories.Select(sh => sh.Period?.Name)),
+        };
+    }
+
+    private static string? JoinDistinctLabels(IEnumerable<string?> values)
+    {
+        var labels = values
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Select(v => v!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return labels.Count == 0 ? null : string.Join(", ", labels);
     }
 
     public async Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync()

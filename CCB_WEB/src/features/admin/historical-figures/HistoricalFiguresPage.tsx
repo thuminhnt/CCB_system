@@ -1,4 +1,7 @@
-﻿import {
+import { useEffect, useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useSearchParams } from "react-router-dom";
+import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
@@ -126,6 +129,8 @@ export function HistoricalFiguresPage() {
     refresh: list.refresh,
   });
 
+  const canCreate = !!eventFilterId;
+
   const openCreate = () => {
     if (!eventFilterId) return;
     crud.openCreate();
@@ -154,7 +159,7 @@ export function HistoricalFiguresPage() {
           placeholder={t("historical_figures.fields.image_url_hint")}
           value={crud.form.imageUrl}
           onChange={(imageUrl) => crud.patchForm({ imageUrl })}
-          entityId={idPrefix.startsWith("edit") ? crud.editingId : undefined}
+          entityId={idPrefix.startsWith("edit") ? (crud.editingId ?? undefined) : undefined}
         />
       </FormField>
       <FormField
@@ -295,13 +300,13 @@ export function HistoricalFiguresPage() {
       loadingColumns={showEventColumn ? 4 : 3}
     >
       <AdminCrudDialogs<HistoricalFigure>
-        crud={page.crud}
-        createTitle={page.t("historical_figures.create_title")}
-        editTitle={page.t("historical_figures.edit_title")}
+        crud={crud}
+        createTitle={t("historical_figures.create_title")}
+        editTitle={t("historical_figures.edit_title")}
         renderForm={renderForm}
         formIdPrefix={{ create: "create-figure", edit: "edit-figure" }}
         deleteDescription={(row) =>
-          page.t("historical_figures.delete_description", { name: row.name })
+          t("historical_figures.delete_description", { name: row.name })
         }
       />
     </AdminListPageShell>

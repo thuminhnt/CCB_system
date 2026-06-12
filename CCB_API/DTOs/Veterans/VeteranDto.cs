@@ -14,6 +14,14 @@ public class VeteranDto
     public string? Email { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public VeteranServiceSummaryDto? ServiceSummary { get; set; }
+}
+
+public class VeteranServiceSummaryDto
+{
+    public string? UnitsLabel { get; set; }
+    public string? RegionsLabel { get; set; }
+    public string? PeriodsLabel { get; set; }
 }
 
 public class VeteranMapDto

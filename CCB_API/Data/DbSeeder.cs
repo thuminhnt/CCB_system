@@ -148,136 +148,371 @@ public static class DbSeeder
         if (!env.IsDevelopment())
             return;
 
-        var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data_supplement.json");
-        if (!File.Exists(seedPath))
+        try
         {
-            logger.LogDebug("Supplemental seed file not found at {SeedPath}.", seedPath);
-            return;
+            var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data_supplement.json");
+            if (!File.Exists(seedPath))
+            {
+                logger.LogDebug("Supplemental seed file not found at {SeedPath}.", seedPath);
+                return;
+            }
+
+            var json = await File.ReadAllTextAsync(seedPath);
+            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            if (data == null)
+                return;
+
+            NormalizeSeedDateTimes(data);
+
+            var fk = await LoadSupplementalFkRefsAsync(db);
+
+            var addedEvents = 0;
+            var existingEventSlugs = await db.HistoricalEvents
+                .Where(e => e.DeletedAt == null)
+                .Select(e => e.Slug)
+                .ToListAsync();
+            var candidateEvents = data.HistoricalEvents.Where(e => !existingEventSlugs.Contains(e.Slug)).ToList();
+            var newEvents = FilterHistoricalEvents(candidateEvents, fk, logger);
+            if (newEvents.Count > 0)
+            {
+                db.HistoricalEvents.AddRange(newEvents);
+                addedEvents = newEvents.Count;
+                foreach (var eventId in newEvents.Select(e => e.Id))
+                    fk.HistoricalEventIds.Add(eventId);
+            }
+
+            await db.SaveChangesAsync();
+
+            var existingFigureIds = await db.HistoricalFigures.Select(f => f.Id).ToListAsync();
+            var candidateFigures = data.HistoricalFigures.Where(f => !existingFigureIds.Contains(f.Id)).ToList();
+            var newFigures = FilterHistoricalFigures(candidateFigures, fk, logger);
+            if (newFigures.Count > 0)
+                db.HistoricalFigures.AddRange(newFigures);
+
+            var existingEventTagKeys = await db.HistoricalEventTags
+                .Select(t => new { t.HistoricalEventId, t.TagId })
+                .ToListAsync();
+            var candidateEventTags = data.HistoricalEventTags
+                .Where(t => !existingEventTagKeys.Any(k =>
+                    k.HistoricalEventId == t.HistoricalEventId && k.TagId == t.TagId))
+                .ToList();
+            var newEventTags = FilterHistoricalEventTags(candidateEventTags, fk, logger);
+            if (newEventTags.Count > 0)
+                db.HistoricalEventTags.AddRange(newEventTags);
+
+            var existingArticleSlugs = await db.Articles
+                .Where(a => a.DeletedAt == null)
+                .Select(a => a.Slug)
+                .ToListAsync();
+            var candidateArticles = data.Articles.Where(a => !existingArticleSlugs.Contains(a.Slug)).ToList();
+            var newArticles = FilterArticles(candidateArticles, fk, logger);
+            var addedArticles = newArticles.Count;
+            if (newArticles.Count > 0)
+            {
+                db.Articles.AddRange(newArticles);
+                foreach (var articleId in newArticles.Select(a => a.Id))
+                    fk.ArticleIds.Add(articleId);
+            }
+
+            var existingArticleTagKeys = await db.ArticleTags
+                .Select(t => new { t.ArticleId, t.TagId })
+                .ToListAsync();
+            var candidateArticleTags = data.ArticleTags
+                .Where(t => !existingArticleTagKeys.Any(k =>
+                    k.ArticleId == t.ArticleId && k.TagId == t.TagId))
+                .ToList();
+            var newArticleTags = FilterArticleTags(candidateArticleTags, fk, logger);
+            if (newArticleTags.Count > 0)
+                db.ArticleTags.AddRange(newArticleTags);
+
+            var existingCommunityEventIds = await db.CommunityEvents
+                .Where(e => e.DeletedAt == null)
+                .Select(e => e.Id)
+                .ToListAsync();
+            var candidateCommunityEvents = data.CommunityEvents
+                .Where(e => !existingCommunityEventIds.Contains(e.Id))
+                .ToList();
+            var newCommunityEvents = FilterCommunityEvents(candidateCommunityEvents, fk, logger);
+            var addedCommunityEvents = newCommunityEvents.Count;
+            if (newCommunityEvents.Count > 0)
+            {
+                db.CommunityEvents.AddRange(newCommunityEvents);
+                foreach (var eventId in newCommunityEvents.Select(e => e.Id))
+                    fk.CommunityEventIds.Add(eventId);
+            }
+
+            var existingRegistrationIds = await db.EventRegistrations.Select(r => r.Id).ToListAsync();
+            var candidateRegistrations = data.EventRegistrations
+                .Where(r => !existingRegistrationIds.Contains(r.Id))
+                .ToList();
+            var newRegistrations = FilterEventRegistrations(candidateRegistrations, fk, logger);
+            if (newRegistrations.Count > 0)
+                db.EventRegistrations.AddRange(newRegistrations);
+
+            await db.SaveChangesAsync();
+
+            if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents > 0)
+            {
+                logger.LogInformation(
+                    "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events.",
+                    addedEvents,
+                    newFigures.Count,
+                    addedArticles,
+                    addedCommunityEvents);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Supplemental demo seed failed; API will continue without merged supplement data.");
+        }
+    }
+
+    private sealed class SupplementalFkRefs
+    {
+        public HashSet<Guid> RegionIds { get; init; } = [];
+        public HashSet<Guid> PeriodIds { get; init; } = [];
+        public HashSet<Guid> TagIds { get; init; } = [];
+        public HashSet<Guid> UserIds { get; init; } = [];
+        public HashSet<Guid> VeteranIds { get; init; } = [];
+        public HashSet<Guid> HistoricalEventIds { get; init; } = [];
+        public HashSet<Guid> ArticleIds { get; init; } = [];
+        public HashSet<Guid> CommunityEventIds { get; init; } = [];
+    }
+
+    private static async Task<SupplementalFkRefs> LoadSupplementalFkRefsAsync(AppDbContext db) => new()
+    {
+        RegionIds = await db.Regions.Select(r => r.Id).ToHashSetAsync(),
+        PeriodIds = await db.HistoricalPeriods.Select(p => p.Id).ToHashSetAsync(),
+        TagIds = await db.Tags.Select(t => t.Id).ToHashSetAsync(),
+        UserIds = await db.Users.Select(u => u.Id).ToHashSetAsync(),
+        VeteranIds = await db.Veterans.Select(v => v.Id).ToHashSetAsync(),
+        HistoricalEventIds = await db.HistoricalEvents.Select(e => e.Id).ToHashSetAsync(),
+        ArticleIds = await db.Articles.Select(a => a.Id).ToHashSetAsync(),
+        CommunityEventIds = await db.CommunityEvents.Select(e => e.Id).ToHashSetAsync(),
+    };
+
+    private static List<HistoricalEvent> FilterHistoricalEvents(
+        List<HistoricalEvent> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<HistoricalEvent>();
+        foreach (var item in candidates)
+        {
+            if (item.PeriodId.HasValue && !fk.PeriodIds.Contains(item.PeriodId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental historical event {Slug}: PeriodId {PeriodId} not found.",
+                    item.Slug,
+                    item.PeriodId);
+                continue;
+            }
+
+            if (item.RegionId.HasValue && !fk.RegionIds.Contains(item.RegionId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental historical event {Slug}: RegionId {RegionId} not found.",
+                    item.Slug,
+                    item.RegionId);
+                continue;
+            }
+
+            valid.Add(item);
         }
 
-        var json = await File.ReadAllTextAsync(seedPath);
-        var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
-        if (data == null)
-            return;
+        return valid;
+    }
 
-        NormalizeSeedDateTimes(data);
-
-        var addedEvents = 0;
-        var existingEvents = await db.HistoricalEvents
-            .Where(e => e.DeletedAt == null)
-            .Select(e => new { e.Id, e.Slug })
-            .ToListAsync();
-        var existingEventSlugs = existingEvents.Select(e => e.Slug).ToHashSet();
-        var existingEventIds = existingEvents.Select(e => e.Id).ToHashSet();
-        var newEvents = data.HistoricalEvents
-            .Where(e => !existingEventSlugs.Contains(e.Slug) && !existingEventIds.Contains(e.Id))
-            .ToList();
-        if (newEvents.Count > 0)
+    private static List<HistoricalFigure> FilterHistoricalFigures(
+        List<HistoricalFigure> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<HistoricalFigure>();
+        foreach (var item in candidates)
         {
-            db.HistoricalEvents.AddRange(newEvents);
-            addedEvents = newEvents.Count;
+            if (!fk.HistoricalEventIds.Contains(item.HistoricalEventId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental historical figure {Id}: HistoricalEventId {EventId} not found.",
+                    item.Id,
+                    item.HistoricalEventId);
+                continue;
+            }
+
+            valid.Add(item);
         }
 
-        await db.SaveChangesAsync();
+        return valid;
+    }
 
-        var existingFigureIds = await db.HistoricalFigures.Select(f => f.Id).ToListAsync();
-        var newFigures = data.HistoricalFigures.Where(f => !existingFigureIds.Contains(f.Id)).ToList();
-        if (newFigures.Count > 0)
-            db.HistoricalFigures.AddRange(newFigures);
-
-        var existingEventTagKeys = await db.HistoricalEventTags
-            .Select(t => new { t.HistoricalEventId, t.TagId })
-            .ToListAsync();
-        var newEventTags = data.HistoricalEventTags
-            .Where(t => !existingEventTagKeys.Any(k =>
-                k.HistoricalEventId == t.HistoricalEventId && k.TagId == t.TagId))
-            .ToList();
-        if (newEventTags.Count > 0)
-            db.HistoricalEventTags.AddRange(newEventTags);
-
-        var existingArticles = await db.Articles
-            .Where(a => a.DeletedAt == null)
-            .Select(a => new { a.Id, a.Slug })
-            .ToListAsync();
-        var existingArticleSlugs = existingArticles.Select(a => a.Slug).ToHashSet();
-        var existingArticleIds = existingArticles.Select(a => a.Id).ToHashSet();
-        var newArticles = data.Articles
-            .Where(a => !existingArticleSlugs.Contains(a.Slug) && !existingArticleIds.Contains(a.Id))
-            .ToList();
-        var addedArticles = newArticles.Count;
-        if (newArticles.Count > 0)
-            db.Articles.AddRange(newArticles);
-
-        var existingArticleTagKeys = await db.ArticleTags
-            .Select(t => new { t.ArticleId, t.TagId })
-            .ToListAsync();
-        var newArticleTags = data.ArticleTags
-            .Where(t => !existingArticleTagKeys.Any(k =>
-                k.ArticleId == t.ArticleId && k.TagId == t.TagId))
-            .ToList();
-        if (newArticleTags.Count > 0)
-            db.ArticleTags.AddRange(newArticleTags);
-
-        var existingCommunityEventIds = await db.CommunityEvents
-            .Where(e => e.DeletedAt == null)
-            .Select(e => e.Id)
-            .ToListAsync();
-        var newCommunityEvents = data.CommunityEvents
-            .Where(e => !existingCommunityEventIds.Contains(e.Id))
-            .ToList();
-        var addedCommunityEvents = newCommunityEvents.Count;
-        if (newCommunityEvents.Count > 0)
-            db.CommunityEvents.AddRange(newCommunityEvents);
-
-        var existingRegistrationIds = await db.EventRegistrations.Select(r => r.Id).ToListAsync();
-        var newRegistrations = data.EventRegistrations
-            .Where(r => !existingRegistrationIds.Contains(r.Id))
-            .ToList();
-        if (newRegistrations.Count > 0)
-            db.EventRegistrations.AddRange(newRegistrations);
-
-        var existingUnitIds = await db.MilitaryUnits.Select(u => u.Id).ToListAsync();
-        var newUnits = data.MilitaryUnits.Where(u => !existingUnitIds.Contains(u.Id)).ToList();
-        var addedUnits = newUnits.Count;
-        if (newUnits.Count > 0)
-            db.MilitaryUnits.AddRange(newUnits);
-
-        var existingVeteranIds = await db.Veterans.Select(v => v.Id).ToListAsync();
-        var newVeterans = data.Veterans.Where(v => !existingVeteranIds.Contains(v.Id)).ToList();
-        foreach (var veteran in newVeterans)
+    private static List<HistoricalEventTag> FilterHistoricalEventTags(
+        List<HistoricalEventTag> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<HistoricalEventTag>();
+        foreach (var item in candidates)
         {
-            if (veteran.UserId is { } userId && !SeedUserIds.Contains(userId))
-                veteran.UserId = null;
+            if (!fk.HistoricalEventIds.Contains(item.HistoricalEventId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental event tag: HistoricalEventId {EventId} not found.",
+                    item.HistoricalEventId);
+                continue;
+            }
+
+            if (!fk.TagIds.Contains(item.TagId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental event tag: TagId {TagId} not found.",
+                    item.TagId);
+                continue;
+            }
+
+            valid.Add(item);
         }
-        var addedVeterans = newVeterans.Count;
-        if (newVeterans.Count > 0)
-            db.Veterans.AddRange(newVeterans);
 
-        await db.SaveChangesAsync();
+        return valid;
+    }
 
-        var existingServiceHistoryIds = await db.ServiceHistories.Select(s => s.Id).ToListAsync();
-        var newServiceHistories = data.ServiceHistories
-            .Where(s => !existingServiceHistoryIds.Contains(s.Id))
-            .ToList();
-        var addedServiceHistories = newServiceHistories.Count;
-        if (newServiceHistories.Count > 0)
-            db.ServiceHistories.AddRange(newServiceHistories);
-
-        await db.SaveChangesAsync();
-
-        if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents + addedUnits
-            + addedVeterans + addedServiceHistories > 0)
+    private static List<Article> FilterArticles(
+        List<Article> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<Article>();
+        foreach (var item in candidates)
         {
-            logger.LogInformation(
-                "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events, +{Units} units, +{Veterans} veterans, +{ServiceHistories} service histories.",
-                addedEvents,
-                newFigures.Count,
-                addedArticles,
-                addedCommunityEvents,
-                addedUnits,
-                addedVeterans,
-                addedServiceHistories);
+            if (!fk.UserIds.Contains(item.AuthorId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental article {Slug}: AuthorId {AuthorId} not found.",
+                    item.Slug,
+                    item.AuthorId);
+                continue;
+            }
+
+            if (item.HistoricalEventId.HasValue
+                && !fk.HistoricalEventIds.Contains(item.HistoricalEventId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental article {Slug}: HistoricalEventId {EventId} not found.",
+                    item.Slug,
+                    item.HistoricalEventId);
+                continue;
+            }
+
+            if (item.CommunityEventId.HasValue
+                && !fk.CommunityEventIds.Contains(item.CommunityEventId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental article {Slug}: CommunityEventId {EventId} not found.",
+                    item.Slug,
+                    item.CommunityEventId);
+                continue;
+            }
+
+            valid.Add(item);
         }
+
+        return valid;
+    }
+
+    private static List<ArticleTag> FilterArticleTags(
+        List<ArticleTag> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<ArticleTag>();
+        foreach (var item in candidates)
+        {
+            if (!fk.ArticleIds.Contains(item.ArticleId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental article tag: ArticleId {ArticleId} not found.",
+                    item.ArticleId);
+                continue;
+            }
+
+            if (!fk.TagIds.Contains(item.TagId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental article tag: TagId {TagId} not found.",
+                    item.TagId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityEvent> FilterCommunityEvents(
+        List<CommunityEvent> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityEvent>();
+        foreach (var item in candidates)
+        {
+            if (!fk.UserIds.Contains(item.CreatedBy))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental community event {Id}: CreatedBy {UserId} not found.",
+                    item.Id,
+                    item.CreatedBy);
+                continue;
+            }
+
+            if (item.RegionId.HasValue && !fk.RegionIds.Contains(item.RegionId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental community event {Id}: RegionId {RegionId} not found.",
+                    item.Id,
+                    item.RegionId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<EventRegistration> FilterEventRegistrations(
+        List<EventRegistration> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<EventRegistration>();
+        foreach (var item in candidates)
+        {
+            if (!fk.CommunityEventIds.Contains(item.EventId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental registration {Id}: EventId {EventId} not found.",
+                    item.Id,
+                    item.EventId);
+                continue;
+            }
+
+            if (!fk.VeteranIds.Contains(item.VeteranId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental registration {Id}: VeteranId {VeteranId} not found.",
+                    item.Id,
+                    item.VeteranId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
     }
 
     /// <summary>
@@ -748,7 +983,17 @@ public static class DbSeeder
             ["dia-dao-cu-chi"] = (
                 Guid.Parse("77777777-0000-0000-0000-000000000003"),
                 Guid.Parse("4f876308-26d2-4210-bb50-187a4d17481c")),
+            ["chien-tranh-bien-gioi-1979"] = (
+                Guid.Parse("77777777-0000-0000-0000-000000000004"),
+                Guid.Parse("66666666-0000-0000-0000-000000000003")),
         };
+
+        var validPeriodIds = await db.HistoricalPeriods
+            .Select(p => p.Id)
+            .ToHashSetAsync();
+        var validRegionIds = await db.Regions
+            .Select(r => r.Id)
+            .ToHashSetAsync();
 
         var events = await db.HistoricalEvents
             .Where(e => e.DeletedAt == null)
@@ -761,12 +1006,12 @@ public static class DbSeeder
                 continue;
 
             var changed = false;
-            if (historicalEvent.PeriodId == null)
+            if (historicalEvent.PeriodId == null && validPeriodIds.Contains(meta.PeriodId))
             {
                 historicalEvent.PeriodId = meta.PeriodId;
                 changed = true;
             }
-            if (historicalEvent.RegionId == null)
+            if (historicalEvent.RegionId == null && validRegionIds.Contains(meta.RegionId))
             {
                 historicalEvent.RegionId = meta.RegionId;
                 changed = true;

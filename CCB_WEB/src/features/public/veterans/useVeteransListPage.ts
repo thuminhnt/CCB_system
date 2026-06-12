@@ -208,13 +208,6 @@ export function useVeteransListPage() {
     setSearchParams(params);
   };
 
-  const handleProvinceSelect = (province: { regionId: string }) => {
-    const params = new URLSearchParams(searchParams);
-    params.set("regionId", province.regionId);
-    params.delete("view");
-    setSearchParams(params);
-  };
-
   const hasFilters = Boolean(unitId || regionId || periodId || statusFilter);
 
   return {
@@ -243,6 +236,5 @@ export function useVeteransListPage() {
     updateStatusFilter,
     clearFilters,
     loadMore,
-    handleProvinceSelect,
   };
 }

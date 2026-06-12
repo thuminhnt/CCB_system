@@ -39,6 +39,11 @@ export function VeteranDashboardServiceHistoryCard({
                   {row.roleTitle ? (
                     <p className="mt-1 text-sm text-muted-foreground">{row.roleTitle}</p>
                   ) : null}
+                  {row.note ? (
+                    <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground border-t pt-2 border-dashed">
+                      {row.note}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>

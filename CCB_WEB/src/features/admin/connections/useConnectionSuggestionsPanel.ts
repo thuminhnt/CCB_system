@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createConnection } from "@/features/admin/connections/connectionsService";
 import { CONNECTION_SUGGESTIONS_PAGE_SIZE } from "@/features/admin/connections/connectionSuggestions.constants";
+import {
+  hasSameFilter,
+  isSamePeriodFilter,
+  isSameRegionFilter,
+  isSameUnitFilter,
+} from "@/features/admin/connections/connectionSuggestionsFilters";
 import { fetchHistoricalPeriods } from "@/features/admin/periods/historicalPeriodsService";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import { fetchRegions } from "@/features/admin/regions/regionsService";
@@ -107,9 +113,15 @@ export function useConnectionSuggestionsPanel({
           pageSize,
           search: appliedSearch.trim() || undefined,
           status: "active",
-          unitId: unitId || undefined,
-          regionId: regionId || undefined,
-          periodId: periodId || undefined,
+          unitId: unitId && !isSameUnitFilter(unitId) ? unitId : undefined,
+          regionId: regionId && !isSameRegionFilter(regionId) ? regionId : undefined,
+          periodId: periodId && !isSamePeriodFilter(periodId) ? periodId : undefined,
+          sameAsVeteranId:
+            veteranId && hasSameFilter(unitId, regionId, periodId) ? veteranId : undefined,
+          sameUnit: isSameUnitFilter(unitId),
+          sameRegion: isSameRegionFilter(regionId),
+          samePeriod: isSamePeriodFilter(periodId),
+          includeServiceSummary: true,
         });
         list = result.data;
         total = result.total;
@@ -196,6 +208,7 @@ export function useConnectionSuggestionsPanel({
 
   return {
     t,
+    veteranId,
     loading,
     suggestions,
     connectingId,

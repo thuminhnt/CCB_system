@@ -72,6 +72,26 @@ public class VeteransController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("by-hometown-region")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetByHometownRegion(
+        [FromQuery] Guid regionId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null)
+    {
+        var request = new VeteranSearchRequest
+        {
+            Page = page,
+            PageSize = pageSize,
+            Search = search,
+            HometownRegionId = regionId,
+            IncludeServiceSummary = true,
+        };
+        var result = await _veteranService.SearchAsync(request, User.Identity?.IsAuthenticated == true);
+        return Ok(result);
+    }
+
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id)

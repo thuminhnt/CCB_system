@@ -54,6 +54,7 @@ export function ConnectionSuggestionsPanel({
         setPage={panel.setPage}
         hasActiveFilters={panel.hasActiveFilters}
         clearFilters={panel.clearFilters}
+        veteranId={panel.veteranId}
         className={cn("flex flex-col gap-3", showHeader ? "mt-4" : "mb-4")}
       />
 

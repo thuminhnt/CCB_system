@@ -11,7 +11,13 @@ export type VeteransQuery = {
   status?: string;
   unitId?: string;
   regionId?: string;
+  hometownRegionId?: string;
   periodId?: string;
+  sameAsVeteranId?: string;
+  sameUnit?: boolean;
+  sameRegion?: boolean;
+  samePeriod?: boolean;
+  includeServiceSummary?: boolean;
 };
 
 export type CreateVeteranPayload = {
@@ -60,7 +66,13 @@ export async function fetchVeterans(params: VeteransQuery) {
         status: params.status || undefined,
         unitId: params.unitId || undefined,
         regionId: params.regionId || undefined,
+        hometownRegionId: params.hometownRegionId || undefined,
         periodId: params.periodId || undefined,
+        sameAsVeteranId: params.sameAsVeteranId || undefined,
+        sameUnit: params.sameUnit || undefined,
+        sameRegion: params.sameRegion || undefined,
+        samePeriod: params.samePeriod || undefined,
+        includeServiceSummary: params.includeServiceSummary || undefined,
       },
     }
   );
@@ -126,6 +138,28 @@ export async function fetchVeteransProvinceDistribution(metric: ProvinceDistribu
   const { data } = await apiClient.get<ApiResponse<ProvinceDistribution>>(
     "/api/veterans/province-distribution",
     { params: { metric } }
+  );
+  return unwrapApi(data);
+}
+
+export type VeteransByHometownRegionQuery = {
+  regionId: string;
+  page: number;
+  pageSize: number;
+  search?: string;
+};
+
+export async function fetchVeteransByHometownRegion(params: VeteransByHometownRegionQuery) {
+  const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Veteran>>>(
+    "/api/veterans/by-hometown-region",
+    {
+      params: {
+        regionId: params.regionId,
+        page: params.page,
+        pageSize: params.pageSize,
+        search: params.search || undefined,
+      },
+    }
   );
   return unwrapApi(data);
 }
