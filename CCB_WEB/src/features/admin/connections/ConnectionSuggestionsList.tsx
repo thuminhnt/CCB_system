@@ -1,4 +1,5 @@
 import { PaginationControls } from "@/features/admin/_shared/crud/PaginationControls";
+import { ConnectionSuggestionCardMeta } from "@/features/admin/connections/ConnectionSuggestionCardMeta";
 import type { useConnectionSuggestionsPanel } from "@/features/admin/connections/useConnectionSuggestionsPanel";
 import { CardEmptyState } from "@/shared/ui";
 import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
@@ -50,11 +51,11 @@ export function ConnectionSuggestionsList({
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3">
         {suggestions.map((item) => (
           <li
             key={item.id}
-            className="flex items-center gap-3 rounded-lg border bg-card p-3 shadow-sm"
+            className="flex items-start gap-3 rounded-lg border bg-card p-3 shadow-sm sm:items-center"
           >
             <VeteranAvatar fullName={item.fullName} avatarUrl={item.avatarUrl} size="md" />
             <div className="min-w-0 flex-1">
@@ -62,12 +63,13 @@ export function ConnectionSuggestionsList({
               {item.hometown ? (
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.hometown}</p>
               ) : null}
+              <ConnectionSuggestionCardMeta t={t} veteran={item} />
             </div>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="shrink-0"
+              className="shrink-0 self-center"
               disabled={connectingId === item.id}
               onClick={() => void handleConnect(item)}
             >

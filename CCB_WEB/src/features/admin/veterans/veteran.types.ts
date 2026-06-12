@@ -1,3 +1,9 @@
+export type VeteranServiceSummary = {
+  unitsLabel?: string | null;
+  regionsLabel?: string | null;
+  periodsLabel?: string | null;
+};
+
 export type Veteran = {
   id: string;
   userId?: string | null;
@@ -11,6 +17,7 @@ export type Veteran = {
   email?: string | null;
   createdAt: string;
   updatedAt?: string | null;
+  serviceSummary?: VeteranServiceSummary | null;
 };
 
 export const VETERAN_STATUSES = ["active", "deceased", "unknown"] as const;

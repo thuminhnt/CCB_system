@@ -12,6 +12,11 @@ export type VeteransQuery = {
   unitId?: string;
   regionId?: string;
   periodId?: string;
+  sameAsVeteranId?: string;
+  sameUnit?: boolean;
+  sameRegion?: boolean;
+  samePeriod?: boolean;
+  includeServiceSummary?: boolean;
 };
 
 export type CreateVeteranPayload = {
@@ -61,6 +66,11 @@ export async function fetchVeterans(params: VeteransQuery) {
         unitId: params.unitId || undefined,
         regionId: params.regionId || undefined,
         periodId: params.periodId || undefined,
+        sameAsVeteranId: params.sameAsVeteranId || undefined,
+        sameUnit: params.sameUnit || undefined,
+        sameRegion: params.sameRegion || undefined,
+        samePeriod: params.samePeriod || undefined,
+        includeServiceSummary: params.includeServiceSummary || undefined,
       },
     }
   );

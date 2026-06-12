@@ -81,4 +81,17 @@ function SelectValue({
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
-export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue };
+function SelectSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+  return (
+    <SelectPrimitive.Separator
+      data-slot="select-separator"
+      className={cn("-mx-1 my-2 h-px bg-border", className)}
+      {...props}
+    />
+  );
+}
+
+export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue, SelectSeparator };

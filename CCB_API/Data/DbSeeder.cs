@@ -257,6 +257,13 @@ public static class DbSeeder
                 Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
         };
 
+        var validPeriodIds = await db.HistoricalPeriods
+            .Select(p => p.Id)
+            .ToHashSetAsync();
+        var validRegionIds = await db.Regions
+            .Select(r => r.Id)
+            .ToHashSetAsync();
+
         var events = await db.HistoricalEvents
             .Where(e => e.DeletedAt == null)
             .ToListAsync();
@@ -268,12 +275,12 @@ public static class DbSeeder
                 continue;
 
             var changed = false;
-            if (historicalEvent.PeriodId == null)
+            if (historicalEvent.PeriodId == null && validPeriodIds.Contains(meta.PeriodId))
             {
                 historicalEvent.PeriodId = meta.PeriodId;
                 changed = true;
             }
-            if (historicalEvent.RegionId == null)
+            if (historicalEvent.RegionId == null && validRegionIds.Contains(meta.RegionId))
             {
                 historicalEvent.RegionId = meta.RegionId;
                 changed = true;

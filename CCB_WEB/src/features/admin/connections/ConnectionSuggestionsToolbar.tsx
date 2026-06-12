@@ -1,5 +1,14 @@
 import { Search } from "lucide-react";
-import { CONNECTION_SUGGESTIONS_ALL_VALUE } from "@/features/admin/connections/connectionSuggestions.constants";
+import {
+  CONNECTION_SUGGESTIONS_ALL_VALUE,
+  CONNECTION_SUGGESTIONS_SAME_PERIOD_VALUE,
+  CONNECTION_SUGGESTIONS_SAME_REGION_VALUE,
+  CONNECTION_SUGGESTIONS_SAME_UNIT_VALUE,
+} from "@/features/admin/connections/connectionSuggestions.constants";
+import {
+  fromFilterSelectValue,
+  toFilterSelectValue,
+} from "@/features/admin/connections/connectionSuggestionsFilters";
 import type { useConnectionSuggestionsPanel } from "@/features/admin/connections/useConnectionSuggestionsPanel";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
@@ -7,6 +16,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/ui/select";
@@ -29,6 +39,7 @@ type ConnectionSuggestionsToolbarProps = Pick<
   | "setPage"
   | "hasActiveFilters"
   | "clearFilters"
+  | "veteranId"
 > & {
   className?: string;
 };
@@ -50,8 +61,16 @@ export function ConnectionSuggestionsToolbar({
   setPage,
   hasActiveFilters,
   clearFilters,
+  veteranId,
   className,
 }: ConnectionSuggestionsToolbarProps) {
+  const canUseSameFilter = Boolean(veteranId);
+
+  const handleFilterChange = (setter: (value: string) => void) => (value: string) => {
+    setPage(1);
+    setter(fromFilterSelectValue(value));
+  };
+
   return (
     <form onSubmit={handleSearchSubmit} className={className}>
       <div className="flex flex-col gap-3">
@@ -75,17 +94,21 @@ export function ConnectionSuggestionsToolbar({
           <label className="flex flex-col gap-1.5 text-xs font-medium text-brand-brown/80">
             {t("connections.suggestions.filter_unit")}
             <Select
-              value={unitId || CONNECTION_SUGGESTIONS_ALL_VALUE}
-              onValueChange={(value) => {
-                setPage(1);
-                setUnitId(value === CONNECTION_SUGGESTIONS_ALL_VALUE ? "" : value);
-              }}
+              value={toFilterSelectValue(unitId)}
+              onValueChange={handleFilterChange(setUnitId)}
             >
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={CONNECTION_SUGGESTIONS_ALL_VALUE}>{t("common.all")}</SelectItem>
+                <SelectItem
+                  value={CONNECTION_SUGGESTIONS_SAME_UNIT_VALUE}
+                  disabled={!canUseSameFilter}
+                >
+                  {t("connections.suggestions.filter_same_unit")}
+                </SelectItem>
+                <SelectSeparator />
                 {units.map((unit) => (
                   <SelectItem key={unit.id} value={unit.id}>
                     {unit.name}
@@ -98,17 +121,21 @@ export function ConnectionSuggestionsToolbar({
           <label className="flex flex-col gap-1.5 text-xs font-medium text-brand-brown/80">
             {t("connections.suggestions.filter_region")}
             <Select
-              value={regionId || CONNECTION_SUGGESTIONS_ALL_VALUE}
-              onValueChange={(value) => {
-                setPage(1);
-                setRegionId(value === CONNECTION_SUGGESTIONS_ALL_VALUE ? "" : value);
-              }}
+              value={toFilterSelectValue(regionId)}
+              onValueChange={handleFilterChange(setRegionId)}
             >
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={CONNECTION_SUGGESTIONS_ALL_VALUE}>{t("common.all")}</SelectItem>
+                <SelectItem
+                  value={CONNECTION_SUGGESTIONS_SAME_REGION_VALUE}
+                  disabled={!canUseSameFilter}
+                >
+                  {t("connections.suggestions.filter_same_region")}
+                </SelectItem>
+                <SelectSeparator />
                 {regions.map((region) => (
                   <SelectItem key={region.id} value={region.id}>
                     {region.name}
@@ -121,17 +148,21 @@ export function ConnectionSuggestionsToolbar({
           <label className="flex flex-col gap-1.5 text-xs font-medium text-brand-brown/80">
             {t("connections.suggestions.filter_period")}
             <Select
-              value={periodId || CONNECTION_SUGGESTIONS_ALL_VALUE}
-              onValueChange={(value) => {
-                setPage(1);
-                setPeriodId(value === CONNECTION_SUGGESTIONS_ALL_VALUE ? "" : value);
-              }}
+              value={toFilterSelectValue(periodId)}
+              onValueChange={handleFilterChange(setPeriodId)}
             >
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={CONNECTION_SUGGESTIONS_ALL_VALUE}>{t("common.all")}</SelectItem>
+                <SelectItem
+                  value={CONNECTION_SUGGESTIONS_SAME_PERIOD_VALUE}
+                  disabled={!canUseSameFilter}
+                >
+                  {t("connections.suggestions.filter_same_period")}
+                </SelectItem>
+                <SelectSeparator />
                 {periods.map((period) => (
                   <SelectItem key={period.id} value={period.id}>
                     {period.name}

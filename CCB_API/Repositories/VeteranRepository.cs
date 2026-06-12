@@ -39,9 +39,63 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
         if (request.PeriodId.HasValue)
             query = query.Where(v => v.ServiceHistories.Any(sh => sh.PeriodId == request.PeriodId));
 
+        if (request.SameAsVeteranId.HasValue)
+        {
+            var referenceId = request.SameAsVeteranId.Value;
+            query = query.Where(v => v.Id != referenceId);
+
+            if (request.SameUnit)
+            {
+                var unitIds = await _context.ServiceHistories
+                    .Where(sh => sh.VeteranId == referenceId && sh.UnitId.HasValue)
+                    .Select(sh => sh.UnitId!.Value)
+                    .Distinct()
+                    .ToListAsync();
+                query = unitIds.Count == 0
+                    ? query.Where(_ => false)
+                    : query.Where(v => v.ServiceHistories.Any(sh =>
+                        sh.UnitId.HasValue && unitIds.Contains(sh.UnitId.Value)));
+            }
+
+            if (request.SameRegion)
+            {
+                var regionIds = await _context.ServiceHistories
+                    .Where(sh => sh.VeteranId == referenceId && sh.RegionId.HasValue)
+                    .Select(sh => sh.RegionId!.Value)
+                    .Distinct()
+                    .ToListAsync();
+                query = regionIds.Count == 0
+                    ? query.Where(_ => false)
+                    : query.Where(v => v.ServiceHistories.Any(sh =>
+                        sh.RegionId.HasValue && regionIds.Contains(sh.RegionId.Value)));
+            }
+
+            if (request.SamePeriod)
+            {
+                var periodIds = await _context.ServiceHistories
+                    .Where(sh => sh.VeteranId == referenceId && sh.PeriodId.HasValue)
+                    .Select(sh => sh.PeriodId!.Value)
+                    .Distinct()
+                    .ToListAsync();
+                query = periodIds.Count == 0
+                    ? query.Where(_ => false)
+                    : query.Where(v => v.ServiceHistories.Any(sh =>
+                        sh.PeriodId.HasValue && periodIds.Contains(sh.PeriodId.Value)));
+            }
+        }
+
         query = query.OrderByDescending(v => v.CreatedAt);
 
         var total = await query.CountAsync();
+
+        if (request.IncludeServiceSummary)
+        {
+            query = query
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Unit)
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Region)
+                .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Period);
+        }
+
         var veterans = await query
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
@@ -136,7 +190,13 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
             .ToListAsync();
 
         var candidateIds = candidates.Select(c => c.VeteranId).ToList();
-        var veterans = await _dbSet.Where(v => candidateIds.Contains(v.Id)).ToListAsync();
+        var veterans = await _dbSet
+            .Include(v => v.User)
+            .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Unit)
+            .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Region)
+            .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Period)
+            .Where(v => candidateIds.Contains(v.Id))
+            .ToListAsync();
 
         // 4. Sort by match count
         return veterans.OrderByDescending(v => candidates.First(c => c.VeteranId == v.Id).MatchCount).ToList();
