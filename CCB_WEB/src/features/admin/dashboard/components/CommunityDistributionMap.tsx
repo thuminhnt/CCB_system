@@ -31,6 +31,7 @@ export function CommunityDistributionMap(props: CommunityDistributionMapProps) {
             loading={props.loading}
             formatNumber={props.formatNumber}
             labels={props.labels}
+            hideMetricSelector={props.hideMetricSelector}
             resolvedTheme={map.resolvedTheme}
             totalCount={map.totalCount}
             topProvinces={map.topProvinces}
@@ -45,6 +46,11 @@ export function CommunityDistributionMap(props: CommunityDistributionMapProps) {
             geoJsonStyle={map.geoJsonStyle}
             onEachFeature={map.onEachFeature}
           />
+          {props.rightPanel ? (
+            <div className="flex w-full shrink-0 flex-col border-t bg-background lg:w-72 lg:border-t-0 lg:border-l xl:w-80">
+              {props.rightPanel}
+            </div>
+          ) : null}
         </div>
       </CardContent>
     </Card>

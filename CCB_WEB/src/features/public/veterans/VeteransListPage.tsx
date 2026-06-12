@@ -33,7 +33,7 @@ export function VeteransListPage() {
         }
       >
         {list.view === "map" ? (
-          <VeteransMapPanel onProvinceSelect={list.handleProvinceSelect} />
+          <VeteransMapPanel />
         ) : (
           <>
             <VeteransListToolbar

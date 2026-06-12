@@ -762,6 +762,197 @@
   text-decoration: underline;
 }
 
+.uc-veteran-map-province-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  padding: 1rem;
+}
+
+.uc-veteran-map-province-list__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.uc-veteran-map-province-list__title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-veteran-map-province-list__close {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--uc-canvas-red);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.uc-veteran-map-province-list__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-veteran-map-province-list__search {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.uc-veteran-map-province-list__search input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0.5rem;
+  border: 1px solid var(--uc-canvas-line);
+  background: var(--uc-canvas-cream);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--uc-canvas-ink);
+  outline: none;
+}
+
+.uc-veteran-map-province-list__search input:focus {
+  border-color: color-mix(in srgb, var(--uc-canvas-red) 45%, var(--uc-canvas-line));
+}
+
+.uc-veteran-map-province-list__search button {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--uc-canvas-ink);
+  color: var(--uc-canvas-paper);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uc-veteran-map-province-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.uc-veteran-map-province-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--uc-canvas-line);
+  background: var(--uc-canvas-cream);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.uc-veteran-map-province-list__item:hover {
+  border-color: color-mix(in srgb, var(--uc-canvas-red) 35%, var(--uc-canvas-line));
+  background: color-mix(in srgb, var(--uc-canvas-red) 4%, var(--uc-canvas-cream));
+}
+
+.uc-veteran-map-province-list__avatar {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--uc-canvas-red) 12%, var(--uc-canvas-paper));
+}
+
+.uc-veteran-map-province-list__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uc-veteran-map-province-list__avatar-fallback {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--uc-canvas-red);
+}
+
+.uc-veteran-map-province-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.uc-veteran-map-province-list__name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-veteran-map-province-list__meta {
+  font-size: 0.8125rem;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-veteran-map-province-list__pagination {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--uc-canvas-line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.uc-veteran-map-province-list__page-info {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-veteran-map-province-list__page-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.uc-veteran-map-province-list__page-actions button {
+  flex: 1;
+  border: 1px solid var(--uc-canvas-line);
+  border-radius: 0.5rem;
+  background: var(--uc-canvas-cream);
+  padding: 0.45rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--uc-canvas-ink);
+  cursor: pointer;
+}
+
+.uc-veteran-map-province-list__page-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.uc-veteran-map-province-list__page-actions button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--uc-canvas-red) 35%, var(--uc-canvas-line));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .uc-veteran-card,
   .uc-veteran-card__media img,
@@ -771,5 +962,9 @@
 
   .uc-veteran-card--skeleton {
     animation: none;
+  }
+
+  .uc-veteran-map-province-list__item {
+    transition: none;
   }
 }

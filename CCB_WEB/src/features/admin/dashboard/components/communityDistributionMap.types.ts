@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   ProvinceDistribution,
   ProvinceDistributionMetric,
@@ -30,4 +31,6 @@ export type CommunityDistributionMapProps = {
   loading: boolean;
   formatNumber: (value: number) => string;
   labels: CommunityDistributionMapLabels;
+  hideMetricSelector?: boolean;
+  rightPanel?: ReactNode;
 };
