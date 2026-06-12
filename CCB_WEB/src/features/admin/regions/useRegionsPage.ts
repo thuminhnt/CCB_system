@@ -11,6 +11,7 @@ import type { Region } from "@/features/admin/regions/region.types";
 import { buildRegionsPageColumns } from "@/features/admin/regions/regionsPageColumns";
 import {
   emptyRegionForm,
+  REGION_TYPES,
   regionFormToPayload,
   type RegionForm,
 } from "@/features/admin/regions/regionsPage.types";
@@ -84,12 +85,22 @@ export function useRegionsPage() {
     [t, crud.openEdit, crud.setDeleteTarget, parentName, typeLabel]
   );
 
+  const typeFilterOptions = useMemo(
+    () =>
+      REGION_TYPES.map((type) => ({
+        value: type,
+        label: typeLabel(type),
+      })),
+    [typeLabel]
+  );
+
   return {
     t,
     list,
     crud,
     parentOptions,
     typeLabel,
+    typeFilterOptions,
     columns,
   };
 }
