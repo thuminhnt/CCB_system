@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchVeteransMap } from "@/features/admin/veterans/veteransService";
 import type { VeteranMapMarker } from "@/features/admin/veterans/veteran.types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { ContentLoadingState } from "@/shared/ui";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -45,7 +46,7 @@ export function VeteranMapMarkersPanel() {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+          <ContentLoadingState variant="plain" layout="inline" spinnerClassName="size-4" />
         ) : withCoords.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("dashboard.veteran_map.empty")}</p>
         ) : (

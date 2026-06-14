@@ -67,6 +67,26 @@ body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive:fo
   --brand-red-dark: var(--uc-canvas-red);
   --brand-brown: var(--uc-canvas-ink-soft);
   --brand-cream: var(--user-button-ink);
+  --brand-on-surface-ink: var(--uc-on-gold-ink);
+}
+
+/* Chrome band — chữ cream trên nền đỏ, không kế thừa canvas ink */
+.uc-portal__band {
+  --foreground: var(--uc-ink);
+  --muted-foreground: var(--uc-ink-soft);
+  --card-foreground: var(--uc-ink);
+}
+
+/* Canvas portal — đảm bảo descendant dùng ink theo theme */
+.uc-portal,
+.public-page {
+  color: var(--uc-canvas-ink-soft);
+}
+
+html.dark .user-shell,
+html.dark body[data-app-shell="user"] {
+  --uc-tag-pill-bg: color-mix(in srgb, var(--story-gold) 28%, var(--uc-canvas-warm));
+  --uc-tag-pill-ink: var(--uc-gold-soft);
 }
 
 /* Header dark: focus/hover ghost button */

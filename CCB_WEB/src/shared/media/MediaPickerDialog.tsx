@@ -8,6 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/dialog";
+import { Spinner } from "@/ui/spinner";
+import { ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -71,8 +73,15 @@ export function MediaPickerDialog({
           <DialogTitle>{t("media_picker.title")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-dashed px-4 py-6 text-sm text-muted-foreground hover:bg-muted/30">
-            {uploading ? t("common.loading") : t("media_picker.upload_new")}
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 py-6 text-sm text-muted-foreground hover:bg-muted/30">
+            {uploading ? (
+              <>
+                <Spinner className="size-4" aria-hidden />
+                {t("common.loading")}
+              </>
+            ) : (
+              t("media_picker.upload_new")
+            )}
             <input
               type="file"
               className="sr-only"
@@ -85,7 +94,7 @@ export function MediaPickerDialog({
             />
           </label>
           {loading ? (
-            <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+            <ContentLoadingState variant="plain" layout="inline" spinnerClassName="size-4" />
           ) : files.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("media_picker.empty")}</p>
           ) : (

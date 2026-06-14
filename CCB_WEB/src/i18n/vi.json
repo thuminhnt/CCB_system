@@ -1685,12 +1685,49 @@
       "prologue": "Mở đầu"
     },
     "prologue": {
-      "eyebrow": "— CÂU CHUYỆN LỊCH SỬ VIỆT NAM —",
-      "title_line1": "Hành trình",
-      "title_line2": "85 năm",
-      "title_line3": "phi thường",
-      "lead": "Có những con người, sinh ra để làm nên lịch sử. Có những thế hệ, sẵn sàng hi sinh tất cả để con cháu được sống trong hoà bình.",
-      "scroll_cue": "Cuộn xuống"
+      "eyebrow": "Dòng chảy lịch sử",
+      "title_line1": "Ngọn lửa",
+      "title_line2": "1890 — 1975",
+      "lead": "Lịch sử không phải là tro tàn, mà là ngọn lửa được truyền lại. Cuộn để lần theo hành trình từ Làng Sen đến ngày toàn thắng.",
+      "scroll_cue": "Cuộn để khám phá"
+    },
+    "rooms": {
+      "1890": {
+        "title": "Làng Sen — nơi ươm mầm một vĩ nhân",
+        "hook": "1890: Cội nguồn",
+        "body": "Tháng 5 năm 1890, tại mảnh đất Nam Đàn, Nghệ An, một cậu bé ra đời, mang theo vận mệnh thay đổi cả một dân tộc.",
+        "quote": ""
+      },
+      "1911": {
+        "title": "Rời bến Nhà Rồng",
+        "hook": "1911: Chuyến tàu định mệnh",
+        "body": "Không cam chịu thân phận nô lệ, người thanh niên 21 tuổi lênh đênh trên đại dương, mang theo khát vọng tìm đường cứu nước.",
+        "quote": ""
+      },
+      "1945": {
+        "title": "Bình minh của dân tộc",
+        "hook": "2/9/1945: Lời thề Độc lập",
+        "body": "Bản Tuyên ngôn Độc lập vang lên giữa Quảng trường Ba Đình. Nước Việt Nam Dân chủ Cộng hòa chính thức khai sinh.",
+        "quote": "Tất cả mọi người đều sinh ra có quyền bình đẳng."
+      },
+      "1954": {
+        "title": "Chấn động địa cầu",
+        "hook": "1954: Lừng lẫy năm châu",
+        "body": "56 ngày đêm khoét núi, ngủ hầm. Lá cờ Quyết chiến Quyết thắng tung bay trên nóc hầm De Castries, kết thúc 9 năm trường kỳ kháng chiến chống Pháp.",
+        "quote": ""
+      },
+      "1972": {
+        "title": "Bản hùng ca trên không",
+        "hook": "1972: Bầu trời rực lửa",
+        "body": "12 ngày đêm khói lửa bảo vệ bầu trời Thủ đô. Ý chí sắt đá đã bẻ gãy pháo đài bay B-52, buộc Mỹ phải ngồi vào bàn đàm phán Paris.",
+        "quote": ""
+      },
+      "1975": {
+        "title": "Đất nước trọn niềm vui",
+        "hook": "30/4/1975: Đại thắng mùa Xuân",
+        "body": "Cánh cửa Dinh Độc Lập đổ sập. Nam Bắc sum họp một nhà. Dòng chảy lịch sử bước sang trang mới: Hòa bình và Thống nhất.",
+        "quote": ""
+      }
     },
     "modal": {
       "title": "Trải nghiệm tốt nhất trên máy tính",
@@ -1814,6 +1851,12 @@
       "saigon": "SÀI GÒN",
       "north": "N",
       "reel_aria": "Các chiến dịch tiêu biểu"
+    },
+    "photos": {
+      "nha_rong": "Bến cảng Nhà Rồng, Sài Gòn — nơi khởi hành tìm đường cứu nước năm 1911",
+      "ba_dinh": "Quảng trường Ba Đình, Hà Nội — ngày đọc Tuyên ngôn Độc lập 2/9/1945",
+      "dien_bien_phu": "Chủ tịch Hồ Chí Minh và các đồng chí chỉ huy bên bản đồ chiến dịch Điện Biên Phủ",
+      "reunification": "Xe tăng giải phóng húc đổ cổng Dinh Độc Lập, Sài Gòn — 30/4/1975"
     }
   },
   "user_shell": {

@@ -80,6 +80,7 @@ body[data-app-shell="user"] .public-page__desc {
   border: 1px solid var(--uc-canvas-line);
   background: var(--uc-canvas-cream);
   padding: 1.5rem;
+  color: var(--uc-canvas-ink-soft);
   transition:
     border-color 0.3s ease,
     background-color 0.3s ease,
@@ -88,8 +89,13 @@ body[data-app-shell="user"] .public-page__desc {
 
 .public-card:hover {
   border-color: var(--uc-canvas-line-gold);
-  background: var(--public-card-hover);
+  background: var(--public-card-hover, var(--uc-canvas-warm));
   transform: translateY(-2px);
+}
+
+html.dark .public-card:hover {
+  border-color: color-mix(in srgb, var(--story-gold) 36%, transparent);
+  box-shadow: 0 10px 28px -18px color-mix(in srgb, black 55%, transparent);
 }
 
 .public-card__title {
@@ -116,6 +122,59 @@ body[data-app-shell="user"] .public-page__desc {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.public-card__badge {
+  display: inline-block;
+  border-radius: 9999px;
+  background: var(--uc-tag-pill-bg);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--uc-tag-pill-ink);
+}
+
+.public-card__facts {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--uc-canvas-ink-muted);
+  list-style: none;
+  padding: 0;
+}
+
+.public-card__facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.public-card__facts svg {
+  flex-shrink: 0;
+  color: var(--uc-canvas-red);
+}
+
+.public-linked-entities {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--uc-canvas-red);
+}
+
+.public-linked-entities a {
+  font-weight: 500;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.public-linked-entities a:hover {
+  color: var(--uc-canvas-red-hot);
+  text-decoration: underline;
 }
 
 /* ---- Empty state ---- */

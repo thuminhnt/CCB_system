@@ -10,6 +10,7 @@ import {
 import { formatServiceHistoryYearRange } from "@/features/admin/veterans/serviceHistoryDialog.types";
 import type { ServiceHistory } from "@/features/admin/veterans/serviceHistory.types";
 import type { useServiceHistoryDialog } from "@/features/admin/veterans/useServiceHistoryDialog";
+import { ContentLoadingState } from "@/shared/ui";
 
 type ServiceHistoryTableProps = Pick<
   ReturnType<typeof useServiceHistoryDialog>,
@@ -24,7 +25,7 @@ export function ServiceHistoryTable({
   setDeleteTarget,
 }: ServiceHistoryTableProps) {
   if (loading) {
-    return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return <ContentLoadingState variant="plain" layout="inline" spinnerClassName="size-4" />;
   }
 
   if (items.length === 0) {

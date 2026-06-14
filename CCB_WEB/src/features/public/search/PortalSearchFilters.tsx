@@ -4,6 +4,7 @@ import { Filter, Search } from "lucide-react";
 import { fetchRegions } from "@/features/admin/regions/regionsService";
 import type { Region } from "@/features/admin/regions/region.types";
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
+import { ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type FilterChip = { id: string | null; label: string };
@@ -96,7 +97,12 @@ export function PortalSearchFilters() {
       </form>
 
       {filtersLoading ? (
-        <p className="uc-search-filter__loading">{t("common.loading")}</p>
+        <ContentLoadingState
+          variant="plain"
+          layout="inline"
+          className="uc-search-filter__loading"
+          spinnerClassName="size-3.5"
+        />
       ) : (
         <>
           <FilterChipGroup

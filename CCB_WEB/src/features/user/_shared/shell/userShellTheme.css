@@ -49,6 +49,17 @@ body[data-app-shell="user"] {
   --uc-serif: "Playfair Display", "EB Garamond", Georgia, serif;
   --uc-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  /* Chữ trên nền kem/vàng cố định (glass card painting, nút gold) — không flip theo theme */
+  --uc-surface-ink-fixed: #2a1e14;
+  --uc-surface-ink-muted-fixed: #6e5a48;
+  --uc-cinematic-card-ink: var(--uc-surface-ink-fixed);
+  --uc-cinematic-card-ink-muted: var(--uc-surface-ink-muted-fixed);
+  --uc-on-gold-ink: var(--uc-surface-ink-fixed);
+
+  /* Tag pill — timeline, tin, thư viện, chi tiết */
+  --uc-tag-pill-bg: color-mix(in srgb, var(--story-gold) 22%, var(--uc-canvas-paper));
+  --uc-tag-pill-ink: var(--uc-canvas-red);
+
   /* Legacy chrome tokens */
   --ushell-gold: var(--uc-gold);
   --ushell-gold-soft: var(--uc-gold-soft);

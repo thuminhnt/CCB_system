@@ -1,5 +1,6 @@
 import { VeteransGlassCard } from "@/features/public/veterans/VeteransGlassCard";
 import type { useVeteransListPage } from "@/features/public/veterans/useVeteransListPage";
+import { Spinner } from "@/ui/spinner";
 
 type VeteransListGridProps = Pick<
   ReturnType<typeof useVeteransListPage>,
@@ -58,7 +59,14 @@ export function VeteransListGrid({
       {hasMore ? (
         <div className="uc-veteran-load-more">
           <button type="button" onClick={() => void loadMore()} disabled={loadingMore}>
-            {loadingMore ? t("common.loading") : t("public.veterans.load_more")}
+            {loadingMore ? (
+              <>
+                <Spinner className="size-4" aria-hidden />
+                {t("common.loading")}
+              </>
+            ) : (
+              t("public.veterans.load_more")
+            )}
           </button>
         </div>
       ) : null}

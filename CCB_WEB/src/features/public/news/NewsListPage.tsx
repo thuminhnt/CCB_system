@@ -9,6 +9,7 @@ import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPa
 import { useHistoricalEventSlugs } from "@/shared/historical-events/useHistoricalEventSlugs";
 import { EntityListCover } from "@/shared/media/EntityListCover";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { ContentLoadingState } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
@@ -65,9 +66,7 @@ export function NewsListPage() {
         description={t("public.news.description")}
       >
         {loading ? (
-          <div className="uc-portal-empty" data-reveal>
-            {t("common.loading")}
-          </div>
+          <ContentLoadingState variant="portal" data-reveal />
         ) : items.length === 0 ? (
           <div className="uc-portal-empty" data-reveal>
             {t("public.news.empty")}

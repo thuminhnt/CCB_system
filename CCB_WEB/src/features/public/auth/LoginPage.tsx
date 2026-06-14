@@ -6,6 +6,7 @@ import { LoginModeLinks } from "@/features/public/auth/LoginModeLinks";
 import { LoginDevAccounts } from "@/features/public/auth/LoginDevAccounts";
 import { AuthHeroDrum } from "@/shared/auth/AuthHeroDrum";
 import { AuthShellFloatControls } from "@/shared/auth/AuthShellFloatControls";
+import { useAuthShellScope } from "@/shared/shell/useAuthShellScope";
 import { CcbBrandLogoMark } from "@/shared/brand/CcbBrandLogoMark";
 import { cn } from "@/lib/utils";
 import "./loginPage.css";
@@ -17,6 +18,7 @@ const cardSubtitleClassName = "mt-2.5 text-[0.9375rem] leading-relaxed text-bran
 
 export function LoginPage() {
   const auth = useLoginPage();
+  useAuthShellScope();
   const isRegister = auth.mode === "register";
   const isForgot = auth.mode === "forgot";
 

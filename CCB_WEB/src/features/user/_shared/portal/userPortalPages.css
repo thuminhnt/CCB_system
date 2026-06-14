@@ -366,13 +366,13 @@
 
 .uc-portal-article__tag {
   border-radius: 999px;
-  background: color-mix(in srgb, var(--story-gold) 24%, var(--uc-canvas-paper));
+  background: var(--uc-tag-pill-bg);
   padding: 0.15rem 0.55rem;
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--uc-canvas-red-deep);
+  color: var(--uc-tag-pill-ink);
 }
 
 .uc-portal-article__date {
@@ -414,6 +414,20 @@
 
 .uc-portal-article__links {
   margin-top: 0.5rem;
+  color: var(--uc-canvas-red);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.uc-portal-article__links a {
+  font-weight: 500;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.uc-portal-article__links a:hover {
+  color: var(--uc-canvas-red-hot);
+  text-decoration: underline;
 }
 
 /* Shared large cover for 50/50 portal splits */
@@ -770,10 +784,13 @@
 
 .uc-portal-timeline__tag {
   border-radius: 999px;
-  background: color-mix(in srgb, var(--story-gold) 20%, var(--uc-canvas-paper));
+  background: var(--uc-tag-pill-bg);
   padding: 0.12rem 0.5rem;
   font-size: 0.625rem;
-  color: var(--uc-canvas-red-deep);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--uc-tag-pill-ink);
 }
 
 .uc-portal-timeline__excerpt {

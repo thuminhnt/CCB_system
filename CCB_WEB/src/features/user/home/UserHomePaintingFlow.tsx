@@ -4,6 +4,7 @@ import { TimelineAutoScrollList } from "@/features/user/home/TimelineAutoScrollL
 import { StoryCtaButton } from "@/features/user/story/StoryPage";
 import { EVENT_TYPE_LABEL_KEYS } from "@/features/user/home/userHomeContent";
 import type { UserHomeEventCard } from "@/features/user/home/userHomeService";
+import { Spinner } from "@/ui/spinner";
 
 type UserHomePaintingFlowProps = {
   t: (key: string, params?: Record<string, string | number>) => string;
@@ -114,9 +115,14 @@ export function UserHomePaintingFlow({
                         disabled={registeringId === event.id}
                         onClick={() => onRegister(event.id)}
                       >
-                        {registeringId === event.id
-                          ? t("common.loading")
-                          : t("user_home.events.register")}
+                        {registeringId === event.id ? (
+                          <>
+                            <Spinner className="size-4" aria-hidden />
+                            {t("common.loading")}
+                          </>
+                        ) : (
+                          t("user_home.events.register")
+                        )}
                       </button>
                     </div>
                   </article>

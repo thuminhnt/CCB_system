@@ -1686,12 +1686,49 @@
       "prologue": "Prologue"
     },
     "prologue": {
-      "eyebrow": "— THE STORY OF VIETNAM —",
-      "title_line1": "An extraordinary",
-      "title_line2": "85-year",
-      "title_line3": "journey",
-      "lead": "There are people born to make history. There are generations willing to sacrifice everything so their children may live in peace.",
-      "scroll_cue": "Scroll down"
+      "eyebrow": "The flow of history",
+      "title_line1": "The flame",
+      "title_line2": "1890 — 1975",
+      "lead": "History is not ashes but a flame passed forward. Scroll to follow the journey from Sen Village to victory day.",
+      "scroll_cue": "Scroll to explore"
+    },
+    "rooms": {
+      "1890": {
+        "title": "Sen Village — where a great life began",
+        "hook": "1890: Origins",
+        "body": "In May 1890, in Nam Dan, Nghe An, a child was born carrying a destiny that would reshape a nation.",
+        "quote": ""
+      },
+      "1911": {
+        "title": "Departing Nha Rong Wharf",
+        "hook": "1911: The fateful voyage",
+        "body": "Unwilling to accept slavery, the 21-year-old set out across the ocean with one burning wish: to find a way to save the nation.",
+        "quote": ""
+      },
+      "1945": {
+        "title": "Dawn of the nation",
+        "hook": "2 Sep 1945: The oath of independence",
+        "body": "The Declaration of Independence rang out at Ba Dinh Square. The Democratic Republic of Vietnam was born.",
+        "quote": "All people are born equal in rights."
+      },
+      "1954": {
+        "title": "A shock felt worldwide",
+        "hook": "1954: Resounding across continents",
+        "body": "Fifty-six days and nights under the mountains. The Determined to Fight, Determined to Win flag flew over De Castries' bunker, ending nine years of resistance against France.",
+        "quote": ""
+      },
+      "1972": {
+        "title": "An epic in the skies",
+        "hook": "1972: A sky ablaze",
+        "body": "Twelve days and nights defending the capital's skies. Iron will broke the B-52 fortress and forced America to the Paris negotiating table.",
+        "quote": ""
+      },
+      "1975": {
+        "title": "A nation whole with joy",
+        "hook": "30 Apr 1975: Spring of great victory",
+        "body": "The gates of Independence Palace fell. North and South reunited as one. History turned a new page: peace and reunification.",
+        "quote": ""
+      }
     },
     "modal": {
       "title": "Best experienced on desktop",
@@ -1815,6 +1852,12 @@
       "saigon": "SAIGON",
       "north": "N",
       "reel_aria": "Notable campaigns"
+    },
+    "photos": {
+      "nha_rong": "Dragon Wharf, Saigon — where the journey to save the nation began in 1911",
+      "ba_dinh": "Ba Dinh Square, Hanoi — Declaration of Independence, 2 September 1945",
+      "dien_bien_phu": "President Ho Chi Minh and commanders at the Dien Bien Phu campaign map",
+      "reunification": "Liberation tank breaking the Independence Palace gate, Saigon — 30 April 1975"
     }
   },
   "user_shell": {

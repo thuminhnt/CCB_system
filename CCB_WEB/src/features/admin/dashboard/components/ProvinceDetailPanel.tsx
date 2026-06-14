@@ -4,6 +4,7 @@ import { ProvinceDetailFiltersBar } from "@/features/admin/dashboard/components/
 import { ProvinceDetailVeteransList } from "@/features/admin/dashboard/components/ProvinceDetailVeteransList";
 import type { ProvinceDetailPanelProps } from "@/features/admin/dashboard/components/provinceDetailPanel.types";
 import { provinceDetailPanelTitle } from "@/features/admin/dashboard/components/provinceDetailPanel.utils";
+import { ContentLoadingState } from "@/shared/ui";
 
 export type { ProvinceDetailPanelLabels } from "@/features/admin/dashboard/components/provinceDetailPanel.types";
 
@@ -44,7 +45,7 @@ export function ProvinceDetailPanel({
 
             <div className="min-h-0 flex-1 overflow-y-auto">
               {loading ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">{labels.loading}</p>
+                <ContentLoadingState variant="plain" className="py-8" label={labels.loading} />
               ) : metric === "events" ? (
                 <ProvinceDetailEventsList
                   detail={detail}

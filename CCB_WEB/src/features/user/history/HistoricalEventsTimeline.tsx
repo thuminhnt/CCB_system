@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Calendar, Eye } from "lucide-react";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import { EntityListCover } from "@/shared/media/EntityListCover";
+import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 
@@ -31,7 +32,7 @@ export function HistoricalEventsTimeline({
   onLoadMore,
 }: HistoricalEventsTimelineProps) {
   if (loading && items.length === 0) {
-    return <div className="uc-portal-empty">{loadingLabel}</div>;
+    return <ContentLoadingState variant="portal" label={loadingLabel} />;
   }
 
   if (items.length === 0) {

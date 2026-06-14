@@ -4,9 +4,8 @@ import { UserConnectionsList } from "@/features/user/connections/UserConnections
 import { UserConnectionsMissingProfile } from "@/features/user/connections/UserConnectionsMissingProfile";
 import { useUserConnectionsPage } from "@/features/user/connections/useUserConnectionsPage";
 import { VeteranPortalPageShell } from "@/features/veteran/_shared/shell/VeteranPortalPageShell";
-import { SegmentToggle } from "@/shared/ui";
+import { ContentLoadingState, SegmentToggle } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
-import { Spinner } from "@/ui/spinner";
 import "@/features/user/_shared/portal/userPortalPages.css";
 
 export function UserConnectionsPage() {
@@ -15,12 +14,7 @@ export function UserConnectionsPage() {
   useReveal(rootRef, {}, [page.view, page.loading, page.sortedConnections.length, page.profileLoading]);
 
   if (page.profileLoading) {
-    return (
-      <div className="vcb-portal-empty min-h-[50vh]">
-        <Spinner className="size-5" />
-        <span className="sr-only">{page.t("common.loading")}</span>
-      </div>
-    );
+    return <ContentLoadingState variant="veteran-portal" className="min-h-[50vh]" />;
   }
 
   if (page.profileMissing || !page.profile) {

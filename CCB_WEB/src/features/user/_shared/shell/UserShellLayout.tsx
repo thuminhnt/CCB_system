@@ -11,6 +11,7 @@ import { gsap, ScrollTrigger } from "@/shared/motion/gsap";
 import { LenisScrollTriggerBridge } from "@/features/user/_shared/shell/LenisScrollTriggerBridge";
 import "@/features/user/_shared/shell/userShellAccent.css";
 import "@/features/user/_shared/shell/userCinematic.css";
+import "@/features/public/_shared/publicPages.css";
 
 /** Keeps GSAP ScrollTrigger and the top progress bar in sync with Lenis. */
 function ShellScrollSync({
@@ -33,6 +34,7 @@ export function UserShellLayout() {
   const progressRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   useUserShellScope();
+  const immersiveStory = pathname === "/story";
 
   // Drive Lenis from GSAP's ticker so both engines share one RAF loop.
   useEffect(() => {
@@ -59,30 +61,36 @@ export function UserShellLayout() {
       ref={lenisRef}
       options={{ autoRaf: false, lerp: 0.1, duration: 1.15, smoothWheel: true }}
     >
-      <ShellScrollSync progressRef={progressRef} />
+      {!immersiveStory ? <ShellScrollSync progressRef={progressRef} /> : null}
       <LenisScrollTriggerBridge />
-      <div className="uc-progress" aria-hidden="true">
-        <div ref={progressRef} className="uc-progress__bar" />
-      </div>
+      {!immersiveStory ? (
+        <div className="uc-progress" aria-hidden="true">
+          <div ref={progressRef} className="uc-progress__bar" />
+        </div>
+      ) : null}
 
-      <div className="user-shell flex min-h-svh">
-        <div className="user-shell__aside hidden shrink-0 md:block">
-          <UserSidebar
-            className="user-shell__sidebar"
-            collapsible
-            collapsed={collapsed}
-            onCollapsedChange={setCollapsed}
-          />
+      {immersiveStory ? (
+        <Outlet />
+      ) : (
+        <div className="user-shell flex min-h-svh">
+          <div className="user-shell__aside hidden shrink-0 md:block">
+            <UserSidebar
+              className="user-shell__sidebar"
+              collapsible
+              collapsed={collapsed}
+              onCollapsedChange={setCollapsed}
+            />
+          </div>
+          <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <UserHeader onMenuClick={() => setDrawerOpen(true)} />
+            <main className="user-shell__main flex-1">
+              <Outlet />
+              <UserFooter />
+            </main>
+          </div>
         </div>
-        <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <UserHeader onMenuClick={() => setDrawerOpen(true)} />
-          <main className="user-shell__main flex-1">
-            <Outlet />
-            <UserFooter />
-          </main>
-        </div>
-      </div>
+      )}
     </ReactLenis>
   );
 }

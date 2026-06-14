@@ -38,8 +38,8 @@
   --s-line-gold: rgba(224, 181, 106, 0.4);
   --s-surface: rgba(250, 244, 232, 0.9);
   --s-surface-hover: rgba(255, 249, 240, 0.96);
-  --s-card-ink: var(--uc-canvas-ink);
-  --s-card-ink-muted: var(--uc-canvas-ink-muted);
+  --s-card-ink: var(--uc-cinematic-card-ink);
+  --s-card-ink-muted: var(--uc-cinematic-card-ink-muted);
   position: relative;
   isolation: isolate;
   color: var(--s-ink-soft);
@@ -95,8 +95,8 @@
   --s-line-gold: rgba(224, 181, 106, 0.4);
   --s-surface: rgba(250, 244, 232, 0.9);
   --s-surface-hover: rgba(255, 249, 240, 0.96);
-  --s-card-ink: var(--uc-canvas-ink);
-  --s-card-ink-muted: var(--uc-canvas-ink-muted);
+  --s-card-ink: var(--uc-cinematic-card-ink);
+  --s-card-ink-muted: var(--uc-cinematic-card-ink-muted);
   position: relative;
   isolation: isolate;
   color: var(--s-ink-soft);
@@ -489,7 +489,7 @@
 
 .uc-btn--gold {
   background: var(--brand-gold);
-  color: var(--brand-brown);
+  color: var(--uc-on-gold-ink);
   border: 1px solid color-mix(in srgb, var(--brand-gold-muted) 40%, transparent);
   box-shadow:
     0 8px 28px color-mix(in srgb, var(--brand-gold) 45%, transparent),
@@ -498,7 +498,7 @@
 
 .uc-btn--gold:hover {
   background: var(--brand-gold-muted);
-  color: var(--brand-cream);
+  color: var(--user-button-ink);
   box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-gold-muted) 48%, transparent);
 }
 
@@ -1720,7 +1720,7 @@
 .uc-painting-flow .uc-event__cta {
   color: var(--uc-canvas-red);
   border: 1.5px solid color-mix(in srgb, var(--uc-canvas-red) 55%, var(--brand-gold-muted));
-  background: color-mix(in srgb, var(--brand-cream) 92%, transparent);
+  background: color-mix(in srgb, var(--uc-surface-ink-fixed) 6%, var(--user-button-ink) 94%);
   font-weight: 600;
   box-shadow: 0 3px 12px rgba(42, 10, 12, 0.14);
 }
@@ -1854,7 +1854,7 @@
 
 .uc-event__cta:hover:not(:disabled) {
   background: var(--brand-gold);
-  color: var(--brand-brown);
+  color: var(--uc-on-gold-ink);
   border-color: var(--brand-gold);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-gold) 35%, transparent);
 }

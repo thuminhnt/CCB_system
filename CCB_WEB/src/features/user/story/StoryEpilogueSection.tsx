@@ -18,35 +18,25 @@ type StoryEpilogueSectionProps = {
 
 export function StoryEpilogueSection({ epilogue }: StoryEpilogueSectionProps) {
   return (
-    <section className="stp__epilogue" aria-labelledby="stp-epilogue-title">
-      <div className="stp__epilogue-bg" aria-hidden="true" />
-
-      <div className="stp__epilogue-content">
-        <p className="stp__epilogue-date">{epilogue.date}</p>
-        <h2 id="stp-epilogue-title" className="stp__epilogue-title">
+    <section className="stp-outro" data-scene-index={5} aria-labelledby="stp-outro-title">
+      <div className="stp-outro__content">
+        <p className="stp-outro__date">{epilogue.date}</p>
+        <h2 id="stp-outro-title" className="stp-outro__title">
           {epilogue.titlePeace}
-          <span className="stp__epilogue-title-dot">.</span> {epilogue.titleUnity}
-          <span className="stp__epilogue-title-dot">.</span> {epilogue.titleFreedom}
-          <span className="stp__epilogue-title-dot">.</span>
+          <span className="stp-outro__dot">.</span> {epilogue.titleUnity}
+          <span className="stp-outro__dot">.</span> {epilogue.titleFreedom}
+          <span className="stp-outro__dot">.</span>
         </h2>
-        <p className="stp__epilogue-quote">{epilogue.quote}</p>
+        <p className="stp-outro__quote">{epilogue.quote}</p>
 
-        <div className="stp__epilogue-ctas">
-          <Link to={epilogue.ctaTo} id="stp-cta-veterans" className="stp-btn stp-btn--primary">
+        <div className="stp-outro__actions">
+          <Link to={epilogue.ctaTo} className="stp-outro__btn stp-outro__btn--primary">
             {epilogue.cta}
-            <span className="stp-btn__arrow" aria-hidden="true">
-              →
-            </span>
+            <span aria-hidden="true">→</span>
           </Link>
-          <Link
-            to={epilogue.ctaSecondaryTo}
-            id="stp-cta-history"
-            className="stp-btn stp-btn--ghost"
-          >
+          <Link to={epilogue.ctaSecondaryTo} className="stp-outro__btn stp-outro__btn--ghost">
             {epilogue.ctaSecondary}
-            <span className="stp-btn__arrow" aria-hidden="true">
-              →
-            </span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

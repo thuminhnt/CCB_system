@@ -22,6 +22,7 @@ import {
   type VeteranProfileForm,
 } from "@/shared/profile/profileValidation";
 import { useReveal } from "@/shared/motion/useReveal";
+import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import {
@@ -503,9 +504,10 @@ export function ProfilePage() {
   );
 
   const formBody = loading ? (
-    <div className={isVeteran ? "vcb-portal-empty" : "uc-portal-empty"} data-reveal>
-      {t("common.loading")}
-    </div>
+    <ContentLoadingState
+      variant={isVeteran ? "veteran-portal" : "portal"}
+      data-reveal
+    />
   ) : isVeteran && veteranId ? (
     <form onSubmit={(e) => void handleSubmit(e)} className="vcb-profile">
       <div className="vcb-profile-layout">

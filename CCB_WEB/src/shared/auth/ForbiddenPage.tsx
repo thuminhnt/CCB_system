@@ -4,11 +4,13 @@ import { AuthHeroDrum } from "@/shared/auth/AuthHeroDrum";
 import { AuthShellFloatControls } from "@/shared/auth/AuthShellFloatControls";
 import { getDefaultHomePath } from "@/shared/auth/authRouting";
 import { getStoredUser } from "@/lib/authStorage";
+import { useAuthShellScope } from "@/shared/shell/useAuthShellScope";
 import { useI18n } from "@/i18n/I18nProvider";
 import "./forbidden.css";
 
 export function ForbiddenPage() {
   const { t } = useI18n();
+  useAuthShellScope();
   const roles = getStoredUser()?.roles ?? [];
   const homePath = getDefaultHomePath(roles);
 

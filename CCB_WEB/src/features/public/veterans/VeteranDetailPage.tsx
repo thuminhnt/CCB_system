@@ -13,6 +13,7 @@ import {
   UserPortalDetailRoot,
 } from "@/features/user/_shared/portal/UserPortalDetail";
 import { useReveal } from "@/shared/motion/useReveal";
+import { ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranDetailPortrait } from "@/features/public/veterans/VeteranDetailPortrait";
 import "@/features/public/veterans/veteransPortal.css";
@@ -84,9 +85,7 @@ export function VeteranDetailPage() {
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <div className="uc-detail-empty">
-            <p>{t("common.loading")}</p>
-          </div>
+          <ContentLoadingState variant="detail" />
         ) : notFound || !veteran ? (
           <UserPortalDetailEmpty
             title={t("public.veterans.not_found")}

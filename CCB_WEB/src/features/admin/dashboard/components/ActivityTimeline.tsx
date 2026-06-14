@@ -2,6 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { cn } from "@/lib/utils";
 import type { ActivityTimelineItem } from "@/features/admin/dashboard/dashboard.types";
+import { ContentLoadingState } from "@/shared/ui";
 import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
 
 type ActivityTimelineProps = {
@@ -57,9 +58,7 @@ export function ActivityTimeline({
       </CardHeader>
       <CardContent className="max-h-[520px] overflow-y-auto p-4">
         {loading ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            {labels.loading}
-          </p>
+          <ContentLoadingState variant="plain" className="py-8" />
         ) : items.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
             {labels.empty}

@@ -21,6 +21,7 @@ import {
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { ContentLoadingState } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
 import {
   fetchMyVeteranProfile,
@@ -310,9 +311,7 @@ export function EventDetailPage() {
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <div className="uc-detail-empty">
-            <p>{t("common.loading")}</p>
-          </div>
+          <ContentLoadingState variant="detail" />
         ) : notFound || !event ? (
           <UserPortalDetailEmpty
             title={t("public.events.not_found")}

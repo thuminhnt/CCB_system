@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
+import {
+  markStoryMobileAck,
+  readStoryDeviceProfile,
+} from "./storyDeviceProfile";
 import { StoryMobileWarningModal } from "./StoryMobileWarningModal";
 
 /**
@@ -22,15 +26,15 @@ export function StoryCtaButton({
   };
 
   const handleClick = () => {
-    const isMobile = window.innerWidth < 1024;
-    if (isMobile) {
+    if (readStoryDeviceProfile().isMobile) {
       setShowModal(true);
-    } else {
-      goToStory();
+      return;
     }
+    goToStory();
   };
 
   const handleContinue = () => {
+    markStoryMobileAck();
     setShowModal(false);
     goToStory();
   };

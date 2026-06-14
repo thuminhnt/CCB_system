@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { getMapLegendGradient } from "@/features/admin/dashboard/components/vietnamMapUtils";
 import { COMMUNITY_MAP_METRIC_OPTIONS } from "@/features/admin/dashboard/components/communityDistributionMap.constants";
 import type { CommunityDistributionMapProps } from "@/features/admin/dashboard/components/communityDistributionMap.types";
+import { ContentLoadingState } from "@/shared/ui";
 
 type CommunityDistributionMapSidebarProps = Pick<
   CommunityDistributionMapProps,
@@ -73,7 +74,14 @@ export function CommunityDistributionMapSidebar({
         <p className="text-xs font-medium text-muted-foreground">{labels.topProvinces}</p>
         <ul className="flex flex-col gap-1.5">
           {loading ? (
-            <li className="text-sm text-muted-foreground">{labels.loading}</li>
+            <li>
+              <ContentLoadingState
+                variant="plain"
+                layout="inline"
+                label={labels.loading}
+                spinnerClassName="size-4"
+              />
+            </li>
           ) : topProvinces.length === 0 ? (
             <li className="text-sm text-muted-foreground">{labels.noData}</li>
           ) : (

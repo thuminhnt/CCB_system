@@ -1,6 +1,7 @@
 import { type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
+import { ContentLoadingState } from "@/shared/ui";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 
 type VeteransMapProvinceListProps = {
@@ -76,7 +77,13 @@ export function VeteransMapProvinceList({
       </form>
 
       {loading ? (
-        <p className="uc-veteran-map-province-list__status">{labels.loading}</p>
+        <ContentLoadingState
+          variant="plain"
+          layout="inline"
+          className="uc-veteran-map-province-list__status"
+          label={labels.loading}
+          spinnerClassName="size-4"
+        />
       ) : veterans.length === 0 ? (
         <p className="uc-veteran-map-province-list__status">{labels.empty}</p>
       ) : (

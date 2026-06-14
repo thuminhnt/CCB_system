@@ -4,6 +4,7 @@ import type { Article } from "@/features/admin/articles/article.types";
 import { fetchRelatedHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { ContentLoadingState } from "@/shared/ui";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 
@@ -75,7 +76,7 @@ export function RelatedContentPanel(props: RelatedContentPanelProps) {
         {t("related_content.description")}
       </p>
       {loading ? (
-        <p className="mt-2 text-sm text-muted-foreground">{t("common.loading")}</p>
+        <ContentLoadingState variant="plain" layout="inline" className="mt-2" spinnerClassName="size-4" />
       ) : items.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">{t("related_content.empty")}</p>
       ) : (

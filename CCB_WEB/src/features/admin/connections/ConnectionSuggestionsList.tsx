@@ -1,9 +1,10 @@
 import { PaginationControls } from "@/features/admin/_shared/crud/PaginationControls";
 import { ConnectionSuggestionCardMeta } from "@/features/admin/connections/ConnectionSuggestionCardMeta";
 import type { useConnectionSuggestionsPanel } from "@/features/admin/connections/useConnectionSuggestionsPanel";
-import { CardEmptyState } from "@/shared/ui";
+import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
 import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
 
 type ConnectionSuggestionsListProps = Pick<
   ReturnType<typeof useConnectionSuggestionsPanel>,
@@ -38,11 +39,7 @@ export function ConnectionSuggestionsList({
   handlePageSizeChange,
 }: ConnectionSuggestionsListProps) {
   if (loading) {
-    return (
-      <CardEmptyState bordered={false} minHeightClass="min-h-32">
-        {t("common.loading")}
-      </CardEmptyState>
-    );
+    return <ContentLoadingState variant="card" bordered={false} minHeightClass="min-h-32" />;
   }
 
   if (suggestions.length === 0) {
@@ -73,7 +70,8 @@ export function ConnectionSuggestionsList({
               disabled={connectingId === item.id}
               onClick={() => void handleConnect(item)}
             >
-              {t("connections.suggestions.connect")}
+              {connectingId === item.id && <Spinner data-icon="inline-start" />}
+              {connectingId === item.id ? t("common.loading") : t("connections.suggestions.connect")}
             </Button>
           </li>
         ))}

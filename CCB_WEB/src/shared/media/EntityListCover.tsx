@@ -32,11 +32,11 @@ export function EntityListCover({
   return (
     <div
       className={cn(
-        "flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand-red/10",
+        "flex size-14 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--uc-canvas-red)_10%,transparent)]",
         className
       )}
     >
-      <Icon className="size-7 text-brand-red" />
+      <Icon className="size-7 text-[var(--uc-canvas-red)]" />
     </div>
   );
 }

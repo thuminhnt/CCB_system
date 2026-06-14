@@ -5,6 +5,7 @@ import {
   userConnectionTypeLabel,
 } from "@/features/user/connections/userConnectionsLabels";
 import type { useUserConnectionsPage } from "@/features/user/connections/useUserConnectionsPage";
+import { ContentLoadingState } from "@/shared/ui";
 import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -65,9 +66,7 @@ export function UserConnectionsList({
       </div>
 
       {loading ? (
-        <div className="uc-portal-empty" data-reveal>
-          {t("common.loading")}
-        </div>
+        <ContentLoadingState variant="portal" data-reveal />
       ) : sortedConnections.length === 0 ? (
         <div className="uc-portal-empty" data-reveal>
           {t("user_connections.empty")}

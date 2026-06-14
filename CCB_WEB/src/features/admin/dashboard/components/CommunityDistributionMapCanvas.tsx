@@ -8,6 +8,7 @@ import {
   VIETNAM_MAP_ZOOM,
 } from "@/features/admin/dashboard/components/vietnamMapUtils";
 import type { ProvinceDistributionMetric, SelectedProvince } from "@/features/admin/dashboard/dashboard.types";
+import { ContentLoadingState } from "@/shared/ui";
 
 type CommunityDistributionMapCanvasProps = {
   geoJson: GeoJsonObject | null;
@@ -49,12 +50,16 @@ export function CommunityDistributionMapCanvas({
           />
         </MapContainer>
       ) : (
-        <div className="flex h-full min-h-[360px] items-center justify-center text-sm text-muted-foreground">
-          {labels.loading}
-        </div>
+        <ContentLoadingState
+          variant="plain"
+          className="h-full min-h-[360px] text-sm text-muted-foreground"
+          label={labels.loading}
+        />
       )}
       {loading ? (
-        <div className="pointer-events-none absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/20 backdrop-blur-[1px]">
+          <ContentLoadingState variant="plain" label={labels.loading} spinnerClassName="size-5" />
+        </div>
       ) : null}
     </div>
   );

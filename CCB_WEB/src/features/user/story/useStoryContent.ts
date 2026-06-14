@@ -1,64 +1,34 @@
 import { useMemo } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import {
-  REEL_BATTLE_YEARS,
-  STORY_CHAPTER_DEFS,
-  STORY_EPILOGUE_LINKS,
-  TRUONG_SON_YEARS,
-  type StoryChapterAccent,
-  type StoryChapterDef,
-} from "./storyContent";
+import { STORY_EPILOGUE_LINKS } from "./storyContent";
+import { STORY_ROOM_DEFS, type StoryMood, type StoryRoomId } from "./storyRoomDefs";
+import { STORY_VIDEO_ASSETS, type StoryVideoAsset } from "./storyVideoAssets";
 
-export interface StoryChapter {
-  id: StoryChapterDef["id"];
+export interface StoryRoom {
+  id: StoryRoomId;
   year: string;
-  yearNum: number;
+  mood: StoryMood;
   title: string;
-  subtitle: string;
-  quote: string;
-  quoteAuthor: string;
+  hook: string;
   body: string;
-  accentColor: StoryChapterAccent;
-  eyebrow: string;
-}
-
-export interface StoryReelBattle {
-  year: string;
-  event: string;
-  desc: string;
-}
-
-export interface StoryTruongSonMilestone {
-  year: string;
-  event: string;
+  quote: string;
+  video: StoryVideoAsset | null;
 }
 
 export function useStoryContent() {
   const { t } = useI18n();
 
   return useMemo(() => {
-    const chapters: StoryChapter[] = STORY_CHAPTER_DEFS.map((def) => ({
-      ...def,
-      title: t(`story.chapters.${def.id}.title`),
-      subtitle: t(`story.chapters.${def.id}.subtitle`),
-      quote: t(`story.chapters.${def.id}.quote`),
-      quoteAuthor: t(`story.chapters.${def.id}.quote_author`),
-      body: t(`story.chapters.${def.id}.body`),
-      eyebrow: t(`story.chapters_ui.${def.id}.eyebrow`),
+    const rooms: StoryRoom[] = STORY_ROOM_DEFS.map((def) => ({
+      id: def.id,
+      year: def.year,
+      mood: def.mood,
+      title: t(`story.rooms.${def.id}.title`),
+      hook: t(`story.rooms.${def.id}.hook`),
+      body: t(`story.rooms.${def.id}.body`),
+      quote: t(`story.rooms.${def.id}.quote`),
+      video: STORY_VIDEO_ASSETS[def.id] ?? null,
     }));
-
-    const reelBattles: StoryReelBattle[] = REEL_BATTLE_YEARS.map((year) => ({
-      year,
-      event: t(`story.reel_battles.${year}.event`),
-      desc: t(`story.reel_battles.${year}.desc`),
-    }));
-
-    const truongSonMilestones: StoryTruongSonMilestone[] = TRUONG_SON_YEARS.map(
-      (year) => ({
-        year,
-        event: t(`story.truong_son.${year}.event`),
-      })
-    );
 
     const epilogue = {
       date: t("story.epilogue.date"),
@@ -81,28 +51,16 @@ export function useStoryContent() {
     const ui = {
       chapterNavAria: t("story.nav.chapter_nav"),
       prologueAria: t("story.nav.prologue"),
-      reelAria: t("story.map.reel_aria"),
-      mapHanoi: t("story.map.hanoi"),
-      mapSaigon: t("story.map.saigon"),
-      mapNorth: t("story.map.north"),
       modalTitle: t("story.modal.title"),
       modalConfirm: t("story.modal.confirm"),
       modalCancel: t("story.modal.cancel"),
       prologueEyebrow: t("story.prologue.eyebrow"),
       prologueTitleLine1: t("story.prologue.title_line1"),
       prologueTitleLine2: t("story.prologue.title_line2"),
-      prologueTitleLine3: t("story.prologue.title_line3"),
       prologueLead: t("story.prologue.lead"),
       scrollCue: t("story.prologue.scroll_cue"),
     };
 
-    return {
-      chapters,
-      reelBattles,
-      truongSonMilestones,
-      epilogue,
-      meta,
-      ui,
-    };
+    return { rooms, epilogue, meta, ui };
   }, [t]);
 }

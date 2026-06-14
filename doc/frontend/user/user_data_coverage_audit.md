@@ -1,7 +1,7 @@
 # User portal — đối chiếu dữ liệu Backend ↔ Frontend
 
 > **Mục đích:** Rà soát toàn bộ chức năng **user shell** (`UserLayout`), **veteran portal** (`VeteranLayout`), và các route **dùng chung** (profile, notifications) sau khi admin cập nhật dữ liệu.  
-> **Cập nhật:** 2026-06-12 — **FE user portal đủ contract** + **demo seed enrichment** (`EnsureDemoEnrichmentAsync`, ảnh `CCB_WEB/public/user-home` → `CCB_API/wwwroot/uploads/user-home`). Còn ngoài scope: #18 (`/story` static).  
+> **Cập nhật:** 2026-06-14 — `/story` Noomo redesign (Phase 1–5 + cleanup). FE user portal đủ contract + demo seed enrichment (`EnsureDemoEnrichmentAsync`).  
 > **Code tham chiếu:** `CCB_WEB/src/features/user/`, `features/public/`, `features/veteran/`, `shared/profile/`, `CCB_API/Models/`, `CCB_API/DTOs/`, `CCB_API/Services/`, `CCB_API/Controllers/`, `CCB_API/Mappings/MappingProfile.cs`  
 > **Rule FE:** [`RULES_FRONTEND.md`](../RULES_FRONTEND.md) §5.3, §5.5 · **Menu ảnh:** §1.1
 
@@ -71,7 +71,7 @@ Icon Lucide trên sidebar **không** thay ảnh nội dung. Bảng dưới: màn
 
 | Mức | Vấn đề | Ghi chú |
 |-----|--------|---------|
-| **Cố ý / static** | `/story` — `storyContent.ts`, không API | #18 — ngoài sprint |
+| **Cố ý / static** | `/story` — i18n + `public/story/*.png`, không API | #18 ✅ Noomo journey |
 
 ---
 
@@ -220,12 +220,15 @@ Ký hiệu cột **Hiển thị FE:** ✅ đủ field hợp lý · ⚠️ một 
 
 ---
 
-### 3.9 Câu chuyện `/story` — `StoryPage`
+### 3.9 Câu chuyện `/story` — `StoryPage` (Noomo redesign ✅ 2026-06)
 
 | Nguồn | Hiển thị |
 |-------|----------|
-| `storyContent.ts` + i18n | 📌 Toàn bộ chapter, reel, illustration — **không đọc API** |
-| Dữ liệu admin (historical events, articles, media) | ❌ Không đồng bộ |
+| i18n `story.prologue.*`, `story.rooms.*`, `story.epilogue.*` | ✅ Intro + 4 era (1911–1975) + outro CTA |
+| `public/story/*.png` | ❌ Không dùng trên journey — đồ họa procedural Three.js + CSS fallback |
+| WebGL journey shader | ✅ Desktop; GSAP fallback mobile + `prefers-reduced-motion` |
+| Dữ liệu admin (historical events API) | ❌ Cố ý — static editorial; đào sâu qua CTA `/history`, `/veterans` |
+| i18n `story.chapters.*`, reel, map (legacy) | 📌 Giữ key cho nội dung tương lai `/history`; **không** render trên `/story` |
 
 ---
 
@@ -348,7 +351,7 @@ Chi tiết file + acceptance: **§15**. Map đề cương: **§16**.
 | 15 | News links ĐT1↔ĐT2 (detail) | ✅ |
 | 16 | `eventType` trên registrations | ✅ |
 | 17 | Link contextual trên list (news + library) | ✅ `ArticleLinkedEntities` |
-| 18 | `/story` static | ⏸ ngoài sprint |
+| 18 | `/story` static editorial (Noomo journey) | ✅ redesign — không API |
 | 19–19d | Thumb list | ✅ `useEntityCoverUrls` |
 
 ### Pattern dùng chung (§17) — đã triển khai
@@ -789,7 +792,7 @@ Path gốc: `CCB_WEB/src/`. **Hoàn tất:** 2026-06-12 · `npm run build` pass 
 Batch A: #1 → #2 → #3          ✅
 Batch B: #6, #7, #10, #11–#13   ✅
 Batch C: #4, #5, #8, #9         ✅
-Batch D: #14–#16, #17, #19–#19d ✅  (#18 ⏸ static /story)
+Batch D: #14–#16, #17, #18, #19–#19d ✅
 Polish: UserHome + EventDetail + history viewCount ✅
 ```
 
@@ -814,7 +817,7 @@ Polish: UserHome + EventDetail + history viewCount ✅
 | **ĐT2** | Liên kết bài ↔ sự kiện ĐT1/ĐT2 | ✅ FK articles | ✅ detail + list (#15, #17) | |
 | **ĐT2** | Lượt xem | ✅ `viewCount` | ✅ history + news | #14 ✅ |
 | **ĐT2** | Đa ngôn ngữ `[ ]` đề cương | i18n partial | ⚠️ landing/home | Ngoài sheet (R1) |
-| **ĐT2** | `/story` narrative | — | 📌 static | #18 ⏸ |
+| **ĐT2** | `/story` narrative | — | ✅ static Noomo | #18 ✅ |
 | **Shared** | Auth, profile, notification, upload | ✅ | ✅ | — |
 | **Sidebar §1.1** | Thư viện / Lịch sử / Tin / Sự kiện / CCB — có hình | media + avatar | ✅ | #3–#13, #19* ✅ |
 | **Sidebar §1.1** | Tìm kiếm — không ảnh API | — | ✅ text only | — |
@@ -863,7 +866,7 @@ const slugs = useHistoricalEventSlugs(historicalEventIds);
 
 ## 18. Kết luận — User FE hiển thị đủ chưa?
 
-**Đủ contract API** cho mọi route user shell + veteran portal (trừ `/story` static). Gap còn lại là **dữ liệu demo** (media, metadata, avatar), không phải thiếu UI.
+**Đủ contract API** cho mọi route user shell + veteran portal. `/story` là static editorial (Noomo journey) — cố ý không API.
 
 | Route / chức năng | FE hiển thị field API | Ghi chú |
 |-------------------|----------------------|---------|
@@ -874,7 +877,7 @@ const slugs = useHistoricalEventSlugs(historicalEventIds);
 | `/search` | ✅ | Chỉ text — API không có `imageUrl` |
 | `/veterans`, detail, map | ⚠️✅ | List thiếu SH tóm tắt trên card; avatar chỉ khi veteran có `User.AvatarUrl` |
 | `/events`, detail | ✅ | Status, organizer, media, đăng ký veteran |
-| `/story` | 📌 | Static `storyContent.ts` — cố ý |
+| `/story` | ✅ | Noomo journey — i18n + era photos; CTA → `/history`, `/veterans` |
 | `/user/hub` | 📌 | Chỉ điều hướng |
 | `/veteran/*` | ✅ | Dashboard, registrations, connections |
 | `/profile`, `/notifications` | ✅ | Cross-role |

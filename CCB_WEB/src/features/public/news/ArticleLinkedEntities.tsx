@@ -26,31 +26,21 @@ export function ArticleLinkedEntities({
   if (!hasHistorical && !hasCommunity) return null;
 
   return (
-    <div className={className}>
+    <div className={className ?? "public-linked-entities"}>
       {hasHistorical ? (
-        <p className="text-xs text-brand-red">
+        <p>
           {t("public.news.linked_event")}:{" "}
           {historicalEventSlug ? (
-            <Link
-              to={`/history/${historicalEventSlug}`}
-              className="font-medium hover:text-brand-teal hover:underline"
-            >
-              {article.historicalEventTitle}
-            </Link>
+            <Link to={`/history/${historicalEventSlug}`}>{article.historicalEventTitle}</Link>
           ) : (
             article.historicalEventTitle
           )}
         </p>
       ) : null}
       {hasCommunity ? (
-        <p className="text-xs text-brand-red">
+        <p>
           {t("public.news.linked_community_event")}:{" "}
-          <Link
-            to={`/events/${article.communityEventId}`}
-            className="font-medium hover:text-brand-teal hover:underline"
-          >
-            {article.communityEventTitle}
-          </Link>
+          <Link to={`/events/${article.communityEventId}`}>{article.communityEventTitle}</Link>
         </p>
       ) : null}
     </div>

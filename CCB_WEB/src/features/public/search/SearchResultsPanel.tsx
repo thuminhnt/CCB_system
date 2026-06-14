@@ -6,6 +6,7 @@ import { HistoricalEventsTimeline } from "@/features/user/history/HistoricalEven
 import { useHistoricalEventsList } from "@/features/user/history/useHistoricalEventsList";
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { ContentLoadingState } from "@/shared/ui";
 import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
@@ -173,7 +174,7 @@ export function SearchResultsPanel() {
             ) : null}
           </div>
           {globalLoading && globalTotal === 0 ? (
-            <div className="uc-portal-empty">{t("common.loading")}</div>
+            <ContentLoadingState variant="portal" />
           ) : !globalLoading && globalTotal === 0 ? (
             <div className="uc-portal-empty">{t("public.search.empty", { q })}</div>
           ) : (

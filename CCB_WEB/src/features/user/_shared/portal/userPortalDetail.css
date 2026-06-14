@@ -882,13 +882,13 @@
 
 .uc-detail-panel__tag {
   border-radius: 999px;
-  background: color-mix(in srgb, var(--story-gold) 20%, var(--uc-canvas-paper));
+  background: var(--uc-tag-pill-bg);
   padding: 0.15rem 0.5rem;
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--uc-canvas-red-deep);
+  color: var(--uc-tag-pill-ink);
 }
 
 /* Event detail — sticky aside stack + capacity */
@@ -1099,8 +1099,8 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--story-gold) 22%, var(--uc-canvas-paper));
-  color: var(--uc-canvas-red-deep);
+  background: var(--uc-tag-pill-bg);
+  color: var(--uc-tag-pill-ink);
 }
 
 .uc-event-aside__capacity-head {

@@ -7,6 +7,7 @@ import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPa
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { useReveal } from "@/shared/motion/useReveal";
+import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
@@ -71,7 +72,7 @@ export function HistoryPage() {
             <h2 className="uc-portal__section-kicker">{t("user_sidebar.featured_section")}</h2>
           </div>
           {featuredLoading ? (
-            <div className="uc-portal-empty">{t("common.loading")}</div>
+            <ContentLoadingState variant="portal" />
           ) : featuredEvents.length === 0 ? (
             <div className="uc-portal-empty">{t("user_sidebar.no_events")}</div>
           ) : (

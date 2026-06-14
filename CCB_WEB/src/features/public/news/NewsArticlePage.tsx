@@ -22,6 +22,7 @@ import {
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { ContentLoadingState } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
@@ -102,9 +103,7 @@ export function NewsArticlePage() {
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
-          <div className="uc-detail-empty">
-            <p>{t("common.loading")}</p>
-          </div>
+          <ContentLoadingState variant="detail" />
         ) : notFound || !article ? (
           <UserPortalDetailEmpty
             title={t("public.news.not_found")}

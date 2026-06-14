@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchVeteranParticipation } from "@/features/admin/veterans/veteransService";
 import type { VeteranParticipation } from "@/features/admin/veterans/veteransService";
 import { VeteranParticipationListItem } from "@/features/veteran/_shared/VeteranParticipationListItem";
-import { CardEmptyState } from "@/shared/ui";
+import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
@@ -63,7 +63,7 @@ export function VeteranParticipationPanel({
         </div>
       ) : null}
       {loading ? (
-        <div className="vcb-portal-empty min-h-28">{t("common.loading")}</div>
+        <ContentLoadingState variant="veteran-portal" className="min-h-28" />
       ) : sortedItems.length === 0 ? (
         <CardEmptyState bordered minHeightClass="min-h-40">
           <p className="text-muted-foreground">{t("veteran_registrations.empty")}</p>

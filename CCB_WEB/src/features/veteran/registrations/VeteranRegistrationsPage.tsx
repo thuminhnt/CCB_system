@@ -6,8 +6,8 @@ import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { VeteranParticipationPanel } from "@/features/user/veteran/VeteranParticipationPanel";
 import { VeteranPortalPageShell } from "@/features/veteran/_shared/shell/VeteranPortalPageShell";
 import { useReveal } from "@/shared/motion/useReveal";
+import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
-import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 
 export function VeteranRegistrationsPage() {
@@ -42,11 +42,7 @@ export function VeteranRegistrationsPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="vcb-portal-empty min-h-[50vh]">
-        <Spinner className="size-4" />
-      </div>
-    );
+    return <ContentLoadingState variant="veteran-portal" className="min-h-[50vh]" />;
   }
 
   if (profileMissing || !profile) {
