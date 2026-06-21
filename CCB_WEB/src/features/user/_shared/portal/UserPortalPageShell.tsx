@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import { cn } from "@/lib/utils";
 
 type UserPortalPageShellProps = {
   eyebrow?: string;
@@ -7,6 +8,11 @@ type UserPortalPageShellProps = {
   actions?: ReactNode;
   children: ReactNode;
   rootRef?: RefObject<HTMLDivElement | null>;
+  /** Extra class on root `.uc-portal` (e.g. immersive full-height layouts). */
+  className?: string;
+  /** Body spans full width with no top padding — for split-pane pages like history timeline. */
+  fullBleedBody?: boolean;
+  bodyClassName?: string;
 };
 
 /** Editorial page chrome for user portal content routes (cream canvas + chrome band). */
@@ -17,9 +23,12 @@ export function UserPortalPageShell({
   actions,
   children,
   rootRef,
+  className,
+  fullBleedBody = false,
+  bodyClassName,
 }: UserPortalPageShellProps) {
   return (
-    <div className="uc-portal" ref={rootRef}>
+    <div className={cn("uc-portal", className)} ref={rootRef}>
       <header className="uc-portal__band" data-reveal>
         <div className="uc-portal__band-inner">
           <div className="uc-portal__band-copy">
@@ -30,7 +39,15 @@ export function UserPortalPageShell({
           {actions ? <div className="uc-portal__band-actions">{actions}</div> : null}
         </div>
       </header>
-      <div className="uc-portal__body">{children}</div>
+      <div
+        className={cn(
+          "uc-portal__body",
+          fullBleedBody && "uc-portal__body--bleed",
+          bodyClassName
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

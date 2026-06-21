@@ -624,6 +624,11 @@
     "search_placeholder": "Search by file name or uploader...",
     "filter_entity": "Linked to",
     "upload_button": "Upload file",
+    "link_button": "Add link",
+    "link_dialog_title": "Add external link",
+    "link_submit": "Add link",
+    "link_success": "External link added.",
+    "link_failed": "Could not add external link.",
     "upload_success": "File uploaded.",
     "upload_failed": "Could not upload file.",
     "delete_success": "File deleted.",
@@ -641,6 +646,16 @@
       "entity_id": "Entity ID",
       "uploader": "Uploader",
       "created_at": "Uploaded at"
+    },
+    "link_fields": {
+      "original_name": "Display name",
+      "file_url": "URL",
+      "file_type": "Type"
+    },
+    "file_types": {
+      "image": "Image",
+      "video": "Video",
+      "document": "Document"
     }
   },
   "audit_logs": {
@@ -1229,7 +1244,12 @@
     "registration_status_invalid": "Invalid registration status.",
     "veteran_id_required": "Veteran is required.",
     "role_required": "Role is required.",
-    "role_invalid": "Role must be admin, veteran, or user."
+    "role_invalid": "Role must be admin, veteran, or user.",
+    "media_original_name_required": "Display name is required.",
+    "media_file_url_required": "URL is required.",
+    "media_file_url_invalid": "URL must start with http:// or https://.",
+    "media_file_type_required": "File type is required.",
+    "media_file_type_invalid": "File type must be image, video, or document."
   },
   "user_sidebar": {
     "drawer_title": "Navigation menu",
@@ -1423,12 +1443,16 @@
   "user_history": {
     "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Timeline of historical milestones from 1890 to 1975. Use Search to filter by period, region, or keyword.",
+    "description": "Pick a year on the timeline to view its events (1890–1975). Use Search for period or region filters.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data.",
     "load_more": "Load more",
-    "filter_region": "Region / battlefield"
+    "filter_region": "Region / battlefield",
+    "focus_label": "Viewing",
+    "events_in_year": "{count} events",
+    "pick_year": "Select a marked year on the timeline to the left.",
+    "periods_label": "Filter by historical period"
   },
   "user_connections": {
     "eyebrow": "— CCB CONNECTIONS —",

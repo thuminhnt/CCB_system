@@ -22,4 +22,9 @@ public static class ValidationMessageKeys
     public const string NationalIdInvalid = "validation.national_id_invalid";
     public const string LoginAccountInvalid = "validation.login_account_invalid";
     public const string RoleInvalid = "validation.role_invalid";
+    public const string MediaOriginalNameRequired = "validation.media_original_name_required";
+    public const string MediaFileUrlRequired = "validation.media_file_url_required";
+    public const string MediaFileUrlInvalid = "validation.media_file_url_invalid";
+    public const string MediaFileTypeRequired = "validation.media_file_type_required";
+    public const string MediaFileTypeInvalid = "validation.media_file_type_invalid";
 }

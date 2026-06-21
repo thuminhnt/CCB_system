@@ -52,6 +52,31 @@ function isVisualCategory(category: MediaCategory): boolean {
   return category === "images" || category === "videos";
 }
 
+function extractYouTubeThumbnail(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    let videoId: string | null = null;
+
+    if (
+      parsed.hostname.includes("youtube.com") &&
+      parsed.pathname === "/watch" &&
+      parsed.searchParams.has("v")
+    ) {
+      videoId = parsed.searchParams.get("v");
+    } else if (
+      parsed.hostname === "youtu.be" ||
+      parsed.hostname.endsWith(".youtu.be")
+    ) {
+      videoId = parsed.pathname.replace(/^\//, "").split("/")[0] ?? null;
+    }
+
+    if (!videoId) return null;
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  } catch {
+    return null;
+  }
+}
+
 export function LibraryPage() {
   const { t, locale } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -244,6 +269,8 @@ function LibraryBentoItem({
   const { t, locale } = useI18n();
   const url = resolveMediaUrl(file.fileUrl);
   const Icon = CATEGORY_ICONS[category];
+  const youtubeThumbnail =
+    category === "videos" && url ? extractYouTubeThumbnail(url) : null;
   const sizeLabel =
     file.fileSize > 0 ? formatFileSize(file.fileSize, locale, t) : null;
 
@@ -264,6 +291,10 @@ function LibraryBentoItem({
         {isImageFile(file) && url ? (
           <div className="uc-portal-bento__thumb">
             <img src={url} alt="" loading="lazy" />
+          </div>
+        ) : youtubeThumbnail ? (
+          <div className="uc-portal-bento__thumb">
+            <img src={youtubeThumbnail} alt="" loading="lazy" />
           </div>
         ) : (
           <div className="uc-portal-bento__icon-wrap">

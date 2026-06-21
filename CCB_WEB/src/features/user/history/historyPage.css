@@ -1,0 +1,290 @@
+/* History timeline — portal chrome band + full-bleed split (match Thư viện số) */
+
+.user-shell > .flex.min-w-0.flex-1.flex-col:has(.uc-portal--history) {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.user-shell__main:has(.uc-portal--history) {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.user-shell__main:has(.uc-portal--history) > .user-footer {
+  display: none;
+}
+
+.uc-portal.uc-portal--history {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.uc-portal--history .uc-portal__band {
+  flex-shrink: 0;
+}
+
+.uc-portal--history .uc-portal__body--bleed {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-top: 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--uc-canvas-base);
+}
+
+/* ---- Split layout ---- */
+.uc-history__split {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ---- Year rail — chrome band, wide readable scale ---- */
+.uc-history-rail {
+  width: clamp(10rem, 18vw, 15rem);
+  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-right: 1px solid color-mix(in srgb, var(--uc-line-gold) 45%, transparent);
+  background: var(--uc-chrome-0);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.uc-history-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.uc-history-rail__track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0 3rem;
+}
+
+.uc-history-rail__spine {
+  position: absolute;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  left: 2.35rem;
+  width: 2px;
+  background: color-mix(in srgb, var(--uc-line-gold) 55%, transparent);
+  pointer-events: none;
+}
+
+.uc-history-rail__row {
+  position: relative;
+}
+
+.uc-history-rail__era {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 1.15rem 0.75rem 0.65rem;
+  padding-top: 0.75rem;
+}
+
+.uc-history-rail__era-line {
+  display: block;
+  height: 1px;
+  background: color-mix(in srgb, var(--uc-gold-soft) 35%, transparent);
+}
+
+.uc-history-rail__era-label {
+  display: block;
+  font-size: clamp(0.62rem, 0.85vw, 0.72rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--uc-gold-soft);
+}
+
+.uc-history-rail__year {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(100% - 0.75rem);
+  margin-inline: 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.45rem 0.75rem 0.45rem 0.5rem;
+  cursor: default;
+  text-align: left;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.uc-history-rail__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 1.5rem;
+}
+
+.uc-history-rail__dot {
+  display: block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--uc-gold-soft);
+}
+
+.uc-history-rail__year-num {
+  font-family: var(--uc-serif);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+  color: color-mix(in srgb, var(--uc-gold-soft) 38%, transparent);
+}
+
+.uc-history-rail__year--has-event {
+  cursor: pointer;
+}
+
+.uc-history-rail__year--has-event .uc-history-rail__year-num {
+  color: var(--uc-gold-soft);
+}
+
+.uc-history-rail__year--has-event:hover {
+  border-color: color-mix(in srgb, var(--uc-line-gold) 50%, transparent);
+  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
+}
+
+.uc-history-rail__year--has-event:hover .uc-history-rail__year-num {
+  color: var(--uc-ink-soft);
+}
+
+/* Active — same language as uc-portal-segment__btn--active */
+.uc-history-rail__year--selected {
+  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+}
+
+.uc-history-rail__year--selected .uc-history-rail__year-num {
+  font-weight: 700;
+  color: var(--uc-ink);
+}
+
+.uc-history-rail__year--selected .uc-history-rail__dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  background: var(--uc-ink);
+}
+
+/* ---- Content pane ---- */
+.uc-history-content {
+  min-width: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.uc-history-panel {
+  width: 100%;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2.25rem)
+    clamp(2rem, 5vw, 3rem);
+}
+
+.uc-history-panel .uc-portal__section {
+  margin-top: 0;
+}
+
+.uc-history-panel__year {
+  margin: 0.35rem 0 0;
+  font-family: var(--uc-serif);
+  font-size: clamp(2.25rem, 5.5vw, 3.25rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-history-panel__period {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--uc-canvas-red);
+}
+
+.uc-history-panel__count {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--uc-canvas-ink-muted);
+  white-space: nowrap;
+}
+
+/* Cards full width — hide timeline year rail column */
+.uc-portal-timeline--card-only .uc-portal-timeline__item--card-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.uc-portal-timeline--card-only .uc-portal-timeline__card {
+  width: 100%;
+}
+
+.uc-history-panel.uc-portal-panel .uc-portal-timeline__item {
+  animation: uc-portal-panel-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uc-history-panel.uc-portal-panel .uc-portal-timeline__item:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.uc-history-panel.uc-portal-panel .uc-portal-timeline__item:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uc-history-panel.uc-portal-panel .uc-portal-timeline__item {
+    animation: none;
+  }
+}
+
+.uc-history-empty {
+  width: 100%;
+}
+
+@media (max-width: 639px) {
+  .uc-history-rail {
+    width: clamp(7.5rem, 22vw, 9.5rem);
+  }
+
+  .uc-history-rail__era-label {
+    font-size: 0.58rem;
+  }
+
+  .uc-history-rail__year-num {
+    font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+  }
+
+  .uc-history-panel__year {
+    font-size: clamp(2rem, 12vw, 2.75rem);
+  }
+}
