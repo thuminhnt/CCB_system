@@ -249,16 +249,26 @@ public static class DbSeeder
             if (newRegistrations.Count > 0)
                 db.EventRegistrations.AddRange(newRegistrations);
 
+            var existingMediaIds = await db.MediaFiles.Select(m => m.Id).ToListAsync();
+            var candidateMedia = data.MediaFiles
+                .Where(m => !existingMediaIds.Contains(m.Id))
+                .ToList();
+            var newMedia = FilterMediaFiles(candidateMedia, fk, logger);
+            var addedMedia = newMedia.Count;
+            if (newMedia.Count > 0)
+                db.MediaFiles.AddRange(newMedia);
+
             await db.SaveChangesAsync();
 
-            if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents > 0)
+            if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents + addedMedia > 0)
             {
                 logger.LogInformation(
-                    "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events.",
+                    "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events, +{Media} media files.",
                     addedEvents,
                     newFigures.Count,
                     addedArticles,
-                    addedCommunityEvents);
+                    addedCommunityEvents,
+                    addedMedia);
             }
         }
         catch (Exception ex)
@@ -509,6 +519,30 @@ public static class DbSeeder
                 continue;
             }
 
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<MediaFile> FilterMediaFiles(
+        List<MediaFile> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<MediaFile>();
+        foreach (var item in candidates)
+        {
+            if (!fk.UserIds.Contains(item.UploadedBy))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental media {Id}: UploadedBy {UploadedBy} not found.",
+                    item.Id,
+                    item.UploadedBy);
+                continue;
+            }
+
+            item.UploaderId = item.UploadedBy;
             valid.Add(item);
         }
 
@@ -1137,6 +1171,9 @@ public static class DbSeeder
 
         foreach (var connection in data.VeteranConnections)
             connection.CreatedAt = ToUtc(connection.CreatedAt);
+
+        foreach (var media in data.MediaFiles)
+            media.CreatedAt = ToUtc(media.CreatedAt);
     }
 
     private static DateTime ToUtc(DateTime value) =>
@@ -1166,5 +1203,6 @@ public static class DbSeeder
         public List<Article> Articles { get; set; } = [];
         public List<ArticleTag> ArticleTags { get; set; } = [];
         public List<VeteranConnection> VeteranConnections { get; set; } = [];
+        public List<MediaFile> MediaFiles { get; set; } = [];
     }
 }

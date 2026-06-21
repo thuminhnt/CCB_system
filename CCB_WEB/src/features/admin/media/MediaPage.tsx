@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { UploadIcon } from "lucide-react";
+import { UploadIcon, LinkIcon } from "lucide-react";
 import {
   AdminListPageShell,
   DeleteConfirmDialog,
@@ -23,12 +23,14 @@ import { formatApiError } from "@/lib/apiError";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatFileSize } from "@/lib/formatFileSize";
+import { LinkExternalMediaDialog } from "@/features/admin/media/LinkExternalMediaDialog";
 
 export function MediaPage() {
   const { t, locale } = useI18n();
   const list = useMediaList();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<MediaFile | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -154,7 +156,7 @@ export function MediaPage() {
   );
 
   const uploadToolbar = (
-    <>
+    <div className="flex flex-wrap items-center gap-2">
       <input
         ref={fileInputRef}
         type="file"
@@ -174,7 +176,16 @@ export function MediaPage() {
         )}
         {t("media_library.upload_button")}
       </Button>
-    </>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setLinkDialogOpen(true)}
+        disabled={uploading}
+      >
+        <LinkIcon data-icon="inline-start" />
+        {t("media_library.link_button")}
+      </Button>
+    </div>
   );
 
   return (
@@ -211,6 +222,12 @@ export function MediaPage() {
         }
         onConfirm={() => void handleDelete()}
         isDeleting={deleting}
+      />
+
+      <LinkExternalMediaDialog
+        open={linkDialogOpen}
+        onOpenChange={setLinkDialogOpen}
+        onSuccess={list.refresh}
       />
     </>
   );

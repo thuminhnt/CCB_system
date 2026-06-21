@@ -98,6 +98,26 @@ public class MediaService : IMediaService
         return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), ApiMessages.Uploaded());
     }
 
+    public async Task<ApiResponse<MediaFileDto>> LinkExternalAsync(LinkExternalMediaRequest request, Guid uploadedBy)
+    {
+        var mediaFile = new MediaFile
+        {
+            Id = Guid.NewGuid(),
+            UploadedBy = uploadedBy,
+            UploaderId = uploadedBy,
+            FileUrl = request.FileUrl.Trim(),
+            FileType = request.FileType.ToLowerInvariant(),
+            OriginalName = request.OriginalName.Trim(),
+            FileSize = 0,
+            EntityType = request.EntityType,
+            EntityId = request.EntityId,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _repo.CreateAsync(mediaFile);
+        return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), ApiMessages.Created());
+    }
+
     public async Task<ApiResponse<List<MediaFileDto>>> GetByEntityAsync(string? entityType, Guid? entityId)
     {
         var files = await _repo.GetByEntityAsync(entityType, entityId);

@@ -41,6 +41,22 @@ export async function uploadMediaFile(
   return unwrapApi(data);
 }
 
+export type LinkExternalMediaPayload = {
+  originalName: string;
+  fileUrl: string;
+  fileType: "image" | "video" | "document";
+  entityType?: string | null;
+  entityId?: string | null;
+};
+
+export async function linkExternalMedia(payload: LinkExternalMediaPayload) {
+  const { data } = await apiClient.post<ApiResponse<MediaFile>>(
+    "/api/media/link",
+    payload
+  );
+  return unwrapApi(data);
+}
+
 /** Avatar / profile uploads — same API as media library. */
 export const uploadMedia = uploadMediaFile;
 

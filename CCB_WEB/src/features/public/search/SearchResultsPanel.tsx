@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { globalSearch } from "@/features/public/search/searchService";
 import type { GlobalSearchResult, SearchItem } from "@/features/public/search/search.types";
-import { HistoricalEventsTimeline } from "@/features/user/history/HistoricalEventsTimeline";
+import { HistoricalEventsList } from "@/features/user/history/HistoricalEventsList";
 import { useHistoricalEventsList } from "@/features/user/history/useHistoricalEventsList";
 import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
@@ -212,7 +212,7 @@ export function SearchResultsPanel() {
             </h2>
             {historyRefreshing ? <SearchRefreshingBadge label={t("common.loading")} /> : null}
           </div>
-          <HistoricalEventsTimeline
+          <HistoricalEventsList
             items={historyList.items}
             covers={covers}
             loading={historyList.loading}

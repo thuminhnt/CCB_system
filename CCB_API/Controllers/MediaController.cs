@@ -1,3 +1,4 @@
+using CCB_API.DTOs.Media;
 using CCB_API.Helpers;
 using CCB_API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -32,6 +33,14 @@ public class MediaController : ControllerBase
             }
         }
 
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPost("link")]
+    public async Task<IActionResult> LinkExternal([FromBody] LinkExternalMediaRequest request)
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var result = await _service.LinkExternalAsync(request, userId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

@@ -574,5 +574,139 @@
       "Status": "registered",
       "RegisteredAt": "2024-05-10T07:00:00+07:00"
     }
+  ],
+  "mediaFiles": [
+    {
+      "Id": "dd111111-0000-0000-0000-000000000001",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://archive.org/details/lchesdedannams0000nguy",
+      "FileType": "document",
+      "OriginalName": "Lịch sử Đảng Cộng sản Việt Nam (Thư viện số Archive.org)",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000002",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://nlv.gov.vn/vi/",
+      "FileType": "document",
+      "OriginalName": "Thư viện Quốc gia Việt Nam — Kho tư liệu lịch sử",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000003",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://www.youtube.com/watch?v=5-MZkgVBbVU",
+      "FileType": "video",
+      "OriginalName": "Phim tài liệu: Chiến thắng Điện Biên Phủ 1954",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000004",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://www.youtube.com/watch?v=6pD94NA_OYA",
+      "FileType": "video",
+      "OriginalName": "Tư liệu lịch sử: Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000005",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://mod.gov.vn/tin-tong-hop",
+      "FileType": "document",
+      "OriginalName": "Bộ Quốc phòng — Tin tổng hợp và tư liệu lịch sử quân đội",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000006",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://thuvien.hcm.edu.vn/",
+      "FileType": "document",
+      "OriginalName": "Thư viện HCM.edu.vn — Tài liệu giáo dục lịch sử",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000007",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://archive.org/details/indochinastoryo00wind",
+      "FileType": "document",
+      "OriginalName": "Indochina Story (sách điện tử — Archive.org)",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000008",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://www.youtube.com/watch?v=wgY50Q1JLXE",
+      "FileType": "video",
+      "OriginalName": "VTV: 70 năm Chiến thắng Điện Biên Phủ",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000009",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://www.youtube.com/watch?v=OQyF_taZfS0",
+      "FileType": "video",
+      "OriginalName": "Phim tài liệu: Hành trình đi tìm hòa bình Việt Nam",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000010",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Ho_Chi_Minh_1946.jpg",
+      "FileType": "image",
+      "OriginalName": "Ảnh tư liệu: Chủ tịch Hồ Chí Minh (1946)",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000011",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Dien_Bien_Phu%2C_Vietnam%2C_French_bunker%2C_2013.jpg",
+      "FileType": "image",
+      "OriginalName": "Ảnh tư liệu: Chiến hào Điện Biên Phủ",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    },
+    {
+      "Id": "dd111111-0000-0000-0000-000000000012",
+      "UploadedBy": "11111111-1111-1111-1111-111111111111",
+      "FileUrl": "https://www.baodantoc.vn/",
+      "FileType": "document",
+      "OriginalName": "Báo Dân tộc — Tư liệu văn hóa dân tộc và lịch sử CCB",
+      "FileSize": 0,
+      "EntityType": null,
+      "EntityId": null,
+      "CreatedAt": "2024-01-06T07:00:00+07:00"
+    }
   ]
 }

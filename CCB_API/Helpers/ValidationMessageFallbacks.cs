@@ -25,7 +25,12 @@ public static class ValidationMessageFallbacks
         [ValidationMessageKeys.RoleInvalid] = "Role must be admin, veteran, or user.",
         [ValidationMessageKeys.NationalIdRequired] = "National ID is required.",
         [ValidationMessageKeys.NationalIdInvalid] = "National ID must be 9 or 12 digits.",
-        [ValidationMessageKeys.LoginAccountInvalid] = "Enter a valid email or national ID."
+        [ValidationMessageKeys.LoginAccountInvalid] = "Enter a valid email or national ID.",
+        [ValidationMessageKeys.MediaOriginalNameRequired] = "Display name is required.",
+        [ValidationMessageKeys.MediaFileUrlRequired] = "URL is required.",
+        [ValidationMessageKeys.MediaFileUrlInvalid] = "URL must be a valid http:// or https:// address.",
+        [ValidationMessageKeys.MediaFileTypeRequired] = "File type is required.",
+        [ValidationMessageKeys.MediaFileTypeInvalid] = "File type must be image, video, or document."
     };
 
     public static string Get(string messageKey) =>

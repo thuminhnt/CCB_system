@@ -624,6 +624,11 @@
     "search_placeholder": "Tìm theo tên file, người tải...",
     "filter_entity": "Gắn với",
     "upload_button": "Tải file lên",
+    "link_button": "Thêm link",
+    "link_dialog_title": "Thêm link ngoài",
+    "link_submit": "Thêm link",
+    "link_success": "Đã thêm link ngoài.",
+    "link_failed": "Không thể thêm link ngoài.",
     "upload_success": "Đã tải file lên.",
     "upload_failed": "Không thể tải file lên.",
     "delete_success": "Đã xóa file.",
@@ -641,6 +646,16 @@
       "entity_id": "ID thực thể",
       "uploader": "Người tải",
       "created_at": "Thời gian tải"
+    },
+    "link_fields": {
+      "original_name": "Tên hiển thị",
+      "file_url": "URL",
+      "file_type": "Loại"
+    },
+    "file_types": {
+      "image": "Hình ảnh",
+      "video": "Video",
+      "document": "Tài liệu"
     }
   },
   "audit_logs": {
@@ -1228,7 +1243,12 @@
     "registration_status_invalid": "Trạng thái đăng ký không hợp lệ.",
     "veteran_id_required": "Cần chọn cựu chiến binh.",
     "role_required": "Vai trò là bắt buộc.",
-    "role_invalid": "Vai trò phải là admin, veteran hoặc user."
+    "role_invalid": "Vai trò phải là admin, veteran hoặc user.",
+    "media_original_name_required": "Tên hiển thị là bắt buộc.",
+    "media_file_url_required": "URL là bắt buộc.",
+    "media_file_url_invalid": "URL phải bắt đầu bằng http:// hoặc https://.",
+    "media_file_type_required": "Loại file là bắt buộc.",
+    "media_file_type_invalid": "Loại file phải là image, video hoặc document."
   },
   "user_sidebar": {
     "drawer_title": "Menu điều hướng",
@@ -1422,12 +1442,16 @@
   "user_history": {
     "eyebrow": "— CỔNG LỊCH SỬ —",
     "title": "Cổng lịch sử",
-    "description": "Dòng thời gian các mốc lịch sử 1890–1975. Dùng Tra cứu để lọc theo giai đoạn, khu vực hoặc từ khóa.",
+    "description": "Chọn một năm trên dòng thời gian để xem sự kiện tương ứng (1890–1975). Dùng Tra cứu để lọc thêm theo giai đoạn hoặc khu vực.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
     "load_failed": "Không tải được dữ liệu lịch sử.",
     "load_more": "Xem thêm",
-    "filter_region": "Khu vực / chiến trường"
+    "filter_region": "Khu vực / chiến trường",
+    "focus_label": "Đang xem",
+    "events_in_year": "{count} sự kiện",
+    "pick_year": "Chọn một năm có dấu chấm trên dòng thời gian bên trái.",
+    "periods_label": "Lọc theo giai đoạn lịch sử"
   },
   "user_connections": {
     "eyebrow": "— KẾT NỐI CCB —",

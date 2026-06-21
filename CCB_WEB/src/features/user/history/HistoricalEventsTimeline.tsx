@@ -1,122 +1,162 @@
-import { Link } from "react-router-dom";
-import { Calendar, Eye } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
-import { EntityListCover } from "@/shared/media/EntityListCover";
-import { ContentLoadingState } from "@/shared/ui";
-import { Button } from "@/ui/button";
-import { Spinner } from "@/ui/spinner";
+import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
+import { HistoryEventCard } from "@/features/user/history/HistoryEventCard";
+import { YearTimelineRail } from "@/features/user/history/YearTimelineRail";
+import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
+import { useI18n } from "@/i18n/I18nProvider";
 
 type HistoricalEventsTimelineProps = {
-  items: HistoricalEvent[];
+  events: HistoricalEvent[];
+  periods: HistoricalPeriod[];
   covers: Record<string, string | null | undefined>;
   loading: boolean;
-  loadingMore: boolean;
-  hasMore: boolean;
   emptyLabel: string;
   loadingLabel: string;
-  loadMoreLabel: string;
   formatViewCount: (count: number) => string;
-  onLoadMore: () => void;
 };
 
+function findPeriodForYear(periods: HistoricalPeriod[], year: number): HistoricalPeriod | undefined {
+  return periods.find((period) => year >= period.yearStart && year <= period.yearEnd);
+}
+
+function eventMatchesYear(event: HistoricalEvent, year: number): boolean {
+  const end = event.yearEnd ?? event.yearStart;
+  return year >= event.yearStart && year <= end;
+}
+
+function collectYearsWithEvents(events: HistoricalEvent[]): Set<number> {
+  const set = new Set<number>();
+  for (const event of events) {
+    const end = event.yearEnd ?? event.yearStart;
+    for (let year = event.yearStart; year <= end; year += 1) {
+      set.add(year);
+    }
+  }
+  return set;
+}
+
+function firstYearWithEvents(events: HistoricalEvent[]): number | null {
+  if (events.length === 0) return null;
+  return events.reduce((min, event) => Math.min(min, event.yearStart), events[0].yearStart);
+}
+
 export function HistoricalEventsTimeline({
-  items,
+  events,
+  periods,
   covers,
   loading,
-  loadingMore,
-  hasMore,
   emptyLabel,
   loadingLabel,
-  loadMoreLabel,
   formatViewCount,
-  onLoadMore,
 }: HistoricalEventsTimelineProps) {
-  if (loading && items.length === 0) {
-    return <ContentLoadingState variant="portal" label={loadingLabel} />;
+  const { t } = useI18n();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+
+  const yearsWithEvents = useMemo(() => collectYearsWithEvents(events), [events]);
+
+  const filteredEvents = useMemo(() => {
+    if (selectedYear == null) return [];
+    return events.filter((event) => eventMatchesYear(event, selectedYear));
+  }, [events, selectedYear]);
+
+  const activePeriod = useMemo(
+    () => (selectedYear != null ? findPeriodForYear(periods, selectedYear) : undefined),
+    [periods, selectedYear]
+  );
+
+  useEffect(() => {
+    if (events.length === 0) {
+      setSelectedYear(null);
+      return;
+    }
+    setSelectedYear((current) => {
+      if (current != null && yearsWithEvents.has(current)) return current;
+      return firstYearWithEvents(events);
+    });
+  }, [events, yearsWithEvents]);
+
+  const handleYearSelect = (year: number) => {
+    setSelectedYear(year);
+    contentRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  if (loading && events.length === 0) {
+    return (
+      <div className="uc-history__split">
+        <div className="uc-history-content flex flex-1 items-center justify-center">
+          <ContentLoadingState variant="portal" label={loadingLabel} />
+        </div>
+      </div>
+    );
   }
 
-  if (items.length === 0) {
-    return <div className="uc-portal-empty">{emptyLabel}</div>;
+  if (events.length === 0) {
+    return (
+      <div className="uc-history__split">
+        <div className="uc-history-content flex flex-1 items-center justify-center p-6">
+          <CardEmptyState bordered={false} className="uc-history-empty">
+            {emptyLabel}
+          </CardEmptyState>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <>
-      <ul className="uc-portal-timeline">
-        {items.map((event) => {
-          const yearLabel =
-            event.yearEnd && event.yearEnd !== event.yearStart
-              ? `${event.yearStart}–${event.yearEnd}`
-              : String(event.yearStart);
+    <div className="uc-history__split">
+      <YearTimelineRail
+        selectedYear={selectedYear}
+        yearsWithEvents={yearsWithEvents}
+        periods={periods}
+        onYearSelect={handleYearSelect}
+      />
 
-          return (
-            <li key={event.id} className="uc-portal-timeline__item">
-              <div className="uc-portal-timeline__rail">
-                <span className="uc-portal-timeline__year">{yearLabel}</span>
-              </div>
-              <article className="uc-portal-timeline__card">
-                <div className="uc-portal-timeline__split">
-                  <div className="uc-portal-timeline__content">
-                    <div className="uc-portal-timeline__meta">
-                      {event.periodName || event.regionName ? (
-                        <span>
-                          {[event.periodName, event.regionName].filter(Boolean).join(" · ")}
-                        </span>
-                      ) : null}
-                      {event.viewCount > 0 ? (
-                        <span className="inline-flex items-center gap-1">
-                          <Eye className="size-3 shrink-0" />
-                          {formatViewCount(event.viewCount)}
-                        </span>
-                      ) : null}
-                    </div>
-                    <Link to={`/history/${event.slug}`} className="uc-portal-timeline__card-title">
-                      {event.title}
-                    </Link>
-                    {event.tags.length > 0 ? (
-                      <div className="uc-portal-timeline__tags">
-                        {event.tags.map((tag) => (
-                          <span key={tag} className="uc-portal-timeline__tag">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                    {event.overview ? (
-                      <p className="uc-portal-timeline__excerpt">{event.overview}</p>
-                    ) : null}
-                  </div>
-                  <Link
-                    to={`/history/${event.slug}`}
-                    className="uc-portal-timeline__cover"
-                    aria-label={event.title}
-                  >
-                    <EntityListCover
-                      coverUrl={covers[event.id]}
-                      fallbackIcon={Calendar}
-                      className="uc-portal-split-cover"
-                      imageClassName="uc-portal-split-cover"
-                    />
-                  </Link>
+      <div ref={contentRef} className="uc-history-content" data-lenis-prevent>
+        <div
+          key={selectedYear ?? "none"}
+          className={
+            loading
+              ? "uc-history-panel uc-portal-panel uc-portal-panel--loading"
+              : "uc-history-panel uc-portal-panel"
+          }
+        >
+          {selectedYear != null ? (
+            <section className="uc-portal__section">
+              <div className="uc-portal__section-head">
+                <div>
+                  <h2 className="uc-portal__section-kicker">{t("user_history.focus_label")}</h2>
+                  <p className="uc-history-panel__year">{selectedYear}</p>
+                  {activePeriod ? (
+                    <p className="uc-history-panel__period">{activePeriod.name}</p>
+                  ) : null}
                 </div>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
-      {hasMore ? (
-        <div className="uc-portal-load-more">
-          <Button type="button" variant="outline" disabled={loadingMore} onClick={onLoadMore}>
-            {loadingMore ? (
-              <>
-                <Spinner data-icon="inline-start" />
-                {loadingLabel}
-              </>
-            ) : (
-              loadMoreLabel
-            )}
-          </Button>
+                <p className="uc-history-panel__count">
+                  {t("user_history.events_in_year", { count: filteredEvents.length })}
+                </p>
+              </div>
+
+              {filteredEvents.length === 0 ? (
+                <CardEmptyState className="uc-history-empty">{emptyLabel}</CardEmptyState>
+              ) : (
+                <ul className="uc-portal-timeline uc-portal-timeline--card-only">
+                  {filteredEvents.map((event) => (
+                    <HistoryEventCard
+                      key={event.id}
+                      event={event}
+                      coverUrl={covers[event.id]}
+                      formatViewCount={formatViewCount}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : (
+            <CardEmptyState className="uc-history-empty">{t("user_history.pick_year")}</CardEmptyState>
+          )}
         </div>
-      ) : null}
-    </>
+      </div>
+    </div>
   );
 }
