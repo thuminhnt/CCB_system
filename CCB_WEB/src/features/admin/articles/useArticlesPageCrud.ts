@@ -47,7 +47,10 @@ export function useArticlesPageCrud(refresh: () => void | Promise<void>) {
     mapEntityToForm: (row) => ({
       title: row.title,
       content: row.content ?? "",
+      excerpt: row.excerpt ?? "",
       imageUrl: row.imageUrl ?? "",
+      isFeatured: row.isFeatured ?? false,
+      featuredOrder: String(row.featuredOrder ?? 0),
       historicalEventId: row.historicalEventId ?? NONE,
       communityEventId: row.communityEventId ?? NONE,
       tagIds: tagNamesToIds(row.tags, tags),

@@ -8,4 +8,7 @@ public class CreateArticleRequest
     public Guid? HistoricalEventId { get; set; }
     public Guid? CommunityEventId { get; set; }
     public List<Guid>? TagIds { get; set; }
+    public string? Excerpt { get; set; }
+    public bool? IsFeatured { get; set; }
+    public int? FeaturedOrder { get; set; }
 }

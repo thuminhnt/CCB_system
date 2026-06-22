@@ -11,6 +11,9 @@ public class Article
     public Guid? HistoricalEventId { get; set; }
     public Guid? CommunityEventId { get; set; }
     public string Status { get; set; } = "draft"; // draft|published|archived
+    public bool IsFeatured { get; set; }
+    public int FeaturedOrder { get; set; }
+    public string? Excerpt { get; set; }
     public int ViewCount { get; set; } = 0;
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }

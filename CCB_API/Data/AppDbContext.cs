@@ -36,6 +36,9 @@ public class AppDbContext : DbContext
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<ArticleTag> ArticleTags => Set<ArticleTag>();
     public DbSet<HistoricalEventTag> HistoricalEventTags => Set<HistoricalEventTag>();
+    public DbSet<CommunityPost> CommunityPosts => Set<CommunityPost>();
+    public DbSet<CommunityPostComment> CommunityPostComments => Set<CommunityPostComment>();
+    public DbSet<CommunityPostLike> CommunityPostLikes => Set<CommunityPostLike>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

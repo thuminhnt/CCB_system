@@ -14,6 +14,9 @@ public class ArticleDto
     public Guid? CommunityEventId { get; set; }
     public string? CommunityEventTitle { get; set; }
     public string Status { get; set; } = string.Empty;
+    public bool IsFeatured { get; set; }
+    public int FeaturedOrder { get; set; }
+    public string? Excerpt { get; set; }
     public int ViewCount { get; set; }
     public DateTime? PublishedAt { get; set; }
     public List<string> Tags { get; set; } = [];

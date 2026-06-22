@@ -121,6 +121,7 @@ builder.Services.AddScoped<IServiceHistoryService, ServiceHistoryService>();
 builder.Services.AddScoped<ICommunityEventService, CommunityEventService>();
 builder.Services.AddScoped<IHistoricalEventService, HistoricalEventService>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
+builder.Services.AddScoped<ICommunityPostService, CommunityPostService>();
 builder.Services.AddScoped<ITagService, TagService>();
 builder.Services.AddScoped<IMediaService, MediaService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
