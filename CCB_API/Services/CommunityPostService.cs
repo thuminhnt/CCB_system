@@ -22,6 +22,10 @@ public class CommunityPostService : ICommunityPostService
     {
         var query = _context.CommunityPosts
             .Include(p => p.Author)
+                .ThenInclude(a => a!.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .Include(p => p.Author)
+                .ThenInclude(a => a!.Veteran)
             .Where(p => p.Status == "published")
             .OrderByDescending(p => p.CreatedAt);
 
@@ -66,7 +70,13 @@ public class CommunityPostService : ICommunityPostService
         _context.CommunityPosts.Add(post);
         await _context.SaveChangesAsync();
 
-        var created = await _context.CommunityPosts.Include(p => p.Author).FirstAsync(p => p.Id == post.Id);
+        var created = await _context.CommunityPosts
+            .Include(p => p.Author)
+                .ThenInclude(a => a!.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .Include(p => p.Author)
+                .ThenInclude(a => a!.Veteran)
+            .FirstAsync(p => p.Id == post.Id);
         return ApiResponse<CommunityPostDto>.Ok(ToDto(created, false), ApiMessages.Created());
     }
 
@@ -135,6 +145,10 @@ public class CommunityPostService : ICommunityPostService
 
         var comments = await _context.CommunityPostComments
             .Include(c => c.Author)
+                .ThenInclude(a => a!.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .Include(c => c.Author)
+                .ThenInclude(a => a!.Veteran)
             .Where(c => c.PostId == postId && c.DeletedAt == null)
             .OrderBy(c => c.CreatedAt)
             .ToListAsync();
@@ -207,7 +221,13 @@ public class CommunityPostService : ICommunityPostService
                 preview);
         }
 
-        var created = await _context.CommunityPostComments.Include(c => c.Author).FirstAsync(c => c.Id == comment.Id);
+        var created = await _context.CommunityPostComments
+            .Include(c => c.Author)
+                .ThenInclude(a => a!.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .Include(c => c.Author)
+                .ThenInclude(a => a!.Veteran)
+            .FirstAsync(c => c.Id == comment.Id);
         return ApiResponse<CommunityPostCommentDto>.Ok(ToCommentDto(created), ApiMessages.Created());
     }
 
@@ -238,30 +258,53 @@ public class CommunityPostService : ICommunityPostService
         return trimmed.Length <= max ? trimmed : $"{trimmed[..max]}…";
     }
 
-    private static CommunityPostDto ToDto(CommunityPost post, bool likedByCurrentUser) => new()
+    private static CommunityPostDto ToDto(CommunityPost post, bool likedByCurrentUser)
     {
-        Id = post.Id,
-        AuthorId = post.AuthorId,
-        AuthorName = post.Author?.FullName ?? string.Empty,
-        AuthorAvatarUrl = post.Author?.AvatarUrl,
-        Content = post.Content,
-        ImageUrl = post.ImageUrl,
-        LikeCount = post.LikeCount,
-        CommentCount = post.CommentCount,
-        LikedByCurrentUser = likedByCurrentUser,
-        CreatedAt = post.CreatedAt,
-        UpdatedAt = post.UpdatedAt
-    };
+        var (isVeteran, veteranId) = ResolveAuthorVeteran(post.Author);
+        return new()
+        {
+            Id = post.Id,
+            AuthorId = post.AuthorId,
+            AuthorName = post.Author?.FullName ?? string.Empty,
+            AuthorAvatarUrl = post.Author?.AvatarUrl,
+            AuthorIsVeteran = isVeteran,
+            AuthorVeteranId = veteranId,
+            Content = post.Content,
+            ImageUrl = post.ImageUrl,
+            LikeCount = post.LikeCount,
+            CommentCount = post.CommentCount,
+            LikedByCurrentUser = likedByCurrentUser,
+            CreatedAt = post.CreatedAt,
+            UpdatedAt = post.UpdatedAt
+        };
+    }
 
-    private static CommunityPostCommentDto ToCommentDto(CommunityPostComment comment) => new()
+    private static CommunityPostCommentDto ToCommentDto(CommunityPostComment comment)
     {
-        Id = comment.Id,
-        PostId = comment.PostId,
-        AuthorId = comment.AuthorId,
-        AuthorName = comment.Author?.FullName ?? string.Empty,
-        AuthorAvatarUrl = comment.Author?.AvatarUrl,
-        Content = comment.Content,
-        ParentCommentId = comment.ParentCommentId,
-        CreatedAt = comment.CreatedAt
-    };
+        var (isVeteran, veteranId) = ResolveAuthorVeteran(comment.Author);
+        return new()
+        {
+            Id = comment.Id,
+            PostId = comment.PostId,
+            AuthorId = comment.AuthorId,
+            AuthorName = comment.Author?.FullName ?? string.Empty,
+            AuthorAvatarUrl = comment.Author?.AvatarUrl,
+            AuthorIsVeteran = isVeteran,
+            AuthorVeteranId = veteranId,
+            Content = comment.Content,
+            ParentCommentId = comment.ParentCommentId,
+            CreatedAt = comment.CreatedAt
+        };
+    }
+
+    private static (bool IsVeteran, Guid? VeteranId) ResolveAuthorVeteran(User? author)
+    {
+        if (author == null) return (false, null);
+
+        var isVeteran = author.UserRoles.Any(ur =>
+            string.Equals(ur.Role.Name, "veteran", StringComparison.OrdinalIgnoreCase));
+
+        var veteranId = author.Veteran is { DeletedAt: null } veteran ? veteran.Id : (Guid?)null;
+        return (isVeteran, veteranId);
+    }
 }
