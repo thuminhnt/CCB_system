@@ -14,10 +14,22 @@ export type ArticlesQuery = {
 export type ArticlePayload = {
   title: string;
   content?: string | null;
+  excerpt?: string | null;
+  imageUrl?: string | null;
+  isFeatured?: boolean;
+  featuredOrder?: number;
   historicalEventId?: string | null;
   communityEventId?: string | null;
   tagIds?: string[] | null;
   status?: string;
+};
+
+export type ArticlePortalFeed = {
+  featured: Article | null;
+  items: Article[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 export async function fetchArticleBySlug(slug: string) {
@@ -76,6 +88,19 @@ export async function publishArticle(id: string) {
 export async function fetchRelatedArticles(articleId: string) {
   const { data } = await apiClient.get<ApiResponse<Article[]>>(
     `/api/articles/${articleId}/related`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchArticlePortal(params?: { page?: number; pageSize?: number }) {
+  const { data } = await apiClient.get<ApiResponse<ArticlePortalFeed>>(
+    "/api/articles/portal",
+    {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize ?? 10,
+      },
+    }
   );
   return unwrapApi(data);
 }

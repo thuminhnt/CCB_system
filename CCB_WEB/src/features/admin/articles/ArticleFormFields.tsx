@@ -85,6 +85,44 @@ export function ArticleFormFields({
         />
       </FormField>
       <FormField
+        label={t("articles.fields.excerpt")}
+        htmlFor={`${idPrefix}-excerpt`}
+        error={crud.fieldErrors.excerpt}
+      >
+        <Textarea
+          id={`${idPrefix}-excerpt`}
+          rows={3}
+          placeholder={t("articles.fields.excerpt_hint")}
+          value={crud.form.excerpt}
+          onChange={(e) => crud.patchForm({ excerpt: e.target.value })}
+        />
+      </FormField>
+      <FormField label={t("articles.fields.is_featured")} htmlFor={`${idPrefix}-featured`}>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            id={`${idPrefix}-featured`}
+            type="checkbox"
+            checked={crud.form.isFeatured}
+            onChange={(e) => crud.patchForm({ isFeatured: e.target.checked })}
+          />
+          <span>{t("articles.fields.is_featured_hint")}</span>
+        </label>
+      </FormField>
+      {crud.form.isFeatured ? (
+        <FormField
+          label={t("articles.fields.featured_order")}
+          htmlFor={`${idPrefix}-featured-order`}
+        >
+          <Input
+            id={`${idPrefix}-featured-order`}
+            type="number"
+            min={0}
+            value={crud.form.featuredOrder}
+            onChange={(e) => crud.patchForm({ featuredOrder: e.target.value })}
+          />
+        </FormField>
+      ) : null}
+      <FormField
         label={t("articles.fields.historical_event")}
         htmlFor={`${idPrefix}-he`}
       >

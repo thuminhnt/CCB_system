@@ -11,6 +11,9 @@ export type Article = {
   communityEventId?: string | null;
   communityEventTitle?: string | null;
   status: string;
+  isFeatured: boolean;
+  featuredOrder: number;
+  excerpt?: string | null;
   viewCount: number;
   publishedAt?: string | null;
   tags: string[];

@@ -25,6 +25,14 @@ public class ArticlesController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("portal")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPortal([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        var result = await _service.GetPortalAsync(page, pageSize);
+        return Ok(result);
+    }
+
     [HttpGet("{id}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetById(Guid id)

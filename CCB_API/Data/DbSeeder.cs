@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CCB_API.Helpers;
 using CCB_API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -138,6 +139,54 @@ public static class DbSeeder
             data.CommunityEvents.Count,
             data.HistoricalEvents.Count,
             data.Articles.Count);
+    }
+
+    private sealed class SeedRegionIdMap
+    {
+        private readonly HashSet<Guid> _directIds = [];
+        private readonly Dictionary<Guid, Guid> _bySeedId = [];
+
+        public static async Task<SeedRegionIdMap> LoadAsync(AppDbContext db, IWebHostEnvironment env)
+        {
+            var map = new SeedRegionIdMap();
+            var dbRegions = await db.Regions.AsNoTracking().ToListAsync();
+            foreach (var region in dbRegions)
+                map._directIds.Add(region.Id);
+
+            var dbByName = dbRegions.ToDictionary(
+                r => RegionNameNormalizer.Normalize(r.Name),
+                r => r.Id);
+
+            var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data.json");
+            if (!File.Exists(seedPath))
+                return map;
+
+            var json = await File.ReadAllTextAsync(seedPath);
+            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            if (data == null)
+                return map;
+
+            foreach (var seedRegion in data.Regions)
+            {
+                if (map._directIds.Contains(seedRegion.Id))
+                    continue;
+
+                var key = RegionNameNormalizer.Normalize(seedRegion.Name);
+                if (dbByName.TryGetValue(key, out var dbId))
+                    map._bySeedId[seedRegion.Id] = dbId;
+            }
+
+            return map;
+        }
+
+        public Guid? Resolve(Guid? seedRegionId)
+        {
+            if (!seedRegionId.HasValue)
+                return null;
+            if (_directIds.Contains(seedRegionId.Value))
+                return seedRegionId;
+            return _bySeedId.TryGetValue(seedRegionId.Value, out var mapped) ? mapped : null;
+        }
     }
 
     /// <summary>
@@ -568,6 +617,7 @@ public static class DbSeeder
 
         NormalizeSeedDateTimes(data);
 
+        var regionIdMap = await SeedRegionIdMap.LoadAsync(db, env);
         var now = DateTime.UtcNow;
         var eventTemplates = data.CommunityEvents
             .Where(e => HomePortalCommunityEventIds.Contains(e.Id))
@@ -583,7 +633,7 @@ public static class DbSeeder
             var entity = await db.CommunityEvents.FirstOrDefaultAsync(e => e.Id == template.Id);
             if (entity == null)
             {
-                db.CommunityEvents.Add(CloneCommunityEvent(template));
+                db.CommunityEvents.Add(CloneCommunityEvent(template, regionIdMap));
                 insertedEvents++;
                 continue;
             }
@@ -592,7 +642,7 @@ public static class DbSeeder
                 || entity.Status != "upcoming"
                 || entity.EventDate <= now)
             {
-                ApplyCommunityEventTemplate(entity, template);
+                ApplyCommunityEventTemplate(entity, template, regionIdMap);
                 fixedEvents++;
             }
         }
@@ -654,7 +704,7 @@ public static class DbSeeder
         {
             if (await db.ServiceHistories.AnyAsync(s => s.Id == template.Id))
                 continue;
-            db.ServiceHistories.Add(CloneServiceHistory(template));
+            db.ServiceHistories.Add(CloneServiceHistory(template, regionIdMap));
         }
 
         await db.SaveChangesAsync();
@@ -685,7 +735,7 @@ public static class DbSeeder
         }
     }
 
-    private static CommunityEvent CloneCommunityEvent(CommunityEvent source) =>
+    private static CommunityEvent CloneCommunityEvent(CommunityEvent source, SeedRegionIdMap regionIdMap) =>
         new()
         {
             Id = source.Id,
@@ -694,7 +744,7 @@ public static class DbSeeder
             Description = source.Description,
             EventType = source.EventType,
             Location = source.Location,
-            RegionId = source.RegionId,
+            RegionId = regionIdMap.Resolve(source.RegionId),
             EventDate = source.EventDate,
             MaxParticipants = source.MaxParticipants,
             Status = source.Status,
@@ -703,7 +753,10 @@ public static class DbSeeder
             DeletedAt = source.DeletedAt,
         };
 
-    private static void ApplyCommunityEventTemplate(CommunityEvent entity, CommunityEvent template)
+    private static void ApplyCommunityEventTemplate(
+        CommunityEvent entity,
+        CommunityEvent template,
+        SeedRegionIdMap regionIdMap)
     {
         entity.DeletedAt = null;
         entity.Status = "upcoming";
@@ -711,7 +764,7 @@ public static class DbSeeder
         entity.Description = template.Description;
         entity.EventType = template.EventType;
         entity.Location = template.Location;
-        entity.RegionId = template.RegionId;
+        entity.RegionId = regionIdMap.Resolve(template.RegionId);
         entity.EventDate = template.EventDate;
         entity.MaxParticipants = template.MaxParticipants;
         entity.UpdatedAt = DateTime.UtcNow;
@@ -733,13 +786,13 @@ public static class DbSeeder
             DeletedAt = source.DeletedAt,
         };
 
-    private static ServiceHistory CloneServiceHistory(ServiceHistory source) =>
+    private static ServiceHistory CloneServiceHistory(ServiceHistory source, SeedRegionIdMap regionIdMap) =>
         new()
         {
             Id = source.Id,
             VeteranId = source.VeteranId,
             UnitId = source.UnitId,
-            RegionId = source.RegionId,
+            RegionId = regionIdMap.Resolve(source.RegionId),
             PeriodId = source.PeriodId,
             StartYear = source.StartYear,
             EndYear = source.EndYear,
@@ -913,6 +966,9 @@ public static class DbSeeder
         if (patchesById.Count == 0)
             return;
 
+        var validPeriodIds = await db.HistoricalPeriods.Select(p => p.Id).ToHashSetAsync();
+        var regionIdMap = await SeedRegionIdMap.LoadAsync(db, env);
+
         var patchIds = patchesById.Keys.ToList();
         var events = await db.HistoricalEvents
             .Where(e => e.DeletedAt == null && patchIds.Contains(e.Id))
@@ -931,8 +987,32 @@ public static class DbSeeder
             entity.KeyDevelopments = patch.KeyDevelopments;
             entity.YearStart = patch.YearStart;
             entity.YearEnd = patch.YearEnd;
-            entity.PeriodId = patch.PeriodId;
-            entity.RegionId = patch.RegionId;
+            if (patch.PeriodId.HasValue && !validPeriodIds.Contains(patch.PeriodId.Value))
+            {
+                logger.LogWarning(
+                    "Align portal history: PeriodId {PeriodId} not found for event {Slug}, keeping existing.",
+                    patch.PeriodId,
+                    patch.Slug);
+            }
+            else
+            {
+                entity.PeriodId = patch.PeriodId;
+            }
+
+            if (patch.RegionId.HasValue)
+            {
+                if (regionIdMap.Resolve(patch.RegionId) is { } resolvedRegionId)
+                    entity.RegionId = resolvedRegionId;
+                else
+                    logger.LogWarning(
+                        "Align portal history: RegionId {RegionId} not found for event {Slug}, keeping existing.",
+                        patch.RegionId,
+                        patch.Slug);
+            }
+            else
+            {
+                entity.RegionId = null;
+            }
             entity.Status = patch.Status;
             if (!string.IsNullOrWhiteSpace(patch.ImageUrl))
                 entity.ImageUrl = patch.ImageUrl;

@@ -88,6 +88,9 @@ public class ArticleService : IArticleService
         entity.AuthorId = authorId;
         entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title);
         entity.Status = "draft";
+        entity.Excerpt = string.IsNullOrWhiteSpace(request.Excerpt) ? null : request.Excerpt.Trim();
+        entity.IsFeatured = request.IsFeatured ?? false;
+        entity.FeaturedOrder = request.FeaturedOrder ?? 0;
         entity.CreatedAt = DateTime.UtcNow;
 
         await _repo.CreateAsync(entity);
@@ -114,6 +117,9 @@ public class ArticleService : IArticleService
             entity.Slug = await GenerateUniqueArticleSlugAsync(request.Title, id);
         }
         if (request.Content != null) entity.Content = request.Content;
+        if (request.Excerpt != null) entity.Excerpt = string.IsNullOrWhiteSpace(request.Excerpt) ? null : request.Excerpt.Trim();
+        if (request.IsFeatured.HasValue) entity.IsFeatured = request.IsFeatured.Value;
+        if (request.FeaturedOrder.HasValue) entity.FeaturedOrder = request.FeaturedOrder.Value;
         if (request.ImageUrl != null) entity.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim();
         if (request.HistoricalEventId.HasValue) entity.HistoricalEventId = request.HistoricalEventId;
         if (request.CommunityEventId.HasValue) entity.CommunityEventId = request.CommunityEventId;
@@ -154,6 +160,47 @@ public class ArticleService : IArticleService
     {
         var related = await _repo.GetRelatedAsync(id);
         return ApiResponse<List<ArticleDto>>.Ok(_mapper.Map<List<ArticleDto>>(related));
+    }
+
+    public async Task<ApiResponse<ArticlePortalResponse>> GetPortalAsync(int page, int pageSize)
+    {
+        var published = _context.Articles
+            .Include(a => a.Author)
+            .Include(a => a.ArticleTags).ThenInclude(at => at.Tag)
+            .Include(a => a.HistoricalEvent)
+            .Include(a => a.CommunityEvent)
+            .Where(a => a.Status == "published");
+
+        var featuredEntity = await published
+            .Where(a => a.IsFeatured)
+            .OrderBy(a => a.FeaturedOrder)
+            .ThenByDescending(a => a.PublishedAt ?? a.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        if (featuredEntity == null)
+        {
+            featuredEntity = await published
+                .OrderByDescending(a => a.PublishedAt ?? a.CreatedAt)
+                .FirstOrDefaultAsync();
+        }
+
+        var listQuery = published.AsQueryable();
+        if (featuredEntity != null)
+            listQuery = listQuery.Where(a => a.Id != featuredEntity.Id);
+
+        listQuery = listQuery.OrderByDescending(a => a.PublishedAt ?? a.CreatedAt);
+
+        var paginated = await PaginationHelper.PaginateAsync(listQuery, page, pageSize);
+        var response = new ArticlePortalResponse
+        {
+            Featured = featuredEntity == null ? null : _mapper.Map<ArticleDto>(featuredEntity),
+            Items = _mapper.Map<List<ArticleDto>>(paginated.Data),
+            Total = paginated.Total,
+            Page = paginated.Page,
+            PageSize = paginated.PageSize
+        };
+
+        return ApiResponse<ArticlePortalResponse>.Ok(response);
     }
 
     private Task<string> GenerateUniqueArticleSlugAsync(string title, Guid? excludeId = null)

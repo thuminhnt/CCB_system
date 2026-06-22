@@ -9,7 +9,9 @@ import { ResetPasswordPage } from "@/features/public/auth/ResetPasswordPage";
 import { UserLayout } from "@/layout/user/UserLayout";
 import { UserPortalHomePage } from "@/features/user/home/UserPortalHomePage";
 import { HistoricalEventPublicPage } from "@/features/public/history/HistoricalEventPublicPage";
-import { NewsListPage } from "@/features/public/news/NewsListPage";
+import { NewsHubPage } from "@/features/public/news/NewsHubPage";
+import { NewsPortalTab } from "@/features/public/news/NewsPortalTab";
+import { PostsFeedTab } from "@/features/public/news/PostsFeedTab";
 import { NewsArticlePage } from "@/features/public/news/NewsArticlePage";
 import { SearchPage } from "@/features/public/search/SearchPage";
 import { VeteransListPage } from "@/features/public/veterans/VeteransListPage";
@@ -56,7 +58,10 @@ export default function App() {
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/story" element={<StoryPage />} />
-        <Route path="/news" element={<NewsListPage />} />
+        <Route path="/news" element={<NewsHubPage />}>
+          <Route index element={<NewsPortalTab />} />
+          <Route path="posts" element={<PostsFeedTab />} />
+        </Route>
         <Route path="/news/:slug" element={<NewsArticlePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/veterans/map" element={<VeteransMapPage />} />
