@@ -602,17 +602,22 @@
   border: 1px solid var(--uc-canvas-line);
   background: var(--uc-canvas-paper);
   padding: clamp(1.25rem, 3vw, 1.75rem);
-  box-shadow: 0 4px 20px rgba(42, 10, 12, 0.02);
+  box-shadow:
+    0 4px 20px rgba(42, 10, 12, 0.03),
+    0 1px 3px rgba(42, 10, 12, 0.02);
   transition: all 0.3s ease;
 }
 
 .vcb-portal .vcb-profile__card:hover {
-  box-shadow: 0 10px 30px rgba(42, 10, 12, 0.05);
+  box-shadow:
+    0 10px 30px rgba(42, 10, 12, 0.06),
+    0 2px 6px rgba(42, 10, 12, 0.03);
 }
 
 .vcb-portal .vcb-profile__card--ccb {
   border-left: 4px solid var(--uc-gold);
-  border-color: color-mix(in srgb, var(--uc-canvas-line-gold) 45%, var(--uc-canvas-line));
+  border-color: color-mix(in srgb, var(--uc-canvas-line-gold) 55%, var(--uc-canvas-line));
+  border-left-color: var(--uc-gold);
 }
 
 .vcb-portal .vcb-profile__card-head {
@@ -624,9 +629,23 @@
 .vcb-portal .vcb-profile__card-title {
   margin: 0;
   font-family: var(--uc-serif);
-  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
-  font-weight: 600;
+  font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+  font-weight: 700;
   color: var(--uc-canvas-red);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vcb-portal .vcb-profile__card-title::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--uc-canvas-red);
+  opacity: 0.5;
+  flex-shrink: 0;
 }
 
 .vcb-portal .vcb-profile__card-desc {
@@ -756,12 +775,13 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  border-radius: 0.65rem;
-  border: 1px dashed var(--uc-canvas-line-gold);
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--uc-canvas-line-gold) 60%, var(--uc-canvas-line));
   background: linear-gradient(180deg, var(--uc-canvas-cream) 0%, color-mix(in srgb, var(--uc-canvas-warm) 40%, var(--uc-canvas-cream)) 100%);
-  padding: 1.25rem;
-  margin-top: 0.5rem;
+  padding: 1.35rem;
+  margin-top: 0.75rem;
   align-items: flex-start;
+  box-shadow: 0 2px 12px rgba(42, 10, 12, 0.03);
 }
 
 .vcb-profile__service-header {
