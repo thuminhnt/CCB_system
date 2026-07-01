@@ -926,3 +926,20 @@
     transition: none;
   }
 }
+
+/* —— Hồi ức CCB (quản lý trên hồ sơ) —— */
+
+.vcb-profile__card--memories {
+  scroll-margin-top: 1rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.vcb-profile__memories-block {
+  margin-top: 1.35rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--uc-canvas-line);
+  overflow: visible;
+}

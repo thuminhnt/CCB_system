@@ -119,6 +119,7 @@ builder.Services.AddScoped<IArticleRepository, ArticleRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
 builder.Services.AddScoped<IMediaRepository, MediaRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<IVeteranMemoryRepository, VeteranMemoryRepository>();
 
 // ============================================================
 // SERVICES
@@ -144,6 +145,7 @@ builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IAssistantService, AssistantService>();
 builder.Services.AddScoped<IIdCardExtractor, GeminiIdCardExtractor>();
 builder.Services.AddScoped<IVeteranVerificationService, VeteranVerificationService>();
+builder.Services.AddScoped<IVeteranMemoryService, VeteranMemoryService>();
 
 // ============================================================
 // PIPELINE

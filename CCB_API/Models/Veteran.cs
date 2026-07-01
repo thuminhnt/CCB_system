@@ -21,4 +21,5 @@ public class Veteran
     public ICollection<VeteranConnection> ConnectionsAsVeteran2 { get; set; } = [];
     public ICollection<EventRegistration> EventRegistrations { get; set; } = [];
     public ICollection<HistoricalFigure> HistoricalFigures { get; set; } = [];
+    public ICollection<VeteranMemoryAlbum> MemoryAlbums { get; set; } = [];
 }

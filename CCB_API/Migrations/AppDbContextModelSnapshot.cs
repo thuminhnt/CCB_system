@@ -1179,6 +1179,76 @@ namespace CCB_API.Migrations
                     b.ToTable("VeteranImportBatches");
                 });
 
+            modelBuilder.Entity("CCB_API.Models.VeteranMemoryAlbum", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("VeteranId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeteranId", "SortOrder");
+
+                    b.ToTable("VeteranMemoryAlbums");
+                });
+
+            modelBuilder.Entity("CCB_API.Models.VeteranMemoryPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("AlbumId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("MediaFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reflection")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaFileId");
+
+                    b.HasIndex("AlbumId", "SortOrder");
+
+                    b.ToTable("VeteranMemoryPhotos");
+                });
+
             modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1594,6 +1664,36 @@ namespace CCB_API.Migrations
                     b.Navigation("ImportedByUser");
                 });
 
+            modelBuilder.Entity("CCB_API.Models.VeteranMemoryAlbum", b =>
+                {
+                    b.HasOne("CCB_API.Models.Veteran", "Veteran")
+                        .WithMany("MemoryAlbums")
+                        .HasForeignKey("VeteranId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veteran");
+                });
+
+            modelBuilder.Entity("CCB_API.Models.VeteranMemoryPhoto", b =>
+                {
+                    b.HasOne("CCB_API.Models.VeteranMemoryAlbum", "Album")
+                        .WithMany("Photos")
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CCB_API.Models.MediaFile", "MediaFile")
+                        .WithMany()
+                        .HasForeignKey("MediaFileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Album");
+
+                    b.Navigation("MediaFile");
+                });
+
             modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
                 {
                     b.HasOne("CCB_API.Models.User", "Reviewer")
@@ -1725,7 +1825,14 @@ namespace CCB_API.Migrations
 
                     b.Navigation("HistoricalFigures");
 
+                    b.Navigation("MemoryAlbums");
+
                     b.Navigation("ServiceHistories");
+                });
+
+            modelBuilder.Entity("CCB_API.Models.VeteranMemoryAlbum", b =>
+                {
+                    b.Navigation("Photos");
                 });
 #pragma warning restore 612, 618
         }

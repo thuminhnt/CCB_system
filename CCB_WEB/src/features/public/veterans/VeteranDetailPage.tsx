@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Award, Calendar, MapPin, Shield } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
@@ -16,6 +16,7 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranDetailPortrait } from "@/features/public/veterans/VeteranDetailPortrait";
+import { VeteranMemoriesSection } from "@/features/public/veterans/VeteranMemoriesSection";
 import "@/features/public/veterans/veteransPortal.css";
 
 export function VeteranDetailPage() {
@@ -26,19 +27,24 @@ export function VeteranDetailPage() {
   const [figures, setFigures] = useState<HistoricalFigure[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [memoriesReady, setMemoriesReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   useReveal(rootRef, { duration: 0.85, stagger: 0.07 }, [
     loading,
     veteran?.id,
     history.length,
     figures.length,
+    memoriesReady,
   ]);
+
+  const handleMemoriesReady = useCallback(() => setMemoriesReady(true), []);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
+    setMemoriesReady(false);
 
     async function loadVeteran() {
       try {
@@ -261,6 +267,13 @@ export function VeteranDetailPage() {
                       </ul>
                     </section>
                   ) : null}
+
+                  <VeteranMemoriesSection
+                    veteranId={veteran.id}
+                    veteranName={veteran.fullName}
+                    veteranUserId={veteran.userId}
+                    onReady={handleMemoriesReady}
+                  />
                 </div>
 
                 <aside className="uc-veteran-profile__aside" data-reveal>
