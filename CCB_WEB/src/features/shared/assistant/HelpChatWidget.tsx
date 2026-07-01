@@ -92,6 +92,7 @@ export function HelpChatWidget() {
   const { messages, sending, ensureWelcome, sendMessage } = useAssistantChat();
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragRef = useRef({ active: false, startY: 0, startScrollTop: 0 });
 
   useEffect(() => {
     if (open) {
@@ -99,6 +100,59 @@ export function HelpChatWidget() {
       window.requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open, ensureWelcome]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !open) return;
+
+    const drag = dragRef.current;
+
+    const isInteractiveTarget = (target: EventTarget | null) =>
+      target instanceof Element && Boolean(target.closest("a, button, input, textarea"));
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || isInteractiveTarget(event.target)) return;
+      drag.active = true;
+      drag.startY = event.clientY;
+      drag.startScrollTop = el.scrollTop;
+      el.setPointerCapture(event.pointerId);
+      el.classList.add("help-chat__messages--dragging");
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag.active) return;
+      el.scrollTop = drag.startScrollTop - (event.clientY - drag.startY);
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!drag.active) return;
+      drag.active = false;
+      if (el.hasPointerCapture(event.pointerId)) {
+        el.releasePointerCapture(event.pointerId);
+      }
+      el.classList.remove("help-chat__messages--dragging");
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+    el.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      drag.active = false;
+      el.classList.remove("help-chat__messages--dragging");
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", endDrag);
+      el.removeEventListener("pointercancel", endDrag);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [open]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -162,21 +216,21 @@ export function HelpChatWidget() {
               autoComplete="off"
               maxLength={500}
             />
-            <Button
+            <button
               type="submit"
-              size="icon"
               className="help-chat__send"
               disabled={sending || !draft.trim()}
               aria-label={t("assistant.send")}
             >
-              <Send />
-            </Button>
+              <Send className="size-4" aria-hidden />
+            </button>
           </form>
         </section>
       ) : null}
 
       <Button
         type="button"
+        variant="ghost"
         className="help-chat__launcher"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
