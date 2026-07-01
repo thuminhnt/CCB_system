@@ -33,6 +33,7 @@ export type UserHomeEventCard = {
   eventDate: string;
   currentParticipants: number;
   maxParticipants?: number | null;
+  registrationAudience: string;
   creatorName?: string | null;
   image: string;
 };
@@ -164,6 +165,7 @@ export async function fetchUserHomeEvents(): Promise<UserHomeEventCard[]> {
       eventDate: event.eventDate,
       currentParticipants: event.currentParticipants,
       maxParticipants: event.maxParticipants,
+      registrationAudience: event.registrationAudience ?? "veteran_only",
       creatorName: event.creatorName,
       image: await resolveEventCardImage(event.id, index),
     }))

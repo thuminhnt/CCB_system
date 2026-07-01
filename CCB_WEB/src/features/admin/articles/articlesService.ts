@@ -92,13 +92,22 @@ export async function fetchRelatedArticles(articleId: string) {
   return unwrapApi(data);
 }
 
-export async function fetchArticlePortal(params?: { page?: number; pageSize?: number }) {
+export type ArticlePortalQuery = {
+  page?: number;
+  pageSize?: number;
+  year?: number;
+  month?: number;
+};
+
+export async function fetchArticlePortal(params?: ArticlePortalQuery) {
   const { data } = await apiClient.get<ApiResponse<ArticlePortalFeed>>(
     "/api/articles/portal",
     {
       params: {
         page: params?.page ?? 1,
         pageSize: params?.pageSize ?? 10,
+        year: params?.year || undefined,
+        month: params?.month || undefined,
       },
     }
   );

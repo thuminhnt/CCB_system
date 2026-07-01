@@ -1,0 +1,35 @@
+Paragraphs: 29
+P1: [Normal] 'KHOA CÔNG NGHỆ THÔNG TIN '
+P3: [Normal] 'PHIẾU THEO DÕI TIẾN ĐỘ '
+P4: [Normal] 'THỰC HIỆN CHUYÊN ĐỀ/KHÓA LUẬN TỐT NGHIỆP '
+P7: [Normal] 'Tên đề tài:  '
+P8: [Normal] 'Tiếng Việt: Xây dựng hệ thống quản lý thông tin, kết nối cộng đồng và hoạt động của cựu chiến binh '
+P9: [Normal] 'Tiếng Anh: Building an information management, community connection and activities system for veterans  '
+P10: [Normal] 'Giảng viên hướng dẫn: Ths Hoàng Văn Hiếu '
+P11: [Normal] 'Sinh viên thực hiện đề tài:  '
+P12: [Normal] '\tHọ và tên \t: LÊ TRỌNG TÍN     MSSV: 225053822      Lớp: 22D1ITE-SWE02 '
+P13: [Normal] '\tNgành \t: CÔNG NGHỆ THÔNG TIN '
+P14: [Normal] 'Chuyên ngành : KỸ THUẬT PHẦN MỀM '
+P17: [Normal] '2 '
+P21: [Normal] '\t \tThành phố Hồ Chí Minh, ngày … tháng … năm 202.. '
+P22: [Normal] '\t \tGiảng viên hướng dẫn '
+P23: [Normal] '(Ký và ghi rõ họ tên) '
+Tables: 3
+Table 0: 1 rows x 1 cols
+  R0: ['BM05/QT11-ĐT ']
+Table 1: 5 rows x 4 cols
+  R0: ['TT ', 'Ngày ', 'Nội dung ', 'Nhận xét của GVHD  | (Ký tên) ']
+  R1: ['1 ', '20/04/2026- | 26/04/2026 ', 'Nghiên cứu tài liệu, khảo sát thực trạng và xác định phạm vi đề tài. Phân tích yêu cầu chức năng về quản lý thông tin cựu chiến binh, kết nối cộng đồng và tổ chức hoạt động. Xác định các nhóm đối tượng sử dụng và mô hình phân quyền trong hệ thống. ', ' ']
+  R2: ['2 ', '27/04/2026- | 03/05/2026 ', 'Thiết kế cơ sở dữ liệu và kiến trúc hệ thống theo mô hình nhiều lớp. Xây dựng sơ đồ use case và mô hình dữ liệu cho các đối tượng cựu chiến binh, đơn vị công tác, địa phương, giai đoạn lịch sử, hoạt động cộng đồng và kết nối. Thiết kế giao diện tổng thể cho phân hệ quản trị và phân hệ người dùng. ', ' ']
+  R3: ['3 ', '04/05/2026- | 10/05/2026 ', 'Xây dựng tầng dữ liệu và tầng nghiệp vụ cho các chức năng quản lý danh mục và quản lý hồ sơ cựu chiến binh. Triển khai các dịch vụ truy xuất, thêm, sửa, xóa thông tin và kiểm thử giao tiếp qua giao diện lập trình ứng dụng. ', ' ']
+  R4: ['4 ', '11/05/2026- | 17/05/2026 ', 'Xây dựng chức năng đăng ký, đăng nhập và xác thực người dùng theo vai trò. Hoàn thiện quản lý tài khoản, cập nhật hồ sơ cá nhân và phân quyền truy cập cho quản trị viên, cựu chiến binh và người dùng công khai. ', ' ']
+Table 2: 9 rows x 4 cols
+  R0: ['TT ', 'Ngày ', 'Nội dung ', 'Nhận xét của GVHD  | (Ký tên) ']
+  R1: ['5 ', '18/05/2026- | 24/05/2026 ', 'Xây dựng giao diện quản trị cho các chức năng quản lý người dùng, quản lý hồ sơ cựu chiến binh và quản lý danh mục đơn vị, địa phương, giai đoạn lịch sử. Kết nối giao diện với tầng dịch vụ phía máy chủ. ', ' ']
+  R2: ['6 ', '25/05/2026- | 31/05/2026 ', 'Xây dựng tầng nghiệp vụ cho quản lý hoạt động cộng đồng, bao gồm tạo sự kiện, cập nhật thông tin hoạt động, quản lý đăng ký tham gia và theo dõi danh sách người tham gia. Bổ sung quản lý quá trình phục vụ và thành tích của cựu chiến binh. ', ' ']
+  R3: ['7 ', '01/06/2026- | 07/06/2026 ', 'Xây dựng giao diện quản lý hoạt động cộng đồng trên phân hệ quản trị. Triển khai chức năng xem thông tin hoạt động, đăng ký tham gia và theo dõi trạng thái tham gia trên phân hệ dành cho cựu chiến binh. ', ' ']
+  R4: ['8 ', '08/06/2026- | 14/06/2026 ', 'Hoàn thiện chức năng tìm kiếm và tra cứu cựu chiến binh theo đơn vị, địa phương và giai đoạn lịch sử. Kiểm thử tích hợp các chức năng cơ bản của hệ thống ở giai đoạn một. ', ' ']
+  R5: ['9 ', '15/06/2026- | 21/06/2026 ', 'Xây dựng chức năng quản lý kết nối cộng đồng và gợi ý kết nối giữa các cựu chiến binh theo đơn vị, địa phương hoặc giai đoạn lịch sử. Triển khai theo dõi lịch sử tham gia hoạt động của từng người dùng. ', ' ']
+  R6: ['10 ', '22/06/2026- | 28/06/2026 ', 'Xây dựng bảng điều khiển thống kê số lượng cựu chiến binh, số lượng hoạt động và số lượng người tham gia. Triển khai hiển thị phân bố cộng đồng trên bản đồ và dòng thời gian tham gia hoạt động. ', ' ']
+  R7: ['11 ', '29/06/2026- | 05/07/2026 ', 'Hoàn thiện giao diện người dùng, tăng cường bảo mật dữ liệu cá nhân và ghi nhật ký thay đổi quan trọng. Tối ưu hiệu năng hệ thống và triển khai phần mềm trên môi trường thực tế. ', ' ']
+  R8: ['12 ', '06/07/2026- | 12/07/2026 ', 'Kiểm thử tổng thể hệ thống ở giai đoạn cuối. Tổng hợp kết quả, chuẩn bị dữ liệu phục vụ tích hợp với phân hệ cổng thông tin và hoàn thiện báo cáo chuyên đề. ', ' ']

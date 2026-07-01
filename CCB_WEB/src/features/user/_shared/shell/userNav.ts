@@ -3,9 +3,9 @@ import {
   Calendar,
   Home,
   Library,
+  MessageSquare,
   Newspaper,
   ScrollText,
-  Search,
   Users,
 } from "lucide-react";
 
@@ -33,14 +33,14 @@ export const USER_NAV_ITEMS: UserNavItem[] = [
     icon: Library,
   },
   {
-    to: "/search",
-    labelKey: "user_header.nav.search",
-    icon: Search,
-  },
-  {
     to: "/news",
     labelKey: "user_header.nav.news",
     icon: Newspaper,
+  },
+  {
+    to: "/posts",
+    labelKey: "user_header.nav.posts",
+    icon: MessageSquare,
   },
   {
     to: "/events",

@@ -29,6 +29,7 @@ export function UserConnectionsPage() {
       description={page.pageDescription}
       actions={
         <SegmentToggle
+          variant="chrome"
           value={page.view}
           onChange={page.setView}
           options={page.viewOptions}

@@ -30,7 +30,7 @@ export function AppSidebarDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="flex flex-col p-0">
+      <SheetContent side="left" className="admin-drawer flex flex-col p-0">
         <SheetHeader className="shrink-0 border-b">
           <SheetTitle>{t(titleKey)}</SheetTitle>
         </SheetHeader>

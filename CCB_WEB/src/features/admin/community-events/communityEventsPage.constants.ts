@@ -10,6 +10,7 @@ export type CommunityEventForm = {
   regionId: string;
   eventDate: string;
   maxParticipants: string;
+  registrationAudience: string;
   status: string;
 };
 
@@ -21,6 +22,7 @@ export const emptyCommunityEventForm: CommunityEventForm = {
   regionId: NONE,
   eventDate: "",
   maxParticipants: "",
+  registrationAudience: "veteran_only",
   status: "upcoming",
 };
 
@@ -35,6 +37,7 @@ export function toCreateCommunityEventPayload(form: CommunityEventForm) {
     maxParticipants: form.maxParticipants.trim()
       ? Number(form.maxParticipants)
       : null,
+    registrationAudience: form.registrationAudience,
   };
 }
 

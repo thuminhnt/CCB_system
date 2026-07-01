@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, User as UserIcon } from "lucide-react";
+import { Camera, User as UserIcon, Award, BadgeCheck } from "lucide-react";
 import { FormField } from "@/features/admin/_shared/crud";
 import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
@@ -11,6 +11,9 @@ import {
 } from "@/features/admin/veterans/veteransService";
 import { VETERAN_STATUSES } from "@/features/admin/veterans/veteran.types";
 import { fetchProfile, updateProfile } from "@/shared/profile/profileService";
+import { fetchServiceHistoryByVeteran } from "@/features/admin/veterans/serviceHistoryService";
+import { formatServiceHistoryYearRange } from "@/features/admin/veterans/serviceHistoryDialog.types";
+import type { ServiceHistory } from "@/features/admin/veterans/serviceHistory.types";
 import {
   isDeathYearRequired,
   toOptionalYear,
@@ -35,23 +38,19 @@ import {
 import { Spinner } from "@/ui/spinner";
 import { Textarea } from "@/ui/textarea";
 import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { hasRole, updateStoredUser } from "@/lib/authStorage";
+import { hasRole, updateStoredUser, subscribeStoredUser } from "@/lib/authStorage";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
-import { LOCALES, useI18n, type Locale } from "@/i18n/I18nProvider";
-import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
+import { useI18n } from "@/i18n/I18nProvider";
+import { VeteranCccdVerificationCard } from "@/features/veteran/verification/VeteranCccdVerificationCard";
 import "@/features/user/_shared/portal/userPortalPages.css";
 import "@/shared/profile/profilePage.css";
-
-const THEME_MODES: ThemeMode[] = ["light", "dark", "system"];
 
 const emptyAccount: AccountForm = {
   fullName: "",
   email: "",
   avatarUrl: "",
-  preferredLanguage: "vi",
-  preferredTheme: "system",
 };
 
 const emptyVeteran: VeteranProfileForm = {
@@ -63,17 +62,8 @@ const emptyVeteran: VeteranProfileForm = {
   status: "active",
 };
 
-function isLocale(value: string): value is Locale {
-  return LOCALES.includes(value as Locale);
-}
-
-function isThemeMode(value: string): value is ThemeMode {
-  return THEME_MODES.includes(value as ThemeMode);
-}
-
 export function ProfilePage() {
-  const { t, setLocale } = useI18n();
-  const { setMode } = useTheme();
+  const { t } = useI18n();
   const isVeteran = hasRole("veteran");
 
   const [account, setAccount] = useState<AccountForm>(emptyAccount);
@@ -85,6 +75,8 @@ export function ProfilePage() {
   const [submitting, setSubmitting] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [serviceHistoryOpen, setServiceHistoryOpen] = useState(false);
+  const [serviceHistories, setServiceHistories] = useState<ServiceHistory[]>([]);
+  const [verificationStatus, setVerificationStatus] = useState<string>("none");
   const rootRef = useRef<HTMLDivElement>(null);
   useReveal(rootRef, { duration: 0.75, stagger: 0.06 }, [loading, isVeteran, veteranId]);
 
@@ -120,18 +112,7 @@ export function ProfilePage() {
       fullName: data.fullName.trim(),
       email: data.email.trim(),
       avatarUrl: data.avatarUrl.trim() || null,
-      preferredLanguage: data.preferredLanguage,
-      preferredTheme: data.preferredTheme,
     };
-  };
-
-  const syncPreferences = (language: string, theme: string) => {
-    if (isLocale(language)) {
-      setLocale(language);
-    }
-    if (isThemeMode(theme)) {
-      setMode(theme);
-    }
   };
 
   useEffect(() => {
@@ -143,21 +124,18 @@ export function ProfilePage() {
         const me = await fetchProfile();
         if (cancelled) return;
 
-        const preferredLanguage = isLocale(me.preferredLanguage) ? me.preferredLanguage : "vi";
-        const preferredTheme = isThemeMode(me.preferredTheme) ? me.preferredTheme : "system";
-
         setAccount({
           fullName: me.fullName,
           email: me.email,
           avatarUrl: me.avatarUrl ?? "",
-          preferredLanguage,
-          preferredTheme,
         });
         updateStoredUser({
           fullName: me.fullName,
           email: me.email,
           avatarUrl: me.avatarUrl ?? null,
+          verificationStatus: me.verificationStatus ?? "none",
         });
+        setVerificationStatus(me.verificationStatus ?? "none");
         setAccountErrors({});
 
         if (isVeteran) {
@@ -174,6 +152,13 @@ export function ProfilePage() {
               status: v.status,
             });
             setVeteranErrors({});
+
+            try {
+              const histories = await fetchServiceHistoryByVeteran(v.id);
+              if (!cancelled) setServiceHistories(histories);
+            } catch {
+              // ignore
+            }
           } catch {
             if (!cancelled) {
               setVeteranId(null);
@@ -195,6 +180,20 @@ export function ProfilePage() {
       cancelled = true;
     };
   }, [isVeteran, t]);
+
+  useEffect(() => {
+    return subscribeStoredUser((user) => {
+      if (user?.verificationStatus) setVerificationStatus(user.verificationStatus);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!serviceHistoryOpen && veteranId) {
+      void fetchServiceHistoryByVeteran(veteranId)
+        .then((histories) => setServiceHistories(histories))
+        .catch(() => {});
+    }
+  }, [serviceHistoryOpen, veteranId]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -249,8 +248,6 @@ export function ProfilePage() {
         roles: updated.roles,
       });
 
-      syncPreferences(updated.preferredLanguage, updated.preferredTheme);
-
       appToast.success(t("profile.save_success"));
     } catch (err: unknown) {
       const parsed = parseApiFieldErrors(err, t);
@@ -273,9 +270,10 @@ export function ProfilePage() {
 
   const avatarUrl = resolveMediaUrl(account.avatarUrl);
   const displayName = veteranId ? veteranForm.fullName || account.fullName : account.fullName;
+  const isVerified = verificationStatus === "verified";
 
   const avatarBlock = (
-    <>
+    <div className={isVeteran && veteranId ? "vcb-profile-id__avatar-wrapper" : "uc-profile__avatar-wrapper"}>
       <div className={isVeteran && veteranId ? "vcb-profile-id__avatar" : "uc-profile__avatar"}>
         {avatarUrl ? (
           <img src={avatarUrl} alt="" />
@@ -289,6 +287,11 @@ export function ProfilePage() {
             strokeWidth={1.15}
           />
         )}
+        {isVeteran && veteranId && isVerified ? (
+          <span className="vcb-profile-id__verified-mark" aria-label={t("veteran_verification.verified_avatar")}>
+            <BadgeCheck className="size-4" strokeWidth={2.25} />
+          </span>
+        ) : null}
         {avatarUploading ? (
           <div
             className={
@@ -301,9 +304,10 @@ export function ProfilePage() {
       </div>
       <label
         className={isVeteran && veteranId ? "vcb-profile__avatar-btn" : "uc-profile__avatar-btn"}
+        title={t("profile.change_avatar")}
       >
         <Camera className="size-3.5" strokeWidth={1.75} />
-        {t("profile.change_avatar")}
+        {!(isVeteran && veteranId) && <span>{t("profile.change_avatar")}</span>}
         <input
           type="file"
           accept="image/*"
@@ -311,7 +315,7 @@ export function ProfilePage() {
           onChange={(e) => void handleAvatarUpload(e)}
         />
       </label>
-    </>
+    </div>
   );
 
   const accountFields = (
@@ -340,67 +344,34 @@ export function ProfilePage() {
           onChange={(e) => patchAccount({ email: e.target.value })}
         />
       </FormField>
-      <FormField label={t("profile.preferred_language")} htmlFor="profile-language">
-        <Select
-          value={account.preferredLanguage}
-          disabled={submitting}
-          onValueChange={(value) => patchAccount({ preferredLanguage: value })}
-        >
-          <SelectTrigger id="profile-language">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {LOCALES.map((locale) => (
-              <SelectItem key={locale} value={locale}>
-                {t(`language.${locale}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
-      <FormField label={t("profile.preferred_theme")} htmlFor="profile-theme">
-        <Select
-          value={account.preferredTheme}
-          disabled={submitting}
-          onValueChange={(value) => patchAccount({ preferredTheme: value })}
-        >
-          <SelectTrigger id="profile-theme">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {THEME_MODES.map((mode) => (
-              <SelectItem key={mode} value={mode}>
-                {t(`theme.${mode}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
     </>
   );
 
+  const veteranFieldGroupClass = isVeteran
+    ? "vcb-profile__field-group"
+    : "uc-profile__field-group";
+  const veteranSplitClass = isVeteran
+    ? "vcb-profile__fields vcb-profile__fields--split"
+    : "uc-profile__fields uc-profile__fields--split";
+
   const veteranFields = veteranId ? (
-  <>
-      <FormField
-        label={t("veterans.fields.full_name")}
-        htmlFor="profile-veteran-name"
-        error={veteranErrors.fullName}
-      >
-        <Input
-          id="profile-veteran-name"
-          aria-invalid={!!veteranErrors.fullName}
-          value={veteranForm.fullName}
-          disabled={submitting}
-          onChange={(e) => patchVeteran({ fullName: e.target.value })}
-        />
-      </FormField>
-      <div
-        className={
-          isVeteran
-            ? "vcb-profile__fields vcb-profile__fields--split"
-            : "uc-profile__fields uc-profile__fields--split"
-        }
-      >
+    <div className={isVeteran ? "vcb-profile__fields--grouped" : "uc-profile__fields--grouped"}>
+      <div className={veteranFieldGroupClass}>
+        <FormField
+          label={t("veterans.fields.full_name")}
+          htmlFor="profile-veteran-name"
+          error={veteranErrors.fullName}
+        >
+          <Input
+            id="profile-veteran-name"
+            aria-invalid={!!veteranErrors.fullName}
+            value={veteranForm.fullName}
+            disabled={submitting}
+            onChange={(e) => patchVeteran({ fullName: e.target.value })}
+          />
+        </FormField>
+      </div>
+      <div className={`${veteranFieldGroupClass} ${veteranSplitClass}`}>
         <FormField
           label={t("veterans.fields.birth_year")}
           htmlFor="profile-veteran-birth"
@@ -440,60 +411,98 @@ export function ProfilePage() {
           />
         </FormField>
       </div>
-      <FormField label={t("veterans.fields.hometown")} htmlFor="profile-veteran-home">
-        <Input
-          id="profile-veteran-home"
-          value={veteranForm.hometown}
-          disabled={submitting}
-          onChange={(e) => patchVeteran({ hometown: e.target.value })}
-        />
-      </FormField>
-      <FormField
-        label={t("veterans.fields.status")}
-        htmlFor="profile-veteran-status"
-        error={veteranErrors.status}
-      >
-        <Select
-          value={veteranForm.status}
-          disabled={submitting}
-          onValueChange={handleVeteranStatusChange}
+      <div className={`${veteranFieldGroupClass} ${veteranSplitClass}`}>
+        <FormField label={t("veterans.fields.hometown")} htmlFor="profile-veteran-home">
+          <Input
+            id="profile-veteran-home"
+            value={veteranForm.hometown}
+            disabled={submitting}
+            onChange={(e) => patchVeteran({ hometown: e.target.value })}
+          />
+        </FormField>
+        <FormField
+          label={t("veterans.fields.status")}
+          htmlFor="profile-veteran-status"
+          error={veteranErrors.status}
         >
-          <SelectTrigger id="profile-veteran-status" aria-invalid={!!veteranErrors.status}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {VETERAN_STATUSES.map((s) => (
-              <SelectItem key={s} value={s}>
-                {statusLabel(s)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
-      <FormField label={t("veterans.fields.achievements")} htmlFor="profile-veteran-achievements">
-        <Textarea
-          id="profile-veteran-achievements"
-          rows={4}
-          value={veteranForm.achievements}
-          disabled={submitting}
-          onChange={(e) => patchVeteran({ achievements: e.target.value })}
-        />
-      </FormField>
+          <Select
+            value={veteranForm.status}
+            disabled={submitting}
+            onValueChange={handleVeteranStatusChange}
+          >
+            <SelectTrigger id="profile-veteran-status" aria-invalid={!!veteranErrors.status}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {VETERAN_STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {statusLabel(s)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+      </div>
+      <div
+        className={`${veteranFieldGroupClass} ${isVeteran ? "vcb-profile__field-group--wide" : "uc-profile__field-group--wide"}`}
+      >
+        <FormField
+          label={t("veterans.fields.achievements")}
+          htmlFor="profile-veteran-achievements"
+        >
+          <Textarea
+            id="profile-veteran-achievements"
+            rows={5}
+            value={veteranForm.achievements}
+            disabled={submitting}
+            onChange={(e) => patchVeteran({ achievements: e.target.value })}
+          />
+        </FormField>
+      </div>
       <div className={isVeteran ? "vcb-profile__service-block" : "uc-profile__service-block"}>
-        <p className={isVeteran ? "vcb-profile__service-desc" : "uc-profile__service-desc"}>
-          {t("profile.service_history_desc")}
-        </p>
+        <div className="vcb-profile__service-header w-full">
+          <div className="flex items-center gap-2 mb-4">
+            <Award className="vcb-profile__service-icon" strokeWidth={1.5} />
+            <h3 className="text-sm font-semibold text-amber-900">{t("users.actions.service_history")}</h3>
+          </div>
+          {serviceHistories.length > 0 ? (
+            <div className="vcb-profile__service-list">
+              {serviceHistories.map((sh) => (
+                <div key={sh.id} className="vcb-profile__service-item">
+                  <div className="vcb-profile__service-item-meta">
+                    <span className="vcb-profile__service-item-years">{formatServiceHistoryYearRange(sh)}</span>
+                    {sh.periodName && <span className="vcb-profile__service-item-period">{sh.periodName}</span>}
+                  </div>
+                  <div className="vcb-profile__service-item-content">
+                    <p className="vcb-profile__service-item-title">
+                      {sh.roleTitle ? <span className="vcb-profile__service-item-role">{sh.roleTitle}</span> : null}
+                      {sh.roleTitle && sh.unitName ? " — " : ""}
+                      {sh.unitName ? <strong className="vcb-profile__service-item-unit">{sh.unitName}</strong> : null}
+                    </p>
+                    {sh.regionName && <p className="vcb-profile__service-item-region">{sh.regionName}</p>}
+                    {sh.note && <p className="vcb-profile__service-item-note">{sh.note}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className={isVeteran ? "vcb-profile__service-desc" : "uc-profile__service-desc"}>
+              {t("profile.service_history_desc")}
+            </p>
+          )}
+        </div>
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={submitting}
           onClick={() => setServiceHistoryOpen(true)}
+          className="mt-2"
         >
           {t("profile.service_history_button")}
         </Button>
       </div>
-    </>
+    </div>
   ) : null;
 
   const saveButton = (
@@ -516,7 +525,15 @@ export function ProfilePage() {
           {avatarBlock}
           <p className="vcb-profile-id__name">{displayName}</p>
           <p className="vcb-profile-id__meta">{t("veteran_portal.profile_id_meta")}</p>
-          <p className="vcb-profile-id__meta">{statusLabel(veteranForm.status)}</p>
+          <VeteranCccdVerificationCard
+            veteranForm={veteranForm}
+            patchVeteran={patchVeteran}
+            patchAccountFullName={(fullName) => patchAccount({ fullName })}
+          />
+          <div className={`vcb-profile-id__status-badge vcb-profile-id__status-badge--${veteranForm.status}`}>
+            <span className="vcb-profile-id__status-dot" />
+            <span className="vcb-profile-id__status-text">{statusLabel(veteranForm.status)}</span>
+          </div>
         </aside>
         <div className="vcb-profile-panels">
           <section className="vcb-profile__card" data-reveal>
@@ -531,7 +548,7 @@ export function ProfilePage() {
               <h2 className="vcb-profile__card-title">{t("profile.veteran_section")}</h2>
               <p className="vcb-profile__card-desc">{t("profile.veteran_section_desc")}</p>
             </header>
-            <div className="vcb-profile__fields">{veteranFields}</div>
+            {veteranFields}
             <div className="vcb-profile__actions">{saveButton}</div>
           </section>
         </div>
@@ -562,7 +579,7 @@ export function ProfilePage() {
             <h2 className="uc-profile__card-title">{t("profile.veteran_section")}</h2>
             <p className="uc-profile__card-desc">{t("profile.veteran_section_desc")}</p>
           </header>
-          <div className="uc-profile__fields">{veteranFields}</div>
+          {veteranFields}
           <div className="uc-profile__actions">{saveButton}</div>
         </section>
       ) : null}

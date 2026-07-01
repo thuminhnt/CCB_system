@@ -78,6 +78,12 @@ apiClient.interceptors.response.use(
     const original = error.config as RetriableConfig | undefined;
     const isUnauthorized = error.response?.status === 401;
     const isRefreshRequest = original?.url?.includes("/api/auth/refresh");
+    const hasToken = Boolean(getAccessToken());
+
+    // Guest mode: public pages can receive 401 from protected endpoints without forcing login.
+    if (isUnauthorized && !hasToken) {
+      return Promise.reject(error);
+    }
 
     if (
       isUnauthorized &&

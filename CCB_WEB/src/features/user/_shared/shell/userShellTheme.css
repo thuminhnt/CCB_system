@@ -6,7 +6,9 @@
  * Content canvas = be + nhiều tông đỏ (section modifiers trên landing).
  */
 .user-shell,
-body[data-app-shell="user"] {
+.admin-shell,
+body[data-app-shell="user"],
+body[data-app-shell="admin"] {
   /* ---- Chrome — sidebar, header, footer ---- */
   /* Nguồn: colors.json userChrome* — không alias qua --brand-maroon (tránh vòng với userShellAccent) */
   --uc-chrome-0: var(--user-chrome-0);

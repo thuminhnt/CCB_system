@@ -162,7 +162,11 @@ public class ArticleService : IArticleService
         return ApiResponse<List<ArticleDto>>.Ok(_mapper.Map<List<ArticleDto>>(related));
     }
 
-    public async Task<ApiResponse<ArticlePortalResponse>> GetPortalAsync(int page, int pageSize)
+    public async Task<ApiResponse<ArticlePortalResponse>> GetPortalAsync(
+        int page,
+        int pageSize,
+        int? year = null,
+        int? month = null)
     {
         var published = _context.Articles
             .Include(a => a.Author)
@@ -170,6 +174,21 @@ public class ArticleService : IArticleService
             .Include(a => a.HistoricalEvent)
             .Include(a => a.CommunityEvent)
             .Where(a => a.Status == "published");
+
+        if (year is > 0 && month is >= 1 and <= 12)
+        {
+            var start = new DateTime(year.Value, month.Value, 1, 0, 0, 0, DateTimeKind.Utc);
+            var end = start.AddMonths(1);
+            published = published.Where(a =>
+                (a.PublishedAt ?? a.CreatedAt) >= start && (a.PublishedAt ?? a.CreatedAt) < end);
+        }
+        else if (year is > 0)
+        {
+            var start = new DateTime(year.Value, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var end = start.AddYears(1);
+            published = published.Where(a =>
+                (a.PublishedAt ?? a.CreatedAt) >= start && (a.PublishedAt ?? a.CreatedAt) < end);
+        }
 
         var featuredEntity = await published
             .Where(a => a.IsFeatured)

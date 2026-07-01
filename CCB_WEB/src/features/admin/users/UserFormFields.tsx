@@ -15,6 +15,7 @@ import type { CreateUserForm } from "@/features/admin/users/usersPage.constants"
 import { roleLabel } from "@/features/admin/users/usersPage.utils";
 import type { UserFormValues } from "@/features/admin/users/user.types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 
 type CrudForm<T extends Record<string, unknown>> = {
   form: T;
@@ -127,14 +128,15 @@ export function UserEditForm({
   onAvatarUpload,
 }: UserEditFormProps) {
   const { t } = useI18n();
+  const avatarSrc = resolveMediaUrl(crud.form.avatarUrl);
 
   return (
     <>
       <div className="mb-2 flex flex-col items-center gap-4">
         <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-secondary">
-          {crud.form.avatarUrl ? (
+          {avatarSrc ? (
             <img
-              src={crud.form.avatarUrl}
+              src={avatarSrc}
               alt=""
               className="aspect-square h-full w-full object-cover"
             />

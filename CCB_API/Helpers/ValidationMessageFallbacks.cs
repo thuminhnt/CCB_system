@@ -17,6 +17,7 @@ public static class ValidationMessageFallbacks
         [ValidationMessageKeys.PasswordConfirmMismatch] = "Password confirmation does not match.",
         [ValidationMessageKeys.VeteranStatusInvalid] = "Status must be active, deceased, or unknown.",
         [ValidationMessageKeys.EventTypeInvalid] = "Event type must be meeting, commemoration, conference, or social.",
+        [ValidationMessageKeys.EventRegistrationAudienceInvalid] = "Registration audience must be veteran_only or open.",
         [ValidationMessageKeys.EventDateFuture] = "Event date must be in the future.",
         [ValidationMessageKeys.YearStartPositive] = "Start year must be greater than 0.",
         [ValidationMessageKeys.YearEndAfterStart] = "End year must be greater than or equal to start year.",

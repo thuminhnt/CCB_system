@@ -7,7 +7,9 @@
  * Main content column uses warm beige + dark brown type.
  */
 .user-shell,
-body[data-app-shell="user"] {
+.admin-shell,
+body[data-app-shell="user"],
+body[data-app-shell="admin"] {
   --popover: var(--uc-chrome-2);
   --popover-foreground: var(--uc-ink);
   --primary: var(--uc-red);
@@ -35,23 +37,29 @@ body[data-app-shell="user"] {
 }
 
 /* Dropdown header — viền khớp nền; hover kem/trắng */
-body[data-app-shell="user"] [data-slot="dropdown-menu-content"] {
+body[data-app-shell="user"] [data-slot="dropdown-menu-content"],
+body[data-app-shell="admin"] [data-slot="dropdown-menu-content"] {
   border-color: var(--popover);
 }
 
 body[data-app-shell="user"] [data-slot="dropdown-menu-item"][data-highlighted],
-body[data-app-shell="user"] [data-slot="dropdown-menu-item"]:focus {
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"]:focus,
+body[data-app-shell="admin"] [data-slot="dropdown-menu-item"][data-highlighted],
+body[data-app-shell="admin"] [data-slot="dropdown-menu-item"]:focus {
   background-color: rgba(236, 230, 218, 0.12);
   color: var(--uc-ink);
 }
 
 body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive[data-highlighted],
-body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive:focus {
+body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive:focus,
+body[data-app-shell="admin"] [data-slot="dropdown-menu-item"].text-destructive[data-highlighted],
+body[data-app-shell="admin"] [data-slot="dropdown-menu-item"].text-destructive:focus {
   color: var(--destructive);
 }
 
 /* Content column — be + đỏ, chữ nâu đậm */
-.user-shell__main {
+.user-shell__main,
+.admin-shell__main {
   --background: var(--uc-canvas-base);
   --foreground: var(--uc-canvas-ink);
   --card: var(--uc-canvas-cream);
@@ -84,13 +92,16 @@ body[data-app-shell="user"] [data-slot="dropdown-menu-item"].text-destructive:fo
 }
 
 html.dark .user-shell,
-html.dark body[data-app-shell="user"] {
+html.dark .admin-shell,
+html.dark body[data-app-shell="user"],
+html.dark body[data-app-shell="admin"] {
   --uc-tag-pill-bg: color-mix(in srgb, var(--story-gold) 28%, var(--uc-canvas-warm));
   --uc-tag-pill-ink: var(--uc-gold-soft);
 }
 
 /* Header dark: focus/hover ghost button */
-.user-header__auth :is(button, a):focus-visible {
+.user-header__auth :is(button, a):focus-visible,
+.admin-header__auth :is(button, a):focus-visible {
   outline: 2px solid var(--uc-gold);
   outline-offset: 2px;
 }

@@ -51,6 +51,7 @@ export function useCommunityEventsPageCrud(refresh: () => void | Promise<void>) 
       eventDate: toDatetimeLocalValue(ev.eventDate),
       maxParticipants:
         ev.maxParticipants != null ? String(ev.maxParticipants) : "",
+      registrationAudience: ev.registrationAudience ?? "veteran_only",
       status: ev.status,
     }),
     onCreate: async (form) => {

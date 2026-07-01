@@ -55,6 +55,11 @@ export const USER_PORTAL_GROUPS: PortalFeatureGroup[] = [
         labelKey: "portal.features.news",
         descriptionKey: "portal.features.news_desc",
       },
+      {
+        to: "/posts",
+        labelKey: "portal.features.posts",
+        descriptionKey: "portal.features.posts_desc",
+      },
     ],
   },
   {
@@ -122,6 +127,11 @@ export const VETERAN_PORTAL_GROUPS: PortalFeatureGroup[] = [
         to: "/news",
         labelKey: "portal.features.news",
         descriptionKey: "portal.features.news_desc",
+      },
+      {
+        to: "/posts",
+        labelKey: "portal.features.posts",
+        descriptionKey: "portal.features.posts_desc",
       },
       {
         to: "/events",

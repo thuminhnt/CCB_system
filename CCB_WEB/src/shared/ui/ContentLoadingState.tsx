@@ -56,7 +56,7 @@ export function ContentLoadingState({
     variant === "portal"
       ? "uc-portal-empty"
       : variant === "veteran-portal"
-        ? "vcb-portal-empty"
+        ? "uc-portal-empty"
         : variant === "detail"
           ? "uc-detail-empty"
           : cn(

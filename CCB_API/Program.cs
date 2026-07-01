@@ -11,6 +11,7 @@ using CCB_API.Services.Interfaces;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using CCB_API.Helpers;
+using CCB_API.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,18 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
+
+builder.Services.Configure<AssistantOptions>(
+    builder.Configuration.GetSection(AssistantOptions.SectionName));
+builder.Services.AddHttpClient<ILlmChatService, OpenAiCompatibleChatService>((sp, client) =>
+{
+    var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AssistantOptions>>().Value;
+    var baseUrl = string.IsNullOrWhiteSpace(options.BaseUrl)
+        ? "https://generativelanguage.googleapis.com/v1beta/openai"
+        : options.BaseUrl.TrimEnd('/');
+    client.BaseAddress = new Uri(baseUrl + "/");
+    client.Timeout = TimeSpan.FromSeconds(90);
+});
 
 // FluentValidation
 builder.Services.AddFluentValidationAutoValidation();
@@ -128,6 +141,9 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
+builder.Services.AddScoped<IAssistantService, AssistantService>();
+builder.Services.AddScoped<IIdCardExtractor, GeminiIdCardExtractor>();
+builder.Services.AddScoped<IVeteranVerificationService, VeteranVerificationService>();
 
 // ============================================================
 // PIPELINE
@@ -158,6 +174,7 @@ using (var scope = app.Services.CreateScope())
     await DbSeeder.AlignPortalHistoricalEventsOnStartupAsync(db, env, logger);
     await DbSeeder.SeedSupplementalDemoDataAsync(db, env, logger);
     await DbSeeder.EnsureHomePortalDemoDataAsync(db, env, logger);
+    await DbSeeder.EnsureRegistrationAudiencesFromSeedAsync(db, env, logger);
     await DbSeeder.EnsureDemoEnrichmentAsync(db, env, logger);
 }
 

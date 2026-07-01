@@ -5,7 +5,6 @@ import { HistoricalEventsTimeline } from "@/features/user/history/HistoricalEven
 import { useHistoryTimeline } from "@/features/user/history/useHistoryTimeline";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
-import { useReveal } from "@/shared/motion/useReveal";
 import { Button } from "@/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
@@ -40,8 +39,6 @@ export function HistoryPage() {
   const eventIds = useMemo(() => events.map((event) => event.id), [events]);
   const covers = useEntityCoverUrls("historical_event", eventIds);
 
-  useReveal(rootRef, {}, [loading, events.length]);
-
   const formatViewCount = (count: number) =>
     t("public.history.view_count", {
       count: formatLocaleNumber(count, locale),
@@ -54,6 +51,7 @@ export function HistoryPage() {
         rootRef={rootRef}
         className="uc-portal--history"
         fullBleedBody
+        revealBand={false}
         eyebrow={t("user_history.eyebrow")}
         title={t("user_history.title")}
         description={t("user_history.description")}

@@ -53,6 +53,7 @@ export function DashboardCommunitySection({
   return (
     <section className="flex flex-col gap-4">
       <DashboardSectionHeader
+        variant="chrome"
         title={t("dashboard.section_community_map")}
         description={t("dashboard.section_community_map_desc")}
         action={

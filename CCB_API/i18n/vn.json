@@ -72,5 +72,11 @@
   },
   "media": {
     "upload_failed": "Upload thất bại."
+  },
+  "veteran_verification": {
+    "already_verified": "Tài khoản đã được xác thực.",
+    "pending_exists": "Đã có yêu cầu xác thực đang chờ duyệt.",
+    "extraction_failed": "Không đọc được thông tin từ ảnh CCCD.",
+    "not_configured": "Chưa cấu hình Gemini AI. Vui lòng thêm API key."
   }
 }

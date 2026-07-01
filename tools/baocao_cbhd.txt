@@ -1,0 +1,21 @@
+P47: CBHD THỰC TẾ	: …………………
+P65: Đơn vị thực tập: Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (WeWin Education)	
+P66: Tên đề tài: Báo cáo thực tập tốt nghiệp tại Công Ty TNHH Phát Triển Đào Tạo Giáo Dục Thành Công
+P71: Đặc biệt, tôi xin bày tỏ lòng biết ơn sâu sắc đến ThS. Hoàng Văn Hiếu, giảng viên hướng dẫn, người đã tận tình hướng dẫn, hỗ trợ và đóng góp nhiều ý kiến quý báu trong suốt quá trình thực hiện báo cáo
+P72: Tôi cũng xin chân thành cảm ơn cán bộ hướng dẫn tại WeWin Education, đã nhiệt tình hướng dẫn, chia sẻ kinh nghiệm thực tế, tạo điều kiện thuận lợi và hỗ trợ tôi trong suốt thời gian thực tập tại doanh
+P73: Bên cạnh đó, tôi xin gửi lời cảm ơn đến Ban lãnh đạo cùng toàn thể anh/chị nhân viên Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (WeWin Education) đã tạo điều kiện thuận lợi để tôi được học hỏ
+P74: Cuối cùng, tôi xin chân thành cảm ơn gia đình, bạn bè và các bạn cùng lớp đã luôn động viên, hỗ trợ và đồng hành cùng tôi trong suốt quá trình học tập cũng như thực hiện báo cáo thực tập tốt nghiệp.
+P130: Trong thời gian thực tập tại WeWin Education, tôi tham gia chương trình thực tập với vai trò full-stack developer. Nội dung thực tập tập trung vào thiết kế và xây dựng website bán cho các trường học đ
+P132: Báo cáo thực tập được kết cấu gồm các phần chính như sau:
+P133: Phần mở đầu: Trình bày lý do chọn doanh nghiệp làm nơi thực tập, giới thiệu tổng quát về chương trình thực tập và kết cấu của báo cáo thực tập.
+P135: Chương 2. Nội dung thực tập: Trình bày vị trí thực tập, nội dung công việc, quy trình làm việc và các nhiệm vụ đã thực hiện trong quá trình thực tập tại doanh nghiệp.
+P136: Chương 3. Kết quả thực tập: Xác định những yêu cầu phải có để tham gia vào hoạt động của doanh nghiệp. Cùng với đó, trình bày những kiến thức, kỹ năng và kinh nghiệm đã học hỏi được, đồng thời đánh gi
+P137: Phần kết luận: Tổng kết lại quá trình thực tập, những kết quả đạt được trong quá trình thực tập.
+P142: Công Ty TNHH Phát Triển Đào Tạo Giáo Dục Thành Công (WeWin Education) được thành lập ngày 28/04/2014, mã số doanh nghiệp 0312761641, do Sở Kế hoạch và Đầu tư TP. Hồ Chí Minh cấp. Trụ sở chính đặt tại 
+P173: Nhìn chung, WeWin Education kết hợp thế mạnh đào tạo ngoại ngữ với ứng dụng công nghệ web, tạo hệ sinh thái giáo dục phù hợp xu hướng số hóa. Điều này tạo điều kiện cho sinh viên CNTT thực tập trong m
+P176: Trong thời gian thực tập, tôi được phân công vai trò full-stack developer, tham gia hai hướng sản phẩm web: (1) cổng thông tin phụ huynh (Parent Portal) triển khai cho trường đối tác — sản phẩm thương
+P180: Công việc được thực hiện theo quy trình: tiếp nhận yêu cầu từ cán bộ phụ trách, phân tích giao diện và luồng dữ liệu, lập trình trên môi trường phát triển, kiểm thử trên trình duyệt và thiết bị di độn
+P234: Củng cố JavaScript và cách gọi API; chủ động hỏi cán bộ hướng dẫn khi gặp lỗi dữ liệu hoặc luồng nghiệp vụ chưa rõ.
+P240: Qua thời gian thực tập tại Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (WeWin Education), tôi được phân công vai trò full-stack developer, tham gia phát triển Parent Portal cho trường đối tác 
+P242: Bên cạnh chuyên môn, quá trình thực tập giúp làm quen môi trường làm việc theo yêu cầu thực tế: nhận brief, triển khai từng màn hình, kiểm thử trên thiết bị, chỉnh sửa theo phản hồi và bàn giao. Việc 
+P243: Nhìn chung, kỳ thực tập đáp ứng yêu cầu chương trình thực tập tốt nghiệp, góp phần vận dụng kiến thức lập trình web vào sản phẩm giáo dục thực tế. Tôi xin chân thành cảm ơn WeWin Education, giảng viên

@@ -11,7 +11,7 @@
   gap: 0.25rem;
   padding: 0.375rem;
   border-radius: 0.625rem;
-  border: 1px solid color-mix(in oklch, var(--primary) 28%, transparent);
+  border: 1px solid var(--ushell-border-gold-subtle);
   background: transparent;
 }
 
@@ -21,29 +21,30 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--primary) 70%, var(--foreground));
+  color: var(--ushell-gold);
 }
 
 .admin-sidebar-nav__link {
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-sidebar-nav__link--idle {
-  color: var(--muted-foreground);
+  color: var(--ushell-text-soft);
 }
 
 .admin-sidebar-nav__link--idle:hover {
-  background: color-mix(in oklch, var(--primary) 16%, transparent);
-  color: var(--foreground);
+  background: var(--ushell-surface-hover);
+  color: var(--ushell-cream);
 }
 
 .admin-sidebar-nav__link--active {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--ushell-surface-hover);
+  color: var(--ushell-gold);
+  font-weight: 600;
 }
 
 .admin-sidebar-nav--flat {
@@ -60,12 +61,12 @@
   justify-content: space-between;
   gap: 0.5rem;
   border-radius: 0.5rem;
-  border: 1px solid color-mix(in oklch, var(--primary) 32%, transparent);
+  border: 1px solid var(--ushell-border-gold-subtle);
   padding: 0.625rem 0.75rem;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25rem;
-  color: color-mix(in oklch, var(--primary) 78%, var(--foreground));
+  color: var(--ushell-gold);
   text-decoration: none;
   transition:
     background-color 0.15s ease,
@@ -74,7 +75,7 @@
 }
 
 .admin-sidebar-nav__switch-link:hover {
-  background: color-mix(in oklch, var(--primary) 14%, transparent);
-  border-color: color-mix(in oklch, var(--primary) 48%, transparent);
-  color: var(--foreground);
+  background: var(--ushell-surface-hover);
+  border-color: var(--ushell-gold);
+  color: var(--ushell-cream);
 }

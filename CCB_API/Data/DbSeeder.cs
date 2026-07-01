@@ -75,6 +75,7 @@ public static class DbSeeder
         }
 
         NormalizeSeedDateTimes(data);
+        HydrateEventRegistrationUserIds(data);
 
         logger.LogInformation("Seeding demo data from {SeedPath}...", seedPath);
 
@@ -212,6 +213,7 @@ public static class DbSeeder
                 return;
 
             NormalizeSeedDateTimes(data);
+            HydrateEventRegistrationUserIds(data);
 
             var fk = await LoadSupplementalFkRefsAsync(db);
 
@@ -559,12 +561,21 @@ public static class DbSeeder
                 continue;
             }
 
-            if (!fk.VeteranIds.Contains(item.VeteranId))
+            if (item.VeteranId.HasValue && !fk.VeteranIds.Contains(item.VeteranId.Value))
             {
                 logger.LogWarning(
                     "Skipping supplemental registration {Id}: VeteranId {VeteranId} not found.",
                     item.Id,
                     item.VeteranId);
+                continue;
+            }
+
+            if (!fk.UserIds.Contains(item.UserId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental registration {Id}: UserId {UserId} not found.",
+                    item.Id,
+                    item.UserId);
                 continue;
             }
 
@@ -596,6 +607,54 @@ public static class DbSeeder
         }
 
         return valid;
+    }
+
+    /// <summary>
+    /// Sync registration audience from seed JSON onto existing community events (dev only).
+    /// </summary>
+    public static async Task EnsureRegistrationAudiencesFromSeedAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!env.IsDevelopment())
+            return;
+
+        var audiences = new Dictionary<Guid, string>();
+        foreach (var fileName in new[] { "demo_data.json", "demo_data_supplement.json" })
+        {
+            var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", fileName);
+            if (!File.Exists(seedPath))
+                continue;
+
+            var json = await File.ReadAllTextAsync(seedPath);
+            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            if (data == null)
+                continue;
+
+            foreach (var ev in data.CommunityEvents)
+            {
+                if (!string.IsNullOrWhiteSpace(ev.RegistrationAudience))
+                    audiences[ev.Id] = ev.RegistrationAudience;
+            }
+        }
+
+        if (audiences.Count == 0)
+            return;
+
+        var updated = 0;
+        foreach (var (eventId, audience) in audiences)
+        {
+            var entity = await db.CommunityEvents.FirstOrDefaultAsync(e => e.Id == eventId);
+            if (entity == null || entity.RegistrationAudience == audience)
+                continue;
+
+            entity.RegistrationAudience = audience;
+            updated++;
+        }
+
+        if (updated > 0)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation("Patched registration audience on {Count} community events from seed.", updated);
+        }
     }
 
     /// <summary>
@@ -640,7 +699,8 @@ public static class DbSeeder
 
             if (entity.DeletedAt != null
                 || entity.Status != "upcoming"
-                || entity.EventDate <= now)
+                || entity.EventDate <= now
+                || entity.RegistrationAudience != template.RegistrationAudience)
             {
                 ApplyCommunityEventTemplate(entity, template, regionIdMap);
                 fixedEvents++;
@@ -747,6 +807,7 @@ public static class DbSeeder
             RegionId = regionIdMap.Resolve(source.RegionId),
             EventDate = source.EventDate,
             MaxParticipants = source.MaxParticipants,
+            RegistrationAudience = source.RegistrationAudience,
             Status = source.Status,
             CreatedAt = source.CreatedAt,
             UpdatedAt = source.UpdatedAt,
@@ -767,6 +828,7 @@ public static class DbSeeder
         entity.RegionId = regionIdMap.Resolve(template.RegionId);
         entity.EventDate = template.EventDate;
         entity.MaxParticipants = template.MaxParticipants;
+        entity.RegistrationAudience = template.RegistrationAudience;
         entity.UpdatedAt = DateTime.UtcNow;
     }
 
@@ -1254,6 +1316,33 @@ public static class DbSeeder
 
         foreach (var media in data.MediaFiles)
             media.CreatedAt = ToUtc(media.CreatedAt);
+    }
+
+    private static void HydrateEventRegistrationUserIds(DemoSeedData data)
+    {
+        if (data.EventRegistrations.Count == 0)
+            return;
+
+        var veteranUsers = data.Veterans
+            .Where(v => v.UserId.HasValue)
+            .ToDictionary(v => v.Id, v => v.UserId!.Value);
+
+        var fallbackUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+        foreach (var registration in data.EventRegistrations)
+        {
+            if (registration.UserId != Guid.Empty)
+                continue;
+
+            if (registration.VeteranId.HasValue &&
+                veteranUsers.TryGetValue(registration.VeteranId.Value, out var userId))
+            {
+                registration.UserId = userId;
+                continue;
+            }
+
+            registration.UserId = fallbackUserId;
+        }
     }
 
     private static DateTime ToUtc(DateTime value) =>

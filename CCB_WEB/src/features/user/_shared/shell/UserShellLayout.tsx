@@ -12,6 +12,24 @@ import { LenisScrollTriggerBridge } from "@/features/user/_shared/shell/LenisScr
 import "@/features/user/_shared/shell/userShellAccent.css";
 import "@/features/user/_shared/shell/userCinematic.css";
 import "@/features/public/_shared/publicPages.css";
+import { HelpChatWidget } from "@/features/shared/assistant/HelpChatWidget";
+
+/** Stops Lenis on fixed-viewport portal pages that manage their own scroll panes. */
+function LenisRouteControl({ disabled }: { disabled: boolean }) {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!lenis) return;
+    if (disabled) {
+      lenis.stop();
+      lenis.scrollTo(0, { immediate: true });
+    } else {
+      lenis.start();
+    }
+  }, [disabled, lenis]);
+
+  return null;
+}
 
 /** Keeps GSAP ScrollTrigger and the top progress bar in sync with Lenis. */
 function ShellScrollSync({
@@ -35,6 +53,7 @@ export function UserShellLayout() {
   const { pathname } = useLocation();
   useUserShellScope();
   const immersiveStory = pathname === "/story";
+  const fixedViewportPortal = pathname === "/history";
 
   // Drive Lenis from GSAP's ticker so both engines share one RAF loop.
   useEffect(() => {
@@ -62,6 +81,7 @@ export function UserShellLayout() {
       options={{ autoRaf: false, lerp: 0.1, duration: 1.15, smoothWheel: true }}
     >
       {!immersiveStory ? <ShellScrollSync progressRef={progressRef} /> : null}
+      <LenisRouteControl disabled={fixedViewportPortal} />
       <LenisScrollTriggerBridge />
       {!immersiveStory ? (
         <div className="uc-progress" aria-hidden="true">
@@ -91,6 +111,7 @@ export function UserShellLayout() {
           </div>
         </div>
       )}
+      {!immersiveStory ? <HelpChatWidget /> : null}
     </ReactLenis>
   );
 }

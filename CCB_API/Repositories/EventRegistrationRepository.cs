@@ -10,10 +10,15 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
 {
     public EventRegistrationRepository(AppDbContext context) : base(context) { }
 
-    public async Task<bool> IsAlreadyRegisteredAsync(Guid eventId, Guid veteranId)
+    public async Task<bool> IsAlreadyRegisteredAsync(Guid eventId, Guid userId)
     {
         return await _dbSet.AnyAsync(er =>
-            er.EventId == eventId && er.VeteranId == veteranId && er.Status != "cancelled");
+            er.EventId == eventId && er.UserId == userId && er.Status != "cancelled");
+    }
+
+    public async Task<EventRegistration?> GetByEventAndUserAsync(Guid eventId, Guid userId)
+    {
+        return await _dbSet.FirstOrDefaultAsync(er => er.EventId == eventId && er.UserId == userId);
     }
 
     public async Task<EventRegistration?> GetByEventAndVeteranAsync(Guid eventId, Guid veteranId)
@@ -25,6 +30,7 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
     {
         return await _dbSet
             .Include(er => er.Veteran)
+            .Include(er => er.User)
             .Include(er => er.Event)
             .Where(er => er.EventId == eventId)
             .OrderByDescending(er => er.RegisteredAt)
@@ -49,6 +55,7 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
     {
         var query = _dbSet
             .Include(er => er.Veteran)
+            .Include(er => er.User)
             .Include(er => er.Event)
             .AsQueryable();
 
@@ -62,7 +69,8 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
         {
             var pattern = SearchQueryHelper.ToContainsPattern(SearchQueryHelper.NormalizeTerm(search!));
             query = query.Where(er =>
-                EF.Functions.ILike(er.Veteran.FullName, pattern) ||
+                EF.Functions.ILike(er.User.FullName, pattern) ||
+                (er.Veteran != null && EF.Functions.ILike(er.Veteran.FullName, pattern)) ||
                 EF.Functions.ILike(er.Event.Title, pattern));
         }
 

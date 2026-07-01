@@ -4,7 +4,10 @@ import { AppFooter } from "@/features/admin/_shared/shell/AppFooter";
 import { AppHeader } from "@/features/admin/_shared/shell/AppHeader";
 import { AppSidebar } from "@/features/admin/_shared/shell/AppSidebar";
 import { AppSidebarDrawer } from "@/features/admin/_shared/shell/AppSidebarDrawer";
+import { useAdminShellScope } from "@/features/admin/_shared/shell/useAdminShellScope";
 import { useI18n } from "@/i18n/I18nProvider";
+import "@/features/user/_shared/shell/userShellAccent.css";
+import "@/features/admin/_shared/shell/adminShell.css";
 import type { NavGroup, NavItem, NavSwitchLink } from "@/features/admin/_shared/shell/types";
 
 export type AppShellLayoutProps = {
@@ -26,9 +29,10 @@ export function AppShellLayout({
 }: AppShellLayoutProps) {
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useAdminShellScope();
 
   return (
-    <div className="flex h-svh overflow-hidden bg-background text-foreground">
+    <div className="admin-shell flex h-svh overflow-hidden">
       <AppSidebar
         groups={navGroups}
         items={navItems}
@@ -43,19 +47,17 @@ export function AppShellLayout({
         titleKey={titleKey}
         switchLink={switchLink}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="admin-shell__column flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader
           mobileTitle={t(titleKey)}
           onMenuClick={() => setDrawerOpen(true)}
         />
-        <main
-          className={
-            mainClassName ?? "min-h-0 flex-1 overflow-y-auto p-4 md:p-6"
-          }
-        >
-          <Outlet />
+        <main className="admin-shell__main flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className={mainClassName ?? "admin-shell__content"}>
+            <Outlet />
+          </div>
+          {showFooter ? <AppFooter titleKey={titleKey} /> : null}
         </main>
-        {showFooter && <AppFooter titleKey={titleKey} />}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ export type CommunityEvent = {
   eventDate: string;
   maxParticipants?: number | null;
   currentParticipants: number;
+  registrationAudience: string;
   status: string;
   createdAt: string;
   updatedAt?: string | null;
@@ -29,3 +30,11 @@ export const EVENT_STATUSES = [
   "completed",
   "cancelled",
 ] as const;
+
+export const REGISTRATION_AUDIENCES = ["veteran_only", "open"] as const;
+
+export type RegistrationAudience = (typeof REGISTRATION_AUDIENCES)[number];
+
+export function isVeteranOnlyEvent(event: Pick<CommunityEvent, "registrationAudience">) {
+  return event.registrationAudience !== "open";
+}

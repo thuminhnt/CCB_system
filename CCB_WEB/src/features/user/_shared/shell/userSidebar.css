@@ -225,11 +225,11 @@
   height: 28px;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1.5px solid #fff;
   border-radius: 9999px;
-  background: var(--ushell-red);
-  color: var(--brand-gold-muted);
-  box-shadow: 0 4px 14px rgba(26, 8, 8, 0.35);
+  background: var(--uc-canvas-base);
+  color: var(--uc-canvas-ink-soft);
+  box-shadow: 0 4px 14px rgba(42, 30, 20, 0.12);
   cursor: pointer;
   transform: translate(50%, -50%);
   transition:
@@ -240,8 +240,8 @@
 }
 
 .user-sidebar__toggle:hover {
-  color: var(--brand-gold);
-  box-shadow: 0 6px 18px rgba(26, 8, 8, 0.45);
+  color: var(--uc-canvas-red);
+  box-shadow: 0 6px 18px rgba(42, 30, 20, 0.18);
   transform: translate(50%, -50%) scale(1.12);
 }
 

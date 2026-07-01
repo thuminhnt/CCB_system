@@ -28,4 +28,5 @@ public class User
     public ICollection<CommunityPost> CommunityPosts { get; set; } = [];
     public ICollection<CommunityPostComment> CommunityPostComments { get; set; } = [];
     public ICollection<CommunityPostLike> CommunityPostLikes { get; set; } = [];
+    public ICollection<EventRegistration> EventRegistrations { get; set; } = [];
 }

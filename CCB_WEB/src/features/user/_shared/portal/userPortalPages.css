@@ -45,6 +45,38 @@
   margin-inline: auto;
 }
 
+.uc-portal__band-inner--center-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.35rem;
+}
+
+.uc-portal__band-inner--eyebrow-hero {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.uc-portal__band-inner--eyebrow-hero .uc-portal__band-copy {
+  width: 100%;
+  max-width: none;
+  text-align: center;
+}
+
+.uc-portal__band-inner--eyebrow-hero:not(.uc-portal__band-inner--center-actions)
+  .uc-portal__band-actions {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.uc-portal__band-inner--center-actions .uc-portal__band-actions {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
 .uc-portal__band-copy {
   min-width: min(100%, 20rem);
   max-width: 42rem;
@@ -75,6 +107,19 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--uc-gold-soft);
+}
+
+/* Eyebrow làm tiêu đề chính — thay title trắng + mô tả trên chrome band */
+.uc-portal__eyebrow--hero {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: clamp(1.75rem, 3.6vw, 2.65rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--uc-gold-soft);
+  text-wrap: balance;
 }
 
 .uc-portal__title {
@@ -516,6 +561,10 @@
 .uc-portal-bento__card:hover {
   border-color: var(--uc-canvas-line-gold);
   transform: translateY(-2px);
+}
+
+.uc-portal-bento__card--image-only .uc-portal-bento__thumb {
+  aspect-ratio: 4 / 3;
 }
 
 .uc-portal-bento__thumb {

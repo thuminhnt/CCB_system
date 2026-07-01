@@ -9,5 +9,6 @@ public class UpdateCommunityEventRequest
     public Guid? RegionId { get; set; }
     public DateTime? EventDate { get; set; }
     public int? MaxParticipants { get; set; }
+    public string? RegistrationAudience { get; set; }
     public string? Status { get; set; }
 }

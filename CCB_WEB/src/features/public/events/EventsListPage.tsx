@@ -90,6 +90,7 @@ export function EventsListPage() {
         eyebrow={t("public.events.eyebrow")}
         title={t("public.events.title")}
         description={t("public.events.description")}
+        centerBandActions
         actions={
           <SegmentToggle
             variant="chrome"

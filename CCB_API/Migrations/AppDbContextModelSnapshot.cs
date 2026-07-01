@@ -203,6 +203,13 @@ namespace CCB_API.Migrations
                     b.Property<Guid?>("RegionId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("RegistrationAudience")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("veteran_only");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -360,14 +367,19 @@ namespace CCB_API.Migrations
                         .HasColumnType("character varying(20)")
                         .HasDefaultValue("registered");
 
-                    b.Property<Guid>("VeteranId")
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("VeteranId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.HasIndex("VeteranId");
 
-                    b.HasIndex("EventId", "VeteranId")
+                    b.HasIndex("EventId", "UserId")
                         .IsUnique();
 
                     b.ToTable("EventRegistrations");
@@ -1167,6 +1179,74 @@ namespace CCB_API.Migrations
                     b.ToTable("VeteranImportBatches");
                 });
 
+            modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("AiRawJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ExtractedBirthYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ExtractedFullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ExtractedHometown")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("NationalId")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("VeteranId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedBy");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VeteranId");
+
+                    b.HasIndex("Status", "SubmittedAt");
+
+                    b.ToTable("VeteranVerificationRequests");
+                });
+
             modelBuilder.Entity("CCB_API.Models.Article", b =>
                 {
                     b.HasOne("CCB_API.Models.User", "Author")
@@ -1298,13 +1378,19 @@ namespace CCB_API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CCB_API.Models.Veteran", "Veteran")
+                    b.HasOne("CCB_API.Models.User", "User")
                         .WithMany("EventRegistrations")
-                        .HasForeignKey("VeteranId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("CCB_API.Models.Veteran", "Veteran")
+                        .WithMany("EventRegistrations")
+                        .HasForeignKey("VeteranId");
+
                     b.Navigation("Event");
+
+                    b.Navigation("User");
 
                     b.Navigation("Veteran");
                 });
@@ -1508,6 +1594,32 @@ namespace CCB_API.Migrations
                     b.Navigation("ImportedByUser");
                 });
 
+            modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
+                {
+                    b.HasOne("CCB_API.Models.User", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CCB_API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CCB_API.Models.Veteran", "Veteran")
+                        .WithMany()
+                        .HasForeignKey("VeteranId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reviewer");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Veteran");
+                });
+
             modelBuilder.Entity("CCB_API.Models.Article", b =>
                 {
                     b.Navigation("ArticleTags");
@@ -1591,6 +1703,8 @@ namespace CCB_API.Migrations
                     b.Navigation("CommunityPosts");
 
                     b.Navigation("CreatedEvents");
+
+                    b.Navigation("EventRegistrations");
 
                     b.Navigation("MediaFiles");
 

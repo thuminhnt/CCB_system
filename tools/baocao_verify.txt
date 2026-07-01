@@ -1,0 +1,35 @@
+ISSUES:
+P116: Hình  1.1. Sơ đồ cơ cấu hoạt động chính tại WeWin Education	10Hình  1.1. Biểu đồ sự phát triển nhân lực ở TMA (1997-2023
+
+KEY PARAGRAPHS:
+P5: LÊ TRỌNG TÍN
+
+P6: MSSV: 225053822
+
+P12: TẠI CÔNG TY TNHH PHÁT TRIỂN ĐÀO TẠO GIÁO DỤC THÀNH CÔNG
+
+P45: TẠI CÔNG TY TNHH PHÁT TRIỂN ĐÀO TẠO GIÁO DỤC THÀNH CÔNG
+
+P65: Đơn vị thực tập: Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (WeWin Education)	
+
+P72: Tôi cũng xin chân thành cảm ơn cán bộ hướng dẫn tại WeWin Education, đã nhiệt tình hướng dẫn, chia sẻ kinh nghiệm thực tế, tạo điều kiện thuận lợi và hỗ trợ tôi trong suốt thời gian thực tập tại doanh nghiệp. Những trải nghiệm thực tế tại công ty đã giúp tôi hiểu rõ hơn về môi trường làm việc chuyên
+
+P128: Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (thương hiệu WeWin Education) hoạt động trong lĩnh vực đào tạo và hỗ trợ giáo dục tại TP. Hồ Chí Minh. Doanh nghiệp chuyên đào tạo tiếng Anh, luyện thi chứng chỉ Cambridge và IELTS, đồng thời triển khai các chương trình tư vấn du học và phát triển 
+
+P130: Trong thời gian thực tập tại WeWin Education, tôi tham gia chương trình thực tập với vai trò full-stack developer. Nội dung thực tập tập trung vào thiết kế và xây dựng website bán cho các trường học đối tác, đồng thời phát triển cổng thông tin nội bộ dành cho học sinh của công ty. Công việc bao gồm 
+
+P142: Công Ty TNHH Phát Triển Đào Tạo Giáo Dục Thành Công (WeWin Education) được thành lập ngày 28/04/2014, mã số doanh nghiệp 0312761641, do Sở Kế hoạch và Đầu tư TP. Hồ Chí Minh cấp. Trụ sở chính đặt tại 292B Nơ Trang Long, Phường Bình Thạnh, TP. Hồ Chí Minh. Người đại diện theo pháp luật là bà Thái Thị
+
+P176: Trong thời gian thực tập, tôi được phân công vai trò full-stack developer, tham gia hai hướng sản phẩm web: (1) cổng thông tin phụ huynh (Parent Portal) triển khai cho trường đối tác — sản phẩm thương mại công ty bán cho các trường học; (2) hệ thống báo bài mầm non WeWin — cổng nội bộ dành cho học s
+
+P181: Dự án Parent Portal (Cổng thông tin phụ huynh cho trường đối tác)
+
+P184: Dự án Hệ thống báo bài mầm non WeWin (Cổng nội bộ cho học sinh công ty)
+
+P240: Qua thời gian thực tập tại Công ty TNHH Phát triển Đào tạo Giáo dục Thành công (WeWin Education), tôi được phân công vai trò full-stack developer, tham gia phát triển Parent Portal cho trường đối tác và hệ thống báo bài mầm non nội bộ. Công việc bám sát nghiệp vụ giáo dục thực tế: theo dõi báo bài, 
+
+P245: Mozilla Developer Network (2025), HTML, CSS và JavaScript — tài liệu tham khảo web, https://developer.mozilla.org
+
+
+TABLE 3 row1:
+['Đào tạo tiếng Anh', 'Luyện thi Cambridge, IELTS; giảng dạy kết hợp giáo viên bản ngữ và trợ giảng.', 'Trẻ em, học sinh, sinh viên.']

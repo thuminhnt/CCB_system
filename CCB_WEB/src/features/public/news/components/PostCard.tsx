@@ -17,6 +17,7 @@ import { appToast } from "@/lib/appToast";
 import { getStoredUser, getAccessToken } from "@/lib/authStorage";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { PostAuthorIdentity } from "@/features/public/news/components/PostAuthorIdentity";
 import type { CommunityPostComment } from "@/features/public/news/communityPost.types";
 
 const COMMENTS_VISIBLE_STEP = 7;
@@ -55,7 +56,6 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
   const hasMoreComments = commentTree.length > visibleRootComments;
 
   const imageUrl = post.imageUrl ? resolveMediaUrl(post.imageUrl) : null;
-  const avatarUrl = post.authorAvatarUrl ? resolveMediaUrl(post.authorAvatarUrl) : null;
   const canDelete = user && (user.id === post.authorId || user.roles.includes("admin"));
 
   const loadComments = useCallback(async () => {
@@ -161,15 +161,26 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
   return (
     <article className="uc-post-card">
       <header className="uc-post-card__head">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="" className="uc-post-card__avatar" />
-        ) : (
-          <span className="uc-post-card__avatar uc-post-card__avatar--fallback" aria-hidden>
-            {post.authorName.charAt(0)}
-          </span>
-        )}
+        <PostAuthorIdentity
+          part="avatar"
+          authorName={post.authorName}
+          authorAvatarUrl={post.authorAvatarUrl}
+          authorIsVeteran={post.authorIsVeteran}
+          authorIsVerified={post.authorIsVerified}
+          authorVeteranId={post.authorVeteranId}
+          avatarClassName="uc-post-card__avatar"
+          fallbackAvatarClassName="uc-post-card__avatar uc-post-card__avatar--fallback"
+        />
         <div className="uc-post-card__meta">
-          <p className="uc-post-card__author">{post.authorName}</p>
+          <PostAuthorIdentity
+            part="name"
+            authorName={post.authorName}
+            authorAvatarUrl={post.authorAvatarUrl}
+            authorIsVeteran={post.authorIsVeteran}
+            authorIsVerified={post.authorIsVerified}
+            authorVeteranId={post.authorVeteranId}
+            nameClassName="uc-post-card__author"
+          />
           <time className="uc-post-card__time" dateTime={post.createdAt}>
             {formatLocaleDate(post.createdAt, locale)}
           </time>

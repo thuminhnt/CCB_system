@@ -19,6 +19,7 @@ export type CreateCommunityEventPayload = {
   regionId?: string | null;
   eventDate: string;
   maxParticipants?: number | null;
+  registrationAudience?: string;
 };
 
 export type UpdateCommunityEventPayload = {
@@ -29,6 +30,7 @@ export type UpdateCommunityEventPayload = {
   regionId?: string | null;
   eventDate?: string;
   maxParticipants?: number | null;
+  registrationAudience?: string;
   status?: string;
 };
 
@@ -90,6 +92,13 @@ export async function registerForCommunityEvent(eventId: string) {
 export async function cancelCommunityEventRegistration(eventId: string) {
   const { data } = await apiClient.delete<ApiResponse<boolean>>(
     `/api/community-events/${eventId}/register`
+  );
+  return unwrapApi(data);
+}
+
+export async function fetchMyCommunityEventRegistration(eventId: string) {
+  const { data } = await apiClient.get<ApiResponse<boolean>>(
+    `/api/community-events/${eventId}/my-registration`
   );
   return unwrapApi(data);
 }

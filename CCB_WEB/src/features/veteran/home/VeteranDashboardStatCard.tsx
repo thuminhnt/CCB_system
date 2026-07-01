@@ -18,7 +18,7 @@ export function VeteranDashboardStatCard({
   return (
     <Card className="veteran-dashboard__stat">
       <CardContent className="flex items-start gap-3 p-4">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div className="veteran-dashboard__stat-icon">
           {icon}
         </div>
         <div className="min-w-0">
