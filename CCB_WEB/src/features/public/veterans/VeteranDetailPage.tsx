@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Award, Calendar, MapPin, Shield } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, Calendar, MapPin, Medal, Shield } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchHistoricalFiguresByVeteran } from "@/features/admin/historical-figures/historicalFiguresService";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
@@ -16,6 +16,7 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranDetailPortrait } from "@/features/public/veterans/VeteranDetailPortrait";
+import { VeteranMemoriesSection } from "@/features/public/veterans/VeteranMemoriesSection";
 import "@/features/public/veterans/veteransPortal.css";
 
 export function VeteranDetailPage() {
@@ -26,19 +27,24 @@ export function VeteranDetailPage() {
   const [figures, setFigures] = useState<HistoricalFigure[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [memoriesReady, setMemoriesReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   useReveal(rootRef, { duration: 0.85, stagger: 0.07 }, [
     loading,
     veteran?.id,
     history.length,
     figures.length,
+    memoriesReady,
   ]);
+
+  const handleMemoriesReady = useCallback(() => setMemoriesReady(true), []);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
+    setMemoriesReady(false);
 
     async function loadVeteran() {
       try {
@@ -191,6 +197,7 @@ export function VeteranDetailPage() {
                   {veteran.achievements?.trim() ? (
                     <section data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <Medal className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.achievements")}
                       </h2>
                       <p className="uc-veteran-profile__prose">{veteran.achievements}</p>
@@ -204,6 +211,7 @@ export function VeteranDetailPage() {
                   {history.length > 0 ? (
                     <section className="uc-veteran-profile__block" data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <Award className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.service_history")}
                       </h2>
                       <ul className="uc-veteran-timeline">
@@ -233,6 +241,7 @@ export function VeteranDetailPage() {
                   {figures.length > 0 ? (
                     <section className="uc-veteran-profile__block" data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <BookOpen className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.historical_events")}
                       </h2>
                       <ul className="uc-veteran-figures">
@@ -261,6 +270,13 @@ export function VeteranDetailPage() {
                       </ul>
                     </section>
                   ) : null}
+
+                  <VeteranMemoriesSection
+                    veteranId={veteran.id}
+                    veteranName={veteran.fullName}
+                    veteranUserId={veteran.userId}
+                    onReady={handleMemoriesReady}
+                  />
                 </div>
 
                 <aside className="uc-veteran-profile__aside" data-reveal>
