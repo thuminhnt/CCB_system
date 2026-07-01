@@ -129,6 +129,7 @@
     "userCanvasInkMuted": "#6e5a48",
     "userCanvasRed": "#7a1818",
     "userCanvasRedHot": "#b82e24",
+    "userCrimsonRed": "#7a1818",
     "userInk": "#ece6da",
     "userRedBright": "#d8482f",
     "userRedDeep": "#8f2a1b"
@@ -262,6 +263,7 @@
     "userCanvasInkMuted": "oklch(0.76 0.014 45)",
     "userCanvasRed": "#e04840",
     "userCanvasRedHot": "#e04830",
+    "userCrimsonRed": "#7a1818",
     "userInk": "#ece6da",
     "userRedBright": "#d8482f",
     "userRedDeep": "#8f2a1b"
