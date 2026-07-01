@@ -202,7 +202,7 @@
 }
 
 .uc-section--crimson {
-  --s-ink: var(--uc-canvas-paper);
+  --s-ink: var(--user-section-ink-light);
   --s-ink-soft: rgba(245, 235, 224, 0.84);
   --s-ink-muted: rgba(245, 235, 224, 0.58);
   --s-line: rgba(245, 235, 224, 0.14);
@@ -212,8 +212,8 @@
   position: relative;
   background: linear-gradient(
     168deg,
-    var(--uc-canvas-red-deep) 0%,
-    var(--uc-canvas-red) 52%,
+    var(--story-crimson-dark) 0%,
+    var(--user-crimson-red) 52%,
     var(--brand-red-crimson) 100%
   );
   color: var(--s-ink-soft);
@@ -255,7 +255,7 @@
       rgba(58, 16, 16, 0.26) 38%,
       rgba(42, 10, 12, 0.22) 62%,
       rgba(92, 16, 20, 0.52) 86%,
-      var(--uc-canvas-red-deep) 100%
+      var(--story-crimson-dark) 100%
     ),
     linear-gradient(
       108deg,
@@ -275,8 +275,8 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--uc-canvas-red-deep) 50%, transparent) 38%,
-    var(--uc-canvas-red-deep) 100%
+    color-mix(in srgb, var(--story-crimson-dark) 50%, transparent) 38%,
+    var(--story-crimson-dark) 100%
   );
   pointer-events: none;
 }
@@ -297,8 +297,8 @@
   z-index: 0;
   background: linear-gradient(
     to bottom,
-    var(--uc-canvas-red-deep) 0%,
-    color-mix(in srgb, var(--uc-canvas-red-deep) 72%, var(--uc-canvas-red)) 42%,
+    var(--story-crimson-dark) 0%,
+    color-mix(in srgb, var(--story-crimson-dark) 72%, var(--user-crimson-red)) 42%,
     transparent 100%
   );
   pointer-events: none;

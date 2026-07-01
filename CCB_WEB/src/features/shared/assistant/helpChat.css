@@ -1,3 +1,5 @@
+/* Help chat — fixed warm canvas island (matches portal cream + maroon, not global dark tokens) */
+
 .help-chat {
   position: fixed;
   right: 1.25rem;
@@ -8,6 +10,22 @@
   align-items: flex-end;
   gap: 0.75rem;
   pointer-events: none;
+
+  /* Always use portal cream palette — widget sits outside .user-shell__main */
+  --hc-base: #efe3d2;
+  --hc-paper: #f5ebe0;
+  --hc-cream: #faf4e8;
+  --hc-warm: #e4d4bc;
+  --hc-ink: #2a1e14;
+  --hc-ink-soft: #4a3828;
+  --hc-ink-muted: #6e5a48;
+  --hc-red: #7a1818;
+  --hc-red-hot: #b82e24;
+  --hc-line: color-mix(in srgb, var(--hc-ink) 12%, transparent);
+  --hc-line-gold: color-mix(in srgb, #c9933a 28%, transparent);
+  --hc-on-red: #f7ede2;
+  --hc-serif: "Playfair Display", "EB Garamond", Georgia, serif;
+  --hc-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .help-chat > * {
@@ -21,16 +39,18 @@
   height: 3rem;
   padding-inline: 1rem 1.1rem;
   border-radius: 999px;
-  background: var(--uc-red, #8b1e1e);
-  color: var(--user-button-ink, #f8f4ec);
+  border: 1px solid color-mix(in srgb, var(--hc-on-red) 14%, transparent);
+  background: linear-gradient(135deg, #5a0e12 0%, #7a1818 100%) !important;
+  color: var(--hc-on-red) !important;
+  font-family: var(--hc-sans);
   box-shadow:
-    0 10px 28px color-mix(in srgb, var(--uc-red, #8b1e1e) 35%, transparent),
+    0 10px 28px color-mix(in srgb, var(--hc-red) 35%, transparent),
     0 2px 8px rgba(0, 0, 0, 0.18);
-  border: 1px solid color-mix(in srgb, #fff 12%, transparent);
 }
 
 .help-chat__launcher:hover {
-  background: color-mix(in srgb, var(--uc-red, #8b1e1e) 88%, #000);
+  background: linear-gradient(135deg, #4c0808 0%, #6a1418 100%) !important;
+  color: var(--hc-on-red) !important;
 }
 
 .help-chat__launcher-label {
@@ -46,9 +66,12 @@
   flex-direction: column;
   border-radius: 1rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--uc-canvas-ink, #3a2a22) 14%, transparent);
-  background: var(--uc-canvas-paper, #f4ede2);
-  color: var(--uc-canvas-ink, #3a2a22);
+  border: none;
+  outline: none;
+  background: var(--hc-paper);
+  color: var(--hc-ink);
+  font-family: var(--hc-sans);
+  color-scheme: light;
   box-shadow:
     0 24px 48px rgba(0, 0, 0, 0.18),
     0 4px 12px rgba(0, 0, 0, 0.08);
@@ -60,12 +83,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.9rem 0.9rem 0.75rem 1rem;
-  background: linear-gradient(
-    135deg,
-    var(--uc-chrome-1, #5c1414) 0%,
-    var(--uc-chrome-2, #742020) 100%
-  );
-  color: var(--uc-ink, #ece6da);
+  background: linear-gradient(135deg, #4c0808 0%, #6a1418 100%);
+  color: #ece6da;
 }
 
 .help-chat__eyebrow {
@@ -78,10 +97,11 @@
 
 .help-chat__title {
   margin: 0.15rem 0 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--hc-serif);
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.2;
+  color: #ece6da;
 }
 
 .help-chat__close {
@@ -97,13 +117,33 @@
 .help-chat__messages {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  cursor: grab;
+  touch-action: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background:
-    radial-gradient(circle at top right, rgba(139, 30, 30, 0.05), transparent 45%),
-    var(--uc-canvas-cream, #f8f4ec);
+    radial-gradient(circle at top right, color-mix(in srgb, var(--hc-red) 6%, transparent), transparent 45%),
+    radial-gradient(circle at bottom left, color-mix(in srgb, #c9933a 5%, transparent), transparent 50%),
+    var(--hc-cream);
+}
+
+.help-chat__messages::-webkit-scrollbar {
+  display: none;
+}
+
+.help-chat__messages--dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.help-chat__messages--dragging .help-chat__chip {
+  pointer-events: none;
 }
 
 .help-chat__bubble {
@@ -116,21 +156,36 @@
 
 .help-chat__bubble--user {
   align-self: flex-end;
-  background: var(--uc-canvas-red, #8b1e1e);
-  color: #f8f4ec;
+  background: var(--hc-red);
+  color: var(--hc-on-red);
   border-bottom-right-radius: 0.25rem;
 }
 
 .help-chat__bubble--assistant {
   align-self: flex-start;
-  background: #fff;
-  border: 1px solid var(--uc-canvas-line, rgba(58, 42, 34, 0.12));
+  background: var(--hc-paper);
+  color: var(--hc-ink);
+  border: 1px solid var(--hc-line);
   border-bottom-left-radius: 0.25rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--hc-ink) 6%, transparent);
 }
 
 .help-chat__bubble-text {
   margin: 0;
   white-space: pre-wrap;
+  color: inherit;
+}
+
+.help-chat__bubble--assistant .help-chat__bubble-text {
+  color: var(--hc-ink-soft);
+}
+
+.help-chat__bubble--assistant :is(.animate-spin, [class*="Spinner"]) {
+  color: var(--hc-red);
+}
+
+.help-chat__bubble--user .help-chat__bubble-text {
+  color: var(--hc-on-red);
 }
 
 .help-chat__ai-badge {
@@ -140,7 +195,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--uc-canvas-ink, #3a2a22) 55%, transparent);
+  color: var(--hc-ink-muted);
 }
 
 .help-chat__links {
@@ -157,11 +212,12 @@
   align-items: center;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--uc-canvas-red, #8b1e1e);
+  color: var(--hc-red);
   text-decoration: none;
 }
 
 .help-chat__link:hover {
+  color: var(--hc-red-hot);
   text-decoration: underline;
 }
 
@@ -173,18 +229,25 @@
 }
 
 .help-chat__chip {
-  border: 1px solid color-mix(in srgb, var(--uc-canvas-red, #8b1e1e) 24%, transparent);
-  background: color-mix(in srgb, var(--uc-canvas-red, #8b1e1e) 6%, #fff);
-  color: var(--uc-canvas-ink, #3a2a22);
+  border: 1px solid color-mix(in srgb, var(--hc-red) 28%, var(--hc-line));
+  background: color-mix(in srgb, var(--hc-red) 7%, var(--hc-paper));
+  color: var(--hc-ink);
   border-radius: 999px;
   padding: 0.28rem 0.65rem;
   font-size: 0.75rem;
+  font-weight: 500;
+  font-family: var(--hc-sans);
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .help-chat__chip:hover {
-  background: color-mix(in srgb, var(--uc-canvas-red, #8b1e1e) 12%, #fff);
+  border-color: color-mix(in srgb, var(--hc-red) 45%, var(--hc-line));
+  background: color-mix(in srgb, var(--hc-red) 12%, var(--hc-paper));
+  color: var(--hc-red);
 }
 
 .help-chat__composer {
@@ -192,8 +255,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem;
-  border-top: 1px solid var(--uc-canvas-line, rgba(58, 42, 34, 0.12));
-  background: var(--uc-canvas-paper, #f4ede2);
+  border-top: 1px solid var(--hc-line);
+  background: var(--hc-paper);
 }
 
 .help-chat__input {
@@ -201,22 +264,47 @@
   min-width: 0;
   height: 2.5rem;
   border-radius: 999px;
-  border: 1px solid var(--uc-canvas-line, rgba(58, 42, 34, 0.14));
-  background: #fff;
-  color: var(--uc-canvas-ink, #3a2a22);
+  border: 1px solid var(--hc-line);
+  background: var(--hc-cream);
+  color: var(--hc-ink);
   padding: 0 0.9rem;
   font-size: 0.875rem;
+  font-family: var(--hc-sans);
   outline: none;
 }
 
+.help-chat__input::placeholder {
+  color: var(--hc-ink-muted);
+  opacity: 1;
+}
+
 .help-chat__input:focus {
-  border-color: color-mix(in srgb, var(--uc-red, #8b1e1e) 45%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc-red, #8b1e1e) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hc-red) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc-red) 12%, transparent);
 }
 
 .help-chat__send {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--hc-red) 35%, transparent);
+  background: var(--hc-red);
+  color: var(--hc-on-red);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.help-chat__send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hc-red) 88%, #000);
+  color: var(--hc-on-red);
+}
+
+.help-chat__send:disabled {
+  opacity: 0.45;
 }
 
 @media (max-width: 640px) {
