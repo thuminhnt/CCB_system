@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Award, Calendar, MapPin, Shield } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, Calendar, MapPin, Medal, Shield } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchHistoricalFiguresByVeteran } from "@/features/admin/historical-figures/historicalFiguresService";
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
@@ -197,6 +197,7 @@ export function VeteranDetailPage() {
                   {veteran.achievements?.trim() ? (
                     <section data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <Medal className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.achievements")}
                       </h2>
                       <p className="uc-veteran-profile__prose">{veteran.achievements}</p>
@@ -210,6 +211,7 @@ export function VeteranDetailPage() {
                   {history.length > 0 ? (
                     <section className="uc-veteran-profile__block" data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <Award className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.service_history")}
                       </h2>
                       <ul className="uc-veteran-timeline">
@@ -239,6 +241,7 @@ export function VeteranDetailPage() {
                   {figures.length > 0 ? (
                     <section className="uc-veteran-profile__block" data-reveal>
                       <h2 className="uc-veteran-profile__section-title">
+                        <BookOpen className="size-5" strokeWidth={1.75} />
                         {t("public.veterans.historical_events")}
                       </h2>
                       <ul className="uc-veteran-figures">
