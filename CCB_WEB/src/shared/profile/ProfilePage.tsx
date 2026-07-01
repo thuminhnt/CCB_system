@@ -44,6 +44,7 @@ import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranCccdVerificationCard } from "@/features/veteran/verification/VeteranCccdVerificationCard";
+import { VeteranMemoriesManager } from "@/features/veteran/memories/VeteranMemoriesManager";
 import "@/features/user/_shared/portal/userPortalPages.css";
 import "@/shared/profile/profilePage.css";
 
@@ -502,6 +503,13 @@ export function ProfilePage() {
           {t("profile.service_history_button")}
         </Button>
       </div>
+      {isVeteran ? (
+        <VeteranMemoriesManager
+          veteranId={veteranId}
+          veteranName={veteranForm.fullName}
+          embedded
+        />
+      ) : null}
     </div>
   ) : null;
 

@@ -40,6 +40,8 @@ public class AppDbContext : DbContext
     public DbSet<CommunityPostComment> CommunityPostComments => Set<CommunityPostComment>();
     public DbSet<CommunityPostLike> CommunityPostLikes => Set<CommunityPostLike>();
     public DbSet<VeteranVerificationRequest> VeteranVerificationRequests => Set<VeteranVerificationRequest>();
+    public DbSet<VeteranMemoryAlbum> VeteranMemoryAlbums => Set<VeteranMemoryAlbum>();
+    public DbSet<VeteranMemoryPhoto> VeteranMemoryPhotos => Set<VeteranMemoryPhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
