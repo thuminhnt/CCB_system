@@ -27,9 +27,13 @@ public class ArticlesController : ControllerBase
 
     [HttpGet("portal")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetPortal([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    public async Task<IActionResult> GetPortal(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int? year = null,
+        [FromQuery] int? month = null)
     {
-        var result = await _service.GetPortalAsync(page, pageSize);
+        var result = await _service.GetPortalAsync(page, pageSize, year, month);
         return Ok(result);
     }
 

@@ -1,3 +1,5 @@
+using CCB_API.Constants;
+
 namespace CCB_API.Models;
 
 public class CommunityEvent
@@ -11,6 +13,7 @@ public class CommunityEvent
     public Guid? RegionId { get; set; }
     public DateTime EventDate { get; set; }
     public int? MaxParticipants { get; set; }
+    public string RegistrationAudience { get; set; } = CommunityEventRegistrationAudience.VeteranOnly; // veteran_only|open
     public string Status { get; set; } = "upcoming"; // upcoming|ongoing|completed|cancelled
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

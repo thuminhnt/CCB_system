@@ -14,6 +14,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     labelKey: "menu.group.dt1",
     items: [
       { to: "/admin/users", labelKey: "menu.users" },
+      { to: "/admin/veteran-verifications", labelKey: "menu.veteran_verifications" },
       { to: "/admin/units", labelKey: "menu.units" },
       { to: "/admin/regions", labelKey: "menu.regions" },
       { to: "/admin/periods", labelKey: "menu.periods" },

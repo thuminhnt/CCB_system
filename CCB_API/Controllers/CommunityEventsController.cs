@@ -85,6 +85,15 @@ public class CommunityEventsController : ControllerBase
         var result = await _service.CancelRegistrationAsync(id, userId, isAdmin, veteranId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
+
+    [HttpGet("{id}/my-registration")]
+    [Authorize]
+    public async Task<IActionResult> GetMyRegistrationStatus(Guid id)
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var result = await _service.GetMyRegistrationStatusAsync(id, userId);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
 }
 
 public class RegisterEventRequest

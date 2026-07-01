@@ -17,6 +17,25 @@
     "profile_id_meta": "Thẻ hội viên CCB",
     "profile_eyebrow": "Hồ sơ cá nhân"
   },
+  "veteran_verification": {
+    "button": "Xác thực bằng CCCD",
+    "dialog_title": "Xác thực cựu chiến binh",
+    "dialog_desc": "Kiểm tra thông tin AI đọc từ ảnh CCCD trước khi gửi admin duyệt.",
+    "extracting": "Đang đọc thông tin từ CCCD...",
+    "submit": "Gửi yêu cầu duyệt",
+    "consent_label": "Tôi đồng ý cho hệ thống xử lý ảnh CCCD để xác thực hồ sơ (demo).",
+    "consent_required": "Vui lòng đồng ý xử lý ảnh CCCD trước khi gửi.",
+    "missing_image": "Chưa có ảnh CCCD hợp lệ.",
+    "extract_failed": "Không đọc được thông tin từ ảnh CCCD.",
+    "submit_failed": "Không gửi được yêu cầu xác thực.",
+    "submit_success": "Đã gửi yêu cầu xác thực. Vui lòng chờ admin duyệt.",
+    "low_confidence_hint": "Một số trường có thể chưa chính xác — hãy kiểm tra và sửa trước khi gửi.",
+    "status_verified": "Đã xác thực CCCD",
+    "status_pending": "Đang chờ duyệt CCCD",
+    "status_rejected": "Xác thực CCCD bị từ chối",
+    "verified_avatar": "Đã xác thực cựu chiến binh",
+    "extracted_name": "Họ tên trên CCCD"
+  },
   "veteran_menu": {
     "group": {
       "portal": "Cổng CCB",
@@ -114,11 +133,13 @@
       "history": "Cổng lịch sử",
       "history_desc": "Danh sách sự kiện lịch sử và landing chuyên đề.",
       "library": "Thư viện số",
-      "library_desc": "Bài viết, hình ảnh, video và tư liệu.",
+      "library_desc": "Hình ảnh, video và tư liệu số.",
       "search": "Tìm kiếm",
       "search_desc": "Tra cứu toàn hệ thống theo từ khóa.",
       "news": "Tin tức",
-      "news_desc": "Bài viết và nghiên cứu đã xuất bản.",
+      "news_desc": "Bài viết và nghiên cứu do ban biên tập quản lý.",
+      "posts": "Bài viết cộng đồng",
+      "posts_desc": "Chia sẻ ký ức, cảm nghĩ và kết nối với đồng đội.",
       "events": "Sự kiện cộng đồng",
       "events_read_desc": "Xem hoạt động gặp mặt, tri ân, hội nghị.",
       "events_register_desc": "Xem và đăng ký / hủy tham gia sự kiện.",
@@ -217,10 +238,31 @@
         "failed": "Thất bại",
         "skipped": "Bỏ qua"
       }
+    },
+    "veteran_verifications": {
+      "page_title": "Duyệt xác thực CCCD",
+      "page_description": "Xem ảnh căn cước và thông tin AI trích xuất trước khi cấp tick xác thực.",
+      "submitted_at": "Ngày gửi",
+      "approve": "Chấp nhận",
+      "reject": "Từ chối",
+      "reject_reason": "Lý do từ chối",
+      "reject_reason_placeholder": "Ví dụ: Ảnh CCCD không rõ hoặc không khớp hồ sơ",
+      "approve_success": "Đã duyệt xác thực cựu chiến binh.",
+      "reject_success": "Đã từ chối yêu cầu xác thực.",
+      "action_failed": "Không thực hiện được thao tác duyệt.",
+      "load_failed": "Không tải được danh sách yêu cầu.",
+      "empty_title": "Không có yêu cầu",
+      "empty_description": "Chưa có yêu cầu xác thực CCCD nào với bộ lọc hiện tại.",
+      "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Đã từ chối"
+      }
     }
   },
   "menu": {
     "users": "Người dùng",
+    "veteran_verifications": "Duyệt CCCD CCB",
     "dashboard": "Tổng quan",
     "tags": "Thẻ",
     "periods": "Giai đoạn (CCB & lịch sử)",
@@ -870,6 +912,7 @@
       "max_participants": "Số người tối đa",
       "description": "Mô tả",
       "status": "Trạng thái",
+      "registration_audience": "Đối tượng đăng ký",
       "participants": "Đăng ký",
       "creator": "Người tạo",
       "created_at": "Ngày tạo"
@@ -885,6 +928,10 @@
       "ongoing": "Đang diễn ra",
       "completed": "Đã kết thúc",
       "cancelled": "Đã hủy"
+    },
+    "registration_audience": {
+      "veteran_only": "Chỉ cựu chiến binh",
+      "open": "Mọi người dùng"
     },
     "actions": {
       "registrations": "Danh sách đăng ký"
@@ -1287,6 +1334,7 @@
       "library": "Thư viện số",
       "search": "Tìm kiếm",
       "news": "Tin tức",
+      "posts": "Bài viết",
       "events": "Sự kiện",
       "lookup": "Cựu chiến binh",
       "map": "Bản đồ"
@@ -1447,7 +1495,7 @@
   "user_history": {
     "eyebrow": "— CỔNG LỊCH SỬ —",
     "title": "Cổng lịch sử",
-    "description": "Chọn một năm trên dòng thời gian để xem sự kiện tương ứng (1890–1975). Dùng Tra cứu để lọc thêm theo giai đoạn hoặc khu vực.",
+    "description": "Chọn một giai đoạn trên dòng thời gian để xem sự kiện tương ứng (1890–1986). Dùng Tra cứu để lọc thêm theo giai đoạn lịch sử hoặc khu vực.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
     "load_failed": "Không tải được dữ liệu lịch sử.",
@@ -1455,7 +1503,9 @@
     "filter_region": "Khu vực / chiến trường",
     "focus_label": "Đang xem",
     "events_in_year": "{count} sự kiện",
+    "events_in_stage": "{count} sự kiện",
     "pick_year": "Chọn một năm có dấu chấm trên dòng thời gian bên trái.",
+    "pick_stage": "Chọn một giai đoạn có dấu chấm trên dòng thời gian bên trái.",
     "periods_label": "Lọc theo giai đoạn lịch sử"
   },
   "user_connections": {
@@ -1481,9 +1531,18 @@
   "user_library": {
     "eyebrow": "— THƯ VIỆN SỐ —",
     "title": "Thư viện số",
-    "description": "Duyệt bài viết, hình ảnh, video và tư liệu số theo danh mục.",
+    "description": "Duyệt hình ảnh, video và tư liệu số theo danh mục.",
     "categories_label": "Danh mục thư viện",
+    "filters_title": "Tìm kiếm & lọc",
+    "search_placeholder": "Tìm theo giai đoạn, sự kiện hoặc tên tư liệu...",
+    "filter_period": "Giai đoạn",
+    "filter_event": "Sự kiện lịch sử",
+    "apply_filters": "Áp dụng",
+    "period_label": "Giai đoạn",
+    "uncategorized_period": "Chưa phân loại",
+    "unknown_event": "Sự kiện không xác định",
     "empty": "Chưa có nội dung trong danh mục này.",
+    "empty_filtered": "Không có tư liệu phù hợp với bộ lọc hiện tại.",
     "load_failed": "Không tải được thư viện số.",
     "showing_category": "Danh mục: {category}",
     "categories": {
@@ -1592,6 +1651,14 @@
         "posts": "Bài viết"
       },
       "portal_section": "Tin tức sự kiện",
+      "featured_prev": "Tin trước",
+      "featured_next": "Tin tiếp theo",
+      "featured_position": "{current} / {total}",
+      "showing_count": "{shown} / {total} bài",
+      "filter_all": "Tất cả thời gian",
+      "filter_month_label": "Lọc theo tháng đăng",
+      "load_more": "Tải thêm bài viết",
+      "load_more_hint": "Đang hiển thị {shown} / {total} bài — tải thêm để xem tiếp",
       "see_more": "Xem tiếp",
       "new_badge": "mới",
       "empty": "Chưa có bài viết được xuất bản.",
@@ -1631,7 +1698,9 @@
       "posts_like_failed": "Không thực hiện được thao tác thích.",
       "posts_delete": "Xóa bài viết",
       "posts_delete_success": "Đã xóa bài viết.",
-      "posts_delete_failed": "Không xóa được bài viết."
+      "posts_delete_failed": "Không xóa được bài viết.",
+      "posts_veteran_badge": "Cựu chiến binh đã xác minh",
+      "posts_verified_badge": "Cựu chiến binh đã xác thực CCCD"
     },
     "search": {
       "eyebrow": "— TÌM KIẾM —",
@@ -1729,6 +1798,8 @@
       "sidebar_meta": "Thông tin sự kiện",
       "sidebar_register": "Đăng ký tham gia",
       "capacity_label": "Sức chứa",
+      "audience_veteran_only": "Chỉ cựu chiến binh được đăng ký",
+      "audience_open": "Mọi người dùng đều có thể đăng ký",
       "field_organizer": "Tổ chức",
       "related": "Sự kiện khác",
       "no_description": "Chưa có mô tả chi tiết cho sự kiện này."
@@ -1928,5 +1999,60 @@
   },
   "user_shell": {
     "sidebar_drawer_title": "Menu điều hướng"
+  },
+  "assistant": {
+    "eyebrow": "Hỗ trợ",
+    "title": "Trợ lý thông tin CCB",
+    "launcher": "Hỏi đáp",
+    "open": "Mở trợ lý thông tin",
+    "close": "Đóng trợ lý",
+    "placeholder": "Hỏi về lịch sử, CCB, sự kiện...",
+    "send": "Gửi",
+    "thinking": "Đang trả lời...",
+    "ai_badge": "AI",
+    "welcome": "Xin chào! Tôi là trợ lý AI của Cổng CCB — có thể giải đáp về lịch sử, tra cứu cựu chiến binh, sự kiện, tin tức và thư viện số dựa trên dữ liệu hệ thống. Hãy chọn gợi ý hoặc nhập câu hỏi.",
+    "empty": "Vui lòng nhập câu hỏi để tôi hỗ trợ bạn.",
+    "error": "Không gửi được câu hỏi. Vui lòng thử lại sau.",
+    "ai_not_configured": "Trợ lý AI chưa được cấu hình. Thêm Gemini API key vào file appsettings.Development.local.json (mục Assistant.ApiKey), lấy key tại aistudio.google.com/apikey, rồi khởi động lại API.",
+    "ai_failed": "Không kết nối được Gemini (API key sai hoặc hết quota). Kiểm tra key trong appsettings.Development.local.json và thử lại.",
+    "no_results": "Chưa tìm thấy kết quả phù hợp cho \"{q}\". Bạn có thể thử từ khóa khác hoặc mở trang tra cứu toàn hệ thống.",
+    "search_results": "Tìm thấy {count} kết quả liên quan đến \"{q}\". Nhấn vào liên kết bên dưới để xem chi tiết.",
+    "faq": {
+      "greeting": "Xin chào! Tôi là trợ lý thông tin CCB. Bạn muốn tìm hiểu về lịch sử, tra cứu cựu chiến binh, sự kiện hay tin tức?",
+      "auth": "Để sử dụng các tính năng cá nhân (hồ sơ, kết nối đồng đội, đăng ký sự kiện), bạn cần đăng nhập tài khoản CCB. Nếu quên mật khẩu, dùng chức năng khôi phục trên trang đăng nhập.",
+      "history": "Cổng lịch sử cung cấp dòng thời gian các sự kiện lịch sử quan trọng, có thể lọc theo giai đoạn, khu vực và chủ đề.",
+      "library": "Thư viện số lưu trữ tư liệu hình ảnh, tài liệu liên quan đến lịch sử và cộng đồng CCB.",
+      "veterans": "Bạn có thể tra cứu hồ sơ công khai của cựu chiến binh theo tên, quê quán, hoặc xem bản đồ phân bố toàn quốc.",
+      "events": "Mục sự kiện liệt kê các hoạt động gặp mặt, tri ân và kết nối cộng đồng. Thành viên đã đăng nhập có thể đăng ký tham gia.",
+      "news": "Mục tin tức đăng các bài viết chính thức. Mục bài đăng cộng đồng là nơi thành viên chia sẻ câu chuyện và kỷ niệm.",
+      "posts": "Bài đăng cộng đồng cho phép thành viên chia sẻ, bình luận và tương tác với nhau.",
+      "connections": "Tính năng kết nối đồng đội giúp bạn gửi lời mời kết nối với các cựu chiến binh khác trên hệ thống.",
+      "search": "Trang tra cứu cho phép tìm kiếm đồng thời cựu chiến binh, bài viết, sự kiện và lọc sự kiện lịch sử.",
+      "about": "Cổng CCB là hệ thống thông tin dành cho cộng đồng cựu chiến binh: tra cứu hồ sơ, khám phá lịch sử, tham gia sự kiện và kết nối đồng đội."
+    },
+    "suggestions": {
+      "history": "Cổng lịch sử",
+      "library": "Thư viện số",
+      "veterans": "Tra cứu CCB",
+      "events": "Sự kiện",
+      "news": "Tin tức",
+      "posts": "Bài đăng cộng đồng",
+      "connections": "Kết nối đồng đội",
+      "search": "Tra cứu toàn hệ thống",
+      "map": "Bản đồ phân bố"
+    },
+    "links": {
+      "home": "Trang chủ",
+      "login": "Đăng nhập",
+      "history": "Mở cổng lịch sử",
+      "library": "Mở thư viện số",
+      "veterans": "Tra cứu cựu chiến binh",
+      "map": "Xem bản đồ phân bố",
+      "events": "Xem sự kiện",
+      "news": "Xem tin tức",
+      "posts": "Xem bài đăng",
+      "connections": "Kết nối đồng đội",
+      "search": "Mở tra cứu"
+    }
   }
 }

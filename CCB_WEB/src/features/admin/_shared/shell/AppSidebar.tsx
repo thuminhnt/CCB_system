@@ -20,15 +20,13 @@ export function AppSidebar({
   const { t } = useI18n();
 
   return (
-    <aside className="hidden h-svh w-56 shrink-0 flex-col border-r bg-card md:flex">
-      <div className="flex h-14 shrink-0 items-center border-b px-4 font-semibold">
-        {t(titleKey)}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+    <aside className="admin-sidebar">
+      <div className="admin-sidebar__brand">{t(titleKey)}</div>
+      <div className="admin-sidebar__body">
         <AppSidebarNav groups={groups} items={items} />
       </div>
       {switchLink ? (
-        <div className="shrink-0 border-t p-3">
+        <div className="admin-sidebar__footer">
           <AppSidebarSwitchLink link={switchLink} />
         </div>
       ) : null}

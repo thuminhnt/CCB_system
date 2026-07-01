@@ -6,9 +6,11 @@ import {
   cancelCommunityEventRegistration,
   fetchCommunityEventById,
   fetchCommunityEvents,
+  fetchMyCommunityEventRegistration,
   registerForCommunityEvent,
 } from "@/features/admin/community-events/communityEventsService";
 import type { CommunityEvent } from "@/features/admin/community-events/communityEvent.types";
+import { isVeteranOnlyEvent } from "@/features/admin/community-events/communityEvent.types";
 import {
   pickGalleryImageUrls,
   pickHeroImageUrl,
@@ -23,10 +25,6 @@ import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { ContentLoadingState } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
-import {
-  fetchMyVeteranProfile,
-  fetchVeteranParticipation,
-} from "@/features/admin/veterans/veteransService";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
@@ -148,6 +146,11 @@ function EventDetailAside({
 
       {showRegistration ? (
         <div className="uc-event-aside__actions">
+          <p className="uc-event-aside__audience">
+            {isVeteranOnlyEvent(event)
+              ? t("public.events.audience_veteran_only")
+              : t("public.events.audience_open")}
+          </p>
           {isRegistered ? (
             <>
               <Badge variant="secondary" className="w-fit bg-success/15 text-success">
@@ -218,15 +221,10 @@ export function EventDetailPage() {
           setRelated(relatedPage.data.filter((row) => row.id !== data.id && row.status !== "cancelled"));
         }
 
-        if (getAccessToken() && hasRole("veteran")) {
+        if (getAccessToken()) {
           try {
-            const profile = await fetchMyVeteranProfile();
-            const participation = await fetchVeteranParticipation(profile.id);
-            if (!cancelled) {
-              setIsRegistered(
-                participation.some((row) => row.eventId === id && row.status !== "cancelled")
-              );
-            }
+            const registered = await fetchMyCommunityEventRegistration(id);
+            if (!cancelled) setIsRegistered(registered);
           } catch {
             if (!cancelled) setIsRegistered(false);
           }
@@ -250,7 +248,7 @@ export function EventDetailPage() {
       navigate("/login", { state: { from: `/events/${event.id}` } });
       return;
     }
-    if (!hasRole("veteran") && !hasRole("admin")) {
+    if (isVeteranOnlyEvent(event) && !hasRole("veteran") && !hasRole("admin")) {
       appToast.error(t("user_home.events.register_requires_veteran"));
       return;
     }

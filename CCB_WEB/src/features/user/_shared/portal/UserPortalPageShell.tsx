@@ -12,7 +12,11 @@ type UserPortalPageShellProps = {
   className?: string;
   /** Body spans full width with no top padding — for split-pane pages like history timeline. */
   fullBleedBody?: boolean;
+  /** Animate the chrome band on scroll reveal (disable on fixed-viewport pages). */
+  revealBand?: boolean;
   bodyClassName?: string;
+  /** Center action row (e.g. library category tabs) below the band title. */
+  centerBandActions?: boolean;
 };
 
 /** Editorial page chrome for user portal content routes (cream canvas + chrome band). */
@@ -25,16 +29,31 @@ export function UserPortalPageShell({
   rootRef,
   className,
   fullBleedBody = false,
+  revealBand = true,
   bodyClassName,
+  centerBandActions = false,
 }: UserPortalPageShellProps) {
+  const eyebrowHero = Boolean(eyebrow);
+
   return (
     <div className={cn("uc-portal", className)} ref={rootRef}>
-      <header className="uc-portal__band" data-reveal>
-        <div className="uc-portal__band-inner">
+      <header className="uc-portal__band" {...(revealBand ? { "data-reveal": true } : {})}>
+        <div
+          className={cn(
+            "uc-portal__band-inner",
+            eyebrowHero && "uc-portal__band-inner--eyebrow-hero",
+            centerBandActions && "uc-portal__band-inner--center-actions"
+          )}
+        >
           <div className="uc-portal__band-copy">
-            {eyebrow ? <p className="uc-portal__eyebrow">{eyebrow}</p> : null}
-            <h1 className="uc-portal__title">{title}</h1>
-            {description ? <p className="uc-portal__desc">{description}</p> : null}
+            {eyebrowHero ? (
+              <h1 className="uc-portal__eyebrow uc-portal__eyebrow--hero">{eyebrow}</h1>
+            ) : (
+              <>
+                <h1 className="uc-portal__title">{title}</h1>
+                {description ? <p className="uc-portal__desc">{description}</p> : null}
+              </>
+            )}
           </div>
           {actions ? <div className="uc-portal__band-actions">{actions}</div> : null}
         </div>

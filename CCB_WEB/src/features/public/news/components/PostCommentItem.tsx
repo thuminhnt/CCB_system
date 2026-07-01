@@ -4,25 +4,35 @@ import { Textarea } from "@/ui/textarea";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { getAccessToken } from "@/lib/authStorage";
-import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { PostAuthorIdentity } from "@/features/public/news/components/PostAuthorIdentity";
 import type { CommentNode } from "@/features/public/news/commentTree";
 
 type CommentAvatarProps = {
   name: string;
   avatarUrl?: string | null;
+  authorIsVeteran?: boolean;
+  authorIsVerified?: boolean;
+  authorVeteranId?: string | null;
 };
 
-function CommentAvatar({ name, avatarUrl }: CommentAvatarProps) {
-  const resolved = avatarUrl ? resolveMediaUrl(avatarUrl) : null;
-
-  if (resolved) {
-    return <img src={resolved} alt="" className="uc-post-card__comment-avatar" />;
-  }
-
+function CommentAvatar({
+  name,
+  avatarUrl,
+  authorIsVeteran,
+  authorIsVerified,
+  authorVeteranId,
+}: CommentAvatarProps) {
   return (
-    <span className="uc-post-card__comment-avatar uc-post-card__comment-avatar--fallback" aria-hidden>
-      {name.charAt(0)}
-    </span>
+    <PostAuthorIdentity
+      part="avatar"
+      authorName={name}
+      authorAvatarUrl={avatarUrl}
+      authorIsVeteran={authorIsVeteran}
+      authorIsVerified={authorIsVerified}
+      authorVeteranId={authorVeteranId}
+      avatarClassName="uc-post-card__comment-avatar"
+      fallbackAvatarClassName="uc-post-card__comment-avatar uc-post-card__comment-avatar--fallback"
+    />
   );
 }
 
@@ -66,10 +76,24 @@ export function PostCommentItem({
       }
     >
       <div className="uc-post-card__comment">
-        <CommentAvatar name={comment.authorName} avatarUrl={comment.authorAvatarUrl} />
+        <CommentAvatar
+          name={comment.authorName}
+          avatarUrl={comment.authorAvatarUrl}
+          authorIsVeteran={comment.authorIsVeteran}
+          authorIsVerified={comment.authorIsVerified}
+          authorVeteranId={comment.authorVeteranId}
+        />
         <div className="uc-post-card__comment-content">
           <div className="uc-post-card__comment-head">
-            <strong>{comment.authorName}</strong>
+            <PostAuthorIdentity
+              part="name"
+              authorName={comment.authorName}
+              authorAvatarUrl={comment.authorAvatarUrl}
+              authorIsVeteran={comment.authorIsVeteran}
+              authorIsVerified={comment.authorIsVerified}
+              authorVeteranId={comment.authorVeteranId}
+              nameClassName="uc-post-card__comment-author"
+            />
             <time dateTime={comment.createdAt}>
               {formatLocaleDate(comment.createdAt, locale)}
             </time>

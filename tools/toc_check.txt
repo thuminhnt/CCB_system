@@ -1,0 +1,41 @@
+78: LỜI MỞ ĐẦU	1LỜI MỞ ĐẦU	1
+79: MỤC LỤC	2
+80: DANH MỤC CÁC KÍ HIỆU, CHỮ VIẾT TẮT	4
+81: MỞ ĐẦU	6
+82: I.	LÝ DO CHỌN DOANH NGHIỆP LÀM NƠI THỰC TẬP	6
+83: II.	GIỚI THIỆU TỔNG QUÁT VỀ CHƯƠNG TRÌNH THỰC TẬP	6
+84: III.	KẾT CẤU CỦA BÁO CÁO THỰC TẬP	7
+85: Chương 1 .	GIỚI THIỆU DOANH NGHIỆP	8
+86: I.	GIỚI THIỆU TỔNG QUAN VỀ DOANH NGHIỆP	8
+87: 1.1.1.	Thông tin chung	8
+88: 1.1.2.	Lĩnh vực hoạt động và dịch vụ cung cấp	8
+89: 1.1.3.	Lịch sử hình thành và phát triển	10
+90: 1.1.4.	Năng lực công nghệ	11
+91: II.	CƠ CẤU TỔ CHỨC QUẢN LÝ DOANH NGHIỆP	11
+92: III.	KẾT QUẢ KINH DOANH CỦA DOANH NGHIỆP	12
+93: Chương 2 .	NỘI DUNG THỰC TẬP	14
+94: I.	GIỚI THIỆU CÁC DỰ ÁN THỰC TẬP	14
+95: 2.1.1.	Dự án Parent Portal (Cổng thông tin phụ huynh)	14
+96: 2.1.2.	Dự án Hệ thống báo bài mầm non WeWin	15
+97: II.	CHI TIẾT CÔNG VIỆC ĐÃ THỰC HIỆN	15
+98: 2.2.1.	Dự án Parent Portal (Cổng thông tin phụ huynh)	15
+99: 2.2.1.1. Bảng điều khiển giám sát (Dashboard)	15
+100: 2.2.1.2. Quản lý tài khoản người dùng	16
+101: 2.2.1.3. Cấu hình vùng giám sát và ước tính tốc độ	16
+102: 2.2.2.	Dự án Hệ thống báo bài mầm non WeWin	17
+103: 2.2.2.1. Trang Cấu hình (Settings)	17
+104: 2.2.2.2. Trang Lịch sử/Bộ nhớ và Sơ đồ tri thức (Knowledge Graph)	17
+105: Chương 3 .	KẾT QUẢ THỰC TẬP	19
+106: I.	YÊU CẦU ĐỐI VỚI VỊ TRÍ THỰC TẬP	19
+107: II.	ĐÁNH GIÁ BẢN THÂN	19
+108: 3.2.1.	Những điều đã học được:	19
+109: 3.2.2.	Những điểm còn thiếu:	20
+110: 3.2.3.	Hướng khắc phục:	20
+111: KẾT LUẬN	21
+FIG115: DANH SÁCH HÌNH ẢNH, BẢNG
+FIG116: Hình  1.1. Sơ đồ cơ cấu hoạt động chính tại WeWin Education	10Hình  1.1. Biểu đồ sự phát triển nhân lực ở TMA (1997-2023)	10
+FIG117: Hình  1.2. Giao diện cổng thông tin phụ huynh (Parent Portal)	12
+FIG118: Hình  2.1. Quy trình thực hiện công việc phát triển web	14
+FIG119: 
+FIG120: Bảng 1.1. Các lĩnh vực hoạt động và dịch vụ cung cấp của WeWin Education	8
+FIG121: Bảng 1.2. Các công nghệ sử dụng trong phát triển sản phẩm web	11

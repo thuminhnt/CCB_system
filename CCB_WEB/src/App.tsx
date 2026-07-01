@@ -10,8 +10,7 @@ import { UserLayout } from "@/layout/user/UserLayout";
 import { UserPortalHomePage } from "@/features/user/home/UserPortalHomePage";
 import { HistoricalEventPublicPage } from "@/features/public/history/HistoricalEventPublicPage";
 import { NewsHubPage } from "@/features/public/news/NewsHubPage";
-import { NewsPortalTab } from "@/features/public/news/NewsPortalTab";
-import { PostsFeedTab } from "@/features/public/news/PostsFeedTab";
+import { PostsPage } from "@/features/public/news/PostsPage";
 import { NewsArticlePage } from "@/features/public/news/NewsArticlePage";
 import { SearchPage } from "@/features/public/search/SearchPage";
 import { VeteransListPage } from "@/features/public/veterans/VeteransListPage";
@@ -45,6 +44,7 @@ import { LibraryPage } from "@/features/user/library/LibraryPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
+import { VeteranVerificationsPage } from "@/features/admin/veteran-verifications/VeteranVerificationsPage";
 import { StoryPage } from "@/features/user/story/StoryPage";
 
 export default function App() {
@@ -58,10 +58,9 @@ export default function App() {
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/story" element={<StoryPage />} />
-        <Route path="/news" element={<NewsHubPage />}>
-          <Route index element={<NewsPortalTab />} />
-          <Route path="posts" element={<PostsFeedTab />} />
-        </Route>
+        <Route path="/news" element={<NewsHubPage />} />
+        <Route path="/news/posts" element={<Navigate to="/posts" replace />} />
+        <Route path="/posts" element={<PostsPage />} />
         <Route path="/news/:slug" element={<NewsArticlePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/veterans/map" element={<VeteransMapPage />} />
@@ -101,6 +100,7 @@ export default function App() {
           <Route path="profile" element={<Navigate to="/profile" replace />} />
           <Route element={<RequireAuth roles={["admin"]} />}>
             <Route path="users" element={<UsersPage />} />
+            <Route path="veteran-verifications" element={<VeteranVerificationsPage />} />
             <Route path="veterans" element={<Navigate to="/admin/users" replace />} />
             <Route path="tags" element={<TagsPage />} />
             <Route path="periods" element={<PeriodsPage />} />

@@ -79,6 +79,12 @@ export function useCommunityEventsColumns({
         },
       },
       {
+        accessorKey: "registrationAudience",
+        header: t("community_events.fields.registration_audience"),
+        cell: ({ row }) =>
+          t(`community_events.registration_audience.${row.original.registrationAudience ?? "veteran_only"}`),
+      },
+      {
         accessorKey: "status",
         header: t("community_events.fields.status"),
         cell: ({ row }) => (

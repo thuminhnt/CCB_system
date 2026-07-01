@@ -1,0 +1,70 @@
+KHOA CÔNG NGHỆ THÔNG TIN
+PHIẾU THEO DÕI TIẾN ĐỘ
+THỰC HIỆN CHUYÊN ĐỀ/KHÓA LUẬN TỐT NGHIỆP
+
+1. Tên đề tài:
+Tiếng Việt: Xây dựng hệ thống quản lý thông tin, kết nối cộng đồng và hoạt động của cựu chiến binh
+Tiếng Anh: Building an information management, community connection and activities system for veterans
+Giảng viên hướng dẫn: Ths Hoàng Văn Hiếu
+
+2. Sinh viên thực hiện đề tài:
+Họ và tên    : LÊ TRỌNG TÍN          MSSV: 225053822          Lớp: 22D1ITE-SWE02
+Ngành        : CÔNG NGHỆ THÔNG TIN
+Chuyên ngành : KỸ THUẬT PHẦN MỀM
+
+TT    Ngày                              Nội dung                                                                                    Nhận xét của GVHD
+                                                                                                                                    (Ký tên)
+1     20/04/2026 -                      Nghiên cứu tài liệu, khảo sát thực trạng và xác định phạm vi đề tài. Phân tích yêu cầu
+      26/04/2026                        chức năng về quản lý thông tin cựu chiến binh, kết nối cộng đồng và tổ chức hoạt
+                                        động. Xác định các nhóm đối tượng sử dụng và mô hình phân quyền trong hệ thống.
+
+2     27/04/2026 -                      Thiết kế cơ sở dữ liệu và kiến trúc hệ thống theo mô hình nhiều lớp. Xây dựng sơ đồ
+      03/05/2026                        use case và mô hình dữ liệu cho các đối tượng cựu chiến binh, đơn vị công tác,
+                                        địa phương, giai đoạn lịch sử, hoạt động cộng đồng và kết nối. Thiết kế giao diện
+                                        tổng thể cho phân hệ quản trị và phân hệ người dùng.
+
+3     04/05/2026 -                      Xây dựng tầng dữ liệu và tầng nghiệp vụ cho các chức năng quản lý danh mục và
+      10/05/2026                        quản lý hồ sơ cựu chiến binh. Triển khai các dịch vụ truy xuất, thêm, sửa, xóa
+                                        thông tin và kiểm thử giao tiếp qua giao diện lập trình ứng dụng.
+
+4     11/05/2026 -                      Xây dựng chức năng đăng ký, đăng nhập và xác thực người dùng theo vai trò.
+      17/05/2026                        Hoàn thiện quản lý tài khoản, cập nhật hồ sơ cá nhân và phân quyền truy cập cho
+                                        quản trị viên, cựu chiến binh và người dùng công khai.
+
+5     18/05/2026 -                      Xây dựng giao diện quản trị cho các chức năng quản lý người dùng, quản lý hồ sơ
+      24/05/2026                        cựu chiến binh và quản lý danh mục đơn vị, địa phương, giai đoạn lịch sử. Kết nối
+                                        giao diện với tầng dịch vụ phía máy chủ.
+
+6     25/05/2026 -                      Xây dựng tầng nghiệp vụ cho quản lý hoạt động cộng đồng, bao gồm tạo sự kiện,
+      31/05/2026                        cập nhật thông tin hoạt động, quản lý đăng ký tham gia và theo dõi danh sách
+                                        người tham gia. Bổ sung quản lý quá trình phục vụ và thành tích của cựu chiến binh.
+
+7     01/06/2026 -                      Xây dựng giao diện quản lý hoạt động cộng đồng trên phân hệ quản trị. Triển khai
+      07/06/2026                        chức năng xem thông tin hoạt động, đăng ký tham gia và theo dõi trạng thái tham
+                                        gia trên phân hệ dành cho cựu chiến binh.
+
+8     08/06/2026 -                      Hoàn thiện chức năng tìm kiếm và tra cứu cựu chiến binh theo đơn vị, địa phương và
+      14/06/2026                        giai đoạn lịch sử. Kiểm thử tích hợp các chức năng cơ bản của hệ thống ở giai
+                                        đoạn một.
+
+9     15/06/2026 -                      Xây dựng chức năng quản lý kết nối cộng đồng và gợi ý kết nối giữa các cựu chiến
+      21/06/2026                        binh theo đơn vị, địa phương hoặc giai đoạn lịch sử. Triển khai theo dõi lịch sử
+                                        tham gia hoạt động của từng người dùng.
+
+10    22/06/2026 -                      Xây dựng bảng điều khiển thống kê số lượng cựu chiến binh, số lượng hoạt động và
+      28/06/2026                        số lượng người tham gia. Triển khai hiển thị phân bố cộng đồng trên bản đồ và dòng
+                                        thời gian tham gia hoạt động.
+
+11    29/06/2026 -                      Hoàn thiện giao diện người dùng, tăng cường bảo mật dữ liệu cá nhân và ghi nhật ký
+      05/07/2026                        thay đổi quan trọng. Tối ưu hiệu năng hệ thống và triển khai phần mềm trên môi
+                                        trường thực tế.
+
+12    06/07/2026 -                      Kiểm thử tổng thể hệ thống ở giai đoạn cuối. Tổng hợp kết quả, chuẩn bị dữ liệu phục
+      12/07/2026                        vụ tích hợp với phân hệ cổng thông tin và hoàn thiện báo cáo chuyên đề.
+
+                                                                                                                    BM05/QT11-ĐT
+
+Thành phố Hồ Chí Minh, ngày … tháng … năm 202..
+
+Giảng viên hướng dẫn
+(Ký và ghi rõ họ tên)

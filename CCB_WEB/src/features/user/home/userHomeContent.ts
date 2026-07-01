@@ -30,7 +30,7 @@ export const USER_HOME_FEATURE_ROUTES: Record<UserHomeFeatureKey, string> = {
   profile: "/profile",
   lookup: "/veterans",
   events: "/events",
-  community: "/news",
+  community: "/posts",
   map: "/veterans?view=map",
   history: "/history",
 };

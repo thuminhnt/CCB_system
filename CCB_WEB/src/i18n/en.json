@@ -17,6 +17,25 @@
     "profile_id_meta": "CCB member card",
     "profile_eyebrow": "Personal dossier"
   },
+  "veteran_verification": {
+    "button": "Verify with ID card",
+    "dialog_title": "Veteran verification",
+    "dialog_desc": "Review AI-extracted CCCD fields before submitting for admin approval.",
+    "extracting": "Reading ID card...",
+    "submit": "Submit for review",
+    "consent_label": "I agree to process my ID card image for profile verification (demo).",
+    "consent_required": "Please consent to ID card processing before submitting.",
+    "missing_image": "No valid ID card image.",
+    "extract_failed": "Could not read information from the ID card image.",
+    "submit_failed": "Could not submit verification request.",
+    "submit_success": "Verification request submitted. Please wait for admin approval.",
+    "low_confidence_hint": "Some fields may be inaccurate — please review before submitting.",
+    "status_verified": "ID verified",
+    "status_pending": "Verification pending",
+    "status_rejected": "Verification rejected",
+    "verified_avatar": "Verified veteran",
+    "extracted_name": "Name on ID card"
+  },
   "veteran_menu": {
     "group": {
       "portal": "Veteran portal",
@@ -114,11 +133,13 @@
       "history": "History portal",
       "history_desc": "Historical events and themed landing pages.",
       "library": "Digital library",
-      "library_desc": "Articles, images, videos, and documents.",
+      "library_desc": "Images, videos, and digital documents.",
       "search": "Search",
       "search_desc": "Search across the whole system.",
       "news": "News",
-      "news_desc": "Published articles and research.",
+      "news_desc": "Editorial articles and research.",
+      "posts": "Community posts",
+      "posts_desc": "Share memories, thoughts, and connect with comrades.",
       "events": "Community events",
       "events_read_desc": "Browse meetings, commemorations, and conferences.",
       "events_register_desc": "Browse and register or cancel event attendance.",
@@ -217,10 +238,31 @@
         "failed": "Failed",
         "skipped": "Skipped"
       }
+    },
+    "veteran_verifications": {
+      "page_title": "CCCD verification review",
+      "page_description": "Review ID card images and AI-extracted fields before granting the verified badge.",
+      "submitted_at": "Submitted",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reject_reason": "Rejection reason",
+      "reject_reason_placeholder": "e.g. ID image is unclear or does not match the profile",
+      "approve_success": "Veteran verification approved.",
+      "reject_success": "Verification request rejected.",
+      "action_failed": "Could not complete review action.",
+      "load_failed": "Could not load verification requests.",
+      "empty_title": "No requests",
+      "empty_description": "No CCCD verification requests match the current filter.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
     }
   },
   "menu": {
     "users": "Users",
+    "veteran_verifications": "CCCD verification",
     "dashboard": "Dashboard",
     "tags": "Tags",
     "periods": "Periods (CCB & history)",
@@ -870,6 +912,7 @@
       "max_participants": "Max participants",
       "description": "Description",
       "status": "Status",
+      "registration_audience": "Registration audience",
       "participants": "Registrations",
       "creator": "Created by",
       "created_at": "Created"
@@ -885,6 +928,10 @@
       "ongoing": "Ongoing",
       "completed": "Completed",
       "cancelled": "Cancelled"
+    },
+    "registration_audience": {
+      "veteran_only": "Veterans only",
+      "open": "All users"
     },
     "actions": {
       "registrations": "View registrations"
@@ -1288,6 +1335,7 @@
       "library": "Digital library",
       "search": "Search",
       "news": "News",
+      "posts": "Posts",
       "events": "Events",
       "lookup": "Veterans",
       "map": "Map"
@@ -1448,7 +1496,7 @@
   "user_history": {
     "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Pick a year on the timeline to view its events (1890–1975). Use Search for period or region filters.",
+    "description": "Pick a stage on the timeline to view its events (1890–1986). Use Search for historical period or region filters.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data.",
@@ -1456,7 +1504,9 @@
     "filter_region": "Region / battlefield",
     "focus_label": "Viewing",
     "events_in_year": "{count} events",
+    "events_in_stage": "{count} events",
     "pick_year": "Select a marked year on the timeline to the left.",
+    "pick_stage": "Select a marked stage on the timeline to the left.",
     "periods_label": "Filter by historical period"
   },
   "user_connections": {
@@ -1482,9 +1532,18 @@
   "user_library": {
     "eyebrow": "— DIGITAL LIBRARY —",
     "title": "Digital library",
-    "description": "Browse articles, images, videos, and digital resources by category.",
+    "description": "Browse images, videos, and digital resources by category.",
     "categories_label": "Library categories",
+    "filters_title": "Search & filter",
+    "search_placeholder": "Search by period, event, or media name...",
+    "filter_period": "Period",
+    "filter_event": "Historical event",
+    "apply_filters": "Apply",
+    "period_label": "Period",
+    "uncategorized_period": "Uncategorized",
+    "unknown_event": "Unknown event",
     "empty": "No content in this category yet.",
+    "empty_filtered": "No media matches the current filters.",
     "load_failed": "Could not load library content.",
     "showing_category": "Category: {category}",
     "categories": {
@@ -1593,6 +1652,14 @@
         "posts": "Posts"
       },
       "portal_section": "Event news",
+      "featured_prev": "Previous article",
+      "featured_next": "Next article",
+      "featured_position": "{current} / {total}",
+      "showing_count": "{shown} / {total} articles",
+      "filter_all": "All time",
+      "filter_month_label": "Filter by publish month",
+      "load_more": "Load more articles",
+      "load_more_hint": "Showing {shown} / {total} articles — load more to continue",
       "see_more": "See more",
       "new_badge": "new",
       "empty": "No published articles yet.",
@@ -1632,7 +1699,9 @@
       "posts_like_failed": "Could not update like.",
       "posts_delete": "Delete post",
       "posts_delete_success": "Post deleted.",
-      "posts_delete_failed": "Could not delete post."
+      "posts_delete_failed": "Could not delete post.",
+      "posts_veteran_badge": "Verified veteran",
+      "posts_verified_badge": "CCCD-verified veteran"
     },
     "search": {
       "eyebrow": "— SEARCH —",
@@ -1730,6 +1799,8 @@
       "sidebar_meta": "Event details",
       "sidebar_register": "Registration",
       "capacity_label": "Capacity",
+      "audience_veteran_only": "Veterans only can register",
+      "audience_open": "All users can register",
       "field_organizer": "Organizer",
       "related": "Other events",
       "no_description": "No detailed description is available for this event yet."
@@ -1929,5 +2000,60 @@
   },
   "user_shell": {
     "sidebar_drawer_title": "Navigation menu"
+  },
+  "assistant": {
+    "eyebrow": "Support",
+    "title": "CCB Information Assistant",
+    "launcher": "Ask",
+    "open": "Open information assistant",
+    "close": "Close assistant",
+    "placeholder": "Ask about history, veterans, events...",
+    "send": "Send",
+    "thinking": "Replying...",
+    "ai_badge": "AI",
+    "welcome": "Hello! I am the CCB portal AI assistant — I can answer questions about history, veteran lookup, events, news, and the digital library using system data. Pick a suggestion or type your question.",
+    "empty": "Please enter a question so I can help you.",
+    "error": "Could not send your question. Please try again later.",
+    "ai_not_configured": "The AI assistant is not configured. Add your Gemini API key to appsettings.Development.local.json (Assistant.ApiKey), get a key at aistudio.google.com/apikey, then restart the API.",
+    "ai_failed": "Could not reach Gemini (invalid API key or quota exceeded). Check Assistant.ApiKey in appsettings.Development.local.json and try again.",
+    "no_results": "No matching results for \"{q}\". Try different keywords or open the global search page.",
+    "search_results": "Found {count} results related to \"{q}\". Follow the links below for details.",
+    "faq": {
+      "greeting": "Hello! I am the CCB information assistant. Would you like to explore history, look up veterans, events, or news?",
+      "auth": "To use personal features (profile, comrade connections, event registration), sign in with your CCB account. Use password recovery on the login page if needed.",
+      "history": "The history portal provides a timeline of key historical events, filterable by period, region, and topic.",
+      "library": "The digital library stores images and documents related to history and the CCB community.",
+      "veterans": "You can look up public veteran profiles by name or hometown, or view the nationwide distribution map.",
+      "events": "The events section lists reunions, commemorations, and community activities. Signed-in members can register to join.",
+      "news": "News publishes official articles. Community posts are where members share stories and memories.",
+      "posts": "Community posts let members share, comment, and interact with each other.",
+      "connections": "Comrade connections let you send connection requests to other veterans on the system.",
+      "search": "The search page finds veterans, articles, events, and filtered historical events in one place.",
+      "about": "The CCB portal is an information system for the veteran community: profile lookup, history, events, and comrade connections."
+    },
+    "suggestions": {
+      "history": "History portal",
+      "library": "Digital library",
+      "veterans": "Veteran lookup",
+      "events": "Events",
+      "news": "News",
+      "posts": "Community posts",
+      "connections": "Comrade connections",
+      "search": "Global search",
+      "map": "Distribution map"
+    },
+    "links": {
+      "home": "Home",
+      "login": "Sign in",
+      "history": "Open history portal",
+      "library": "Open digital library",
+      "veterans": "Look up veterans",
+      "map": "View distribution map",
+      "events": "View events",
+      "news": "View news",
+      "posts": "View posts",
+      "connections": "Comrade connections",
+      "search": "Open search"
+    }
   }
 }

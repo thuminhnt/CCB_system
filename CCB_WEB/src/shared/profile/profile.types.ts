@@ -3,6 +3,7 @@ export type ProfileUser = {
   fullName: string;
   email: string;
   avatarUrl: string | null;
+  verificationStatus?: string;
   isActive: boolean;
   preferredLanguage: string;
   preferredTheme: string;

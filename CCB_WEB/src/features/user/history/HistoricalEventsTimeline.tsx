@@ -3,6 +3,15 @@ import type { HistoricalEvent } from "@/features/admin/historical-events/histori
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import { HistoryEventCard } from "@/features/user/history/HistoryEventCard";
 import { YearTimelineRail } from "@/features/user/history/YearTimelineRail";
+import {
+  collectStagesWithEvents,
+  eventOverlapsStage,
+  findContainingPeriod,
+  firstStageWithEvents,
+  formatHistoryTimelineStageLabel,
+  HISTORY_TIMELINE_STAGES,
+  type HistoryTimelineStage,
+} from "@/features/user/history/historyTimeline.constants";
 import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -16,31 +25,6 @@ type HistoricalEventsTimelineProps = {
   formatViewCount: (count: number) => string;
 };
 
-function findPeriodForYear(periods: HistoricalPeriod[], year: number): HistoricalPeriod | undefined {
-  return periods.find((period) => year >= period.yearStart && year <= period.yearEnd);
-}
-
-function eventMatchesYear(event: HistoricalEvent, year: number): boolean {
-  const end = event.yearEnd ?? event.yearStart;
-  return year >= event.yearStart && year <= end;
-}
-
-function collectYearsWithEvents(events: HistoricalEvent[]): Set<number> {
-  const set = new Set<number>();
-  for (const event of events) {
-    const end = event.yearEnd ?? event.yearStart;
-    for (let year = event.yearStart; year <= end; year += 1) {
-      set.add(year);
-    }
-  }
-  return set;
-}
-
-function firstYearWithEvents(events: HistoricalEvent[]): number | null {
-  if (events.length === 0) return null;
-  return events.reduce((min, event) => Math.min(min, event.yearStart), events[0].yearStart);
-}
-
 export function HistoricalEventsTimeline({
   events,
   periods,
@@ -52,33 +36,37 @@ export function HistoricalEventsTimeline({
 }: HistoricalEventsTimelineProps) {
   const { t } = useI18n();
   const contentRef = useRef<HTMLDivElement>(null);
-  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const railScrollRef = useRef<HTMLDivElement>(null);
+  const [selectedStage, setSelectedStage] = useState<HistoryTimelineStage | null>(null);
 
-  const yearsWithEvents = useMemo(() => collectYearsWithEvents(events), [events]);
+  const stagesWithEvents = useMemo(
+    () => collectStagesWithEvents(HISTORY_TIMELINE_STAGES, events),
+    [events]
+  );
 
   const filteredEvents = useMemo(() => {
-    if (selectedYear == null) return [];
-    return events.filter((event) => eventMatchesYear(event, selectedYear));
-  }, [events, selectedYear]);
+    if (selectedStage == null) return [];
+    return events.filter((event) => eventOverlapsStage(event, selectedStage));
+  }, [events, selectedStage]);
 
   const activePeriod = useMemo(
-    () => (selectedYear != null ? findPeriodForYear(periods, selectedYear) : undefined),
-    [periods, selectedYear]
+    () => (selectedStage != null ? findContainingPeriod(selectedStage, periods) : undefined),
+    [periods, selectedStage]
   );
 
   useEffect(() => {
     if (events.length === 0) {
-      setSelectedYear(null);
+      setSelectedStage(null);
       return;
     }
-    setSelectedYear((current) => {
-      if (current != null && yearsWithEvents.has(current)) return current;
-      return firstYearWithEvents(events);
+    setSelectedStage((current) => {
+      if (current != null && stagesWithEvents.has(current.id)) return current;
+      return firstStageWithEvents(HISTORY_TIMELINE_STAGES, stagesWithEvents);
     });
-  }, [events, yearsWithEvents]);
+  }, [events, stagesWithEvents]);
 
-  const handleYearSelect = (year: number) => {
-    setSelectedYear(year);
+  const handleStageSelect = (stage: HistoryTimelineStage) => {
+    setSelectedStage(stage);
     contentRef.current?.scrollTo({ top: 0, behavior: "auto" });
   };
 
@@ -105,35 +93,38 @@ export function HistoricalEventsTimeline({
   }
 
   return (
-    <div className="uc-history__split">
+    <div className="uc-history__split" data-lenis-prevent>
       <YearTimelineRail
-        selectedYear={selectedYear}
-        yearsWithEvents={yearsWithEvents}
+        selectedStageId={selectedStage?.id ?? null}
+        stagesWithEvents={stagesWithEvents}
         periods={periods}
-        onYearSelect={handleYearSelect}
+        onStageSelect={handleStageSelect}
+        scrollContainerRef={railScrollRef}
       />
 
       <div ref={contentRef} className="uc-history-content" data-lenis-prevent>
         <div
-          key={selectedYear ?? "none"}
+          key={selectedStage?.id ?? "none"}
           className={
             loading
               ? "uc-history-panel uc-portal-panel uc-portal-panel--loading"
               : "uc-history-panel uc-portal-panel"
           }
         >
-          {selectedYear != null ? (
+          {selectedStage != null ? (
             <section className="uc-portal__section">
               <div className="uc-portal__section-head">
                 <div>
                   <h2 className="uc-portal__section-kicker">{t("user_history.focus_label")}</h2>
-                  <p className="uc-history-panel__year">{selectedYear}</p>
+                  <p className="uc-history-panel__year">
+                    {formatHistoryTimelineStageLabel(selectedStage)}
+                  </p>
                   {activePeriod ? (
                     <p className="uc-history-panel__period">{activePeriod.name}</p>
                   ) : null}
                 </div>
                 <p className="uc-history-panel__count">
-                  {t("user_history.events_in_year", { count: filteredEvents.length })}
+                  {t("user_history.events_in_stage", { count: filteredEvents.length })}
                 </p>
               </div>
 
@@ -153,7 +144,7 @@ export function HistoricalEventsTimeline({
               )}
             </section>
           ) : (
-            <CardEmptyState className="uc-history-empty">{t("user_history.pick_year")}</CardEmptyState>
+            <CardEmptyState className="uc-history-empty">{t("user_history.pick_stage")}</CardEmptyState>
           )}
         </div>
       </div>

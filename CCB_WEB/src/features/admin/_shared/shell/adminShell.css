@@ -1,0 +1,306 @@
+@import "@/features/user/_shared/shell/userShellTheme.css";
+
+/* Admin shell — cùng chrome đỏ + canvas kem với user portal */
+
+body[data-app-shell="admin"] {
+  background-color: var(--uc-chrome-0);
+}
+
+.admin-shell {
+  position: relative;
+  background: transparent;
+  color: var(--uc-canvas-ink);
+  font-family: var(--uc-sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-shell > .admin-shell__column {
+  background: var(--uc-chrome-0);
+}
+
+.admin-shell__main {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--uc-canvas-base);
+  background-image:
+    radial-gradient(
+      85% 65% at 100% 0%,
+      color-mix(in srgb, var(--brand-red) 7%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      70% 55% at 0% 100%,
+      color-mix(in srgb, var(--story-gold) 9%, transparent),
+      transparent 48%
+    );
+}
+
+.admin-shell__content {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .admin-shell__content {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+}
+
+/* Sidebar */
+.admin-sidebar {
+  display: none;
+  flex-direction: column;
+  width: 14rem;
+  height: 100svh;
+  flex-shrink: 0;
+  background: var(--ushell-bg);
+  color: var(--ushell-cream);
+  font-family: var(--uc-sans);
+  border-right: 1px solid var(--uc-line-soft);
+}
+
+@media (min-width: 768px) {
+  .admin-sidebar {
+    display: flex;
+  }
+}
+
+.admin-sidebar__brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--uc-line-soft);
+  font-family: var(--uc-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ushell-gold);
+}
+
+.admin-sidebar__body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.admin-sidebar__footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--ushell-border-gold-subtle);
+  padding: 0.75rem;
+}
+
+/* Mobile drawer — chrome đỏ */
+.admin-drawer[data-slot="sheet-content"] {
+  background: var(--uc-chrome-1);
+  color: var(--ushell-cream);
+  border-color: var(--uc-line-soft);
+}
+
+.admin-drawer [data-slot="sheet-header"] {
+  border-color: var(--uc-line-soft);
+}
+
+.admin-drawer [data-slot="sheet-title"] {
+  font-family: var(--uc-serif);
+  color: var(--ushell-gold);
+}
+
+.admin-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--uc-line-soft);
+  background: var(--uc-chrome-0);
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ushell-text-muted);
+  font-family: var(--uc-sans);
+}
+
+/* Header — không có breadcrumb; đẩy auth sang phải */
+.admin-header .user-header__nav-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-header .user-header__auth {
+  margin-left: auto;
+}
+
+@media (min-width: 768px) {
+  .admin-footer {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* ---- Page / section headers (chrome band + canvas) ---- */
+
+.admin-page-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: -1rem -1rem 1.5rem;
+  padding: clamp(1.35rem, 3.2vh, 1.85rem) 1rem clamp(1.1rem, 2.5vh, 1.45rem);
+  background: var(--uc-chrome-0);
+  color: var(--uc-ink);
+}
+
+@media (min-width: 768px) {
+  .admin-page-header {
+    margin: -1.25rem -1.5rem 1.75rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+.admin-page-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--uc-line-gold) 20%,
+    var(--uc-line-gold) 80%,
+    transparent
+  );
+  opacity: 0.65;
+}
+
+.admin-page-header__copy {
+  display: flex;
+  min-width: min(100%, 18rem);
+  max-width: 44rem;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-page-header__title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--uc-ink);
+  text-wrap: balance;
+}
+
+.admin-page-header__desc {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--uc-ink-soft);
+}
+
+.admin-page-header__actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-page-header__actions [data-slot="button"] {
+  border-color: var(--uc-line-gold);
+  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
+  color: var(--uc-gold-soft);
+  box-shadow: none;
+}
+
+.admin-page-header__actions [data-slot="button"]:hover {
+  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+  color: var(--uc-ink);
+}
+
+.admin-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-section-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.admin-section-header__title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--uc-canvas-ink);
+}
+
+.admin-section-header__desc {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--uc-canvas-ink-muted);
+}
+
+/* Section đầu trang — band chrome giống PageHeader */
+.admin-section-header--chrome {
+  position: relative;
+  margin: -1rem -1rem 1rem;
+  padding: clamp(1.25rem, 3vh, 1.65rem) 1rem clamp(1rem, 2.2vh, 1.25rem);
+  background: var(--uc-chrome-0);
+  color: var(--uc-ink);
+}
+
+@media (min-width: 768px) {
+  .admin-section-header--chrome {
+    margin: -1.25rem -1.5rem 1.15rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+.admin-section-header--chrome::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--uc-line-gold) 20%,
+    var(--uc-line-gold) 80%,
+    transparent
+  );
+  opacity: 0.65;
+}
+
+.admin-section-header--chrome .admin-section-header__title {
+  color: var(--uc-ink);
+}
+
+.admin-section-header--chrome .admin-section-header__desc {
+  color: var(--uc-ink-soft);
+}
+
+.admin-section-header--chrome .admin-page-header__actions [data-slot="button"] {
+  border-color: var(--uc-line-gold);
+  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
+  color: var(--uc-gold-soft);
+}
+
+.admin-section-header--chrome .admin-page-header__actions [data-slot="button"]:hover {
+  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
+  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
+  color: var(--uc-ink);
+}

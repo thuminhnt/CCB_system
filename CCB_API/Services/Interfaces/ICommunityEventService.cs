@@ -12,6 +12,7 @@ public interface ICommunityEventService
     Task<ApiResponse<bool>> DeleteAsync(Guid id);
     Task<ApiResponse<bool>> RegisterAsync(Guid eventId, Guid currentUserId, bool isAdmin, Guid? requestedVeteranId);
     Task<ApiResponse<bool>> CancelRegistrationAsync(Guid eventId, Guid currentUserId, bool isAdmin, Guid? requestedVeteranId);
+    Task<ApiResponse<bool>> GetMyRegistrationStatusAsync(Guid eventId, Guid currentUserId);
     Task<ApiResponse<List<EventRegistrationDto>>> GetRegistrationsAsync(Guid eventId);
     Task<ApiResponse<PaginatedResponse<EventRegistrationDto>>> SearchRegistrationsAsync(
         int page,
@@ -27,7 +28,8 @@ public class EventRegistrationDto
 {
     public Guid Id { get; set; }
     public Guid EventId { get; set; }
-    public Guid VeteranId { get; set; }
+    public Guid UserId { get; set; }
+    public Guid? VeteranId { get; set; }
     public string VeteranName { get; set; } = string.Empty;
     public string EventTitle { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;

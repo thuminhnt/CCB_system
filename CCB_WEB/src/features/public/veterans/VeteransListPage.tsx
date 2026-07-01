@@ -22,6 +22,7 @@ export function VeteransListPage() {
         eyebrow={list.t("public.veterans.eyebrow")}
         title={list.t("public.veterans.title")}
         description={list.t("public.veterans.description")}
+        centerBandActions
         actions={
           <SegmentToggle
             variant="chrome"

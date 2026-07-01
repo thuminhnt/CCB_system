@@ -13,6 +13,7 @@ public class CommunityEventDto
     public string? RegionName { get; set; }
     public DateTime EventDate { get; set; }
     public int? MaxParticipants { get; set; }
+    public string RegistrationAudience { get; set; } = string.Empty;
     public int CurrentParticipants { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }

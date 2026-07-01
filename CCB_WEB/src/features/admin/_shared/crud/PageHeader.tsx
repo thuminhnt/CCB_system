@@ -19,16 +19,16 @@ export function PageHeader({
   headerActions,
 }: PageHeaderProps) {
   const { t } = useI18n();
+  const hasActions = Boolean(headerActions || onCreate);
+
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
+    <header className="admin-page-header">
+      <div className="admin-page-header__copy">
+        <h1 className="admin-page-header__title">{title}</h1>
+        {description ? <p className="admin-page-header__desc">{description}</p> : null}
       </div>
-      {(headerActions || onCreate) && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+      {hasActions ? (
+        <div className="admin-page-header__actions">
           {headerActions}
           {onCreate ? (
             <Button onClick={onCreate}>
@@ -37,7 +37,7 @@ export function PageHeader({
             </Button>
           ) : null}
         </div>
-      )}
-    </div>
+      ) : null}
+    </header>
   );
 }

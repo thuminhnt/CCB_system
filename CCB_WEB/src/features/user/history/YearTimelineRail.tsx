@@ -1,47 +1,50 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import {
-  buildHistoryTimelineYears,
+  formatHistoryTimelineStageLabel,
+  groupHistoryTimelineStages,
+  HISTORY_TIMELINE_STAGES,
   HISTORY_TIMELINE_YEAR_END,
   HISTORY_TIMELINE_YEAR_START,
+  type HistoryTimelineStage,
 } from "@/features/user/history/historyTimeline.constants";
 
 type YearTimelineRailProps = {
-  selectedYear: number | null;
-  yearsWithEvents: ReadonlySet<number>;
+  selectedStageId: string | null;
+  stagesWithEvents: ReadonlySet<string>;
   periods: HistoricalPeriod[];
-  onYearSelect: (year: number) => void;
+  onStageSelect: (stage: HistoryTimelineStage) => void;
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
 };
 
-function findPeriodForYear(periods: HistoricalPeriod[], year: number): HistoricalPeriod | undefined {
-  return periods.find((period) => year >= period.yearStart && year <= period.yearEnd);
-}
-
 export function YearTimelineRail({
-  selectedYear,
-  yearsWithEvents,
+  selectedStageId,
+  stagesWithEvents,
   periods,
-  onYearSelect,
+  onStageSelect,
+  scrollContainerRef,
 }: YearTimelineRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
-  const yearButtonRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
-  const timelineYears = useMemo(() => buildHistoryTimelineYears(), []);
-
-  const eraStarts = useMemo(() => {
-    const map = new Map<number, HistoricalPeriod>();
-    for (const period of periods) {
-      const start = Math.max(HISTORY_TIMELINE_YEAR_START, period.yearStart);
-      if (start <= HISTORY_TIMELINE_YEAR_END && !map.has(start)) {
-        map.set(start, period);
+  const setRailNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      railRef.current = node;
+      if (scrollContainerRef) {
+        scrollContainerRef.current = node;
       }
-    }
-    return map;
-  }, [periods]);
+    },
+    [scrollContainerRef]
+  );
+  const stageButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const stageGroups = useMemo(
+    () => groupHistoryTimelineStages(HISTORY_TIMELINE_STAGES, periods),
+    [periods]
+  );
 
   useEffect(() => {
-    if (selectedYear == null) return;
-    const button = yearButtonRefs.current.get(selectedYear);
+    if (selectedStageId == null) return;
+    const button = stageButtonRefs.current.get(selectedStageId);
     const rail = railRef.current;
     if (!button || !rail) return;
 
@@ -53,63 +56,64 @@ export function YearTimelineRail({
 
     rail.scrollTo({
       top: Math.max(0, nextScrollTop),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: "auto",
     });
-  }, [selectedYear]);
+  }, [selectedStageId]);
 
   return (
     <nav
-      ref={railRef}
+      ref={setRailNode}
       className="uc-history-rail"
       aria-label={`${HISTORY_TIMELINE_YEAR_START}–${HISTORY_TIMELINE_YEAR_END}`}
       data-lenis-prevent
     >
       <div className="uc-history-rail__track">
         <span className="uc-history-rail__spine" aria-hidden="true" />
-        {timelineYears.map((year) => {
-          const hasEvent = yearsWithEvents.has(year);
-          const era = eraStarts.get(year);
-          const period = findPeriodForYear(periods, year);
-          const isSelected = year === selectedYear;
-
-          return (
-            <div key={year} className="uc-history-rail__row">
-              {era ? (
-                <div className="uc-history-rail__era">
-                  <span className="uc-history-rail__era-line" aria-hidden="true" />
-                  <span className="uc-history-rail__era-label">{era.name}</span>
-                </div>
-              ) : null}
-              <button
-                type="button"
-                ref={(node) => {
-                  if (node) yearButtonRefs.current.set(year, node);
-                  else yearButtonRefs.current.delete(year);
-                }}
-                className={[
-                  "uc-history-rail__year",
-                  hasEvent ? "uc-history-rail__year--has-event" : "",
-                  isSelected ? "uc-history-rail__year--selected" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                disabled={!hasEvent}
-                aria-current={isSelected ? "true" : undefined}
-                aria-label={
-                  period && hasEvent ? `${year}, ${period.name}` : String(year)
-                }
-                onClick={() => {
-                  if (hasEvent) onYearSelect(year);
-                }}
-              >
-                <span className="uc-history-rail__tick" aria-hidden="true">
-                  {hasEvent ? <span className="uc-history-rail__dot" /> : null}
-                </span>
-                <span className="uc-history-rail__year-num">{year}</span>
-              </button>
+        {stageGroups.map((group) => (
+          <div key={group.period.id} className="uc-history-rail__era-block">
+            <div className="uc-history-rail__era">
+              <span className="uc-history-rail__era-line" aria-hidden="true" />
+              <span className="uc-history-rail__era-label">{group.period.name}</span>
             </div>
-          );
-        })}
+            {group.stages.map((stage) => {
+              const hasEvent = stagesWithEvents.has(stage.id);
+              const isSelected = stage.id === selectedStageId;
+              const label = formatHistoryTimelineStageLabel(stage);
+
+              return (
+                <div key={stage.id} className="uc-history-rail__row">
+                  <button
+                    type="button"
+                    ref={(node) => {
+                      if (node) stageButtonRefs.current.set(stage.id, node);
+                      else stageButtonRefs.current.delete(stage.id);
+                    }}
+                    className={[
+                      "uc-history-rail__year",
+                      hasEvent ? "uc-history-rail__year--has-event" : "",
+                      isSelected ? "uc-history-rail__year--selected" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    disabled={!hasEvent}
+                    aria-current={isSelected ? "true" : undefined}
+                    aria-label={
+                      hasEvent ? `${label}, ${group.period.name}` : label
+                    }
+                    onClick={() => {
+                      if (hasEvent) onStageSelect(stage);
+                    }}
+                  >
+                    <span className="uc-history-rail__tick" aria-hidden="true">
+                      {hasEvent ? <span className="uc-history-rail__dot" /> : null}
+                    </span>
+                    <span className="uc-history-rail__year-num">{label}</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </nav>
   );

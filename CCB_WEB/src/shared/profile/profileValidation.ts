@@ -4,8 +4,6 @@ export type AccountForm = {
   fullName: string;
   email: string;
   avatarUrl: string;
-  preferredLanguage: string;
-  preferredTheme: string;
 };
 
 export type VeteranProfileForm = {

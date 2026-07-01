@@ -1,0 +1,54 @@
+/* Veteran dashboard — cards & stats on cream canvas (khớp user portal) */
+
+.veteran-dashboard [data-slot="card"] {
+  border-color: var(--uc-canvas-line);
+  background: var(--uc-canvas-cream);
+  color: var(--uc-canvas-ink);
+  box-shadow: none;
+}
+
+.veteran-dashboard [data-slot="card"]:hover {
+  border-color: var(--uc-canvas-line-gold);
+}
+
+.veteran-dashboard [data-slot="card-title"] {
+  color: var(--uc-canvas-ink);
+}
+
+.veteran-dashboard .text-muted-foreground {
+  color: var(--uc-canvas-ink-muted);
+}
+
+.veteran-dashboard .text-foreground {
+  color: var(--uc-canvas-ink);
+}
+
+.veteran-dashboard__stat [data-slot="card"] {
+  background: var(--uc-canvas-paper);
+}
+
+.veteran-dashboard__stat-icon {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--uc-canvas-red) 10%, var(--uc-canvas-paper));
+  color: var(--uc-canvas-red);
+}
+
+.veteran-dashboard__section-title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.veteran-dashboard__section-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--uc-canvas-ink-muted);
+}

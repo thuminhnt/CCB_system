@@ -1,44 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ExternalLink, FileText, Film, ImageIcon, Paperclip } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ExternalLink, Film, ImageIcon, Paperclip } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
-import { fetchArticles } from "@/features/admin/articles/articlesService";
-import type { Article } from "@/features/admin/articles/article.types";
-import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
-import type { MediaCategory } from "@/features/user/_shared/shell/userSidebar.types";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
-import { ArticleLinkedEntities } from "@/features/public/news/ArticleLinkedEntities";
-import { useHistoricalEventSlugs } from "@/shared/historical-events/useHistoricalEventSlugs";
-import { EntityListCover } from "@/shared/media/EntityListCover";
-import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
+import { LibraryVisualFilters } from "@/features/user/library/LibraryVisualFilters";
+import {
+  collectLibraryEventOptions,
+  collectLibraryPeriodOptions,
+  filterLibraryGroups,
+  groupLibraryMediaByPeriod,
+  type LibraryVisualFilters as LibraryVisualFiltersState,
+} from "@/features/user/library/libraryEventGrouping";
+import { useLibraryVisualData } from "@/features/user/library/useLibraryVisualData";
 import { ContentLoadingState, SegmentToggle } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatApiError } from "@/lib/apiError";
-import { appToast } from "@/lib/appToast";
 import { formatFileSize } from "@/lib/formatFileSize";
-import { formatLocaleDate } from "@/lib/formatLocaleDate";
+import { cn } from "@/lib/utils";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import "@/features/user/library/libraryPage.css";
 
-const LIBRARY_CATEGORIES: MediaCategory[] = [
-  "articles",
-  "images",
-  "videos",
-  "documents",
-];
-
-const MEDIA_TYPE_BY_CATEGORY: Record<
-  Exclude<MediaCategory, "articles">,
-  string[]
-> = {
-  images: ["image"],
-  videos: ["video"],
-  documents: ["document", "pdf", "file"],
-};
+const LIBRARY_CATEGORIES = ["images", "videos", "documents"] as const;
+type LibraryCategory = (typeof LIBRARY_CATEGORIES)[number];
 
 const CATEGORY_ICONS = {
-  articles: FileText,
   images: ImageIcon,
   videos: Film,
   documents: Paperclip,
@@ -48,8 +34,23 @@ function isImageFile(file: MediaFile): boolean {
   return file.fileType.toLowerCase().includes("image");
 }
 
-function isVisualCategory(category: MediaCategory): boolean {
+function isVisualCategory(category: LibraryCategory): category is "images" | "videos" {
   return category === "images" || category === "videos";
+}
+
+function resolveLibraryCategory(raw: string | null): LibraryCategory {
+  if (raw && LIBRARY_CATEGORIES.includes(raw as LibraryCategory)) {
+    return raw as LibraryCategory;
+  }
+  return "images";
+}
+
+function readVisualFilters(searchParams: URLSearchParams): LibraryVisualFiltersState {
+  return {
+    keyword: searchParams.get("q") ?? "",
+    periodId: searchParams.get("periodId"),
+    eventId: searchParams.get("eventId"),
+  };
 }
 
 function extractYouTubeThumbnail(url: string): string | null {
@@ -78,14 +79,21 @@ function extractYouTubeThumbnail(url: string): string | null {
 }
 
 export function LibraryPage() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
-  const category = (searchParams.get("category") as MediaCategory | null) ?? "articles";
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [media, setMedia] = useState<MediaFile[]>([]);
-  const [loading, setLoading] = useState(true);
+  const category = resolveLibraryCategory(searchParams.get("category"));
+  const visualCategory = isVisualCategory(category) ? category : null;
+  const [appliedFilters, setAppliedFilters] = useState<LibraryVisualFiltersState>(() =>
+    readVisualFilters(searchParams)
+  );
   const rootRef = useRef<HTMLDivElement>(null);
-  useReveal(rootRef, {}, [loading, category, articles.length, media.length]);
+
+  const { media, events, periods, loading } = useLibraryVisualData({
+    category,
+    loadEvents: visualCategory != null,
+    loadFailedKey: "user_library.load_failed",
+    t,
+  });
 
   const categoryOptions = useMemo(
     () =>
@@ -96,58 +104,71 @@ export function LibraryPage() {
     [t]
   );
 
-  const articleIds = useMemo(() => articles.map((article) => article.id), [articles]);
-  const historicalEventIds = useMemo(
-    () =>
-      articles
-        .map((article) => article.historicalEventId)
-        .filter((id): id is string => Boolean(id)),
-    [articles]
+  const groupedMedia = useMemo(() => {
+    if (!visualCategory) return [];
+    return groupLibraryMediaByPeriod(
+      media,
+      events,
+      periods,
+      t("user_library.uncategorized_period"),
+      t("user_library.unknown_event")
+    );
+  }, [media, events, periods, visualCategory, t]);
+
+  const filteredGroups = useMemo(
+    () => filterLibraryGroups(groupedMedia, appliedFilters),
+    [groupedMedia, appliedFilters]
   );
-  const articleCovers = useEntityCoverUrls("article", articleIds);
-  const historicalSlugs = useHistoricalEventSlugs(historicalEventIds);
+
+  const periodOptions = useMemo(
+    () => collectLibraryPeriodOptions(groupedMedia, periods),
+    [groupedMedia, periods]
+  );
+
+  const eventOptions = useMemo(
+    () => collectLibraryEventOptions(groupedMedia),
+    [groupedMedia]
+  );
+
+  const totalVisibleMedia = useMemo(
+    () =>
+      filteredGroups.reduce(
+        (count, group) =>
+          count + group.events.reduce((eventCount, entry) => eventCount + entry.media.length, 0),
+        0
+      ),
+    [filteredGroups]
+  );
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
+    setAppliedFilters(readVisualFilters(searchParams));
+  }, [searchParams]);
 
-    async function loadLibrary() {
-      try {
-        if (category === "articles") {
-          const page = await fetchArticles({ page: 1, pageSize: 50, status: "published" });
-          if (!cancelled) setArticles(page.data);
-        } else {
-          const files = await fetchMediaFiles();
-          if (cancelled) return;
-          const allowed = MEDIA_TYPE_BY_CATEGORY[category] ?? [];
-          setMedia(
-            files.filter((f) =>
-              allowed.some((type) => f.fileType.toLowerCase().includes(type))
-            )
-          );
-        }
-      } catch (e: unknown) {
-        if (!cancelled) {
-          setArticles([]);
-          setMedia([]);
-          appToast.error(formatApiError(e, t, "user_library.load_failed"));
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void loadLibrary();
+  useReveal(rootRef, {}, [loading, category, totalVisibleMedia, appliedFilters]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [category, t]);
-
-  const setCategory = (next: MediaCategory) => {
+  const setCategory = (next: LibraryCategory) => {
     const params = new URLSearchParams(searchParams);
-    if (next === "articles") params.delete("category");
+    if (next === "images") params.delete("category");
     else params.set("category", next);
+    if (!isVisualCategory(next)) {
+      params.delete("q");
+      params.delete("periodId");
+      params.delete("eventId");
+    }
     setSearchParams(params);
+  };
+
+  const applyVisualFilters = (next: LibraryVisualFiltersState) => {
+    const params = new URLSearchParams(searchParams);
+    const trimmed = next.keyword.trim();
+    if (trimmed) params.set("q", trimmed);
+    else params.delete("q");
+    if (next.periodId) params.set("periodId", next.periodId);
+    else params.delete("periodId");
+    if (next.eventId) params.set("eventId", next.eventId);
+    else params.delete("eventId");
+    setSearchParams(params);
+    setAppliedFilters(next);
   };
 
   return (
@@ -157,7 +178,7 @@ export function LibraryPage() {
         rootRef={rootRef}
         eyebrow={t("user_library.eyebrow")}
         title={t("user_library.title")}
-        description={t("user_library.description")}
+        centerBandActions
         actions={
           <SegmentToggle
             variant="chrome"
@@ -172,87 +193,54 @@ export function LibraryPage() {
           key={category}
           className={loading ? "uc-portal-panel uc-portal-panel--loading" : "uc-portal-panel"}
         >
-          {loading ? (
+          {visualCategory ? (
+            <>
+              <LibraryVisualFilters
+                filters={appliedFilters}
+                periodOptions={periodOptions}
+                eventOptions={eventOptions}
+                onApply={applyVisualFilters}
+              />
+              {loading ? (
+                <ContentLoadingState variant="portal" />
+              ) : totalVisibleMedia === 0 ? (
+                <div className="uc-portal-empty">{t("user_library.empty_filtered")}</div>
+              ) : (
+                <div className="uc-library-groups">
+                  {filteredGroups.map((group) => (
+                    <section key={group.periodId ?? "uncategorized"} className="uc-library-period">
+                      <p className="uc-library-period__meta">{t("user_library.period_label")}</p>
+                      <h2 className="uc-library-period__title">{group.periodName}</h2>
+                      {group.events.map((entry) => (
+                        <div key={entry.event.id} className="uc-library-event">
+                          <h3 className="uc-library-event__title">{entry.event.title}</h3>
+                          <ul className="uc-portal-bento">
+                            {entry.media.map((file) => (
+                              <LibraryBentoItem
+                                key={file.id}
+                                file={file}
+                                category={visualCategory}
+                              />
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : loading ? (
             <ContentLoadingState variant="portal" />
-          ) : category === "articles" ? (
-          articles.length === 0 ? (
+          ) : media.length === 0 ? (
             <div className="uc-portal-empty">{t("user_library.empty")}</div>
           ) : (
-            <ul className="uc-portal-articles">
-              {articles.map((article, index) => (
-                <li key={article.id} className="uc-portal-article">
-                  <div className="uc-portal-article__body">
-                    <span className="uc-portal-article__index" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div className="uc-portal-article__copy">
-                      <div className="uc-portal-article__meta">
-                        {article.tags[0] ? (
-                          <span className="uc-portal-article__tag">{article.tags[0]}</span>
-                        ) : null}
-                        {article.publishedAt ? (
-                          <span className="uc-portal-article__date">
-                            {formatLocaleDate(article.publishedAt, locale)}
-                          </span>
-                        ) : null}
-                      </div>
-                      <Link
-                        to={`/news/${article.slug}`}
-                        className="uc-portal-article__title"
-                      >
-                        {article.title}
-                      </Link>
-                      {article.authorName ? (
-                        <p className="uc-portal-article__author">{article.authorName}</p>
-                      ) : null}
-                      {article.content ? (
-                        <p className="uc-portal-article__excerpt">{article.content}</p>
-                      ) : null}
-                      <div className="uc-portal-article__links">
-                        <ArticleLinkedEntities
-                          article={article}
-                          historicalEventSlug={
-                            article.historicalEventId
-                              ? historicalSlugs[article.historicalEventId]
-                              : null
-                          }
-                          t={t}
-                          className="space-y-1 text-sm"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <Link
-                    to={`/news/${article.slug}`}
-                    className="uc-portal-article__cover"
-                    aria-label={t("user_library.open_article", { title: article.title })}
-                  >
-                    <EntityListCover
-                      coverUrl={articleCovers[article.id]}
-                      fallbackIcon={FileText}
-                      className="uc-portal-split-cover"
-                      imageClassName="uc-portal-split-cover"
-                    />
-                  </Link>
-                </li>
+            <ul className="uc-portal-media-list">
+              {media.map((file) => (
+                <LibraryMediaRow key={file.id} file={file} category={category} />
               ))}
             </ul>
-          )
-        ) : media.length === 0 ? (
-          <div className="uc-portal-empty">{t("user_library.empty")}</div>
-        ) : isVisualCategory(category) ? (
-          <ul className="uc-portal-bento">
-            {media.map((file) => (
-              <LibraryBentoItem key={file.id} file={file} category={category} />
-            ))}
-          </ul>
-          ) : (
-          <ul className="uc-portal-media-list">
-            {media.map((file) => (
-              <LibraryMediaRow key={file.id} file={file} category={category} />
-            ))}
-          </ul>
-        )}
+          )}
         </div>
       </UserPortalPageShell>
     </>
@@ -264,7 +252,7 @@ function LibraryBentoItem({
   category,
 }: {
   file: MediaFile;
-  category: Exclude<MediaCategory, "articles">;
+  category: "images" | "videos";
 }) {
   const { t, locale } = useI18n();
   const url = resolveMediaUrl(file.fileUrl);
@@ -273,11 +261,9 @@ function LibraryBentoItem({
     category === "videos" && url ? extractYouTubeThumbnail(url) : null;
   const sizeLabel =
     file.fileSize > 0 ? formatFileSize(file.fileSize, locale, t) : null;
+  const showMetadata = category !== "images";
 
-  const openLabel =
-    category === "documents"
-      ? t("user_library.download_file", { name: file.originalName })
-      : t("user_library.view_media", { name: file.originalName });
+  const openLabel = t("user_library.view_media", { name: file.originalName });
 
   return (
     <li className="uc-portal-bento__item">
@@ -286,7 +272,10 @@ function LibraryBentoItem({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={openLabel}
-        className="uc-portal-bento__card"
+        className={cn(
+          "uc-portal-bento__card",
+          category === "images" && "uc-portal-bento__card--image-only"
+        )}
       >
         {isImageFile(file) && url ? (
           <div className="uc-portal-bento__thumb">
@@ -301,13 +290,15 @@ function LibraryBentoItem({
             <Icon className="size-8" strokeWidth={1.5} />
           </div>
         )}
-        <div className="uc-portal-bento__body">
-          <p className="uc-portal-bento__name">{file.originalName}</p>
-          <p className="uc-portal-bento__meta">
-            {file.fileType}
-            {sizeLabel ? ` · ${sizeLabel}` : ""}
-          </p>
-        </div>
+        {showMetadata ? (
+          <div className="uc-portal-bento__body">
+            <p className="uc-portal-bento__name">{file.originalName}</p>
+            <p className="uc-portal-bento__meta">
+              {file.fileType}
+              {sizeLabel ? ` · ${sizeLabel}` : ""}
+            </p>
+          </div>
+        ) : null}
       </a>
     </li>
   );
@@ -318,7 +309,7 @@ function LibraryMediaRow({
   category,
 }: {
   file: MediaFile;
-  category: Exclude<MediaCategory, "articles">;
+  category: LibraryCategory;
 }) {
   const { t, locale } = useI18n();
   const url = resolveMediaUrl(file.fileUrl);

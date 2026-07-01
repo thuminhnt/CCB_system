@@ -16,5 +16,9 @@ public class CreateCommunityEventRequestValidator : AbstractValidator<CreateComm
         RuleFor(x => x.EventDate).GreaterThan(DateTime.UtcNow)
             .WithMessageKey(ValidationMessageKeys.EventDateFuture);
         RuleFor(x => x.MaxParticipants).GreaterThan(0).When(x => x.MaxParticipants.HasValue);
+        RuleFor(x => x.RegistrationAudience)
+            .Must(a => CommunityEventRegistrationAudience.All.Contains(a))
+            .When(x => !string.IsNullOrWhiteSpace(x.RegistrationAudience))
+            .WithMessageKey(ValidationMessageKeys.EventRegistrationAudienceInvalid);
     }
 }

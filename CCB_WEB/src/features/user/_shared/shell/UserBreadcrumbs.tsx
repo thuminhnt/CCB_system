@@ -9,6 +9,7 @@ type UserBreadcrumb = {
 
 const SEGMENT_LABEL_KEYS: Record<string, string> = {
   news: "user_header.nav.news",
+  posts: "user_header.nav.posts",
   events: "user_header.nav.events",
   veterans: "user_header.nav.lookup",
   map: "user_header.nav.map",

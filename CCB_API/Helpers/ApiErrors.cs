@@ -156,6 +156,34 @@ public static class ApiErrors
         Message = "This national ID is already registered."
     };
 
+    public static ApiErrorDetail AlreadyVerified() => new()
+    {
+        Code = ErrorCodes.AlreadyVerified,
+        MessageKey = ErrorMessageKeys.VeteranVerificationAlreadyVerified,
+        Message = "This account is already verified."
+    };
+
+    public static ApiErrorDetail PendingVerificationExists() => new()
+    {
+        Code = ErrorCodes.PendingVerificationExists,
+        MessageKey = ErrorMessageKeys.VeteranVerificationPendingExists,
+        Message = "A verification request is already pending review."
+    };
+
+    public static ApiErrorDetail IdCardExtractionFailed() => new()
+    {
+        Code = ErrorCodes.IdCardExtractionFailed,
+        MessageKey = ErrorMessageKeys.VeteranVerificationExtractionFailed,
+        Message = "Could not read information from the ID card image."
+    };
+
+    public static ApiErrorDetail IdCardExtractionNotConfigured() => new()
+    {
+        Code = ErrorCodes.BadRequest,
+        MessageKey = ErrorMessageKeys.VeteranVerificationNotConfigured,
+        Message = "AI extraction is not configured."
+    };
+
     public static ApiErrorDetail ImportEmptyFile() => new()
     {
         Code = ErrorCodes.ImportEmptyFile,

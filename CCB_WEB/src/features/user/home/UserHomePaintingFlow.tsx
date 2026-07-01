@@ -11,7 +11,7 @@ type UserHomePaintingFlowProps = {
   locale: string;
   events: UserHomeEventCard[];
   registeringId: string | null;
-  onRegister: (eventId: string) => void;
+  onRegister: (event: UserHomeEventCard) => void;
 };
 
 export function UserHomePaintingFlow({
@@ -113,7 +113,7 @@ export function UserHomePaintingFlow({
                         type="button"
                         className="uc-event__cta"
                         disabled={registeringId === event.id}
-                        onClick={() => onRegister(event.id)}
+                        onClick={() => onRegister(event)}
                       >
                         {registeringId === event.id ? (
                           <>

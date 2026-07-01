@@ -5,13 +5,15 @@ import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { hasRole, isVeteran } from "@/lib/authStorage";
 import { registerForCommunityEvent } from "@/features/admin/community-events/communityEventsService";
-import { useUserHomeData } from "@/features/user/home/useUserHomeData";
+import { isVeteranOnlyEvent } from "@/features/admin/community-events/communityEvent.types";
+import type { UserHomeEventCard } from "@/features/user/home/userHomeService";
 import { LiberationBand } from "@/features/user/home/LiberationBand";
 import { UserHomeHero } from "@/features/user/home/UserHomeHero";
 import { UserHomeStatsSection } from "@/features/user/home/UserHomeStatsSection";
 import { UserHomeFeaturesSection } from "@/features/user/home/UserHomeFeaturesSection";
 import { UserHomePaintingFlow } from "@/features/user/home/UserHomePaintingFlow";
 import { UserHomeVoicesSection } from "@/features/user/home/UserHomeVoicesSection";
+import { useUserHomeData } from "@/features/user/home/useUserHomeData";
 import {
   useUserHomePageMotion,
   useUserHomeRevealReady,
@@ -37,14 +39,14 @@ export function UserHomePage() {
   const revealReady = useUserHomeRevealReady(isLoading);
   useUserHomePageMotion(rootRef, revealReady);
 
-  const handleRegister = async (eventId: string) => {
-    if (!hasRole("veteran")) {
+  const handleRegister = async (event: UserHomeEventCard) => {
+    if (isVeteranOnlyEvent(event) && !hasRole("veteran")) {
       appToast.error(t("user_home.events.register_requires_veteran"));
       return;
     }
-    setRegisteringId(eventId);
+    setRegisteringId(event.id);
     try {
-      await registerForCommunityEvent(eventId);
+      await registerForCommunityEvent(event.id);
       appToast.success(t("user_home.events.register_success"));
       await refresh();
     } catch (e: unknown) {
@@ -69,7 +71,7 @@ export function UserHomePage() {
         locale={locale}
         events={events}
         registeringId={registeringId}
-        onRegister={(eventId) => void handleRegister(eventId)}
+        onRegister={(event) => void handleRegister(event)}
       />
       <UserHomeVoicesSection t={t} veterans={veterans} />
     </div>

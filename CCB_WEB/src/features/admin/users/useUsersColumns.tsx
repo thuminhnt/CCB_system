@@ -9,6 +9,7 @@ import { Badge } from "@/ui/badge";
 import type { User } from "@/features/admin/users/user.types";
 import { roleLabel, userHasVeteranRole } from "@/features/admin/users/usersPage.utils";
 import { useI18n } from "@/i18n/I18nProvider";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 
 type UseUsersColumnsOptions = {
   formatDate: (iso: string) => string;
@@ -34,12 +35,14 @@ export function useUsersColumns({
       {
         accessorKey: "fullName",
         header: t("users.fields.full_name"),
-        cell: ({ row }) => (
+        cell: ({ row }) => {
+          const avatarSrc = resolveMediaUrl(row.original.avatarUrl);
+          return (
           <div className="flex items-center gap-3">
             <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
-              {row.original.avatarUrl ? (
+              {avatarSrc ? (
                 <img
-                  src={row.original.avatarUrl}
+                  src={avatarSrc}
                   alt=""
                   className="aspect-square h-full w-full object-cover"
                 />
@@ -49,7 +52,8 @@ export function useUsersColumns({
             </div>
             <span className="font-medium">{row.original.fullName}</span>
           </div>
-        ),
+          );
+        },
       },
       {
         accessorKey: "email",

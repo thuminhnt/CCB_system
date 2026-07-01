@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/ui/select";
 import { Textarea } from "@/ui/textarea";
-import { EVENT_STATUSES, EVENT_TYPES } from "@/features/admin/community-events/communityEvent.types";
+import { EVENT_STATUSES, EVENT_TYPES, REGISTRATION_AUDIENCES } from "@/features/admin/community-events/communityEvent.types";
 import {
   NONE,
   type CommunityEventForm,
@@ -120,6 +120,26 @@ export function CommunityEventFormFields({
             {regions.map((r) => (
               <SelectItem key={r.id} value={r.id}>
                 {r.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField
+        label={t("community_events.fields.registration_audience")}
+        htmlFor={`${idPrefix}-audience`}
+      >
+        <Select
+          value={crud.form.registrationAudience}
+          onValueChange={(registrationAudience) => crud.patchForm({ registrationAudience })}
+        >
+          <SelectTrigger id={`${idPrefix}-audience`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {REGISTRATION_AUDIENCES.map((audience) => (
+              <SelectItem key={audience} value={audience}>
+                {t(`community_events.registration_audience.${audience}`)}
               </SelectItem>
             ))}
           </SelectContent>

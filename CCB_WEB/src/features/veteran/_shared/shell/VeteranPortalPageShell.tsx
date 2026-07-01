@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
-import { PageViewHeader } from "@/shared/ui/PageViewHeader";
+import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
+import "@/features/user/_shared/portal/userPortalPages.css";
 import "@/features/veteran/_shared/shell/veteranPortal.css";
 
 type VeteranPortalPageShellProps = {
@@ -11,7 +12,7 @@ type VeteranPortalPageShellProps = {
   rootRef?: RefObject<HTMLDivElement | null>;
 };
 
-/** Page chrome cổng CCB — editorial, semantic tokens, khớp shell admin. */
+/** Page chrome cổng CCB — dùng chung band maroon + canvas kem với portal user. */
 export function VeteranPortalPageShell({
   eyebrow,
   title,
@@ -21,14 +22,15 @@ export function VeteranPortalPageShell({
   rootRef,
 }: VeteranPortalPageShellProps) {
   return (
-    <div className="vcb-portal" ref={rootRef}>
-      <div className="vcb-portal__inner">
-        <header className="vcb-portal__page-head" data-reveal>
-          {eyebrow ? <p className="vcb-portal__eyebrow">{eyebrow}</p> : null}
-          <PageViewHeader title={title} description={description} actions={actions} />
-        </header>
-        <div className="vcb-portal__content">{children}</div>
-      </div>
-    </div>
+    <UserPortalPageShell
+      rootRef={rootRef}
+      eyebrow={eyebrow ?? undefined}
+      title={title}
+      description={description}
+      actions={actions}
+      className="vcb-portal"
+    >
+      <div className="vcb-portal__content">{children}</div>
+    </UserPortalPageShell>
   );
 }

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { VeteranDashboard } from "@/features/veteran/home/VeteranDashboard";
 import { useVeteranDashboardData } from "@/features/veteran/home/useVeteranDashboardData";
 import { Spinner } from "@/ui/spinner";
@@ -31,5 +32,10 @@ export function VeteranHomePage() {
     );
   }
 
-  return <VeteranDashboard data={data} />;
+  return (
+    <>
+      <PageMeta title={t("veteran_home.title")} description={t("veteran_home.description")} />
+      <VeteranDashboard data={data} />
+    </>
+  );
 }

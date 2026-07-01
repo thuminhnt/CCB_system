@@ -3,7 +3,7 @@ namespace CCB_API.DTOs.Dashboard;
 public class ActivityTimelineItemDto
 {
     public Guid Id { get; set; }
-    public Guid VeteranId { get; set; }
+    public Guid? VeteranId { get; set; }
     public string VeteranName { get; set; } = string.Empty;
     public Guid EventId { get; set; }
     public string EventTitle { get; set; } = string.Empty;

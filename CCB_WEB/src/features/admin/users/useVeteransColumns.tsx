@@ -7,6 +7,7 @@ import {
 } from "@/features/admin/_shared/crud";
 import { Badge } from "@/ui/badge";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
+import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
@@ -32,6 +33,16 @@ export function useVeteransColumns({
       {
         accessorKey: "fullName",
         header: t("veterans.fields.full_name"),
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3">
+            <VeteranAvatar
+              fullName={row.original.fullName}
+              avatarUrl={row.original.avatarUrl}
+              size="sm"
+            />
+            <span className="font-medium">{row.original.fullName}</span>
+          </div>
+        ),
       },
       {
         accessorKey: "email",

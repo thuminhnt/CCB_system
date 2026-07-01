@@ -150,15 +150,16 @@ public class DashboardService : IDashboardService
         var items = await _context.EventRegistrations
             .AsNoTracking()
             .Include(er => er.Veteran)
+            .Include(er => er.User)
             .Include(er => er.Event)
-            .Where(er => er.Veteran.DeletedAt == null && er.Event.DeletedAt == null)
+            .Where(er => er.Event.DeletedAt == null && (er.Veteran == null || er.Veteran.DeletedAt == null))
             .OrderByDescending(er => er.RegisteredAt)
             .Take(take)
             .Select(er => new ActivityTimelineItemDto
             {
                 Id = er.Id,
                 VeteranId = er.VeteranId,
-                VeteranName = er.Veteran.FullName,
+                VeteranName = er.Veteran != null ? er.Veteran.FullName : er.User.FullName,
                 EventId = er.EventId,
                 EventTitle = er.Event.Title,
                 EventLocation = er.Event.Location,
