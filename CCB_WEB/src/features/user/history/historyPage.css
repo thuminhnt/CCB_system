@@ -60,8 +60,8 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid #fff;
-  background: var(--uc-canvas-base);
+  border-right: 1px solid var(--uc-canvas-line);
+  background: color-mix(in srgb, var(--uc-canvas-red) 3%, var(--uc-canvas-base));
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -188,9 +188,9 @@
 }
 
 .uc-history-rail__year--selected {
-  border-color: #fff;
-  background: var(--uc-canvas-paper);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--uc-canvas-red) 28%, var(--uc-canvas-line));
+  border-color: color-mix(in srgb, var(--story-gold) 45%, var(--uc-canvas-line));
+  background: color-mix(in srgb, var(--story-gold) 12%, var(--uc-canvas-paper));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--uc-canvas-red) 22%, transparent);
 }
 
 .uc-history-rail__year--selected .uc-history-rail__year-num {
@@ -211,12 +211,66 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Ambient depth so a sparse stage never reads as a flat void */
+  background:
+    radial-gradient(
+      120% 80% at 100% 100%,
+      color-mix(in srgb, var(--uc-canvas-red) 7%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 70% at 0% 0%,
+      color-mix(in srgb, var(--story-gold) 6%, transparent) 0%,
+      transparent 50%
+    ),
+    var(--uc-canvas-base);
 }
 
 .uc-history-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
   width: 100%;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2.25rem)
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 2.5vw, 1.9rem) clamp(1.25rem, 3vw, 2.5rem)
     clamp(2rem, 5vw, 3rem);
+}
+
+.uc-history-panel .uc-portal__section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Featured event(s): frame the cover so imagery never bleeds/dominates */
+.uc-history-panel .uc-portal-timeline {
+  gap: 1.15rem;
+}
+
+.uc-history-panel .uc-portal-timeline__card {
+  background: var(--uc-canvas-paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--uc-canvas-ink) 6%, transparent);
+}
+
+.uc-history-panel .uc-portal-timeline__split {
+  min-height: 0;
+}
+
+@media (min-width: 768px) {
+  .uc-history-panel .uc-portal-timeline__split {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  /* First (featured) event gets a taller, editorial cover to fill the pane */
+  .uc-history-panel .uc-portal-timeline__item:first-child .uc-portal-timeline__cover {
+    min-height: clamp(15rem, 30vh, 22rem);
+  }
+}
+
+.uc-history-panel .uc-portal-timeline__cover .uc-portal-split-cover {
+  object-fit: cover;
+  object-position: center;
 }
 
 .uc-history-panel .uc-portal__section {

@@ -417,12 +417,213 @@
   gap: 0.45rem;
 }
 
-/* Social posts feed — full width of news hub outlet */
+/* Community posts — feed + info sidebar */
+.uc-posts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .uc-posts-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 20rem);
+    gap: 1.5rem;
+  }
+}
+
+/* Social posts feed — main column */
 .uc-posts-feed {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   width: 100%;
+  min-width: 0;
+}
+
+/* ---- Community info sidebar ---- */
+.uc-posts-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .uc-posts-aside {
+    position: sticky;
+    top: 1.25rem;
+  }
+}
+
+.uc-posts-aside__card {
+  border: 1px solid var(--uc-canvas-line);
+  border-radius: 0.75rem;
+  background: var(--uc-canvas-paper);
+  padding: 1rem 1.1rem 1.15rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--uc-canvas-ink) 6%, transparent);
+}
+
+.uc-posts-aside__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+}
+
+.uc-posts-aside__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--uc-canvas-red) 12%, var(--uc-canvas-paper));
+  color: var(--uc-canvas-red);
+}
+
+.uc-posts-aside__title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--uc-canvas-red) 82%, var(--uc-canvas-ink));
+}
+
+.uc-posts-aside__text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--uc-canvas-ink-soft);
+}
+
+.uc-posts-aside__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uc-posts-aside__list-item {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--uc-canvas-ink-soft);
+}
+
+.uc-posts-aside__list-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--story-gold) 70%, var(--uc-canvas-red));
+}
+
+.uc-posts-aside__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.uc-posts-aside__link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.5rem;
+  color: var(--uc-canvas-ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.uc-posts-aside__link span {
+  flex: 1;
+  min-width: 0;
+}
+
+.uc-posts-aside__link-arrow {
+  color: var(--uc-canvas-ink-muted);
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.uc-posts-aside__link:hover {
+  background: color-mix(in srgb, var(--uc-canvas-red) 7%, transparent);
+  color: var(--uc-canvas-red);
+}
+
+.uc-posts-aside__link:hover .uc-posts-aside__link-arrow {
+  color: var(--uc-canvas-red);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.uc-posts-aside__link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--uc-canvas-red) 45%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---- Composed empty state ---- */
+.uc-posts-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 16rem;
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--uc-canvas-line-gold);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(
+      90% 70% at 50% 0%,
+      color-mix(in srgb, var(--story-gold) 7%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--uc-canvas-paper);
+}
+
+.uc-posts-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--uc-canvas-red) 10%, var(--uc-canvas-paper));
+  color: var(--uc-canvas-red);
+}
+
+.uc-posts-empty__title {
+  margin: 0.35rem 0 0;
+  font-family: var(--uc-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-posts-empty__hint {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--uc-canvas-ink-muted);
 }
 
 .uc-post-composer {
