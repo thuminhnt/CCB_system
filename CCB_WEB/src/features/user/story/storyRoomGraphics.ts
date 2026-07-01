@@ -311,13 +311,14 @@ function create1945Art(quality: "high" | "low"): EraGraphicRoom {
   };
 }
 
-/** 1954 — núi + sóng xung kích */
+/** 1954 — Điện Biên Phủ: sân khấu ánh sáng, đèn pha rọi xuống chiến trường */
 function create1954Art(quality: "high" | "low"): EraGraphicRoom {
   const group = new THREE.Group();
   const accentLight = new THREE.PointLight(0x6b4a2a, 0, 28, 2);
   accentLight.position.set(0, 3, 2);
   group.add(accentLight);
 
+  // Dãy núi silhouette phía sau — nền sân khấu, được đèn pha rọi sáng
   const peaks = [
     { x: -6, h: 5.5, r: 2.8 },
     { x: -1, h: 7.5, r: 3.4 },
@@ -329,10 +330,60 @@ function create1954Art(quality: "high" | "low"): EraGraphicRoom {
       new THREE.ConeGeometry(peak.r, peak.h, quality === "high" ? 8 : 6),
       emissiveMat(i === 1 ? 0x4a3828 : 0x2a2018, 0.95)
     );
-    mountain.position.set(peak.x, peak.h * 0.5 - 2.5, -1 - i * 0.3);
+    mountain.position.set(peak.x, peak.h * 0.5 - 2.5, -2.4 - i * 0.3);
     group.add(mountain);
   });
 
+  // Đèn pha sân khấu — chùm sáng thể tích rọi từ trần xuống nền (như phác thảo)
+  const beamDefs = [
+    { x: -5, tilt: 0.15, radius: 2.5 },
+    { x: 0.5, tilt: 0.0, radius: 3.1 },
+    { x: 5.5, tilt: -0.13, radius: 2.4 },
+  ];
+  const beams: THREE.Mesh[] = [];
+  const pools: THREE.Mesh[] = [];
+  const spots: THREE.SpotLight[] = [];
+  const beamSegments = quality === "high" ? 32 : 16;
+
+  beamDefs.forEach((def, i) => {
+    // Chùm sáng: nón mở, apex ở trần, loe rộng thành vũng sáng dưới nền
+    const beam = new THREE.Mesh(
+      new THREE.ConeGeometry(def.radius, 11, beamSegments, 1, true),
+      glowMat(GOLD, 0.05)
+    );
+    beam.position.set(def.x, 3.2, 0.4);
+    beam.rotation.z = def.tilt;
+    beam.userData.phase = i * 0.9;
+    beam.userData.baseOpacity = 0.05;
+    beams.push(beam);
+    group.add(beam);
+
+    // Vũng sáng vàng ấm nơi chùm sáng chạm nền
+    const landX = def.x - def.tilt * 5.4;
+    const pool = new THREE.Mesh(
+      new THREE.CircleGeometry(def.radius * 0.95, 40),
+      glowMat(GOLD, 0.2)
+    );
+    pool.rotation.x = -Math.PI * 0.5;
+    pool.scale.y = 1.35; // kéo dài thành vệt sáng theo hành lang
+    pool.position.set(landX, -2.18, 0.4);
+    pool.userData.baseOpacity = 0.2;
+    pools.push(pool);
+    group.add(pool);
+
+    // Đèn spotlight thật để rọi sáng núi + nền (chỉ ở chất lượng cao)
+    if (quality === "high") {
+      const spot = new THREE.SpotLight(0xffce8a, 0, 30, Math.PI * 0.16, 0.55, 1.2);
+      spot.position.set(def.x, 6.5, 1);
+      spot.target.position.set(landX, -2.5, -1);
+      spot.userData.phase = i * 0.9;
+      spots.push(spot);
+      group.add(spot);
+      group.add(spot.target);
+    }
+  });
+
+  // Sóng xung kích lan trên nền (giữ nguyên hiệu ứng)
   const rings: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i += 1) {
     const ripple = new THREE.Mesh(
@@ -346,15 +397,39 @@ function create1954Art(quality: "high" | "low"): EraGraphicRoom {
     group.add(ripple);
   }
 
+  // Bụi khói lơ lửng trong chùm sáng (giữ nguyên)
   const dust = createParticles(quality === "high" ? 140 : 56, [20, 10, 6], 0xc4a574, 0.06);
   dust.position.y = 1;
   group.add(dust);
+
+  // Đốm sáng lấp lánh rải trên nền (mới — bám theo phác thảo)
+  const glints = createParticles(quality === "high" ? 70 : 28, [16, 0.5, 7], GOLD, 0.09);
+  glints.position.y = -2.08;
+  group.add(glints);
 
   return {
     group,
     accentLight,
     tick: (elapsed, focus, mouseX, _mouseY) => {
       accentLight.intensity = 0.3 + focus * 1.6;
+
+      // Đèn pha nhấp nháy nhẹ theo focus, chùm sáng đảo nhẹ như đèn sân khấu
+      beams.forEach((beam) => {
+        const phase = beam.userData.phase as number;
+        const flicker = 0.82 + Math.sin(elapsed * 3.2 + phase) * 0.18;
+        (beam.material as THREE.MeshBasicMaterial).opacity =
+          (beam.userData.baseOpacity as number) * (0.4 + focus * 2) * flicker;
+      });
+      pools.forEach((pool, i) => {
+        const flicker = 0.78 + Math.sin(elapsed * 3.2 + i * 0.9) * 0.22;
+        (pool.material as THREE.MeshBasicMaterial).opacity =
+          (pool.userData.baseOpacity as number) * (0.35 + focus) * flicker;
+      });
+      spots.forEach((spot) => {
+        const phase = spot.userData.phase as number;
+        spot.intensity = (0.5 + focus * 2.6) * (0.82 + Math.sin(elapsed * 3.2 + phase) * 0.18);
+      });
+
       rings.forEach((ring) => {
         const phase = ring.userData.phase as number;
         const scale = 1 + ((elapsed * 0.6 + phase) % 3) * 1.8 * focus;
@@ -364,6 +439,7 @@ function create1954Art(quality: "high" | "low"): EraGraphicRoom {
       });
       dust.position.x = (mouseX - 0.5) * 3;
       dust.position.y = 1 + Math.sin(elapsed * 1.1) * 0.5 * focus;
+      glints.rotation.y = elapsed * 0.03;
       group.rotation.z = Math.sin(elapsed * 0.4) * 0.015 * focus;
     },
   };
