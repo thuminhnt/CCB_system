@@ -18,8 +18,9 @@ public class VeteranVerificationController : ControllerBase
         _service = service;
     }
 
+    // Cho phép mọi user đã đăng nhập nộp xác thực CCCD (luồng onboarding: user -> veteran).
+    // Việc gán role veteran + tạo hồ sơ diễn ra khi admin duyệt (xem ApproveAsync).
     [HttpPost("extract")]
-    [Authorize(Roles = "veteran")]
     public async Task<IActionResult> Extract(IFormFile file, CancellationToken cancellationToken)
     {
         var result = await _service.ExtractFromImageAsync(file, cancellationToken);
@@ -27,7 +28,6 @@ public class VeteranVerificationController : ControllerBase
     }
 
     [HttpPost("submit")]
-    [Authorize(Roles = "veteran")]
     public async Task<IActionResult> Submit([FromBody] SubmitVeteranVerificationRequest request)
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);
@@ -36,7 +36,6 @@ public class VeteranVerificationController : ControllerBase
     }
 
     [HttpGet("me")]
-    [Authorize(Roles = "veteran")]
     public async Task<IActionResult> GetMyStatus()
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);

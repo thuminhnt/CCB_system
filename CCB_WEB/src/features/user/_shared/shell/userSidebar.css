@@ -50,7 +50,7 @@
 
 .user-sidebar__brand-title {
   margin: 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: 15.2px;
   font-weight: 700;
   line-height: 23px;
@@ -225,10 +225,10 @@
   height: 28px;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #fff;
+  border: none;
   border-radius: 9999px;
-  background: var(--uc-canvas-base);
-  color: var(--uc-canvas-ink-soft);
+  background: var(--brand-logo-orange);
+  color: #fff;
   box-shadow: 0 4px 14px rgba(42, 30, 20, 0.12);
   cursor: pointer;
   transform: translate(50%, -50%);
@@ -240,8 +240,8 @@
 }
 
 .user-sidebar__toggle:hover {
-  color: var(--uc-canvas-red);
-  box-shadow: 0 6px 18px rgba(42, 30, 20, 0.18);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(42, 30, 20, 0.28);
   transform: translate(50%, -50%) scale(1.12);
 }
 
@@ -250,11 +250,14 @@
   outline-offset: 2px;
 }
 
-.user-sidebar__tooltip {
+.user-sidebar__tooltip[data-slot="tooltip-content"] {
+  border: 1px solid var(--ushell-border-gold-subtle);
   border-radius: 999px;
   padding: 0.45rem 0.95rem;
   font-size: 13px;
   font-weight: 500;
+  background: var(--ushell-bg);
+  color: var(--ushell-cream);
   box-shadow: 0 8px 20px rgba(26, 8, 8, 0.35);
   transform-origin: left center;
   animation: user-sidebar-tooltip-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;

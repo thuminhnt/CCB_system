@@ -78,7 +78,7 @@
 
 .user-header__breadcrumb-link,
 .user-header__breadcrumb-current {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;

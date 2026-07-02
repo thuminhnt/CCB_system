@@ -20,6 +20,14 @@ export type Veteran = {
   serviceSummary?: VeteranServiceSummary | null;
 };
 
+export type VeteranMatchField = "unit" | "region" | "period" | "hometown";
+
+/** Veteran gợi ý kết nối tự động, kèm điểm khớp và các trường trùng khớp. */
+export type VeteranSuggestion = Veteran & {
+  matchScore?: number;
+  matchedFields?: VeteranMatchField[];
+};
+
 export const VETERAN_STATUSES = ["active", "deceased", "unknown"] as const;
 export type VeteranStatus = (typeof VETERAN_STATUSES)[number];
 

@@ -112,7 +112,7 @@ export function UserSidebar({
         </Link>
       </div>
 
-      <div className="user-sidebar__body">
+      <div className="user-sidebar__body ccb-scroll">
         {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}
       </div>
 

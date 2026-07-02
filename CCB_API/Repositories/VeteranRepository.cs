@@ -189,40 +189,72 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
         return missingUsers.Count;
     }
 
-    public async Task<List<Veteran>> GetSuggestionsAsync(Guid veteranId)
+    // Trọng số matching: đơn vị > khu vực > giai đoạn; quê quán là điểm cộng.
+    private const int MatchWeightUnit = 5;
+    private const int MatchWeightRegion = 3;
+    private const int MatchWeightPeriod = 2;
+    private const int MatchWeightHometown = 4;
+
+    public async Task<PaginatedResponse<VeteranSuggestion>> GetSuggestionsAsync(Guid veteranId, int page, int pageSize)
     {
-        // 1. Get all service_history of veteranId
-        var myHistories = await _context.ServiceHistories
-            .Where(sh => sh.VeteranId == veteranId)
-            .ToListAsync();
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 4;
 
-        if (!myHistories.Any()) return [];
+        var empty = new PaginatedResponse<VeteranSuggestion> { Data = [], Total = 0, Page = page, PageSize = pageSize };
 
-        var myUnitIds = myHistories.Where(h => h.UnitId.HasValue).Select(h => h.UnitId!.Value).ToHashSet();
-        var myRegionIds = myHistories.Where(h => h.RegionId.HasValue).Select(h => h.RegionId!.Value).ToHashSet();
-        var myPeriodIds = myHistories.Where(h => h.PeriodId.HasValue).Select(h => h.PeriodId!.Value).ToHashSet();
+        // 1. Hồ sơ của chính mình: quá trình phục vụ + quê quán
+        var me = await _dbSet
+            .Include(v => v.ServiceHistories)
+            .FirstOrDefaultAsync(v => v.Id == veteranId);
+        if (me == null) return empty;
 
-        // 2. Get existing connections (any status)
+        var myUnitIds = me.ServiceHistories.Where(h => h.UnitId.HasValue).Select(h => h.UnitId!.Value).ToHashSet();
+        var myRegionIds = me.ServiceHistories.Where(h => h.RegionId.HasValue).Select(h => h.RegionId!.Value).ToHashSet();
+        var myPeriodIds = me.ServiceHistories.Where(h => h.PeriodId.HasValue).Select(h => h.PeriodId!.Value).ToHashSet();
+        var myHometown = RegionNameNormalizer.Normalize(me.Hometown ?? string.Empty);
+
+        var hasServiceCriteria = myUnitIds.Count > 0 || myRegionIds.Count > 0 || myPeriodIds.Count > 0;
+        if (!hasServiceCriteria && string.IsNullOrEmpty(myHometown)) return empty;
+
+        // 2. Loại veteran đã có connection (mọi trạng thái) + chính mình
         var connectedIds = await _context.VeteranConnections
             .Where(vc => vc.VeteranId1 == veteranId || vc.VeteranId2 == veteranId)
             .Select(vc => vc.VeteranId1 == veteranId ? vc.VeteranId2 : vc.VeteranId1)
             .ToListAsync();
-
         var excludeIds = new HashSet<Guid>(connectedIds) { veteranId };
 
-        // 3. Find other veterans with matching criteria
-        var candidates = await _context.ServiceHistories
-            .Where(sh => !excludeIds.Contains(sh.VeteranId))
-            .Where(sh => (sh.UnitId.HasValue && myUnitIds.Contains(sh.UnitId.Value)) ||
-                         (sh.RegionId.HasValue && myRegionIds.Contains(sh.RegionId.Value)) ||
-                         (sh.PeriodId.HasValue && myPeriodIds.Contains(sh.PeriodId.Value)))
-            .GroupBy(sh => sh.VeteranId)
-            .Select(g => new { VeteranId = g.Key, MatchCount = g.Count() })
-            .OrderByDescending(x => x.MatchCount)
-            .Take(10)
-            .ToListAsync();
+        // 3. Ứng viên: khớp đơn vị/khu vực/giai đoạn qua service_history
+        var candidateIdSet = new HashSet<Guid>();
+        if (hasServiceCriteria)
+        {
+            var serviceCandidateIds = await _context.ServiceHistories
+                .Where(sh => !excludeIds.Contains(sh.VeteranId))
+                .Where(sh => (sh.UnitId.HasValue && myUnitIds.Contains(sh.UnitId.Value)) ||
+                             (sh.RegionId.HasValue && myRegionIds.Contains(sh.RegionId.Value)) ||
+                             (sh.PeriodId.HasValue && myPeriodIds.Contains(sh.PeriodId.Value)))
+                .Select(sh => sh.VeteranId)
+                .Distinct()
+                .ToListAsync();
+            foreach (var id in serviceCandidateIds) candidateIdSet.Add(id);
+        }
 
-        var candidateIds = candidates.Select(c => c.VeteranId).ToList();
+        // ... và khớp quê quán (so khớp sau khi normalize, làm trong bộ nhớ)
+        if (!string.IsNullOrEmpty(myHometown))
+        {
+            var hometownCandidates = await _dbSet
+                .Where(v => !excludeIds.Contains(v.Id) && v.Hometown != null && v.Hometown != "")
+                .Select(v => new { v.Id, v.Hometown })
+                .ToListAsync();
+            foreach (var c in hometownCandidates)
+            {
+                if (RegionNameNormalizer.Normalize(c.Hometown!) == myHometown)
+                    candidateIdSet.Add(c.Id);
+            }
+        }
+
+        if (candidateIdSet.Count == 0) return empty;
+
+        var candidateIds = candidateIdSet.ToList();
         var veterans = await _dbSet
             .Include(v => v.User)
             .Include(v => v.ServiceHistories).ThenInclude(sh => sh.Unit)
@@ -231,8 +263,53 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
             .Where(v => candidateIds.Contains(v.Id))
             .ToListAsync();
 
-        // 4. Sort by match count
-        return veterans.OrderByDescending(v => candidates.First(c => c.VeteranId == v.Id).MatchCount).ToList();
+        // 4. Tính điểm khớp có trọng số + lý do khớp (trong bộ nhớ)
+        var scored = new List<VeteranSuggestion>();
+        foreach (var v in veterans)
+        {
+            var unitMatches = v.ServiceHistories
+                .Where(h => h.UnitId.HasValue).Select(h => h.UnitId!.Value).Distinct()
+                .Count(myUnitIds.Contains);
+            var regionMatches = v.ServiceHistories
+                .Where(h => h.RegionId.HasValue).Select(h => h.RegionId!.Value).Distinct()
+                .Count(myRegionIds.Contains);
+            var periodMatches = v.ServiceHistories
+                .Where(h => h.PeriodId.HasValue).Select(h => h.PeriodId!.Value).Distinct()
+                .Count(myPeriodIds.Contains);
+            var hometownMatch = !string.IsNullOrEmpty(myHometown) &&
+                RegionNameNormalizer.Normalize(v.Hometown ?? string.Empty) == myHometown;
+
+            var matchedFields = new List<string>();
+            if (unitMatches > 0) matchedFields.Add("unit");
+            if (regionMatches > 0) matchedFields.Add("region");
+            if (periodMatches > 0) matchedFields.Add("period");
+            if (hometownMatch) matchedFields.Add("hometown");
+            if (matchedFields.Count == 0) continue;
+
+            var score = unitMatches * MatchWeightUnit
+                + regionMatches * MatchWeightRegion
+                + periodMatches * MatchWeightPeriod
+                + (hometownMatch ? MatchWeightHometown : 0);
+
+            scored.Add(new VeteranSuggestion { Veteran = v, Score = score, MatchedFields = matchedFields });
+        }
+
+        // 5. Sắp xếp theo điểm giảm dần rồi theo tên, phân trang trong bộ nhớ
+        var ordered = scored
+            .OrderByDescending(s => s.Score)
+            .ThenBy(s => s.Veteran.User != null ? s.Veteran.User.FullName : s.Veteran.FullName,
+                StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var pageItems = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+        return new PaginatedResponse<VeteranSuggestion>
+        {
+            Data = pageItems,
+            Total = ordered.Count,
+            Page = page,
+            PageSize = pageSize,
+        };
     }
 
     public async Task<List<Veteran>> GetForMapAsync()

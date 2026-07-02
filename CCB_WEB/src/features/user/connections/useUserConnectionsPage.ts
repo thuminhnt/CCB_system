@@ -7,7 +7,6 @@ import {
 import { fetchMyVeteranProfile } from "@/features/admin/veterans/veteransService";
 import type { VeteranConnection } from "@/features/admin/connections/connection.types";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
-import type { UserConnectionsView } from "@/features/user/connections/userConnectionsPage.types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -21,7 +20,6 @@ export function useUserConnectionsPage() {
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [actingId, setActingId] = useState<string | null>(null);
-  const [view, setView] = useState<UserConnectionsView>("connections");
 
   useEffect(() => {
     let cancelled = false;
@@ -119,20 +117,6 @@ export function useUserConnectionsPage() {
     }
   };
 
-  const viewOptions = useMemo(
-    () =>
-      [
-        { value: "connections" as const, label: t("user_connections.tabs.connections") },
-        { value: "suggestions" as const, label: t("user_connections.tabs.suggestions") },
-      ] as const,
-    [t]
-  );
-
-  const pageDescription =
-    view === "connections"
-      ? t("user_connections.description")
-      : t("connections.suggestions.description");
-
   return {
     t,
     locale,
@@ -143,10 +127,7 @@ export function useUserConnectionsPage() {
     statusFilter,
     setStatusFilter,
     actingId,
-    view,
-    setView,
-    viewOptions,
-    pageDescription,
+    pageDescription: t("user_connections.description"),
     sortedConnections,
     excludeVeteranIds,
     loadConnections,
