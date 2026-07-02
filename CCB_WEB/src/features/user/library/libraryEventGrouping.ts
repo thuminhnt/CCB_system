@@ -242,3 +242,78 @@ export function collectLibraryPeriodOptions(
     })
     .sort((a, b) => a.yearStart - b.yearStart || a.name.localeCompare(b.name, "vi"));
 }
+
+export function formatEventYearLabel(event: HistoricalEvent): string {
+  if (event.yearEnd != null && event.yearEnd !== event.yearStart) {
+    return `${event.yearStart}–${event.yearEnd}`;
+  }
+  return String(event.yearStart);
+}
+
+export type LibraryTimelineItem = {
+  event: HistoricalEvent;
+  media: MediaFile[];
+  split: LibraryEventMedia;
+  periodId: string | null;
+  periodName: string;
+  phaseIndex: number;
+  yearLabel: string;
+  mediaCount: number;
+};
+
+export function buildLibraryTimelineItems(
+  groups: LibraryPeriodGroup[]
+): LibraryTimelineItem[] {
+  const items: LibraryTimelineItem[] = [];
+  let phaseIndex = 0;
+  let lastPeriodId: string | null | undefined;
+
+  for (const group of groups) {
+    if (group.periodId !== lastPeriodId) {
+      phaseIndex += 1;
+      lastPeriodId = group.periodId;
+    }
+    for (const entry of group.events) {
+      if (entry.event.id === "__unlinked__" || entry.media.length === 0) continue;
+      items.push({
+        event: entry.event,
+        media: entry.media,
+        split: splitEventMedia(entry.media),
+        periodId: group.periodId,
+        periodName: group.periodName,
+        phaseIndex,
+        yearLabel: formatEventYearLabel(entry.event),
+        mediaCount: entry.media.length,
+      });
+    }
+  }
+
+  return items;
+}
+
+export type LibraryTimelinePhase = {
+  phaseIndex: number;
+  periodId: string | null;
+  periodName: string;
+  items: LibraryTimelineItem[];
+};
+
+export function groupLibraryTimelinePhases(
+  items: LibraryTimelineItem[]
+): LibraryTimelinePhase[] {
+  const phases: LibraryTimelinePhase[] = [];
+  for (const item of items) {
+    const last = phases[phases.length - 1];
+    if (!last || last.periodId !== item.periodId) {
+      phases.push({
+        phaseIndex: item.phaseIndex,
+        periodId: item.periodId,
+        periodName: item.periodName,
+        items: [item],
+      });
+    } else {
+      last.items.push(item);
+    }
+  }
+  return phases;
+}

@@ -1480,7 +1480,38 @@
     "search_button": "Search",
     "featured_section": "Featured events",
     "no_events": "No events yet.",
-    "load_failed": "Could not load sidebar data."
+    "load_failed": "Could not load sidebar data.",
+    "saved": "Saved",
+    "saved_empty": "No saved items yet.",
+    "saved_remove": "Remove bookmark",
+    "saved_categories": {
+      "veteran": "Veterans",
+      "history": "History",
+      "news": "News",
+      "event": "Events"
+    }
+  },
+  "saved_page": {
+    "title": "Saved",
+    "description": "Content you have saved — veterans, events, news, history.",
+    "all": "All",
+    "filter_label": "Filter by content type",
+    "type_label": "Content type",
+    "sort_label": "Sort",
+    "sort": {
+      "recent": "Recently saved",
+      "name": "Name A → Z"
+    },
+    "clear_filters": "Clear filters",
+    "filter": {
+      "status": "Status",
+      "unit": "Unit",
+      "region": "Region",
+      "period": "Period",
+      "month": "Month"
+    },
+    "empty_title": "No saved items yet",
+    "empty_description": "Use the Save button on a veteran, event, news or history page to add it here."
   },
   "user_breadcrumb": {
     "label": "Breadcrumb",
@@ -1733,7 +1764,15 @@
     },
     "open_article": "Read article: {title}",
     "view_media": "View media: {name}",
-    "download_file": "Download file: {name}"
+    "download_file": "Download file: {name}",
+    "phase": "Phase {n}",
+    "media_count_badge": "{count} items",
+    "showing_media": "{count} items",
+    "landmark_badge": "Landmark",
+    "prev_event": "Previous event",
+    "next_event": "Next event",
+    "page_of": "{current} / {total}",
+    "timeline_label": "Digital library timeline"
   },
   "user_footer": {
     "brand_title": "VIETNAM VETERANS ASSOCIATION",

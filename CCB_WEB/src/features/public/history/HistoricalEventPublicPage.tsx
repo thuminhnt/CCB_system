@@ -176,6 +176,11 @@ export function HistoricalEventPublicPage() {
                       id={event.slug}
                       title={event.title}
                       path={`/history/${event.slug}`}
+                      meta={{
+                        ...(event.periodId ? { periodId: event.periodId } : {}),
+                        ...(event.regionId ? { regionId: event.regionId } : {}),
+                        ...(event.tags.length > 0 ? { tags: event.tags.join(",") } : {}),
+                      }}
                     />
                   </div>
                   {yearLabel ? <p className="uc-detail-panel__year">{yearLabel}</p> : null}
