@@ -4,8 +4,6 @@
    Roadmap: doc/frontend/user/story_noomo_redesign.md
    =================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap");
-
 .stp {
   --stp-bg: var(--story-bg);
   --stp-bg-deep: var(--story-bg-deep);
@@ -15,9 +13,9 @@
   --stp-ink-soft: color-mix(in srgb, var(--story-ink) 78%, transparent);
   --stp-ink-muted: color-mix(in srgb, var(--story-ink) 52%, transparent);
   --stp-line: color-mix(in srgb, var(--story-gold) 28%, transparent);
-  --stp-serif: "Cinzel", Georgia, serif;
-  --stp-body: "EB Garamond", Georgia, serif;
-  --stp-sans: system-ui, sans-serif;
+  --stp-serif: var(--font-heading);
+  --stp-body: var(--font-body);
+  --stp-sans: var(--font-body);
   --stp-pad: clamp(20px, 4vw, 64px);
 
   min-height: 100svh;

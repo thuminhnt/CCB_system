@@ -17,15 +17,15 @@ function upsertMeta(name: string, content: string, attr: "name" | "property" = "
 
 export function PageMeta({ title, description }: PageMetaProps) {
   useEffect(() => {
-    const base = "Hội Cựu Chiến Binh Việt Nam";
-    document.title = title ? `${title} | ${base}` : base;
+    const fallback = "CCB";
+    document.title = title || fallback;
     if (description) {
       upsertMeta("description", description);
       upsertMeta("og:title", title, "property");
       upsertMeta("og:description", description, "property");
     }
     return () => {
-      document.title = base;
+      document.title = fallback;
     };
   }, [title, description]);
 

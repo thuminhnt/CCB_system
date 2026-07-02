@@ -1275,9 +1275,18 @@
   border-color: color-mix(in srgb, var(--uc-canvas-red) 45%, var(--uc-canvas-line));
 }
 
+.uc-memory-lightbox__edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.uc-memory-lightbox__edit-actions .uc-memory-lightbox__save {
+  margin-left: auto;
+}
+
 .uc-memory-lightbox__save,
 .uc-memory-lightbox__delete {
-  align-self: flex-start;
   border-radius: 0.5rem;
   padding: 0.5rem 0.85rem;
   font-size: 0.8125rem;
@@ -1297,7 +1306,6 @@
 }
 
 .uc-memory-lightbox__delete {
-  margin-top: 0.25rem;
   border: 1px solid color-mix(in srgb, var(--uc-canvas-red) 35%, var(--uc-canvas-line));
   background: transparent;
   color: var(--uc-canvas-red);

@@ -51,6 +51,26 @@ body[data-app-shell="admin"] {
   }
 }
 
+/* Content tokens còn thiếu trên canvas kem — input/select viền chrome mờ
+ * (translucent cream) gần như vô hình trên nền be; đưa về line canvas + ring đỏ
+ * để khớp portal user/veteran. */
+.admin-shell .admin-shell__main {
+  --input: var(--uc-canvas-line);
+  --ring: color-mix(in srgb, var(--uc-canvas-red) 45%, transparent);
+}
+
+.admin-shell__main [data-slot="input"],
+.admin-shell__main [data-slot="select-trigger"] {
+  background-color: var(--uc-canvas-paper);
+}
+
+.admin-shell__main [data-slot="input"]:focus-visible,
+.admin-shell__main [data-slot="select-trigger"]:focus-visible,
+.admin-shell__main [data-slot="select-trigger"][data-state="open"] {
+  border-color: color-mix(in srgb, var(--uc-gold) 65%, var(--uc-canvas-line));
+  background-color: var(--uc-canvas-cream);
+}
+
 /* Sidebar */
 .admin-sidebar {
   display: none;
@@ -303,4 +323,56 @@ body[data-app-shell="admin"] {
   border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
   background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
   color: var(--uc-ink);
+}
+
+/* ---- Dialog / alert dialog (portal ra body) ----
+ * Dialog CRUD trước đây rơi về --background trắng mặc định → lệch hẳn với
+ * canvas kem của portal. Đưa overlay về palette kem + accent đỏ/vàng để đồng
+ * nhất với user/veteran. Chỉ áp trong scope admin (không đụng dropdown chrome
+ * đỏ của header, vốn dùng --popover). */
+body[data-app-shell="admin"] [data-slot="dialog-content"],
+body[data-app-shell="admin"] [data-slot="alert-dialog-content"] {
+  --background: var(--uc-canvas-cream);
+  --foreground: var(--uc-canvas-ink);
+  --card: var(--uc-canvas-paper);
+  --card-foreground: var(--uc-canvas-ink);
+  --muted: var(--uc-canvas-paper);
+  --muted-foreground: var(--uc-canvas-ink-muted);
+  --secondary: var(--uc-canvas-warm);
+  --secondary-foreground: var(--uc-canvas-ink);
+  --accent: var(--uc-canvas-warm);
+  --accent-foreground: var(--uc-canvas-red);
+  --border: var(--uc-canvas-line);
+  --input: var(--uc-canvas-line);
+  --ring: color-mix(in srgb, var(--uc-canvas-red) 45%, transparent);
+  --primary: var(--uc-canvas-red);
+  --primary-foreground: var(--uc-canvas-paper);
+
+  border-color: var(--uc-canvas-line-gold);
+  color-scheme: light;
+}
+
+body[data-app-shell="admin"] [data-slot="dialog-title"],
+body[data-app-shell="admin"] [data-slot="alert-dialog-title"] {
+  font-family: var(--uc-serif);
+  color: var(--uc-canvas-red);
+}
+
+body[data-app-shell="admin"] [data-slot="dialog-description"],
+body[data-app-shell="admin"] [data-slot="alert-dialog-description"] {
+  color: var(--uc-canvas-ink-muted);
+}
+
+body[data-app-shell="admin"] [data-slot="dialog-content"] [data-slot="input"],
+body[data-app-shell="admin"] [data-slot="dialog-content"] [data-slot="select-trigger"],
+body[data-app-shell="admin"] [data-slot="dialog-content"] textarea {
+  background-color: var(--uc-canvas-paper);
+}
+
+body[data-app-shell="admin"] [data-slot="dialog-content"] [data-slot="input"]:focus-visible,
+body[data-app-shell="admin"] [data-slot="dialog-content"] [data-slot="select-trigger"]:focus-visible,
+body[data-app-shell="admin"] [data-slot="dialog-content"] [data-slot="select-trigger"][data-state="open"],
+body[data-app-shell="admin"] [data-slot="dialog-content"] textarea:focus-visible {
+  border-color: color-mix(in srgb, var(--uc-gold) 65%, var(--uc-canvas-line));
+  background-color: var(--uc-canvas-cream);
 }

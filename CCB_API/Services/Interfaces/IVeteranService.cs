@@ -12,7 +12,7 @@ public interface IVeteranService
     Task<ApiResponse<VeteranDto>> CreateAsync(CreateVeteranRequest request, Guid createdBy);
     Task<ApiResponse<VeteranDto>> UpdateAsync(Guid id, UpdateVeteranRequest request, Guid updatedBy, bool isAdmin);
     Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid deletedBy);
-    Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId);
+    Task<ApiResponse<PaginatedResponse<VeteranSuggestionDto>>> GetSuggestionsAsync(Guid veteranId, int page, int pageSize);
     Task<ApiResponse<List<VeteranMapDto>>> GetForMapAsync();
     Task<ApiResponse<List<HistoricalFigureDto>>> GetHistoricalFiguresAsync(Guid veteranId);
 }

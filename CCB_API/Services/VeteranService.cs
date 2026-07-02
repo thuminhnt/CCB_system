@@ -114,12 +114,28 @@ public class VeteranService : IVeteranService
         return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
-    public async Task<ApiResponse<List<VeteranDto>>> GetSuggestionsAsync(Guid veteranId)
+    public async Task<ApiResponse<PaginatedResponse<VeteranSuggestionDto>>> GetSuggestionsAsync(Guid veteranId, int page, int pageSize)
     {
-        var suggestions = await _veteranRepository.GetSuggestionsAsync(veteranId);
-        var data = _mapper.Map<List<VeteranDto>>(suggestions);
-        ApplyServiceSummaries(data, suggestions);
-        return ApiResponse<List<VeteranDto>>.Ok(data);
+        var result = await _veteranRepository.GetSuggestionsAsync(veteranId, page, pageSize);
+
+        var data = new List<VeteranSuggestionDto>(result.Data.Count);
+        foreach (var item in result.Data)
+        {
+            var dto = _mapper.Map<VeteranSuggestionDto>(item.Veteran);
+            dto.MatchScore = item.Score;
+            dto.MatchedFields = item.MatchedFields;
+            dto.ServiceSummary = BuildServiceSummary(item.Veteran);
+            data.Add(dto);
+        }
+
+        var dtoResult = new PaginatedResponse<VeteranSuggestionDto>
+        {
+            Data = data,
+            Total = result.Total,
+            Page = result.Page,
+            PageSize = result.PageSize,
+        };
+        return ApiResponse<PaginatedResponse<VeteranSuggestionDto>>.Ok(dtoResult);
     }
 
     private static void ApplyServiceSummaries(List<VeteranDto> dtos, List<Veteran> veterans)

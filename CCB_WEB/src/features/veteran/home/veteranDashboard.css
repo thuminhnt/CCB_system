@@ -1,5 +1,9 @@
 /* Veteran dashboard — cards & stats on cream canvas (khớp user portal) */
 
+.veteran-dashboard {
+  padding-bottom: clamp(2.5rem, 6vh, 4rem);
+}
+
 .veteran-dashboard [data-slot="card"] {
   border-color: var(--uc-canvas-line);
   background: var(--uc-canvas-cream);

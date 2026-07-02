@@ -382,6 +382,10 @@
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
+.uc-features .uc-head {
+  max-width: none;
+}
+
 .uc-head--row {
   display: flex;
   align-items: flex-end;
@@ -414,6 +418,7 @@
   line-height: 1.06;
   letter-spacing: -0.01em;
   color: var(--uc-ink);
+  text-wrap: balance;
 }
 
 .uc-head__title--stacked .uc-head__title-line,
@@ -425,7 +430,7 @@
   white-space: nowrap;
 }
 
-/* Playfair / Garamond default to old-style figures — align year/count digits */
+/* Serif heading font may use old-style figures — align year/count digits */
 .uc-home :is(
   .uc-head__title-years,
   .uc-feature__index,
@@ -660,7 +665,7 @@
 }
 
 .uc-hero__inner {
-  max-width: min(40rem, 100%);
+  max-width: min(46rem, 100%);
   margin-inline: 0;
   text-align: left;
 }
@@ -817,8 +822,8 @@
   margin: 0;
   font-family: var(--uc-serif);
   font-weight: 500;
-  font-size: clamp(2.7rem, 7.4vw, 6.1rem);
-  line-height: 1.14;
+  font-size: clamp(2.15rem, 5.4vw, 4.6rem);
+  line-height: 1.16;
   letter-spacing: -0.018em;
   color: var(--uc-ink);
 }
@@ -838,11 +843,11 @@
 
 .uc-hero__line {
   display: block;
+  white-space: nowrap;
 }
 
 .uc-hero__line-mask:last-child .uc-hero__line {
-  white-space: nowrap;
-  font-size: clamp(2.2rem, 6.2vw, 5.5rem);
+  font-size: clamp(1.95rem, 4.9vw, 4.2rem);
   padding-inline-end: 0.22em;
 }
 

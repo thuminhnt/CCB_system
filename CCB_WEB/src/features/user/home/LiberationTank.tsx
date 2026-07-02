@@ -66,7 +66,7 @@ export const LiberationTank = forwardRef<HTMLDivElement>(function LiberationTank
             y="78"
             fill="var(--brand-cream)"
             fontSize="11"
-            fontFamily="system-ui, sans-serif"
+            fontFamily="var(--font-body)"
             fontWeight="700"
             letterSpacing="0.08em"
           >

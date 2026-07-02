@@ -46,8 +46,8 @@ export function VeteranSidebar({
       title={isCollapsed ? switchLabel : undefined}
       onClick={onNavigate}
     >
-      <span className="user-sidebar__nav-label">{switchLabel}</span>
       <ArrowRight className="user-sidebar__nav-icon size-4 shrink-0" strokeWidth={1.75} />
+      <span className="user-sidebar__nav-label">{switchLabel}</span>
     </Link>
   );
 
@@ -108,7 +108,7 @@ export function VeteranSidebar({
         </Link>
       </div>
 
-      <div className="user-sidebar__body">
+      <div className="user-sidebar__body ccb-scroll">
         {isCollapsed ? <TooltipProvider delayDuration={0}>{nav}</TooltipProvider> : nav}
       </div>
 

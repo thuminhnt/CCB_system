@@ -53,7 +53,7 @@
     "events": "Events",
     "lookup": "Veteran lookup",
     "map": "Distribution map",
-    "switch_to_explore": "Switch to explore"
+    "switch_to_explore": "Explore shared features"
   },
   "veteran_home": {
     "title": "Overview",
@@ -602,7 +602,8 @@
     "type": {
       "unit": "Same unit",
       "region": "Same region",
-      "period": "Same period"
+      "period": "Same period",
+      "hometown": "Same hometown"
     },
     "actions": {
       "accept": "Accept",
@@ -611,6 +612,7 @@
     "suggestions": {
       "title": "Connection suggestions",
       "description": "Veterans who may share unit, region, or period.",
+      "auto_hint": "Automatically suggests comrades who share your unit, region, period, or hometown.",
       "search_placeholder": "Search by name, hometown...",
       "filter_unit": "Unit",
       "filter_region": "Region",
@@ -621,6 +623,10 @@
       "card_unit": "Unit",
       "card_region": "Region",
       "card_period": "Period",
+      "match_unit": "Same unit",
+      "match_region": "Same region",
+      "match_period": "Same period",
+      "match_hometown": "Same hometown",
       "clear_filters": "Clear filters",
       "empty": "No suggestions available.",
       "search_empty": "No matching comrades found.",
@@ -1833,6 +1839,7 @@
         "item_count": "{count} items",
         "new_album_default": "New collection",
         "title_required": "Please enter a collection title.",
+        "photo_required": "Please add at least one photo to the collection.",
         "album_saved": "Collection saved.",
         "album_save_failed": "Could not save collection.",
         "cover_set_failed": "Could not set cover photo.",
