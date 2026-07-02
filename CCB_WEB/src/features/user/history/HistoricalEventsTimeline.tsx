@@ -19,6 +19,7 @@ type HistoricalEventsTimelineProps = {
   events: HistoricalEvent[];
   periods: HistoricalPeriod[];
   covers: Record<string, string | null | undefined>;
+  mediaCounts?: Record<string, number>;
   loading: boolean;
   emptyLabel: string;
   loadingLabel: string;
@@ -29,6 +30,7 @@ export function HistoricalEventsTimeline({
   events,
   periods,
   covers,
+  mediaCounts,
   loading,
   emptyLabel,
   loadingLabel,
@@ -137,6 +139,7 @@ export function HistoricalEventsTimeline({
                       key={event.id}
                       event={event}
                       coverUrl={covers[event.id]}
+                      mediaCount={mediaCounts?.[event.id] ?? 0}
                       formatViewCount={formatViewCount}
                     />
                   ))}

@@ -32,5 +32,8 @@ export function validateEditUserForm(form: UserFormValues, t: TranslateFn) {
   if (!form.fullName.trim()) {
     errs.fullName = t("validation.full_name_required");
   }
+  if (!form.role) {
+    errs.role = t("validation.role_required");
+  }
   return errs;
 }

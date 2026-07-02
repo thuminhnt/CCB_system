@@ -1,107 +1,238 @@
-import { Link } from "react-router-dom";
-import { RefreshCwIcon } from "lucide-react";
+import { useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  BadgeCheck,
+  BadgeX,
+  BellRing,
+  CalendarCheck,
+  CheckCheck,
+  Heart,
+  MessageCircle,
+  RefreshCwIcon,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 import { useNotifications } from "@/shared/notifications/useNotifications";
-import { getNotificationsBackPath } from "@/shared/notifications/notificationsRouting";
+import { notificationLink } from "@/shared/notifications/notificationLinks";
+import type { Notification } from "@/shared/notifications/notification.types";
+import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
+import { VeteranPortalPageShell } from "@/features/veteran/_shared/shell/VeteranPortalPageShell";
+import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
-import { getStoredUser } from "@/lib/authStorage";
+import { hasRole } from "@/lib/authStorage";
 import { cn } from "@/lib/utils";
+import "@/features/user/_shared/portal/userPortalPages.css";
+import "@/shared/notifications/notifications.css";
+
+type NotificationVisual = { icon: LucideIcon; tone?: "gold" };
+
+const TYPE_VISUALS: Record<string, NotificationVisual> = {
+  connection_request: { icon: UserPlus },
+  connection_update: { icon: Users },
+  event_registration: { icon: CalendarCheck, tone: "gold" },
+  post_like: { icon: Heart },
+  post_comment: { icon: MessageCircle },
+  comment_reply: { icon: MessageCircle },
+  veteran_verification_approved: { icon: BadgeCheck, tone: "gold" },
+  veteran_verification_rejected: { icon: BadgeX },
+};
+
+type DayGroupKey = "today" | "yesterday" | "earlier";
+
+const DAY_MS = 86_400_000;
+
+function startOfDay(value: number): number {
+  const d = new Date(value);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function dayGroupKey(createdAt: string, todayStart: number): DayGroupKey {
+  const created = startOfDay(new Date(createdAt).getTime());
+  if (created >= todayStart) return "today";
+  if (created >= todayStart - DAY_MS) return "yesterday";
+  return "earlier";
+}
 
 export function NotificationsPage() {
   const { t, locale } = useI18n();
-  const { items, loading, unreadCount, refresh, markAsRead } = useNotifications();
+  const navigate = useNavigate();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { items, loading, unreadCount, refresh, markAsRead, markAllAsRead } =
+    useNotifications();
 
-  const roles = getStoredUser()?.roles ?? [];
-  const backPath = getNotificationsBackPath(roles);
+  const isVeteran = hasRole("veteran");
+
+  const groups = useMemo(() => {
+    const todayStart = startOfDay(Date.now());
+    const order: DayGroupKey[] = ["today", "yesterday", "earlier"];
+    const buckets: Record<DayGroupKey, Notification[]> = {
+      today: [],
+      yesterday: [],
+      earlier: [],
+    };
+    for (const item of items) {
+      buckets[dayGroupKey(item.createdAt, todayStart)].push(item);
+    }
+    return order
+      .map((key) => ({ key, items: buckets[key] }))
+      .filter((group) => group.items.length > 0);
+  }, [items]);
+
+  useReveal(rootRef, { duration: 0.7, stagger: 0.06 }, [loading, groups.length]);
+
+  const handleItemClick = (id: string, type: string) => {
+    void markAsRead(id);
+    const link = notificationLink(type);
+    if (link) navigate(link);
+  };
+
+  const actions = (
+    <>
+      {unreadCount > 0 ? (
+        <Button variant="outline" size="sm" onClick={() => void markAllAsRead()}>
+          <CheckCheck data-icon="inline-start" />
+          {t("notifications.mark_all_read")}
+        </Button>
+      ) : null}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => void refresh()}
+        disabled={loading}
+      >
+        {loading ? (
+          <Spinner data-icon="inline-start" />
+        ) : (
+          <RefreshCwIcon data-icon="inline-start" />
+        )}
+        {t("notifications.refresh")}
+      </Button>
+    </>
+  );
+
+  const body = (
+    <div className="uc-notif">
+      {loading && items.length === 0 ? (
+        <ul className="uc-notif__list" aria-hidden>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <li key={i}>
+              <div className="uc-notif__skeleton">
+                <span className="uc-notif__skeleton-icon" />
+                <div className="uc-notif__skeleton-lines">
+                  <span className="uc-notif__skeleton-line uc-notif__skeleton-line--lg" />
+                  <span className="uc-notif__skeleton-line uc-notif__skeleton-line--sm" />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : items.length === 0 ? (
+        <div
+          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--uc-canvas-line)] bg-[var(--uc-canvas-paper)] px-6 py-16 text-center"
+          data-reveal
+        >
+          <span className="uc-notif__empty-icon">
+            <BellRing className="size-6" strokeWidth={1.6} />
+          </span>
+          <p className="uc-notif__empty-title">{t("notifications.empty_title")}</p>
+          <p className="uc-notif__empty-text">{t("notifications.empty")}</p>
+        </div>
+      ) : (
+        <>
+          {unreadCount > 0 ? (
+            <div className="uc-notif__summary" data-reveal>
+              <span className="uc-notif__summary-badge">
+                <span className="uc-notif__summary-dot" aria-hidden />
+                {t("notifications.unread_count", { count: unreadCount })}
+              </span>
+              <span className="uc-notif__summary-text">
+                {t("notifications.summary_hint")}
+              </span>
+            </div>
+          ) : null}
+
+          {groups.map((group) => (
+            <section className="uc-notif__group" key={group.key} data-reveal>
+              <h2 className="uc-notif__group-label">
+                {t(`notifications.group.${group.key}`)}
+              </h2>
+              <ul className="uc-notif__list">
+                {group.items.map((item) => {
+                  const visual = TYPE_VISUALS[item.type];
+                  const Icon = visual?.icon ?? BellRing;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={cn(
+                          "uc-notif__item",
+                          !item.isRead && "uc-notif__item--unread"
+                        )}
+                        onClick={() => handleItemClick(item.id, item.type)}
+                      >
+                        <span
+                          className={cn(
+                            "uc-notif__icon",
+                            visual?.tone === "gold" && "uc-notif__icon--gold"
+                          )}
+                          aria-hidden
+                        >
+                          <Icon className="size-5" strokeWidth={1.75} />
+                        </span>
+                        <span className="uc-notif__body">
+                          <span className="uc-notif__title">{item.title}</span>
+                          {item.content ? (
+                            <span className="uc-notif__text">{item.content}</span>
+                          ) : null}
+                        </span>
+                        <span className="uc-notif__meta">
+                          <span className="uc-notif__time">
+                            {formatLocaleDateTimeShort(item.createdAt, locale)}
+                          </span>
+                          {!item.isRead ? (
+                            <span
+                              className="uc-notif__dot"
+                              aria-label={t("notifications.unread_badge")}
+                            />
+                          ) : null}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+    </div>
+  );
+
+  if (isVeteran) {
+    return (
+      <VeteranPortalPageShell
+        rootRef={rootRef}
+        title={t("notifications.page_title")}
+        description={t("notifications.page_description")}
+        actions={actions}
+      >
+        {body}
+      </VeteranPortalPageShell>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t("notifications.page_title")}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("notifications.page_description")}
-          </p>
-          {unreadCount > 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("notifications.unread_count", { count: unreadCount })}
-            </p>
-          ) : null}
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void refresh()}
-          disabled={loading}
-        >
-          {loading ? (
-            <Spinner data-icon="inline-start" />
-          ) : (
-            <RefreshCwIcon data-icon="inline-start" />
-          )}
-          {t("notifications.refresh")}
-        </Button>
-      </div>
-
-      <div className="rounded-lg border bg-card">
-        {loading && items.length === 0 ? (
-          <div className="flex items-center justify-center py-16">
-            <Spinner className="size-4 text-muted-foreground" />
-          </div>
-        ) : items.length === 0 ? (
-          <p className="px-6 py-16 text-center text-sm text-muted-foreground">
-            {t("notifications.empty")}
-          </p>
-        ) : (
-          <ul className="divide-y">
-            {items.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex w-full flex-col gap-1 px-6 py-4 text-left text-sm transition-colors hover:bg-accent",
-                    !item.isRead && "bg-accent/40"
-                  )}
-                  onClick={() => void markAsRead(item.id)}
-                >
-                  <span className="flex items-start gap-2">
-                    {!item.isRead && (
-                      <span
-                        className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
-                        aria-hidden
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1",
-                        !item.isRead && "font-medium"
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                  </span>
-                  {item.content ? (
-                    <span className="pl-4 text-muted-foreground">{item.content}</span>
-                  ) : null}
-                  <span className="pl-4 text-xs text-muted-foreground">
-                    {formatLocaleDateTimeShort(item.createdAt, locale)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        <Link to={backPath} className="underline underline-offset-4">
-          {t("notifications.back_to_dashboard")}
-        </Link>
-      </p>
-    </div>
+    <UserPortalPageShell
+      rootRef={rootRef}
+      title={t("notifications.page_title")}
+      description={t("notifications.page_description")}
+      actions={actions}
+    >
+      {body}
+    </UserPortalPageShell>
   );
 }

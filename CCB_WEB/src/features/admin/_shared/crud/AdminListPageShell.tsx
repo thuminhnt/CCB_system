@@ -1,5 +1,6 @@
 ﻿import type { ColumnDef } from "@tanstack/react-table";
 import type { ReactNode } from "react";
+import { BulkActionBar, type BulkAction } from "./BulkActionBar";
 import { DataTable } from "./DataTable";
 import { LoadingState } from "./LoadingState";
 import { PageHeader } from "./PageHeader";
@@ -42,6 +43,15 @@ type AdminListPageShellProps<T> = {
   toolbarInlineExtra?: ReactNode;
   /** Dưới toolbar — vd. upload media. */
   toolbarExtra?: ReactNode;
+  /** Ẩn ô search khi API không hỗ trợ full-text (vd. audit logs). */
+  hideSearch?: boolean;
+  bulkActions?: BulkAction[];
+  selectedCount?: number;
+  onClearSelection?: () => void;
+  selectedIds?: Set<string>;
+  onToggleRow?: (id: string) => void;
+  onToggleAll?: (ids: string[], selected: boolean) => void;
+  getRowId?: (row: T) => string;
   children?: ReactNode;
 };
 
@@ -63,6 +73,14 @@ export function AdminListPageShell<T>({
   loadingColumns = 5,
   toolbarInlineExtra,
   toolbarExtra,
+  hideSearch,
+  bulkActions,
+  selectedCount = 0,
+  onClearSelection,
+  selectedIds,
+  onToggleRow,
+  onToggleAll,
+  getRowId,
   children,
 }: AdminListPageShellProps<T>) {
   return (
@@ -93,9 +111,18 @@ export function AdminListPageShell<T>({
               secondaryFilterOptions={roleFilterOptions}
               secondaryFilterLabel={roleFilterLabel}
               toolbarInlineExtra={toolbarInlineExtra}
+              hideSearch={hideSearch}
             />
 
             {toolbarExtra}
+
+            {bulkActions && selectedCount > 0 && onClearSelection ? (
+              <BulkActionBar
+                selectedCount={selectedCount}
+                actions={bulkActions}
+                onClear={onClearSelection}
+              />
+            ) : null}
 
             {list.loading ? (
               <LoadingState columns={loadingColumns} />
@@ -105,6 +132,10 @@ export function AdminListPageShell<T>({
                 data={list.data.data}
                 emptyTitle={emptyTitle}
                 emptyDescription={emptyDescription}
+                selectedIds={selectedIds}
+                onToggleRow={onToggleRow}
+                onToggleAll={onToggleAll}
+                getRowId={getRowId}
               />
             )}
 

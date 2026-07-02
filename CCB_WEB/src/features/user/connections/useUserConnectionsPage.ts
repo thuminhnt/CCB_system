@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   deleteConnection,
   fetchVeteranConnections,
   updateConnectionStatus,
 } from "@/features/admin/connections/connectionsService";
+import { CONNECTION_STATUSES } from "@/features/admin/connections/connection.types";
 import { fetchMyVeteranProfile } from "@/features/admin/veterans/veteransService";
 import type { VeteranConnection } from "@/features/admin/connections/connection.types";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
@@ -13,12 +15,17 @@ import { appToast } from "@/lib/appToast";
 
 export function useUserConnectionsPage() {
   const { t, locale } = useI18n();
+  const [searchParams] = useSearchParams();
+  const initialStatus = (() => {
+    const s = searchParams.get("status");
+    return s && (CONNECTION_STATUSES as readonly string[]).includes(s) ? s : "all";
+  })();
   const [profile, setProfile] = useState<Veteran | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileMissing, setProfileMissing] = useState(false);
   const [connections, setConnections] = useState<VeteranConnection[]>([]);
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatus);
   const [actingId, setActingId] = useState<string | null>(null);
 
   useEffect(() => {

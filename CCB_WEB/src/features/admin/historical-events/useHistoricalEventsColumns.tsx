@@ -16,6 +16,7 @@ type UseHistoricalEventsColumnsOptions = {
   onEdit: (row: HistoricalEvent) => void;
   onDelete: (row: HistoricalEvent) => void;
   onPublish: (row: HistoricalEvent) => void;
+  onUnpublish: (row: HistoricalEvent) => void;
   onFigures: (eventId: string) => void;
 };
 
@@ -23,6 +24,7 @@ export function useHistoricalEventsColumns({
   onEdit,
   onDelete,
   onPublish,
+  onUnpublish,
   onFigures,
 }: UseHistoricalEventsColumnsOptions) {
   const { t, locale } = useI18n();
@@ -112,7 +114,12 @@ export function useHistoricalEventsColumns({
                   onClick: () => void onPublish(row),
                 },
               ]
-            : []),
+            : [
+                {
+                  label: t("historical_events.actions.unpublish"),
+                  onClick: () => void onUnpublish(row),
+                },
+              ]),
           {
             label: t("historical_events.actions.figures"),
             onClick: () => onFigures(row.id),
@@ -120,6 +127,6 @@ export function useHistoricalEventsColumns({
         ],
       }),
     ],
-    [t, locale, onEdit, onDelete, onPublish, onFigures]
+    [t, locale, onEdit, onDelete, onPublish, onUnpublish, onFigures]
   );
 }

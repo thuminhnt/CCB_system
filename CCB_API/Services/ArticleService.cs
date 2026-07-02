@@ -145,15 +145,40 @@ public class ArticleService : IArticleService
         return ApiResponse<bool>.Ok(true, ApiMessages.Deleted());
     }
 
-    public async Task<ApiResponse<bool>> PublishAsync(Guid id)
+    public async Task<ApiResponse<bool>> PublishAsync(Guid id, DateTime? publishAt = null)
     {
         var entity = await _repo.GetByIdAsync(id);
         if (entity == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("article"));
 
-        entity.Status = "published";
-        entity.PublishedAt = DateTime.UtcNow;
+        var at = publishAt ?? DateTime.UtcNow;
+        if (at > DateTime.UtcNow)
+        {
+            entity.Status = "scheduled";
+            entity.PublishedAt = at;
+        }
+        else
+        {
+            entity.Status = "published";
+            entity.PublishedAt = at;
+        }
+
         await _repo.UpdateAsync(entity);
         return ApiResponse<bool>.Ok(true, ApiMessages.Published());
+    }
+
+    public async Task ProcessScheduledPublishAsync()
+    {
+        var now = DateTime.UtcNow;
+        var due = await _context.Articles
+            .Where(a => a.Status == "scheduled" && a.PublishedAt != null && a.PublishedAt <= now)
+            .ToListAsync();
+
+        if (due.Count == 0) return;
+
+        foreach (var article in due)
+            article.Status = "published";
+
+        await _context.SaveChangesAsync();
     }
 
     public async Task<ApiResponse<List<ArticleDto>>> GetRelatedAsync(Guid id)

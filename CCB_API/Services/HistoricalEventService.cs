@@ -168,6 +168,16 @@ public class HistoricalEventService : IHistoricalEventService
         return ApiResponse<bool>.Ok(true, ApiMessages.Published());
     }
 
+    public async Task<ApiResponse<bool>> UnpublishAsync(Guid id)
+    {
+        var entity = await _repo.GetByIdAsync(id);
+        if (entity == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("historical_event"));
+
+        entity.Status = "draft";
+        await _repo.UpdateAsync(entity);
+        return ApiResponse<bool>.Ok(true, ApiMessages.StatusUpdated());
+    }
+
     public async Task<ApiResponse<List<HistoricalFigureDto>>> GetFiguresAsync(Guid eventId)
     {
         var figures = await _figureRepo.GetByEventIdAsync(eventId);

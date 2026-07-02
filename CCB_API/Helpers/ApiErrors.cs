@@ -220,6 +220,21 @@ public static class ApiErrors
         Params = detail is null ? null : new Dictionary<string, object> { ["detail"] = detail }
     };
 
+    public static ApiErrorDetail MediaFileTooLarge(long maxBytes) => new()
+    {
+        Code = ErrorCodes.MediaFileTooLarge,
+        MessageKey = ErrorMessageKeys.MediaFileTooLarge,
+        Message = "File is too large.",
+        Params = new Dictionary<string, object> { ["maxBytes"] = maxBytes }
+    };
+
+    public static ApiErrorDetail MediaInvalidType() => new()
+    {
+        Code = ErrorCodes.MediaInvalidType,
+        MessageKey = ErrorMessageKeys.MediaInvalidType,
+        Message = "File type is not allowed."
+    };
+
     /// <summary>
     /// Maps legacy Vietnamese messages to catalog entries (migration helper).
     /// </summary>

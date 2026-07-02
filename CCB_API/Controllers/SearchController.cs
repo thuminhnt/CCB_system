@@ -22,4 +22,12 @@ public class SearchController : ControllerBase
         var result = await _service.SearchAsync(q, limit);
         return Ok(result);
     }
+
+    [HttpGet("suggest")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Suggest([FromQuery] string? q, [FromQuery] int limit = 8)
+    {
+        var result = await _service.SuggestAsync(q, limit);
+        return Ok(result);
+    }
 }

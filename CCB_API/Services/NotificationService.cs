@@ -1,7 +1,9 @@
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
+using CCB_API.Hubs;
 using CCB_API.Models;
 using CCB_API.Services.Interfaces;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CCB_API.Services;
@@ -9,10 +11,12 @@ namespace CCB_API.Services;
 public class NotificationService : INotificationService
 {
     private readonly Data.AppDbContext _context;
+    private readonly IHubContext<NotificationHub> _hub;
 
-    public NotificationService(Data.AppDbContext context)
+    public NotificationService(Data.AppDbContext context, IHubContext<NotificationHub> hub)
     {
         _context = context;
+        _hub = hub;
     }
 
     public async Task CreateAsync(Guid userId, string type, string title, string? content)
@@ -30,6 +34,16 @@ public class NotificationService : INotificationService
 
         _context.Notifications.Add(notification);
         await _context.SaveChangesAsync();
+
+        await _hub.Clients.Group(userId.ToString()).SendAsync("notificationReceived", new NotificationDto
+        {
+            Id = notification.Id,
+            Type = notification.Type,
+            Title = notification.Title,
+            Content = notification.Content,
+            IsRead = notification.IsRead,
+            CreatedAt = notification.CreatedAt
+        });
     }
 
     public async Task<ApiResponse<bool>> SendAsync(SendNotificationRequest request)
@@ -70,7 +84,6 @@ public class NotificationService : INotificationService
         var notification = await _context.Notifications.FindAsync(id);
         if (notification == null) return ApiResponse<bool>.Fail(ApiErrors.NotFound("notification"));
 
-        // A user may only mark their own notifications as read.
         if (notification.UserId != currentUserId)
             return ApiResponse<bool>.Fail(ApiErrors.Forbidden());
 
