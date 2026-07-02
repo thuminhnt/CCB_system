@@ -27,6 +27,7 @@ import { VeteranHomeRedirect } from "@/layout/veteran/VeteranHomeRedirect";
 import { UserHubPage } from "@/features/user/hub/UserHubPage";
 import { HistoryPage } from "@/features/user/history/HistoryPage";
 import { LibraryPage } from "@/features/user/library/LibraryPage";
+import { SavedBookmarksPage } from "@/features/user/saved/SavedBookmarksPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
@@ -125,6 +126,7 @@ export default function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
+        <Route path="/saved" element={<SavedBookmarksPage />} />
         <Route path="/story" element={<StoryPage />} />
         <Route path="/news" element={<NewsHubPage />} />
         <Route path="/news/posts" element={<Navigate to="/posts" replace />} />

@@ -10,6 +10,8 @@ type BookmarkButtonProps = {
   id: string;
   title: string;
   path: string;
+  /** Metadata phụ dùng để lọc trong trang "Đã lưu". */
+  meta?: Record<string, string>;
   variant?: "default" | "outline" | "ghost" | "secondary";
   size?: "default" | "sm" | "lg" | "icon" | "icon-sm";
   className?: string;
@@ -20,6 +22,7 @@ export function BookmarkButton({
   id,
   title,
   path,
+  meta,
   variant = "outline",
   size = "sm",
   className,
@@ -29,7 +32,7 @@ export function BookmarkButton({
   const saved = isBookmarked(type, id);
 
   const handleToggle = () => {
-    const added = toggle({ type, id, title, path });
+    const added = toggle({ type, id, title, path, ...(meta ? { meta } : {}) });
     appToast.success(
       added ? t("common.bookmark_added") : t("common.bookmark_removed")
     );

@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { isVeteran } from "@/lib/authStorage";
 import { cn } from "@/lib/utils";
 import { USER_NAV_ITEMS } from "@/features/user/_shared/shell/userNav";
+import { SavedBookmarksNav } from "@/features/user/_shared/shell/SavedBookmarksNav";
 import {
   Tooltip,
   TooltipContent,
@@ -91,6 +92,11 @@ export function UserSidebar({
           </Tooltip>
         );
       })}
+      <SavedBookmarksNav
+        isCollapsed={isCollapsed}
+        onNavigate={onNavigate}
+        onExpandSidebar={() => onCollapsedChange?.(false)}
+      />
     </nav>
   );
 

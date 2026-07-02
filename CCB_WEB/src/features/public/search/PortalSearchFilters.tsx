@@ -1,22 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Filter, Search } from "lucide-react";
-import { fetchRegions } from "@/features/admin/regions/regionsService";
-import type { Region } from "@/features/admin/regions/region.types";
 import { searchSuggest } from "@/features/public/search/searchService";
 import type { SearchItem } from "@/features/public/search/search.types";
-import { useUserSidebarData } from "@/features/user/_shared/shell/useUserSidebarData";
-import { ContentLoadingState } from "@/shared/ui";
+import { PortalSearchFilterChips } from "@/features/public/search/PortalSearchFilterChips";
 import { useI18n } from "@/i18n/I18nProvider";
-
-type FilterChip = { id: string | null; label: string };
 
 export function PortalSearchFilters() {
   const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { loading, periods, tags } = useUserSidebarData();
-  const [regions, setRegions] = useState<FilterChip[]>([{ id: null, label: "all" }]);
-  const [regionsLoading, setRegionsLoading] = useState(true);
 
   const qFromUrl = searchParams.get("q") ?? searchParams.get("keyword") ?? "";
   const [keyword, setKeyword] = useState(qFromUrl);
@@ -70,35 +62,6 @@ export function PortalSearchFilters() {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    setRegionsLoading(true);
-    async function loadRegions() {
-      try {
-        const rows = await fetchRegions();
-        if (cancelled) return;
-        setRegions([
-          { id: null, label: "all" },
-          ...rows.map((region: Region) => ({ id: region.id, label: region.name })),
-        ]);
-      } catch {
-        if (!cancelled) setRegions([{ id: null, label: "all" }]);
-      } finally {
-        if (!cancelled) setRegionsLoading(false);
-      }
-    }
-    void loadRegions();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const resolveChipLabel = useMemo(
-    () => (chip: FilterChip) =>
-      chip.label === "all" ? t("user_sidebar.filter_all") : chip.label,
-    [t]
-  );
-
   const typeLabel = (type: string) => {
     const key = `public.search.types.${type}`;
     const label = t(key);
@@ -114,8 +77,6 @@ export function PortalSearchFilters() {
     if (tagId) params.set("tagId", tagId);
     setSearchParams(params, { replace: true });
   };
-
-  const filtersLoading = loading || regionsLoading;
 
   return (
     <section className="uc-portal-filter uc-search-filter">
@@ -172,72 +133,14 @@ export function PortalSearchFilters() {
         </button>
       </form>
 
-      {filtersLoading ? (
-        <ContentLoadingState
-          variant="plain"
-          layout="inline"
-          className="uc-search-filter__loading"
-          spinnerClassName="size-3.5"
-        />
-      ) : (
-        <>
-          <FilterChipGroup
-            label={t("user_sidebar.period_label")}
-            chips={periods}
-            activeId={periodId}
-            onChange={setPeriodId}
-            resolveLabel={resolveChipLabel}
-          />
-          <FilterChipGroup
-            label={t("user_history.filter_region")}
-            chips={regions}
-            activeId={regionId}
-            onChange={setRegionId}
-            resolveLabel={resolveChipLabel}
-          />
-          <FilterChipGroup
-            label={t("user_sidebar.event_label")}
-            chips={tags}
-            activeId={tagId}
-            onChange={setTagId}
-            resolveLabel={resolveChipLabel}
-          />
-        </>
-      )}
+      <PortalSearchFilterChips
+        periodId={periodId}
+        regionId={regionId}
+        tagId={tagId}
+        onPeriodChange={setPeriodId}
+        onRegionChange={setRegionId}
+        onTagChange={setTagId}
+      />
     </section>
-  );
-}
-
-function FilterChipGroup({
-  label,
-  chips,
-  activeId,
-  onChange,
-  resolveLabel,
-}: {
-  label: string;
-  chips: FilterChip[];
-  activeId: string | null;
-  onChange: (id: string | null) => void;
-  resolveLabel: (chip: FilterChip) => string;
-}) {
-  return (
-    <div className="uc-portal-chip-group">
-      <p className="uc-portal-chip-group__label">{label}</p>
-      <div className="uc-portal-chip-group__list">
-        {chips.map((chip) => (
-          <button
-            key={chip.id ?? "all"}
-            type="button"
-            className={
-              activeId === chip.id ? "uc-portal-chip uc-portal-chip--active" : "uc-portal-chip"
-            }
-            onClick={() => onChange(chip.id)}
-          >
-            {resolveLabel(chip)}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

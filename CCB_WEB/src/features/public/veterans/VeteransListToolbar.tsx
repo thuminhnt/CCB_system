@@ -19,7 +19,12 @@ type VeteransListToolbarProps = Pick<
   | "updateFilter"
   | "updateStatusFilter"
   | "clearFilters"
->;
+> & {
+  /** Ẩn tiêu đề trang (vd. nhúng trong Đã lưu). */
+  showTitle?: boolean;
+  /** Ẩn ô tìm kiếm (vd. chỉ cần bộ lọc). */
+  showSearch?: boolean;
+};
 
 export function VeteransListToolbar({
   t,
@@ -37,28 +42,31 @@ export function VeteransListToolbar({
   updateFilter,
   updateStatusFilter,
   clearFilters,
+  showTitle = true,
+  showSearch = true,
 }: VeteransListToolbarProps) {
   return (
     <section className="uc-portal-filter uc-veteran-toolbar">
-      <h2 className="uc-portal-filter__title">{t("public.veterans.title")}</h2>
-      <form
-        onSubmit={handleSubmit}
-        className="uc-veteran-toolbar__form"
-      >
-        <div className="uc-portal-filter__search">
-          <Search className="uc-portal-filter__search-icon size-3.5" strokeWidth={1.75} />
-          <input
-            type="search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t("public.veterans.search_placeholder")}
-            aria-label={t("public.veterans.search_placeholder")}
-          />
-        </div>
-        <button type="submit" className="uc-portal-filter__submit">
-          {t("public.search.submit")}
-        </button>
-      </form>
+      {showTitle ? (
+        <h2 className="uc-portal-filter__title">{t("public.veterans.title")}</h2>
+      ) : null}
+      {showSearch ? (
+        <form onSubmit={handleSubmit} className="uc-veteran-toolbar__form">
+          <div className="uc-portal-filter__search">
+            <Search className="uc-portal-filter__search-icon size-3.5" strokeWidth={1.75} />
+            <input
+              type="search"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t("public.veterans.search_placeholder")}
+              aria-label={t("public.veterans.search_placeholder")}
+            />
+          </div>
+          <button type="submit" className="uc-portal-filter__submit">
+            {t("public.search.submit")}
+          </button>
+        </form>
+      ) : null}
 
       <div className="uc-veteran-toolbar__filters">
         <div className="uc-veteran-toolbar__field">
