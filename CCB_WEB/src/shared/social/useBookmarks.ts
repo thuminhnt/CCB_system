@@ -9,6 +9,11 @@ export type Bookmark = {
   /** Đường dẫn nội bộ để mở lại. */
   path: string;
   savedAt: string;
+  /**
+   * Metadata phụ để lọc trong trang "Đã lưu" (trạng thái, đơn vị, khu vực,
+   * giai đoạn, tháng...). Tùy theo loại nội dung. Mục lưu cũ có thể không có.
+   */
+  meta?: Record<string, string>;
 };
 
 const STORAGE_KEY = "ccb.bookmarks";

@@ -1479,7 +1479,38 @@
     "search_button": "Tra cứu",
     "featured_section": "Sự kiện tiêu biểu",
     "no_events": "Chưa có sự kiện nào.",
-    "load_failed": "Không tải được dữ liệu sidebar."
+    "load_failed": "Không tải được dữ liệu sidebar.",
+    "saved": "Đã lưu",
+    "saved_empty": "Chưa có mục nào được lưu.",
+    "saved_remove": "Bỏ lưu",
+    "saved_categories": {
+      "veteran": "Cựu chiến binh",
+      "history": "Lịch sử",
+      "news": "Tin tức",
+      "event": "Sự kiện"
+    }
+  },
+  "saved_page": {
+    "title": "Đã lưu",
+    "description": "Danh sách nội dung bạn đã lưu — cựu chiến binh, sự kiện, tin tức, lịch sử.",
+    "all": "Tất cả",
+    "filter_label": "Lọc theo loại nội dung",
+    "type_label": "Loại nội dung",
+    "sort_label": "Sắp xếp",
+    "sort": {
+      "recent": "Mới lưu nhất",
+      "name": "Tên A → Z"
+    },
+    "clear_filters": "Xóa bộ lọc",
+    "filter": {
+      "status": "Trạng thái",
+      "unit": "Đơn vị",
+      "region": "Khu vực",
+      "period": "Giai đoạn",
+      "month": "Tháng"
+    },
+    "empty_title": "Chưa có mục nào được lưu",
+    "empty_description": "Bấm nút Lưu trên trang cựu chiến binh, sự kiện, tin tức hoặc lịch sử để thêm vào đây."
   },
   "user_breadcrumb": {
     "label": "Đường dẫn trang",
@@ -1732,7 +1763,15 @@
     },
     "open_article": "Đọc bài viết: {title}",
     "view_media": "Xem tư liệu: {name}",
-    "download_file": "Tải tài liệu: {name}"
+    "download_file": "Tải tài liệu: {name}",
+    "phase": "Giai đoạn {n}",
+    "media_count_badge": "{count} tư liệu",
+    "showing_media": "{count} tư liệu",
+    "landmark_badge": "Trọng đại",
+    "prev_event": "Sự kiện trước",
+    "next_event": "Sự kiện tiếp",
+    "page_of": "{current} / {total}",
+    "timeline_label": "Dòng thời gian thư viện số"
   },
   "user_footer": {
     "brand_title": "HỘI CCB VIỆT NAM",
