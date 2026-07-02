@@ -1,6 +1,9 @@
 import { PaginationControls } from "@/features/admin/_shared/crud/PaginationControls";
 import { ConnectionSuggestionCardMeta } from "@/features/admin/connections/ConnectionSuggestionCardMeta";
 import type { useConnectionSuggestionsPanel } from "@/features/admin/connections/useConnectionSuggestionsPanel";
+import type { VeteranMatchField } from "@/features/admin/veterans/veteran.types";
+import { useInfiniteScroll } from "@/lib/useInfiniteScroll";
+import { cn } from "@/lib/utils";
 import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
 import { VeteranAvatar } from "@/shared/veteran/VeteranAvatar";
 import { Button } from "@/ui/button";
@@ -10,6 +13,9 @@ type ConnectionSuggestionsListProps = Pick<
   ReturnType<typeof useConnectionSuggestionsPanel>,
   | "t"
   | "loading"
+  | "loadingMore"
+  | "hasMore"
+  | "loadMore"
   | "suggestions"
   | "connectingId"
   | "handleConnect"
@@ -21,11 +27,24 @@ type ConnectionSuggestionsListProps = Pick<
   | "searchTotalPages"
   | "setPage"
   | "handlePageSizeChange"
->;
+> & {
+  /** Lớp grid tuỳ biến cho danh sách (vd: nhiều cột trên panel rộng). */
+  gridClassName?: string;
+};
+
+const MATCH_FIELD_KEYS: Record<VeteranMatchField, string> = {
+  unit: "connections.suggestions.match_unit",
+  region: "connections.suggestions.match_region",
+  period: "connections.suggestions.match_period",
+  hometown: "connections.suggestions.match_hometown",
+};
 
 export function ConnectionSuggestionsList({
   t,
   loading,
+  loadingMore,
+  hasMore,
+  loadMore,
   suggestions,
   connectingId,
   handleConnect,
@@ -37,7 +56,14 @@ export function ConnectionSuggestionsList({
   searchTotalPages,
   setPage,
   handlePageSizeChange,
+  gridClassName,
 }: ConnectionSuggestionsListProps) {
+  const sentinelRef = useInfiniteScroll({
+    hasMore: !isSearchMode && hasMore,
+    loading: loading || loadingMore,
+    onLoadMore: loadMore,
+  });
+
   if (loading) {
     return <ContentLoadingState variant="card" bordered={false} minHeightClass="min-h-32" />;
   }
@@ -48,7 +74,7 @@ export function ConnectionSuggestionsList({
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-3">
+      <ul className={cn("grid gap-3", gridClassName ?? "grid-cols-1")}>
         {suggestions.map((item) => (
           <li
             key={item.id}
@@ -61,6 +87,18 @@ export function ConnectionSuggestionsList({
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.hometown}</p>
               ) : null}
               <ConnectionSuggestionCardMeta t={t} veteran={item} />
+              {item.matchedFields && item.matchedFields.length > 0 ? (
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {item.matchedFields.map((field) => (
+                    <span
+                      key={field}
+                      className="rounded-full bg-brand-red/10 px-2 py-0.5 text-[0.6875rem] font-medium text-brand-red"
+                    >
+                      {t(MATCH_FIELD_KEYS[field])}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
             <Button
               type="button"
@@ -87,6 +125,11 @@ export function ConnectionSuggestionsList({
             onPageSizeChange={handlePageSizeChange}
             pageSizeOptions={[20]}
           />
+        </div>
+      ) : null}
+      {!isSearchMode && hasMore ? (
+        <div ref={sentinelRef} className="flex justify-center py-3">
+          {loadingMore ? <Spinner /> : null}
         </div>
       ) : null}
     </>

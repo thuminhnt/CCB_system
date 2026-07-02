@@ -163,9 +163,19 @@ public class VeteransController : ControllerBase
 
     [HttpGet("{id:guid}/suggestions")]
     [Authorize]
-    public async Task<IActionResult> GetSuggestions(Guid id)
+    public async Task<IActionResult> GetSuggestions(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 4)
     {
-        var result = await _veteranService.GetSuggestionsAsync(id);
+        // Chỉ cho phép xem gợi ý của chính hồ sơ mình (hoặc admin).
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var isAdmin = User.IsInRole("admin");
+        if (!isAdmin)
+        {
+            var ownProfile = await _veteranService.GetByUserIdAsync(userId);
+            if (!ownProfile.Success || ownProfile.Data?.Id != id)
+                return Forbid();
+        }
+
+        var result = await _veteranService.GetSuggestionsAsync(id, page, pageSize);
         return Ok(result);
     }
 }

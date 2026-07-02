@@ -4,8 +4,6 @@
  * Mọi rgba/opacity gom một lần tại .auth-shell — phần còn lại dùng var(--auth-*)
  * ============================================================ */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap");
-
 .auth-shell {
   --auth-cream: var(--brand-cream);
   --auth-warm: var(--brand-warm);
@@ -34,13 +32,13 @@
 
   min-height: 100svh;
   display: grid;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--auth-brown);
   background: var(--auth-cream);
 }
 
 .auth-shell__font-display {
-  font-family: "Tinos", Georgia, serif;
+  font-family: var(--font-heading);
 }
 
 @media (min-width: 1024px) {
@@ -178,7 +176,7 @@
   position: absolute;
   top: clamp(2rem, 8vh, 4rem);
   right: clamp(1.5rem, 4vw, 3rem);
-  font-family: "Tinos", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: clamp(5rem, 14vw, 9rem);
   font-weight: 700;
   line-height: 0.85;
@@ -200,7 +198,7 @@
 .auth-shell__hero-title {
   margin: 0;
   max-width: 14ch;
-  font-family: "Tinos", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: clamp(2.25rem, 4.2vw, 3.35rem);
   font-weight: 700;
   line-height: 1.05;

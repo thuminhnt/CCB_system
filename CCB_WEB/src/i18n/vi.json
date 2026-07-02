@@ -53,7 +53,7 @@
     "events": "Sự kiện",
     "lookup": "Tra cứu CCB",
     "map": "Bản đồ phân bố",
-    "switch_to_explore": "Chuyển sang khám phá"
+    "switch_to_explore": "Khám phá tính năng chung"
   },
   "veteran_home": {
     "title": "Tổng quan",
@@ -602,7 +602,8 @@
     "type": {
       "unit": "Cùng đơn vị",
       "region": "Cùng khu vực",
-      "period": "Cùng giai đoạn"
+      "period": "Cùng giai đoạn",
+      "hometown": "Cùng quê quán"
     },
     "actions": {
       "accept": "Chấp nhận",
@@ -611,6 +612,7 @@
     "suggestions": {
       "title": "Gợi ý kết nối",
       "description": "Cựu chiến binh có thể liên quan theo đơn vị, khu vực hoặc giai đoạn.",
+      "auto_hint": "Tự động gợi ý đồng đội trùng đơn vị, khu vực, giai đoạn hoặc quê quán với bạn.",
       "search_placeholder": "Tìm theo tên, quê quán...",
       "filter_unit": "Đơn vị",
       "filter_region": "Khu vực",
@@ -621,6 +623,10 @@
       "card_unit": "Đơn vị",
       "card_region": "Khu vực",
       "card_period": "Giai đoạn",
+      "match_unit": "Cùng đơn vị",
+      "match_region": "Cùng khu vực",
+      "match_period": "Cùng giai đoạn",
+      "match_hometown": "Cùng quê quán",
       "clear_filters": "Xóa bộ lọc",
       "empty": "Không có gợi ý phù hợp.",
       "search_empty": "Không tìm thấy đồng đội phù hợp.",
@@ -1832,6 +1838,7 @@
         "item_count": "{count} mục",
         "new_album_default": "Bộ sưu tập mới",
         "title_required": "Vui lòng nhập tiêu đề bộ sưu tập.",
+        "photo_required": "Vui lòng thêm ít nhất một ảnh cho bộ sưu tập.",
         "album_saved": "Đã lưu bộ sưu tập.",
         "album_save_failed": "Không lưu được bộ sưu tập.",
         "cover_set_failed": "Không đặt được ảnh bìa.",

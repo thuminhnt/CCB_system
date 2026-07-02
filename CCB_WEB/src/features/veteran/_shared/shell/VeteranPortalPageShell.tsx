@@ -10,6 +10,8 @@ type VeteranPortalPageShellProps = {
   actions?: ReactNode;
   children: ReactNode;
   rootRef?: RefObject<HTMLDivElement | null>;
+  /** Extra class on the portal body — e.g. để mở rộng bề rộng canvas cho layout nhiều cột. */
+  bodyClassName?: string;
 };
 
 /** Page chrome cổng CCB — dùng chung band maroon + canvas kem với portal user. */
@@ -20,6 +22,7 @@ export function VeteranPortalPageShell({
   actions,
   children,
   rootRef,
+  bodyClassName,
 }: VeteranPortalPageShellProps) {
   return (
     <UserPortalPageShell
@@ -29,6 +32,7 @@ export function VeteranPortalPageShell({
       description={description}
       actions={actions}
       className="vcb-portal"
+      bodyClassName={bodyClassName}
     >
       <div className="vcb-portal__content">{children}</div>
     </UserPortalPageShell>

@@ -24,8 +24,8 @@
   --hc-line: color-mix(in srgb, var(--hc-ink) 12%, transparent);
   --hc-line-gold: color-mix(in srgb, #c9933a 28%, transparent);
   --hc-on-red: #f7ede2;
-  --hc-serif: "Playfair Display", "EB Garamond", Georgia, serif;
-  --hc-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hc-serif: var(--font-heading);
+  --hc-sans: var(--font-body);
 }
 
 .help-chat > * {

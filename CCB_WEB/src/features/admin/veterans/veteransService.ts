@@ -2,7 +2,7 @@ import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
 import type { ApiResponse, PaginatedResponse } from "@/core/api/api.types";
 import type { ProvinceDistribution, ProvinceDistributionMetric } from "@/features/admin/dashboard/dashboard.types";
-import type { Veteran, VeteranMapMarker } from "@/features/admin/veterans/veteran.types";
+import type { Veteran, VeteranMapMarker, VeteranSuggestion } from "@/features/admin/veterans/veteran.types";
 
 export type VeteransQuery = {
   page: number;
@@ -79,9 +79,18 @@ export async function fetchVeterans(params: VeteransQuery) {
   return unwrapApi(data);
 }
 
-export async function fetchVeteranSuggestions(veteranId: string) {
-  const { data } = await apiClient.get<ApiResponse<Veteran[]>>(
-    `/api/veterans/${veteranId}/suggestions`
+export type VeteranSuggestionsQuery = {
+  page: number;
+  pageSize: number;
+};
+
+export async function fetchVeteranSuggestions(
+  veteranId: string,
+  params: VeteranSuggestionsQuery
+) {
+  const { data } = await apiClient.get<ApiResponse<PaginatedResponse<VeteranSuggestion>>>(
+    `/api/veterans/${veteranId}/suggestions`,
+    { params: { page: params.page, pageSize: params.pageSize } }
   );
   return unwrapApi(data);
 }

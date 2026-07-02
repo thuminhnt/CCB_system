@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   Camera,
   Check,
   Images,
@@ -23,6 +22,7 @@ import {
   createVeteranMemoryAlbum,
   createVeteranMemoryPhoto,
   deleteVeteranMemoryAlbum,
+  fetchVeteranMemories,
   updateVeteranMemoryAlbum,
   updateVeteranMemoryPhoto,
 } from "@/features/public/veterans/veteranMemoryService";
@@ -42,6 +42,37 @@ type VeteranMemoriesEditDialogProps = {
 
 type ModalView = "list" | "edit";
 
+type DraftPhoto = {
+  localId: string;
+  file?: File;
+  previewUrl: string;
+  existingId?: string;
+  sortOrder: number;
+};
+
+function revokeDraftUrls(photos: DraftPhoto[]) {
+  for (const photo of photos) {
+    if (photo.file) {
+      URL.revokeObjectURL(photo.previewUrl);
+    }
+  }
+}
+
+function sortAlbumPhotos(album: VeteranMemoryAlbum) {
+  return [...album.photos].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
+  );
+}
+
+function albumToDraftPhotos(album: VeteranMemoryAlbum): DraftPhoto[] {
+  return sortAlbumPhotos(album).map((photo, index) => ({
+    localId: photo.id,
+    existingId: photo.id,
+    previewUrl: resolveMediaUrl(photo.fileUrl) ?? "",
+    sortOrder: index,
+  }));
+}
+
 export function VeteranMemoriesEditDialog({
   open,
   onOpenChange,
@@ -53,115 +84,95 @@ export function VeteranMemoriesEditDialog({
 }: VeteranMemoriesEditDialogProps) {
   const { t } = useI18n();
   const [view, setView] = useState<ModalView>("list");
-  const [editingAlbum, setEditingAlbum] = useState<VeteranMemoryAlbum | null>(null);
+  const [isCreateMode, setIsCreateMode] = useState(false);
+  const [editingAlbumId, setEditingAlbumId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
-  const [coverPhotoId, setCoverPhotoId] = useState<string | null>(null);
+  const [draftPhotos, setDraftPhotos] = useState<DraftPhoto[]>([]);
+  const [coverLocalId, setCoverLocalId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<"cover" | "album">("album");
+  const draftPhotosRef = useRef<DraftPhoto[]>([]);
+
+  draftPhotosRef.current = draftPhotos;
+
+  const editingAlbum = editingAlbumId
+    ? albums.find((album) => album.id === editingAlbumId) ?? null
+    : null;
+
+  function resetDraftState() {
+    revokeDraftUrls(draftPhotosRef.current);
+    setView("list");
+    setIsCreateMode(false);
+    setEditingAlbumId(null);
+    setDraftTitle("");
+    setDraftPhotos([]);
+    setCoverLocalId(null);
+  }
 
   useEffect(() => {
     if (!open) {
-      setView("list");
-      setEditingAlbum(null);
-      setDraftTitle("");
-      setCoverPhotoId(null);
+      resetDraftState();
+      return;
     }
-  }, [open]);
+    if (startWithNew) {
+      openCreate();
+    }
+  }, [open, startWithNew]);
 
-  useEffect(() => {
-    if (!editingAlbum) return;
-    setDraftTitle(editingAlbum.title);
-    setCoverPhotoId(editingAlbum.photos[0]?.id ?? null);
-  }, [editingAlbum]);
-
-  function openEdit(album: VeteranMemoryAlbum) {
-    setEditingAlbum(album);
+  function openCreate() {
+    revokeDraftUrls(draftPhotosRef.current);
+    setIsCreateMode(true);
+    setEditingAlbumId(null);
+    setDraftTitle(t("public.veterans.memories.new_album_default"));
+    setDraftPhotos([]);
+    setCoverLocalId(null);
     setView("edit");
   }
 
-  const autoCreateRef = useRef(false);
-
-  useEffect(() => {
-    if (!open) {
-      autoCreateRef.current = false;
-      return;
-    }
-    if (startWithNew) autoCreateRef.current = true;
-  }, [open, startWithNew]);
-
-  useEffect(() => {
-    if (!editingAlbum) return;
-    const fresh = albums.find((a) => a.id === editingAlbum.id);
-    if (fresh) setEditingAlbum(fresh);
-  }, [albums, editingAlbum?.id]);
-
-  async function handleAddNew() {
-    setCreating(true);
-    try {
-      const album = await createVeteranMemoryAlbum({
-        veteranId,
-        title: t("public.veterans.memories.new_album_default"),
-        sortOrder: albums.length,
-      });
-      await onChanged();
-      openEdit(album);
-    } catch (err) {
-      appToast.error(formatApiError(err, t("public.veterans.memories.album_create_failed")));
-    } finally {
-      setCreating(false);
-    }
+  function openEdit(album: VeteranMemoryAlbum) {
+    revokeDraftUrls(draftPhotosRef.current);
+    const photos = albumToDraftPhotos(album);
+    setIsCreateMode(false);
+    setEditingAlbumId(album.id);
+    setDraftTitle(album.title);
+    setDraftPhotos(photos);
+    setCoverLocalId(photos[0]?.localId ?? null);
+    setView("edit");
   }
 
-  useEffect(() => {
-    if (!open || !autoCreateRef.current || creating) return;
-    autoCreateRef.current = false;
-    void handleAddNew();
-  }, [open, creating]);
-
   function triggerUpload(target: "cover" | "album") {
-    if (!editingAlbum) return;
     uploadTargetRef.current = target;
     fileInputRef.current?.click();
   }
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !editingAlbum) return;
+    if (!file) return;
 
-    setUploading(true);
-    try {
-      const media = await uploadMediaFile(file, "veteran", veteranId);
-      const photo = await createVeteranMemoryPhoto({
-        albumId: editingAlbum.id,
-        mediaFileId: media.id,
-        sortOrder: editingAlbum.photoCount,
-      });
-      await onChanged();
-      const updated = albums.find((a) => a.id === editingAlbum.id);
-      if (updated) {
-        setEditingAlbum(updated);
-        if (uploadTargetRef.current === "cover" || updated.photos.length === 1) {
-          setCoverPhotoId(photo.id);
-          await setCoverPhoto(updated, photo.id);
-        }
-      }
-      appToast.success(t("public.veterans.memories.photo_added"));
-    } catch (err) {
-      appToast.error(formatApiError(err, t("public.veterans.memories.photo_add_failed")));
-    } finally {
-      setUploading(false);
+    const localId = crypto.randomUUID();
+    const previewUrl = URL.createObjectURL(file);
+    const nextPhoto: DraftPhoto = {
+      localId,
+      file,
+      previewUrl,
+      sortOrder: draftPhotos.length,
+    };
+
+    setDraftPhotos((prev) => [...prev, nextPhoto]);
+    if (uploadTargetRef.current === "cover" || draftPhotos.length === 0) {
+      setCoverLocalId(localId);
     }
   }
 
-  async function setCoverPhoto(album: VeteranMemoryAlbum, photoId: string) {
-    const ordered = [...album.photos].sort(
-      (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
-    );
-    const selectedIndex = ordered.findIndex((p) => p.id === photoId);
+  async function applyCoverOrder(albumId: string, coverPhotoId: string) {
+    const freshAlbums = await fetchVeteranMemories(veteranId);
+    const album = freshAlbums.find((item) => item.id === albumId);
+    if (!album) return;
+
+    const ordered = sortAlbumPhotos(album);
+    const selectedIndex = ordered.findIndex((photo) => photo.id === coverPhotoId);
     if (selectedIndex < 0) return;
 
     const reordered = [
@@ -173,33 +184,94 @@ export function VeteranMemoriesEditDialog({
         updateVeteranMemoryPhoto(photo.id, { sortOrder: index })
       )
     );
-    await onChanged();
   }
 
-  async function handleSelectCover(photoId: string) {
-    if (!editingAlbum) return;
-    setCoverPhotoId(photoId);
-    try {
-      await setCoverPhoto(editingAlbum, photoId);
-    } catch (err) {
-      appToast.error(formatApiError(err, t("public.veterans.memories.cover_set_failed")));
+  async function uploadDraftPhotos(
+    albumId: string,
+    photos: DraftPhoto[]
+  ): Promise<Map<string, string>> {
+    const localToPhotoId = new Map<string, string>();
+
+    for (const photo of photos) {
+      if (photo.existingId) {
+        localToPhotoId.set(photo.localId, photo.existingId);
+      }
     }
+
+    for (const photo of photos) {
+      if (!photo.file) continue;
+      const media = await uploadMediaFile(photo.file, "veteran", veteranId);
+      const created = await createVeteranMemoryPhoto({
+        albumId,
+        mediaFileId: media.id,
+        sortOrder: photo.sortOrder,
+      });
+      localToPhotoId.set(photo.localId, created.id);
+    }
+
+    return localToPhotoId;
   }
 
   async function handleSaveAlbum() {
-    if (!editingAlbum) return;
     const title = draftTitle.trim();
     if (!title) {
       appToast.error(t("public.veterans.memories.title_required"));
       return;
     }
+    if (isCreateMode && draftPhotos.length === 0) {
+      appToast.error(t("public.veterans.memories.photo_required"));
+      return;
+    }
+
     setSaving(true);
     try {
-      await updateVeteranMemoryAlbum(editingAlbum.id, { title });
-      await onChanged();
-      appToast.success(t("public.veterans.memories.album_saved"));
+      let albumId = editingAlbumId;
+
+      if (isCreateMode) {
+        const album = await createVeteranMemoryAlbum({
+          veteranId,
+          title,
+          sortOrder: albums.length,
+        });
+        albumId = album.id;
+
+        const localToPhotoId = await uploadDraftPhotos(album.id, draftPhotos);
+        const coverPhotoId = coverLocalId
+          ? localToPhotoId.get(coverLocalId)
+          : undefined;
+        if (coverPhotoId) {
+          await applyCoverOrder(album.id, coverPhotoId);
+        }
+
+        await onChanged();
+        appToast.success(t("public.veterans.memories.album_created"));
+      } else if (albumId && editingAlbum) {
+        if (title !== editingAlbum.title.trim()) {
+          await updateVeteranMemoryAlbum(albumId, { title });
+        }
+
+        const localToPhotoId = await uploadDraftPhotos(albumId, draftPhotos);
+        await onChanged();
+
+        const originalCoverId = sortAlbumPhotos(editingAlbum)[0]?.id ?? null;
+        const nextCoverId = coverLocalId
+          ? localToPhotoId.get(coverLocalId) ?? null
+          : null;
+        if (nextCoverId && nextCoverId !== originalCoverId) {
+          await applyCoverOrder(albumId, nextCoverId);
+          await onChanged();
+        }
+
+        appToast.success(t("public.veterans.memories.album_saved"));
+      }
+
+      revokeDraftUrls(draftPhotos);
+      setDraftPhotos([]);
       setView("list");
-      setEditingAlbum(null);
+      setIsCreateMode(false);
+      setEditingAlbumId(null);
+      setDraftTitle("");
+      setCoverLocalId(null);
     } catch (err) {
       appToast.error(formatApiError(err, t("public.veterans.memories.album_save_failed")));
     } finally {
@@ -215,8 +287,11 @@ export function VeteranMemoriesEditDialog({
       await deleteVeteranMemoryAlbum(editingAlbum.id);
       await onChanged();
       appToast.success(t("public.veterans.memories.album_deleted"));
+      revokeDraftUrls(draftPhotos);
+      setDraftPhotos([]);
       setView("list");
-      setEditingAlbum(null);
+      setEditingAlbumId(null);
+      setIsCreateMode(false);
     } catch (err) {
       appToast.error(formatApiError(err, t("public.veterans.memories.album_delete_failed")));
     } finally {
@@ -224,15 +299,38 @@ export function VeteranMemoriesEditDialog({
     }
   }
 
-  const coverSrc = editingAlbum
-    ? resolveMediaUrl(
-        editingAlbum.photos.find((p) => p.id === coverPhotoId)?.fileUrl ??
-          editingAlbum.coverUrl
-      )
+  function handleSelectCover(localId: string) {
+    setCoverLocalId(localId);
+  }
+
+  function handleCancelEdit() {
+    revokeDraftUrls(draftPhotos);
+    setDraftPhotos([]);
+    setView("list");
+    setIsCreateMode(false);
+    setEditingAlbumId(null);
+    setDraftTitle("");
+    setCoverLocalId(null);
+  }
+
+  const coverPhoto = draftPhotos.find((photo) => photo.localId === coverLocalId);
+  const coverSrc = coverPhoto?.previewUrl ?? null;
+
+  const originalCoverLocalId = editingAlbum
+    ? sortAlbumPhotos(editingAlbum)[0]?.id ?? null
     : null;
 
+  const hasNewPhotos = draftPhotos.some((photo) => photo.file != null);
   const titleDirty =
-    editingAlbum != null && draftTitle.trim() !== editingAlbum.title.trim();
+    isCreateMode || (editingAlbum != null && draftTitle.trim() !== editingAlbum.title.trim());
+  const coverDirty = !isCreateMode && coverLocalId !== originalCoverLocalId;
+  const isDirty = isCreateMode
+    ? draftTitle.trim().length > 0 || draftPhotos.length > 0
+    : titleDirty || hasNewPhotos || coverDirty;
+
+  const canSave = isCreateMode
+    ? draftTitle.trim().length > 0 && draftPhotos.length > 0
+    : draftTitle.trim().length > 0 && isDirty;
 
   return (
     <>
@@ -306,27 +404,14 @@ export function VeteranMemoriesEditDialog({
               <button
                 type="button"
                 className="vm-fb-modal__btn--add"
-                disabled={creating}
-                onClick={() => void handleAddNew()}
+                onClick={openCreate}
               >
-                {creating ? <Spinner data-icon="inline-start" /> : null}
                 {t("public.veterans.memories.add_new")}
               </button>
             </>
           ) : (
             <>
               <header className="vm-fb-modal__header">
-                <button
-                  type="button"
-                  className="vm-fb-modal__icon-btn vm-fb-modal__icon-btn--back"
-                  onClick={() => {
-                    setView("list");
-                    setEditingAlbum(null);
-                  }}
-                  aria-label={t("public.veterans.memories.back_to_list")}
-                >
-                  <ArrowLeft className="size-5" />
-                </button>
                 <h2 className="vm-fb-modal__title">
                   {t("public.veterans.memories.edit_collection")}
                 </h2>
@@ -345,7 +430,7 @@ export function VeteranMemoriesEditDialog({
                   <button
                     type="button"
                     className="vm-fb-edit-cover__btn"
-                    disabled={uploading}
+                    disabled={saving}
                     onClick={() => triggerUpload("cover")}
                   >
                     <VeteranMemoryPhotoFrame
@@ -358,11 +443,7 @@ export function VeteranMemoriesEditDialog({
                       </span>
                     </VeteranMemoryPhotoFrame>
                     <span className="vm-fb-edit-cover__camera">
-                      {uploading ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <Camera className="size-4" strokeWidth={2} />
-                      )}
+                      <Camera className="size-4" strokeWidth={2} />
                     </span>
                   </button>
                 </div>
@@ -381,32 +462,44 @@ export function VeteranMemoriesEditDialog({
                   <button
                     type="button"
                     className="vm-fb-edit-photo vm-fb-edit-photo--add"
-                    disabled={uploading}
+                    disabled={saving}
                     onClick={() => triggerUpload("album")}
                   >
                     <SquarePlus className="size-6" strokeWidth={1.75} />
                     {t("public.veterans.memories.add_more")}
                   </button>
 
-                  {editingAlbum?.photos.map((photo, index) => {
-                    const src = resolveMediaUrl(photo.fileUrl);
-                    if (!src) return null;
-                    const isCover = photo.id === coverPhotoId;
+                  {draftPhotos.map((photo) => {
+                    if (!photo.previewUrl) return null;
+                    const isCover = photo.localId === coverLocalId;
                     return (
                       <button
-                        key={photo.id}
+                        key={photo.localId}
                         type="button"
                         className={`vm-fb-edit-photo${isCover ? " vm-fb-edit-photo--cover" : ""}`}
                         onClick={() => {
-                          if (isCover) {
-                            onOpenPhoto(editingAlbum, index);
+                          if (isCover && editingAlbum && photo.existingId) {
+                            const photoIndex = sortAlbumPhotos(editingAlbum).findIndex(
+                              (item) => item.id === photo.existingId
+                            );
+                            if (photoIndex >= 0) {
+                              onOpenPhoto(editingAlbum, photoIndex);
+                            }
                           } else {
-                            void handleSelectCover(photo.id);
+                            handleSelectCover(photo.localId);
                           }
                         }}
-                        onDoubleClick={() => onOpenPhoto(editingAlbum, index)}
+                        onDoubleClick={() => {
+                          if (!editingAlbum || !photo.existingId) return;
+                          const photoIndex = sortAlbumPhotos(editingAlbum).findIndex(
+                            (item) => item.id === photo.existingId
+                          );
+                          if (photoIndex >= 0) {
+                            onOpenPhoto(editingAlbum, photoIndex);
+                          }
+                        }}
                       >
-                        <VeteranMemoryPhotoFrame src={src} variant="edit" />
+                        <VeteranMemoryPhotoFrame src={photo.previewUrl} variant="edit" />
                         <span
                           className={`vm-fb-edit-photo__check${isCover ? "" : " vm-fb-edit-photo__check--empty"}`}
                         >
@@ -417,32 +510,31 @@ export function VeteranMemoriesEditDialog({
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  className="vm-fb-modal__btn--danger"
-                  disabled={saving}
-                  onClick={() => void handleDeleteAlbum()}
-                >
-                  <Trash2 className="size-4" />
-                  {t("public.veterans.memories.delete_collection")}
-                </button>
+                {!isCreateMode ? (
+                  <button
+                    type="button"
+                    className="vm-fb-modal__btn--danger"
+                    disabled={saving}
+                    onClick={() => void handleDeleteAlbum()}
+                  >
+                    <Trash2 className="size-4" />
+                    {t("public.veterans.memories.delete_collection")}
+                  </button>
+                ) : null}
               </div>
 
               <footer className="vm-fb-modal__footer">
                 <button
                   type="button"
                   className="vm-fb-modal__btn vm-fb-modal__btn--secondary"
-                  onClick={() => {
-                    setView("list");
-                    setEditingAlbum(null);
-                  }}
+                  onClick={handleCancelEdit}
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   className="vm-fb-modal__btn vm-fb-modal__btn--primary"
-                  disabled={saving || !draftTitle.trim() || !titleDirty}
+                  disabled={saving || !canSave}
                   onClick={() => void handleSaveAlbum()}
                 >
                   {saving ? <Spinner data-icon="inline-start" /> : null}

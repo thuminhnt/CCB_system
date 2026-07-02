@@ -411,7 +411,7 @@
 
 .auth-shell__register-step {
   flex-shrink: 0;
-  font-family: "Tinos", Georgia, serif;
+  font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.5vw, 1.85rem);
   font-weight: 700;
   line-height: 1;

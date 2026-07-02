@@ -204,6 +204,20 @@
   padding-bottom: clamp(2.75rem, 6vh, 3.75rem);
 }
 
+.uc-detail-hero--compact .uc-detail-hero__copy {
+  max-width: 100%;
+}
+
+.uc-detail-hero--compact .uc-detail-hero__title {
+  text-wrap: pretty;
+}
+
+@media (min-width: 960px) {
+  .uc-detail-hero--compact .uc-detail-hero__copy {
+    max-width: min(64rem, 92%);
+  }
+}
+
 .uc-detail-hero--compact.uc-detail-hero--cover .uc-detail-hero__scrim {
   background:
     linear-gradient(
