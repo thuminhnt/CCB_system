@@ -170,6 +170,12 @@ export function VeteranDetailPage() {
                       id={veteran.id}
                       title={veteran.fullName}
                       path={`/veterans/${veteran.id}`}
+                      meta={{
+                        status: veteran.status,
+                        ...(history[0]?.unitId ? { unitId: history[0].unitId } : {}),
+                        ...(history[0]?.regionId ? { regionId: history[0].regionId } : {}),
+                        ...(history[0]?.periodId ? { periodId: history[0].periodId } : {}),
+                      }}
                     />
                   </div>
                 </div>

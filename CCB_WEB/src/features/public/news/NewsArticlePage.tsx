@@ -19,6 +19,7 @@ import {
   UserPortalDetailRoot,
   UserPortalDetailSection,
 } from "@/features/user/_shared/portal/UserPortalDetail";
+import { articleMonthKey } from "@/features/public/news/newsPortalGrouping";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
@@ -176,6 +177,7 @@ export function NewsArticlePage() {
                       id={article.slug}
                       title={article.title}
                       path={`/news/${article.slug}`}
+                      meta={{ month: articleMonthKey(article) }}
                     />
                   </div>
                   {hasAsideLinks ? (

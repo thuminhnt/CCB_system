@@ -134,6 +134,7 @@ function EventDetailAside({
           id={event.id}
           title={event.title}
           path={`/events/${event.id}`}
+          meta={{ status: event.status }}
         />
       </div>
 

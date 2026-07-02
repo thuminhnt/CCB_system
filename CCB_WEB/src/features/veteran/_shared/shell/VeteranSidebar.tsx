@@ -13,6 +13,7 @@ import {
   VETERAN_NAV_ITEMS,
   VETERAN_SWITCH_TO_EXPLORE,
 } from "@/features/veteran/_shared/shell/veteranNav";
+import { SavedBookmarksNav } from "@/features/user/_shared/shell/SavedBookmarksNav";
 import "@/features/user/_shared/shell/userSidebar.css";
 
 type VeteranSidebarProps = {
@@ -87,6 +88,11 @@ export function VeteranSidebar({
           </Tooltip>
         );
       })}
+      <SavedBookmarksNav
+        isCollapsed={isCollapsed}
+        onNavigate={onNavigate}
+        onExpandSidebar={() => onCollapsedChange?.(false)}
+      />
     </nav>
   );
 
