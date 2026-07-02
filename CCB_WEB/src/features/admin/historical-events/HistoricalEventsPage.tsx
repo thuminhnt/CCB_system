@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminCrudDialogs, AdminListPageShell } from "@/features/admin/_shared/crud";
+import {
+  AdminCrudDialogs,
+  AdminListPageShell,
+  createSelectColumn,
+  useBulkSelection,
+  useListStatusFromUrl,
+} from "@/features/admin/_shared/crud";
 import {
   AdminImportDialog,
   ImportExcelButton,
@@ -9,28 +15,81 @@ import {
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { HistoricalEventFormFields } from "@/features/admin/historical-events/HistoricalEventFormFields";
 import { HISTORICAL_EVENT_STATUSES } from "@/features/admin/historical-events/historicalEvent.types";
+import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
+import {
+  deleteHistoricalEvent,
+  publishHistoricalEvent,
+} from "@/features/admin/historical-events/historicalEventsService";
 import { historicalEventStatusLabel } from "@/features/admin/historical-events/historicalEventsPage.utils";
 import { useHistoricalEventsColumns } from "@/features/admin/historical-events/useHistoricalEventsColumns";
 import { useHistoricalEventsList } from "@/features/admin/historical-events/useHistoricalEventsList";
 import { useHistoricalEventsPageCrud } from "@/features/admin/historical-events/useHistoricalEventsPageCrud";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatApiError } from "@/lib/apiError";
+import { appToast } from "@/lib/appToast";
 
 export function HistoricalEventsPage() {
   const { t } = useI18n();
   const [importOpen, setImportOpen] = useState(false);
   const navigate = useNavigate();
   const list = useHistoricalEventsList();
-  const { crud, periods, regions, tags, handlePublish } = useHistoricalEventsPageCrud(
+  const bulk = useBulkSelection();
+  useListStatusFromUrl(list, HISTORICAL_EVENT_STATUSES);
+  const { crud, periods, regions, tags, handlePublish, handleUnpublish } = useHistoricalEventsPageCrud(
     list.refresh
   );
 
-  const columns = useHistoricalEventsColumns({
+  const baseColumns = useHistoricalEventsColumns({
     onEdit: crud.openEdit,
     onDelete: crud.setDeleteTarget,
     onPublish: handlePublish,
+    onUnpublish: handleUnpublish,
     onFigures: (eventId) =>
       navigate(`/admin/historical-figures?eventId=${eventId}`),
   });
+
+  const columns = useMemo(
+    () => [
+      createSelectColumn<HistoricalEvent>({
+        selectedIds: bulk.selectedIds,
+        onToggleRow: bulk.toggleRow,
+        onToggleAll: bulk.toggleAll,
+        ariaLabel: t("admin.bulk.select_row"),
+      }),
+      ...baseColumns,
+    ],
+    [baseColumns, bulk.selectedIds, bulk.toggleRow, bulk.toggleAll, t]
+  );
+
+  const selectedRows = list.data.data.filter((row) => bulk.selectedIds.has(row.id));
+
+  const handleBulkPublish = async () => {
+    const targets = selectedRows.filter((row) => row.status !== "published");
+    if (targets.length === 0) {
+      appToast.error(t("admin.bulk.nothing_to_publish"));
+      return;
+    }
+    try {
+      await Promise.all(targets.map((row) => publishHistoricalEvent(row.id)));
+      appToast.success(t("admin.bulk.publish_success", { count: targets.length }));
+      bulk.clear();
+      await list.refresh();
+    } catch (err: unknown) {
+      appToast.error(formatApiError(err, t, "historical_events.publish_failed"));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedRows.length === 0) return;
+    try {
+      await Promise.all(selectedRows.map((row) => deleteHistoricalEvent(row.id)));
+      appToast.success(t("admin.bulk.delete_success", { count: selectedRows.length }));
+      bulk.clear();
+      await list.refresh();
+    } catch (err: unknown) {
+      appToast.error(formatApiError(err, t, "historical_events.delete_failed"));
+    }
+  };
 
   const statusLabel = (status: string) => historicalEventStatusLabel(t, status);
 
@@ -52,6 +111,24 @@ export function HistoricalEventsPage() {
         label: statusLabel(s),
       }))}
       loadingColumns={4}
+      bulkActions={[
+        {
+          id: "publish",
+          label: t("admin.bulk.publish"),
+          onClick: () => void handleBulkPublish(),
+        },
+        {
+          id: "delete",
+          label: t("admin.bulk.delete"),
+          variant: "destructive",
+          onClick: () => void handleBulkDelete(),
+        },
+      ]}
+      selectedCount={bulk.selectedCount}
+      onClearSelection={bulk.clear}
+      selectedIds={bulk.selectedIds}
+      onToggleRow={bulk.toggleRow}
+      onToggleAll={bulk.toggleAll}
     >
       <AdminCrudDialogs
         crud={crud}

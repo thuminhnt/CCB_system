@@ -1,25 +1,27 @@
-import { useClientAdminList } from "@/features/admin/_shared/crud/useAdminList";
-import { fetchMediaFiles } from "@/shared/media/mediaService";
+import type { PaginatedResult } from "@/features/admin/_shared/crud";
+import {
+  useApiAdminList,
+  type AdminListQuery,
+} from "@/features/admin/_shared/crud/useAdminList";
+import { fetchMediaAdminPage } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 
-const SEARCH_KEYS: (keyof MediaFile)[] = [
-  "originalName",
-  "fileType",
-  "entityType",
-  "uploaderName",
-];
-
-function entityTypeFilter(item: MediaFile, statusFilter: string) {
-  if (statusFilter === "all") return true;
-  if (statusFilter === "unassigned") return !item.entityType;
-  return item.entityType === statusFilter;
+async function fetchMediaPage(
+  query: AdminListQuery,
+  debouncedSearch: string
+): Promise<PaginatedResult<MediaFile>> {
+  return fetchMediaAdminPage({
+    page: query.page,
+    pageSize: query.pageSize,
+    search: debouncedSearch.trim() || undefined,
+    entityType: query.statusFilter === "all" ? undefined : query.statusFilter,
+  });
 }
 
 export function useMediaList() {
-  return useClientAdminList<MediaFile>({
-    fetchAll: fetchMediaFiles,
-    searchKeys: SEARCH_KEYS,
+  return useApiAdminList<MediaFile>({
+    fetchPage: fetchMediaPage,
     loadFailedKey: "media_library.load_failed",
-    filterFn: entityTypeFilter,
+    initialPageSize: 20,
   });
 }

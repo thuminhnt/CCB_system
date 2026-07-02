@@ -23,13 +23,19 @@ type UseApiAdminListOptions<T> = {
   /** Gọi API phân trang (Users, Veterans search, …). */
   fetchPage: (
     query: AdminListQuery,
-    debouncedSearch: string
+    debouncedSearch: string,
+    extraParams?: unknown
   ) => Promise<PaginatedResult<T>>;
   loadFailedKey?: string;
   debounceMs?: number;
   initialPageSize?: number;
   /** Tắt fetch khi false (vd. tab/view mode không active). Mặc định true. */
   enabled?: boolean;
+  /**
+   * Bộ lọc phụ ngoài query chuẩn (vd. date-range, userId cho audit logs).
+   * Khi thay đổi (so sánh bằng JSON) sẽ tự nạp lại và reset về trang 1.
+   */
+  extraParams?: unknown;
 };
 
 /** Danh sách từ API có phân trang phía server. */
@@ -39,9 +45,13 @@ export function useApiAdminList<T>({
   debounceMs = 300,
   initialPageSize = 10,
   enabled = true,
+  extraParams,
 }: UseApiAdminListOptions<T>) {
   const fetchPageRef = useRef(fetchPage);
   fetchPageRef.current = fetchPage;
+  const extraParamsRef = useRef(extraParams);
+  extraParamsRef.current = extraParams;
+  const extraParamsKey = JSON.stringify(extraParams ?? null);
 
   const [query, setQuery] = useState<AdminListQuery>({
     ...defaultQuery,
@@ -76,7 +86,11 @@ export function useApiAdminList<T>({
     const q = queryRef.current;
     setLoading(true);
     try {
-      const result = await fetchPageRef.current(q, debouncedSearch);
+      const result = await fetchPageRef.current(
+        q,
+        debouncedSearch,
+        extraParamsRef.current
+      );
       setData(result);
     } catch (e: unknown) {
       appToast.error(formatApiError(e, loadFailedKey));
@@ -93,8 +107,19 @@ export function useApiAdminList<T>({
   }, [debouncedSearch, loadFailedKey, enabled]);
 
   useEffect(() => {
+    setQuery((q) => (q.page === 1 ? q : { ...q, page: 1 }));
+  }, [extraParamsKey]);
+
+  useEffect(() => {
     void load();
-  }, [load, query.page, query.pageSize, query.statusFilter, query.roleFilter]);
+  }, [
+    load,
+    query.page,
+    query.pageSize,
+    query.statusFilter,
+    query.roleFilter,
+    extraParamsKey,
+  ]);
 
   const setSearch = (search: string) => setQuery((q) => ({ ...q, search }));
   const setPage = (page: number) => setQuery((q) => ({ ...q, page }));

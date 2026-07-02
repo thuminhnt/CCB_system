@@ -1,6 +1,6 @@
 import { apiClient } from "@/core/api/apiClient";
 import { unwrapApi } from "@/core/api/unwrapApi";
-import type { ApiResponse } from "@/core/api/api.types";
+import type { PaginatedResponse, ApiResponse } from "@/core/api/api.types";
 import type { MediaFile } from "@/shared/media/media.types";
 
 export async function fetchMediaFiles(params?: {
@@ -17,6 +17,37 @@ export async function fetchMediaFiles(params?: {
     },
   });
   return unwrapApi(data);
+}
+
+export type MediaAdminQuery = {
+  page: number;
+  pageSize: number;
+  search?: string;
+  entityType?: string;
+};
+
+export async function fetchMediaAdminPage(params: MediaAdminQuery) {
+  const { data } = await apiClient.get<
+    ApiResponse<PaginatedResponse<MediaFile>>
+  >("/api/media/admin", {
+    params: {
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search || undefined,
+      entityType:
+        params.entityType && params.entityType !== "all"
+          ? params.entityType
+          : undefined,
+    },
+  });
+  const result = unwrapApi(data);
+  return {
+    data: result.data,
+    total: result.total,
+    page: result.page,
+    pageSize: result.pageSize,
+    totalPages: Math.ceil(result.total / result.pageSize) || 0,
+  };
 }
 
 export async function uploadMediaFile(

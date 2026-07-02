@@ -78,9 +78,10 @@ export async function deleteArticle(id: string) {
   return unwrapApi(data);
 }
 
-export async function publishArticle(id: string) {
+export async function publishArticle(id: string, publishAt?: string | null) {
   const { data } = await apiClient.put<ApiResponse<boolean>>(
-    `/api/articles/${id}/publish`
+    `/api/articles/${id}/publish`,
+    publishAt ? { publishAt } : {}
   );
   return unwrapApi(data);
 }

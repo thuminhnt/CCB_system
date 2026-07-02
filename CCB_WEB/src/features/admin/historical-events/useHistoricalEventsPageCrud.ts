@@ -5,6 +5,7 @@ import {
   deleteHistoricalEvent,
   publishHistoricalEvent,
   updateHistoricalEvent,
+  unpublishHistoricalEvent,
 } from "@/features/admin/historical-events/historicalEventsService";
 import {
   emptyHistoricalEventForm,
@@ -104,5 +105,15 @@ export function useHistoricalEventsPageCrud(refresh: () => void | Promise<void>)
     }
   };
 
-  return { crud, periods, regions, tags, handlePublish };
+  const handleUnpublish = async (row: HistoricalEvent) => {
+    try {
+      await unpublishHistoricalEvent(row.id);
+      appToast.success("historical_events.unpublish_success");
+      await refresh();
+    } catch (e: unknown) {
+      appToast.error(formatApiError(e, t, "historical_events.unpublish_failed"));
+    }
+  };
+
+  return { crud, periods, regions, tags, handlePublish, handleUnpublish };
 }

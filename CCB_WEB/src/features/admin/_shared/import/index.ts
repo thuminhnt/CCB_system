@@ -1,5 +1,6 @@
 export { AdminImportDialog } from "./AdminImportDialog";
 export { ImportExcelButton } from "./ImportExcelButton";
+export { CATALOG_IMPORT_ENABLED } from "./importFeature";
 export {
   downloadImportResult,
   downloadImportTemplate,

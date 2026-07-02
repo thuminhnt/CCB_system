@@ -4,6 +4,11 @@ export type SearchItem = {
   title: string;
   subtitle?: string | null;
   slug?: string | null;
+  imageUrl?: string | null;
+};
+
+export type SearchSuggestResult = {
+  items: SearchItem[];
 };
 
 export type GlobalSearchResult = {

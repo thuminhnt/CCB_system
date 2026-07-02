@@ -20,7 +20,30 @@ export type LibraryVisualFilters = {
   eventId: string | null;
 };
 
+export type LibraryMediaKind = "images" | "videos" | "documents";
+
+export type LibraryEventMedia = {
+  images: MediaFile[];
+  videos: MediaFile[];
+  documents: MediaFile[];
+};
+
 const HISTORICAL_EVENT_ENTITY = "historical_event";
+
+export function classifyMediaFile(file: MediaFile): LibraryMediaKind {
+  const type = file.fileType.toLowerCase();
+  if (type.includes("image")) return "images";
+  if (type.includes("video")) return "videos";
+  return "documents";
+}
+
+export function splitEventMedia(media: MediaFile[]): LibraryEventMedia {
+  const result: LibraryEventMedia = { images: [], videos: [], documents: [] };
+  for (const file of media) {
+    result[classifyMediaFile(file)].push(file);
+  }
+  return result;
+}
 
 function resolvePeriodMeta(
   periodId: string | null,

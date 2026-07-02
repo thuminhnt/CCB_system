@@ -34,6 +34,10 @@ public class MediaService : IMediaService
 
     public async Task<ApiResponse<MediaFileDto>> UploadAsync(IFormFile file, string? entityType, Guid? entityId, Guid uploadedBy)
     {
+        var validationError = MediaUploadValidator.Validate(file);
+        if (validationError != null)
+            return ApiResponse<MediaFileDto>.Fail(validationError);
+
         string fileUrl;
         string fileType = GetFileType(file.ContentType);
 
@@ -122,6 +126,25 @@ public class MediaService : IMediaService
     {
         var files = await _repo.GetByEntityAsync(entityType, entityId);
         return ApiResponse<List<MediaFileDto>>.Ok(_mapper.Map<List<MediaFileDto>>(files));
+    }
+
+    public async Task<ApiResponse<PaginatedResponse<MediaFileDto>>> GetAdminPageAsync(
+        int page,
+        int pageSize,
+        string? search,
+        string? entityType)
+    {
+        var safePage = page < 1 ? 1 : page;
+        var safePageSize = pageSize is < 1 or > 100 ? 20 : pageSize;
+        var (items, total) = await _repo.SearchAdminAsync(safePage, safePageSize, search, entityType);
+        var dto = new PaginatedResponse<MediaFileDto>
+        {
+            Data = _mapper.Map<List<MediaFileDto>>(items),
+            Total = total,
+            Page = safePage,
+            PageSize = safePageSize
+        };
+        return ApiResponse<PaginatedResponse<MediaFileDto>>.Ok(dto);
     }
 
     public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid userId)
