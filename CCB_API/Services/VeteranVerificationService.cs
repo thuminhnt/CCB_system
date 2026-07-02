@@ -75,8 +75,8 @@ public class VeteranVerificationService : IVeteranVerificationService
             .Include(u => u.Veteran)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
-        if (user?.Veteran is not { DeletedAt: null } veteran)
-            return ApiResponse<VeteranVerificationRequestDto>.Fail(ApiErrors.VeteranProfileRequired());
+        if (user == null)
+            return ApiResponse<VeteranVerificationRequestDto>.Fail(ApiErrors.NotFound("user"));
 
         if (user.VerificationStatus == UserVerificationStatus.Verified)
             return ApiResponse<VeteranVerificationRequestDto>.Fail(ApiErrors.AlreadyVerified());
@@ -110,6 +110,24 @@ public class VeteranVerificationService : IVeteranVerificationService
                 .AnyAsync(u => u.NationalId == nationalId && u.Id != userId);
             if (duplicate)
                 return ApiResponse<VeteranVerificationRequestDto>.Fail(ApiErrors.NationalIdAlreadyUsed());
+        }
+
+        // Onboarding: user chưa có hồ sơ veteran vẫn nộp được. Tạo mới (hoặc khôi phục nếu bị xoá mềm).
+        var veteran = user.Veteran;
+        if (veteran == null)
+        {
+            veteran = new Veteran
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                FullName = request.FullName.Trim(),
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Veterans.Add(veteran);
+        }
+        else if (veteran.DeletedAt != null)
+        {
+            veteran.DeletedAt = null;
         }
 
         veteran.FullName = request.FullName.Trim();
@@ -214,6 +232,25 @@ public class VeteranVerificationService : IVeteranVerificationService
         request.ReviewedAt = DateTime.UtcNow;
         request.User.VerificationStatus = UserVerificationStatus.Verified;
         request.User.UpdatedAt = DateTime.UtcNow;
+
+        // Onboarding: duyệt xong thì gán role veteran (nếu chưa có) để user mở khoá portal CCB.
+        // Access token hiện tại vẫn là role cũ; role mới có hiệu lực sau khi refresh/đăng nhập lại.
+        var veteranRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "veteran");
+        if (veteranRole != null)
+        {
+            var alreadyHasRole = await _context.UserRoles
+                .AnyAsync(ur => ur.UserId == request.UserId && ur.RoleId == veteranRole.Id);
+            if (!alreadyHasRole)
+                _context.UserRoles.Add(new UserRole { UserId = request.UserId, RoleId = veteranRole.Id });
+        }
+
+        // Đảm bảo hồ sơ veteran còn sống (phòng trường hợp bị xoá mềm).
+        var veteranProfile = await _context.Veterans.FirstOrDefaultAsync(v => v.Id == request.VeteranId);
+        if (veteranProfile is { DeletedAt: not null })
+        {
+            veteranProfile.DeletedAt = null;
+            veteranProfile.UpdatedAt = DateTime.UtcNow;
+        }
 
         await _context.SaveChangesAsync();
 

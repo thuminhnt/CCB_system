@@ -24,6 +24,12 @@ public class MappingProfile : Profile
             .ForMember(d => d.FullName, opt => opt.MapFrom(s => s.User != null ? s.User.FullName : s.FullName))
             .ForMember(d => d.AvatarUrl, opt => opt.MapFrom(s => s.User != null ? s.User.AvatarUrl : null))
             .ForMember(d => d.Email, opt => opt.MapFrom(s => s.User != null ? s.User.Email : null));
+        CreateMap<Veteran, VeteranSuggestionDto>()
+            .ForMember(d => d.FullName, opt => opt.MapFrom(s => s.User != null ? s.User.FullName : s.FullName))
+            .ForMember(d => d.AvatarUrl, opt => opt.MapFrom(s => s.User != null ? s.User.AvatarUrl : null))
+            .ForMember(d => d.Email, opt => opt.MapFrom(s => s.User != null ? s.User.Email : null))
+            .ForMember(d => d.MatchScore, opt => opt.Ignore())
+            .ForMember(d => d.MatchedFields, opt => opt.Ignore());
         CreateMap<CreateVeteranRequest, Veteran>();
         CreateMap<Veteran, VeteranMapDto>()
             .ForMember(d => d.Regions, opt => opt.MapFrom(s =>

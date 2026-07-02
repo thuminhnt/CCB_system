@@ -9,6 +9,8 @@ type ConnectionSuggestionsPanelProps = {
   onConnectionCreated?: () => void;
   showHeader?: boolean;
   className?: string;
+  /** Lớp grid cho danh sách gợi ý (vd: nhiều cột khi panel rộng). */
+  listGridClassName?: string;
 };
 
 export function ConnectionSuggestionsPanel({
@@ -17,6 +19,7 @@ export function ConnectionSuggestionsPanel({
   onConnectionCreated,
   showHeader = true,
   className,
+  listGridClassName,
 }: ConnectionSuggestionsPanelProps) {
   const panel = useConnectionSuggestionsPanel({
     veteranId,
@@ -61,6 +64,9 @@ export function ConnectionSuggestionsPanel({
       <ConnectionSuggestionsList
         t={panel.t}
         loading={panel.loading}
+        loadingMore={panel.loadingMore}
+        hasMore={panel.hasMore}
+        loadMore={panel.loadMore}
         suggestions={panel.suggestions}
         connectingId={panel.connectingId}
         handleConnect={panel.handleConnect}
@@ -72,6 +78,7 @@ export function ConnectionSuggestionsPanel({
         searchTotalPages={panel.searchTotalPages}
         setPage={panel.setPage}
         handlePageSizeChange={panel.handlePageSizeChange}
+        gridClassName={listGridClassName}
       />
     </div>
   );

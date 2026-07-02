@@ -326,7 +326,6 @@ export function EventDetailPage() {
               title={event.title}
               coverUrl={heroUrl}
               fallbackIcon={Calendar}
-              tags={[t(`community_events.status.${event.status}`)]}
             />
 
             <section className="uc-event-sheet" aria-label={t("public.events.detail_about")}>

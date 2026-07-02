@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { UserHeader } from "@/features/user/_shared/shell/UserHeader";
 import { UserFooter } from "@/features/user/_shared/shell/UserFooter";
@@ -33,8 +33,10 @@ export function VeteranShellLayout() {
   const { collapsed, setCollapsed } = useUserSidebarCollapsed();
   const lenisRef = useRef<LenisRef>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
   useUserShellScope();
 
+  // Drive Lenis from GSAP's ticker so both engines share one RAF loop.
   useEffect(() => {
     function raf(time: number) {
       lenisRef.current?.lenis?.raf(time * 1000);
@@ -45,6 +47,14 @@ export function VeteranShellLayout() {
       gsap.ticker.remove(raf);
     };
   }, []);
+
+  // Reset scroll + recalc triggers when navigating between portal pages
+  // (khớp UserShellLayout — tránh sticky/scroll bị tính sai sau khi đổi trang).
+  useEffect(() => {
+    lenisRef.current?.lenis?.scrollTo(0, { immediate: true });
+    const id = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => window.cancelAnimationFrame(id);
+  }, [pathname]);
 
   return (
     <ReactLenis

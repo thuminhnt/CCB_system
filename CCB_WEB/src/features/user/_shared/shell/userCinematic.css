@@ -36,6 +36,8 @@ body[data-app-shell="user"] {
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
+  display: flex;
+  flex-direction: column;
   background-color: var(--uc-canvas-base);
   background-image:
     radial-gradient(
@@ -68,6 +70,12 @@ body[data-app-shell="user"] {
       color-mix(in srgb, var(--story-gold) 9%, transparent),
       transparent 48%
     );
+}
+
+/* Ghim footer xuống đáy: trang nội dung ngắn không lộ dải cream dưới footer,
+ * sidebar (100svh) canh đúng với footer. */
+.user-shell__main > .user-footer {
+  margin-top: auto;
 }
 
 .user-shell__main:has(.stp) {

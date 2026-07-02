@@ -24,6 +24,16 @@ public class VeteranServiceSummaryDto
     public string? PeriodsLabel { get; set; }
 }
 
+/// <summary>
+/// Veteran gợi ý kết nối kèm điểm khớp và các trường thông tin trùng khớp
+/// (unit/region/period/hometown) để hiển thị lý do gợi ý.
+/// </summary>
+public class VeteranSuggestionDto : VeteranDto
+{
+    public int MatchScore { get; set; }
+    public List<string> MatchedFields { get; set; } = [];
+}
+
 public class VeteranMapDto
 {
     public Guid Id { get; set; }

@@ -173,25 +173,27 @@ export function VeteranMemoryLightbox({
                     value={editingReflection}
                     onChange={(e) => onEditingReflectionChange?.(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    className="uc-memory-lightbox__save"
-                    disabled={savingReflection}
-                    onClick={onSaveReflection}
-                  >
-                    {savingReflection
-                      ? t("common.loading")
-                      : t("public.veterans.memories.save_reflection")}
-                  </button>
-                  {onDeletePhoto ? (
+                  <div className="uc-memory-lightbox__edit-actions">
+                    {onDeletePhoto ? (
+                      <button
+                        type="button"
+                        className="uc-memory-lightbox__delete"
+                        onClick={onDeletePhoto}
+                      >
+                        {t("public.veterans.memories.delete_photo")}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      className="uc-memory-lightbox__delete"
-                      onClick={onDeletePhoto}
+                      className="uc-memory-lightbox__save"
+                      disabled={savingReflection}
+                      onClick={onSaveReflection}
                     >
-                      {t("public.veterans.memories.delete_photo")}
+                      {savingReflection
+                        ? t("common.loading")
+                        : t("public.veterans.memories.save_reflection")}
                     </button>
-                  ) : null}
+                  </div>
                 </div>
               ) : photo.reflection?.trim() ? (
                 <p className="uc-memory-lightbox__reflection">{photo.reflection}</p>

@@ -22,7 +22,7 @@ export function AppSidebar({
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar__brand">{t(titleKey)}</div>
-      <div className="admin-sidebar__body">
+      <div className="admin-sidebar__body ccb-scroll">
         <AppSidebarNav groups={groups} items={items} />
       </div>
       {switchLink ? (

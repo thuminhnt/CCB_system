@@ -12,7 +12,6 @@
 
   position: relative;
   width: 100%;
-  min-height: 100%;
   font-family: var(--vcb-sans);
   font-weight: 300;
   color: var(--uc-canvas-ink-soft);
@@ -247,10 +246,36 @@
 
 /* ---- Connections ---- */
 
+/* Bề rộng canvas kết nối kế thừa `.uc-portal__body` toàn cục (`--uc-portal-max`),
+ * đã đủ rộng nên không cần override riêng nữa. */
+
 .vcb-connections-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1rem, 2.5vw, 1.5rem);
+  align-items: start;
+}
+
+.vcb-connections-main {
+  min-width: 0;
+}
+
+/* Gợi ý kết nối là trọng tâm: cột danh sách kết nối hẹp bên trái, gợi ý chiếm phần lớn bên phải. */
+@media (min-width: 64rem) {
+  .vcb-connections-layout {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+}
+
+/* Panel gợi ý rộng -> xếp thẻ thành 2 cột để tận dụng không gian. */
+.vcb-suggestions-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 80rem) {
+  .vcb-suggestions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .vcb-portal .uc-portal-toolbar {
@@ -310,6 +335,24 @@
   border: 1px solid var(--uc-canvas-line);
   background: var(--uc-canvas-cream);
   padding: clamp(1rem, 2.5vw, 1.35rem);
+}
+
+.vcb-suggestions-panel__header {
+  margin-bottom: 0.85rem;
+}
+
+.vcb-suggestions-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.vcb-suggestions-panel__hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--uc-canvas-ink-muted);
 }
 
 /* ---- Profile ---- */

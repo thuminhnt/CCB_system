@@ -1,11 +1,11 @@
 /*
  * Branded toasts — maroon chrome, cream text, icon vàng (không xanh richColors).
- * User portal + trang auth (login/register/forbidden sau logout).
+ * Áp dụng toàn app: giao diện đã đồng nhất nên toast không còn phụ thuộc role/shell
+ * (bỏ scope body[data-app-shell="user|admin|auth"]). Token lấy từ brand-* global (:root).
  */
 
-body[data-app-shell="user"],
-body[data-app-shell="admin"],
-body[data-app-shell="auth"] {
+[data-sonner-toaster] {
+  --uc-chrome-1: var(--user-chrome-1);
   --uc-chrome-2: var(--user-chrome-2);
   --uc-ink: var(--brand-cream);
   --uc-ink-soft: color-mix(in srgb, var(--brand-cream) 74%, transparent);
@@ -14,13 +14,8 @@ body[data-app-shell="auth"] {
   --uc-gold-soft: var(--brand-gold-muted);
   --uc-red: var(--brand-red);
   --uc-red-bright: var(--brand-red);
-  --uc-chrome-1: var(--user-chrome-1);
-  --uc-sans: "Inter", system-ui, sans-serif;
-}
+  --uc-sans: var(--font-body);
 
-body[data-app-shell="user"] [data-sonner-toaster],
-body[data-app-shell="admin"] [data-sonner-toaster],
-body[data-app-shell="auth"] [data-sonner-toaster] {
   --normal-bg: var(--uc-chrome-2);
   --normal-border: color-mix(in srgb, var(--uc-gold) 28%, transparent);
   --normal-text: var(--uc-ink);
@@ -38,9 +33,7 @@ body[data-app-shell="auth"] [data-sonner-toaster] {
   --warning-text: var(--uc-ink);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] {
+[data-sonner-toaster] [data-sonner-toast] {
   border-radius: 0.65rem;
   font-family: var(--uc-sans);
   font-size: 0.8125rem;
@@ -48,79 +41,53 @@ body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] {
   box-shadow: 0 12px 32px rgba(20, 6, 6, 0.28);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
   background: var(--uc-chrome-2);
   border: 1px solid color-mix(in srgb, var(--uc-gold) 28%, transparent);
   color: var(--uc-ink);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="success"][data-styled="true"],
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="error"][data-styled="true"],
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="info"][data-styled="true"],
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="warning"][data-styled="true"],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="success"][data-styled="true"],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="error"][data-styled="true"],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="info"][data-styled="true"],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="warning"][data-styled="true"],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="success"][data-styled="true"],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="error"][data-styled="true"],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="info"][data-styled="true"],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="warning"][data-styled="true"] {
+[data-sonner-toaster] [data-sonner-toast][data-type="success"][data-styled="true"],
+[data-sonner-toaster] [data-sonner-toast][data-type="error"][data-styled="true"],
+[data-sonner-toaster] [data-sonner-toast][data-type="info"][data-styled="true"],
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"][data-styled="true"] {
   background: var(--uc-chrome-2);
   color: var(--uc-ink);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-title],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-title],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-title] {
+[data-sonner-toaster] [data-sonner-toast] [data-title] {
   font-weight: 500;
   color: var(--uc-ink);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-description],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-description],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-description] {
+[data-sonner-toaster] [data-sonner-toast] [data-description] {
   color: var(--uc-ink-soft);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-icon],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-icon],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-icon] {
+[data-sonner-toaster] [data-sonner-toast] [data-icon] {
   color: var(--uc-gold-soft);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] {
+[data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] {
   color: var(--uc-red-bright);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
   color: var(--uc-gold);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-close-button],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-close-button],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
   border-color: color-mix(in srgb, var(--uc-ink) 18%, transparent);
   background: color-mix(in srgb, var(--uc-chrome-1) 85%, transparent);
   color: var(--uc-ink-muted);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover,
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover,
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
+[data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
   background: color-mix(in srgb, var(--uc-gold) 18%, transparent);
   color: var(--uc-ink);
 }
 
-body[data-app-shell="user"] [data-sonner-toaster] [data-sonner-toast] [data-button],
-body[data-app-shell="admin"] [data-sonner-toaster] [data-sonner-toast] [data-button],
-body[data-app-shell="auth"] [data-sonner-toaster] [data-sonner-toast] [data-button] {
+[data-sonner-toaster] [data-sonner-toast] [data-button] {
   background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
   color: var(--uc-ink);
   border: 1px solid color-mix(in srgb, var(--uc-gold-soft) 45%, transparent);
