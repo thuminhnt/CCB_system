@@ -50,14 +50,22 @@ public class MediaController : ControllerBase
     {
         var result = await _service.GetByEntityAsync(entityType, entityId);
         if (result.Data != null)
-        {
-            var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            foreach (var item in result.Data)
-            {
-                if (!string.IsNullOrWhiteSpace(item.FileUrl) && item.FileUrl.StartsWith("/"))
-                    item.FileUrl = baseUrl + item.FileUrl;
-            }
-        }
+            ApplyAbsoluteUrls(result.Data);
+
+        return Ok(result);
+    }
+
+    [HttpGet("admin")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> GetAdminPage(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] string? search = null,
+        [FromQuery] string? entityType = null)
+    {
+        var result = await _service.GetAdminPageAsync(page, pageSize, search, entityType);
+        if (result.Data?.Data != null)
+            ApplyAbsoluteUrls(result.Data.Data);
 
         return Ok(result);
     }
@@ -68,5 +76,15 @@ public class MediaController : ControllerBase
         var userId = JwtHelper.GetUserIdFromClaims(User);
         var result = await _service.DeleteAsync(id, userId);
         return result.Success ? Ok(result) : NotFound(result);
+    }
+
+    private void ApplyAbsoluteUrls(IEnumerable<MediaFileDto> items)
+    {
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        foreach (var item in items)
+        {
+            if (!string.IsNullOrWhiteSpace(item.FileUrl) && item.FileUrl.StartsWith("/"))
+                item.FileUrl = baseUrl + item.FileUrl;
+        }
     }
 }

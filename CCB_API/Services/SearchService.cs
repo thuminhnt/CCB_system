@@ -65,7 +65,8 @@ public class SearchService : ISearchService
                 Id = he.Id,
                 Title = he.Title,
                 Subtitle = he.Overview,
-                Slug = he.Slug
+                Slug = he.Slug,
+                ImageUrl = he.ImageUrl
             })
             .ToListAsync();
 
@@ -80,10 +81,27 @@ public class SearchService : ISearchService
                 Type = "article",
                 Id = a.Id,
                 Title = a.Title,
-                Slug = a.Slug
+                Slug = a.Slug,
+                ImageUrl = a.ImageUrl
             })
             .ToListAsync();
 
         return ApiResponse<GlobalSearchResultDto>.Ok(result);
+    }
+
+    public async Task<ApiResponse<SearchSuggestResultDto>> SuggestAsync(string? query, int limit = 8)
+    {
+        var search = await SearchAsync(query, 3);
+        if (!search.Success || search.Data == null)
+            return ApiResponse<SearchSuggestResultDto>.Ok(new SearchSuggestResultDto());
+
+        var merged = search.Data.HistoricalEvents
+            .Concat(search.Data.Articles)
+            .Concat(search.Data.CommunityEvents)
+            .Concat(search.Data.Veterans)
+            .Take(limit is < 1 or > 20 ? 8 : limit)
+            .ToList();
+
+        return ApiResponse<SearchSuggestResultDto>.Ok(new SearchSuggestResultDto { Items = merged });
     }
 }

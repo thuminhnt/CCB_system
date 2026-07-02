@@ -1,6 +1,7 @@
 using System.Text;
 using CCB_API.Data;
 using CCB_API.Filters;
+using CCB_API.Hubs;
 using CCB_API.Mappings;
 using CCB_API.Middleware;
 using CCB_API.Models;
@@ -49,10 +50,22 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                context.Token = accessToken;
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
+builder.Services.AddSignalR();
 
 builder.Services.Configure<AssistantOptions>(
     builder.Configuration.GetSection(AssistantOptions.SectionName));
@@ -146,6 +159,7 @@ builder.Services.AddScoped<IAssistantService, AssistantService>();
 builder.Services.AddScoped<IIdCardExtractor, GeminiIdCardExtractor>();
 builder.Services.AddScoped<IVeteranVerificationService, VeteranVerificationService>();
 builder.Services.AddScoped<IVeteranMemoryService, VeteranMemoryService>();
+builder.Services.AddHostedService<ScheduledPublishBackgroundService>();
 
 // ============================================================
 // PIPELINE
@@ -205,5 +219,6 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

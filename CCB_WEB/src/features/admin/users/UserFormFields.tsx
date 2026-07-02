@@ -118,12 +118,14 @@ export function UserCreateForm({ idPrefix, crud, roleOptions }: UserCreateFormPr
 
 type UserEditFormProps = {
   crud: CrudForm<UserFormValues>;
+  roleOptions: Role[];
   avatarUploading: boolean;
   onAvatarUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
 export function UserEditForm({
   crud,
+  roleOptions,
   avatarUploading,
   onAvatarUpload,
 }: UserEditFormProps) {
@@ -181,8 +183,27 @@ export function UserEditForm({
       <FormField label={t("users.fields.email")} htmlFor="edit-email">
         <Input id="edit-email" type="email" value={crud.form.email} disabled />
       </FormField>
-      <FormField label={t("users.fields.roles")} htmlFor="edit-role">
-        <Input id="edit-role" value={crud.form.role} disabled />
+      <FormField
+        label={t("users.fields.roles")}
+        htmlFor="edit-role"
+        error={crud.fieldErrors.role}
+      >
+        <Select
+          value={crud.form.role}
+          onValueChange={(role) => crud.patchForm({ role })}
+          disabled={roleOptions.length === 0}
+        >
+          <SelectTrigger id="edit-role" aria-invalid={!!crud.fieldErrors.role}>
+            <SelectValue placeholder={t("users.fields.role_select")} />
+          </SelectTrigger>
+          <SelectContent>
+            {roleOptions.map((role) => (
+              <SelectItem key={role.id} value={role.name}>
+                {roleLabel(t, role.name)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </FormField>
       <FormField label={t("users.fields.status")} htmlFor="edit-status">
         <Select

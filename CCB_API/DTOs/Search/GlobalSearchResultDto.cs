@@ -15,4 +15,10 @@ public class SearchItemDto
     public string Title { get; set; } = string.Empty;
     public string? Subtitle { get; set; }
     public string? Slug { get; set; }
+    public string? ImageUrl { get; set; }
+}
+
+public class SearchSuggestResultDto
+{
+    public List<SearchItemDto> Items { get; set; } = [];
 }
