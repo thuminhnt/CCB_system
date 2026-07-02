@@ -45,6 +45,10 @@ import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranCccdVerificationCard } from "@/features/veteran/verification/VeteranCccdVerificationCard";
 import { VeteranMemoriesManager } from "@/features/veteran/memories/VeteranMemoriesManager";
+import {
+  ProfileCompletenessMeter,
+  type ProfileCompletenessItem,
+} from "@/shared/profile/ProfileCompletenessMeter";
 import "@/features/user/_shared/portal/userPortalPages.css";
 import "@/shared/profile/profilePage.css";
 
@@ -272,6 +276,15 @@ export function ProfilePage() {
   const avatarUrl = resolveMediaUrl(account.avatarUrl);
   const displayName = veteranId ? veteranForm.fullName || account.fullName : account.fullName;
   const isVerified = verificationStatus === "verified";
+
+  const completenessItems: ProfileCompletenessItem[] = [
+    { key: "avatar", labelKey: "profile.completeness.items.avatar", done: !!account.avatarUrl.trim() },
+    { key: "birth_year", labelKey: "profile.completeness.items.birth_year", done: !!veteranForm.birthYear.trim() },
+    { key: "hometown", labelKey: "profile.completeness.items.hometown", done: !!veteranForm.hometown.trim() },
+    { key: "bio", labelKey: "profile.completeness.items.bio", done: !!veteranForm.achievements.trim() },
+    { key: "service_history", labelKey: "profile.completeness.items.service_history", done: serviceHistories.length > 0 },
+    { key: "verified", labelKey: "profile.completeness.items.verified", done: isVerified },
+  ];
 
   const avatarBlock = (
     <div className={isVeteran && veteranId ? "vcb-profile-id__avatar-wrapper" : "uc-profile__avatar-wrapper"}>
@@ -538,6 +551,7 @@ export function ProfilePage() {
             patchVeteran={patchVeteran}
             patchAccountFullName={(fullName) => patchAccount({ fullName })}
           />
+          <ProfileCompletenessMeter items={completenessItems} />
           <div className={`vcb-profile-id__status-badge vcb-profile-id__status-badge--${veteranForm.status}`}>
             <span className="vcb-profile-id__status-dot" />
             <span className="vcb-profile-id__status-text">{statusLabel(veteranForm.status)}</span>

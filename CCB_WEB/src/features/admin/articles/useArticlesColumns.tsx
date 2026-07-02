@@ -17,6 +17,7 @@ type UseArticlesColumnsOptions = {
   onDelete: (row: Article) => void;
   onPublish: (row: Article) => void;
   onUnpublish: (row: Article) => void;
+  onSchedule: (row: Article) => void;
 };
 
 export function useArticlesColumns({
@@ -24,6 +25,7 @@ export function useArticlesColumns({
   onDelete,
   onPublish,
   onUnpublish,
+  onSchedule,
 }: UseArticlesColumnsOptions) {
   const { t, locale } = useI18n();
 
@@ -107,21 +109,25 @@ export function useArticlesColumns({
         onEdit,
         onDelete,
         moreActions: (row) =>
-          row.status !== "published"
+          row.status === "published"
             ? [
-                {
-                  label: t("articles.actions.publish"),
-                  onClick: () => void onPublish(row),
-                },
-              ]
-            : [
                 {
                   label: t("articles.actions.unpublish"),
                   onClick: () => void onUnpublish(row),
                 },
+              ]
+            : [
+                {
+                  label: t("articles.actions.publish"),
+                  onClick: () => void onPublish(row),
+                },
+                {
+                  label: t("articles.actions.schedule"),
+                  onClick: () => onSchedule(row),
+                },
               ],
       }),
     ],
-    [t, locale, onEdit, onDelete, onPublish, onUnpublish]
+    [t, locale, onEdit, onDelete, onPublish, onUnpublish, onSchedule]
   );
 }

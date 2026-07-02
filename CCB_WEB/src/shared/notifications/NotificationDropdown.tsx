@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { BellIcon } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { BellIcon, CheckCheck } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
 } from "@/ui/dropdown-menu";
 import { Spinner } from "@/ui/spinner";
 import { NOTIFICATIONS_PATH } from "@/shared/notifications/notificationsRouting";
+import { notificationLink } from "@/shared/notifications/notificationLinks";
 import { useNotifications } from "@/shared/notifications/useNotifications";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
@@ -16,11 +17,22 @@ import { cn } from "@/lib/utils";
 
 export function NotificationDropdown() {
   const { t, locale } = useI18n();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const { items, loading, unreadCount, refresh, markAsRead } = useNotifications();
+  const { items, loading, unreadCount, refresh, markAsRead, markAllAsRead } =
+    useNotifications();
 
   const badgeLabel =
     unreadCount > 99 ? "99+" : unreadCount > 0 ? String(unreadCount) : null;
+
+  const handleItemClick = (id: string, type: string) => {
+    void markAsRead(id);
+    const link = notificationLink(type);
+    if (link) {
+      setOpen(false);
+      navigate(link);
+    }
+  };
 
   return (
     <DropdownMenu
@@ -49,9 +61,14 @@ export function NotificationDropdown() {
         <div className="flex items-center justify-between border-b px-3 py-2">
           <p className="text-sm font-medium">{t("notifications.title")}</p>
           {unreadCount > 0 && (
-            <span className="text-xs text-muted-foreground">
-              {t("notifications.unread_count", { count: unreadCount })}
-            </span>
+            <button
+              type="button"
+              className="flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+              onClick={() => void markAllAsRead()}
+            >
+              <CheckCheck className="size-3.5" />
+              {t("notifications.mark_all_read")}
+            </button>
           )}
         </div>
         <div className="max-h-80 overflow-y-auto">
@@ -73,7 +90,7 @@ export function NotificationDropdown() {
                       "flex w-full flex-col gap-0.5 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent",
                       !item.isRead && "bg-accent/40"
                     )}
-                    onClick={() => void markAsRead(item.id)}
+                    onClick={() => handleItemClick(item.id, item.type)}
                   >
                     <span className="flex items-start gap-2">
                       {!item.isRead && (

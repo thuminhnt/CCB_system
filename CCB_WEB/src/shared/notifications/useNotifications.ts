@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { connectNotificationHub } from "@/shared/notifications/notificationHub";
 import {
   fetchNotifications,
   markNotificationRead,
@@ -8,8 +9,8 @@ import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
 
-/** Poll interval for unread badge (no WebSocket on backend yet). */
-const POLL_INTERVAL_MS = 30_000;
+/** Fallback poll when SignalR is unavailable. */
+const POLL_INTERVAL_MS = 120_000;
 
 type RefreshOptions = {
   /** Skip spinner; omit toast on error (background poll). */
@@ -62,8 +63,33 @@ export function useNotifications() {
     [items, t]
   );
 
+  const markAllAsRead = useCallback(async () => {
+    const unread = items.filter((n) => !n.isRead);
+    if (unread.length === 0) return;
+
+    setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
+
+    const results = await Promise.allSettled(
+      unread.map((n) => markNotificationRead(n.id))
+    );
+    const failedIds = unread
+      .filter((_, i) => results[i]?.status === "rejected")
+      .map((n) => n.id);
+
+    if (failedIds.length > 0) {
+      setItems((prev) =>
+        prev.map((n) => (failedIds.includes(n.id) ? { ...n, isRead: false } : n))
+      );
+      appToast.error(formatApiError(null, t, "notifications.mark_read_failed"));
+    }
+  }, [items, t]);
+
   useEffect(() => {
     void refresh();
+
+    const disconnectHub = connectNotificationHub(() => {
+      void refresh({ silent: true });
+    });
 
     const poll = () => {
       if (document.visibilityState === "visible") {
@@ -76,11 +102,12 @@ export function useNotifications() {
     window.addEventListener("focus", poll);
 
     return () => {
+      disconnectHub();
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", poll);
       window.removeEventListener("focus", poll);
     };
   }, [refresh]);
 
-  return { items, loading, unreadCount, refresh, markAsRead };
+  return { items, loading, unreadCount, refresh, markAsRead, markAllAsRead };
 }

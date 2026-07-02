@@ -11,7 +11,8 @@ public interface IArticleService
     Task<ApiResponse<ArticleDto>> CreateAsync(CreateArticleRequest request, Guid authorId);
     Task<ApiResponse<ArticleDto>> UpdateAsync(Guid id, UpdateArticleRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);
-    Task<ApiResponse<bool>> PublishAsync(Guid id);
+    Task<ApiResponse<bool>> PublishAsync(Guid id, DateTime? publishAt = null);
+    Task ProcessScheduledPublishAsync();
     Task<ApiResponse<List<ArticleDto>>> GetRelatedAsync(Guid id);
     Task<ApiResponse<ArticlePortalResponse>> GetPortalAsync(int page, int pageSize, int? year = null, int? month = null);
 }

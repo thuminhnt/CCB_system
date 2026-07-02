@@ -83,6 +83,7 @@ export function UsersPage() {
             renderForm={() => (
               <UserEditForm
                 crud={page.editCrud}
+                roleOptions={page.roleOptions}
                 avatarUploading={page.avatarUploading}
                 onAvatarUpload={page.handleAvatarUpload}
               />

@@ -30,6 +30,8 @@ type TableToolbarProps = {
   secondaryFilterLabel?: string;
   /** Cùng hàng với ô search — vd. chọn sự kiện. */
   toolbarInlineExtra?: ReactNode;
+  /** Ẩn ô search khi API không hỗ trợ full-text (vd. audit logs). */
+  hideSearch?: boolean;
 };
 
 export function TableToolbar({
@@ -47,20 +49,23 @@ export function TableToolbar({
   secondaryFilterOptions,
   secondaryFilterLabel,
   toolbarInlineExtra,
+  hideSearch,
 }: TableToolbarProps) {
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder ?? t("common.search")}
-            className="w-full pl-9"
-          />
-        </div>
+        {hideSearch ? null : (
+          <div className="relative min-w-0 flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={searchPlaceholder ?? t("common.search")}
+              className="w-full pl-9"
+            />
+          </div>
+        )}
         {toolbarInlineExtra ? (
           <div className="w-full shrink-0 sm:w-auto">{toolbarInlineExtra}</div>
         ) : null}
