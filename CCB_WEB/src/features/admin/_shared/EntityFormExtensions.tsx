@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 
 type EntityFormExtensionsProps = {
   entityId: string | null;
-  entityType: "article" | "community_event" | "historical_event";
+  entityType: "article" | "community_event" | "community_appeal" | "historical_event";
   relatedKind?: "article" | "historical_event";
 };
 

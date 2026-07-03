@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { buildCommentTree } from "@/features/public/news/commentTree";
+import { buildCommentTree } from "@/features/public/_shared/commentTree";
 import { PostCommentItem } from "@/features/public/news/components/PostCommentItem";
 import {
   createCommunityPostComment,

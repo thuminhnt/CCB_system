@@ -19,6 +19,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { to: "/admin/regions", labelKey: "menu.regions" },
       { to: "/admin/periods", labelKey: "menu.periods" },
       { to: "/admin/community-events", labelKey: "menu.community_events" },
+      { to: "/admin/community-appeals", labelKey: "menu.community_appeals" },
       { to: "/admin/event-registrations", labelKey: "menu.event_registrations" },
       { to: "/admin/connections", labelKey: "menu.connections" },
     ],

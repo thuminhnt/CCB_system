@@ -1,28 +1,4 @@
-import type { CommunityPostComment } from "@/features/public/news/communityPost.types";
+import { buildCommentTree } from "@/features/public/_shared/commentTree";
 
-export type CommentNode = CommunityPostComment & {
-  replies: CommentNode[];
-};
-
-export function buildCommentTree(comments: CommunityPostComment[]): CommentNode[] {
-  const nodes = new Map<string, CommentNode>();
-
-  for (const comment of comments) {
-    nodes.set(comment.id, { ...comment, replies: [] });
-  }
-
-  const roots: CommentNode[] = [];
-
-  for (const comment of comments) {
-    const node = nodes.get(comment.id);
-    if (!node) continue;
-
-    if (comment.parentCommentId && nodes.has(comment.parentCommentId)) {
-      nodes.get(comment.parentCommentId)!.replies.push(node);
-    } else {
-      roots.push(node);
-    }
-  }
-
-  return roots;
-}
+export { buildCommentTree };
+export type { CommentNode, CommentTreeItem } from "@/features/public/_shared/commentTree";
