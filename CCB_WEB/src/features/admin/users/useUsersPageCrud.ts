@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
 import { fetchRoles, type Role } from "@/features/admin/users/rolesService";
-import { createUser, updateUser, updateUserStatus } from "@/features/admin/users/usersService";
+import {
+  createUser,
+  updateUser,
+  updateUserRoles,
+  updateUserStatus,
+} from "@/features/admin/users/usersService";
 import { fetchVeteranByUserId } from "@/features/admin/veterans/veteransService";
 import { uploadMedia } from "@/shared/media/mediaService";
 import {
@@ -22,6 +27,7 @@ export function useUsersPageCrud(refresh: () => void | Promise<void>) {
   const { t } = useI18n();
   const [roleOptions, setRoleOptions] = useState<Role[]>([]);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const originalRolesRef = useRef<string[]>([]);
   const [serviceHistory, setServiceHistory] = useState<{
     veteranId: string;
     veteranName: string;
@@ -70,19 +76,29 @@ export function useUsersPageCrud(refresh: () => void | Promise<void>) {
   const editCrud = useAdminCrudForm<UserFormValues, User>({
     emptyForm: emptyEditForm,
     validate: (form) => validateEditUserForm(form, t),
-    mapEntityToForm: (user) => ({
-      fullName: user.fullName,
-      email: user.email ?? "",
-      isActive: user.isActive,
-      role: user.roles.join(", ") || t("common.empty_dash"),
-      avatarUrl: user.avatarUrl,
-    }),
+    mapEntityToForm: (user) => {
+      originalRolesRef.current = user.roles;
+      return {
+        fullName: user.fullName,
+        email: user.email ?? "",
+        isActive: user.isActive,
+        role: user.roles[0] ?? "user",
+        avatarUrl: user.avatarUrl,
+      };
+    },
     onUpdate: async (id, form) => {
       await updateUser(id, {
         fullName: form.fullName,
         avatarUrl: form.avatarUrl,
         isActive: form.isActive,
       });
+      const nextRoles = form.role ? [form.role] : [];
+      const rolesChanged =
+        nextRoles.length !== originalRolesRef.current.length ||
+        nextRoles.some((r, i) => r !== originalRolesRef.current[i]);
+      if (rolesChanged && nextRoles.length > 0) {
+        await updateUserRoles(id, nextRoles);
+      }
     },
     toastKeys: {
       createSuccess: "users.save_success",

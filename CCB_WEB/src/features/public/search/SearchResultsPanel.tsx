@@ -12,6 +12,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 
 const EMPTY_RESULT: GlobalSearchResult = {
   veterans: [],
@@ -50,17 +51,30 @@ function SearchResultGroup({
     <section className="uc-search-group">
       <h2 className="uc-search-group__title">{title}</h2>
       <ul className="uc-search-group__list">
-        {items.map((item) => (
+        {items.map((item) => {
+          const thumb = item.imageUrl ? resolveMediaUrl(item.imageUrl) : null;
+          return (
           <li key={`${item.type}-${item.id}`} className="uc-search-group__item">
             <Link to={itemHref(item)} className="uc-search-group__link">
-              <span className="uc-search-group__link-title">{item.title}</span>
-              {item.subtitle ? (
-                <span className="uc-search-group__link-subtitle">{item.subtitle}</span>
+              {thumb ? (
+                <img
+                  src={thumb}
+                  alt=""
+                  className="uc-search-group__thumb"
+                  loading="lazy"
+                />
               ) : null}
-              <span className="uc-search-group__link-type">{typeLabel(item.type)}</span>
+              <span className="uc-search-group__link-body">
+                <span className="uc-search-group__link-title">{item.title}</span>
+                {item.subtitle ? (
+                  <span className="uc-search-group__link-subtitle">{item.subtitle}</span>
+                ) : null}
+                <span className="uc-search-group__link-type">{typeLabel(item.type)}</span>
+              </span>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

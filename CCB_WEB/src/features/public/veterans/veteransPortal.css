@@ -470,6 +470,35 @@
   overflow: hidden;
 }
 
+.uc-veteran-masthead__actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.uc-veteran-connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid var(--uc-canvas-line);
+}
+
+.uc-veteran-connect--done {
+  color: var(--uc-canvas-red);
+  border-color: color-mix(in srgb, var(--uc-canvas-red) 40%, var(--uc-canvas-line));
+  background: color-mix(in srgb, var(--uc-canvas-red) 8%, transparent);
+}
+
+.uc-veteran-connect--pending {
+  color: var(--uc-canvas-ink-muted);
+  background: var(--uc-canvas-cream);
+}
+
 .uc-veteran-aside-units {
   display: flex;
   flex-direction: column;

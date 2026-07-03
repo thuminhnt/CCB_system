@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
+import { useListStatusFromUrl } from "@/features/admin/_shared/crud/useListStatusFromUrl";
 import { buildConnectionsPageColumns } from "@/features/admin/connections/connectionsPageColumns";
 import { useConnectionsList } from "@/features/admin/connections/useConnectionsList";
 import {
@@ -28,6 +29,7 @@ import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 export function useConnectionsPage() {
   const { t, locale } = useI18n();
   const list = useConnectionsList();
+  useListStatusFromUrl(list, CONNECTION_STATUSES);
   const [veterans, setVeterans] = useState<Veteran[]>([]);
 
   useEffect(() => {

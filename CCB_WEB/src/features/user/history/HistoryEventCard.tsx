@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
-import { Calendar, Eye } from "lucide-react";
+import { Calendar, Eye, Images } from "lucide-react";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import { EntityListCover } from "@/shared/media/EntityListCover";
+import { useI18n } from "@/i18n/I18nProvider";
 
 type HistoryEventCardProps = {
   event: HistoricalEvent;
   coverUrl: string | null | undefined;
+  mediaCount?: number;
   formatViewCount: (count: number) => string;
 };
 
@@ -13,8 +15,10 @@ type HistoryEventCardProps = {
 export function HistoryEventCard({
   event,
   coverUrl,
+  mediaCount = 0,
   formatViewCount,
 }: HistoryEventCardProps) {
+  const { t } = useI18n();
   return (
     <li className="uc-portal-timeline__item uc-portal-timeline__item--card-only">
       <article className="uc-portal-timeline__card">
@@ -30,6 +34,12 @@ export function HistoryEventCard({
                 <span className="inline-flex items-center gap-1">
                   <Eye className="size-3 shrink-0" />
                   {formatViewCount(event.viewCount)}
+                </span>
+              ) : null}
+              {mediaCount > 0 ? (
+                <span className="inline-flex items-center gap-1">
+                  <Images className="size-3 shrink-0" />
+                  {t("public.history.media_count", { count: mediaCount })}
                 </span>
               ) : null}
             </div>

@@ -19,6 +19,10 @@ type DataTableProps<T> = {
   data: T[];
   emptyTitle?: string;
   emptyDescription?: string;
+  selectedIds?: Set<string>;
+  onToggleRow?: (id: string) => void;
+  onToggleAll?: (ids: string[], selected: boolean) => void;
+  getRowId?: (row: T) => string;
 };
 
 export function DataTable<T>({
@@ -26,6 +30,10 @@ export function DataTable<T>({
   data,
   emptyTitle,
   emptyDescription,
+  selectedIds: _selectedIds,
+  onToggleRow: _onToggleRow,
+  onToggleAll: _onToggleAll,
+  getRowId: _getRowId,
 }: DataTableProps<T>) {
   const table = useReactTable({
     data,

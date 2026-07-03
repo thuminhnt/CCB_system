@@ -21,4 +21,4 @@ export type Article = {
   updatedAt?: string | null;
 };
 
-export const ARTICLE_STATUSES = ["draft", "published"] as const;
+export const ARTICLE_STATUSES = ["draft", "scheduled", "published"] as const;

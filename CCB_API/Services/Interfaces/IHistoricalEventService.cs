@@ -12,6 +12,7 @@ public interface IHistoricalEventService
     Task<ApiResponse<HistoricalEventDto>> UpdateAsync(Guid id, UpdateHistoricalEventRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);
     Task<ApiResponse<bool>> PublishAsync(Guid id);
+    Task<ApiResponse<bool>> UnpublishAsync(Guid id);
     Task<ApiResponse<List<HistoricalFigureDto>>> GetFiguresAsync(Guid eventId);
     Task<ApiResponse<List<HistoricalEventDto>>> GetRelatedAsync(Guid id);
     Task<ApiResponse<List<HistoricalEventDto>>> GetTimelineAsync(Guid? periodId);

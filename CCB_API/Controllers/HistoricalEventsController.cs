@@ -80,6 +80,14 @@ public class HistoricalEventsController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
+    [HttpPut("{id}/unpublish")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Unpublish(Guid id)
+    {
+        var result = await _service.UnpublishAsync(id);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet("{id}/figures")]
     [AllowAnonymous]
     public async Task<IActionResult> GetFigures(Guid id)

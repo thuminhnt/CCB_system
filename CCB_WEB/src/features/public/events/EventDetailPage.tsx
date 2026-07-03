@@ -24,11 +24,14 @@ import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { ContentLoadingState } from "@/shared/ui";
+import { ShareButton } from "@/shared/social/ShareButton";
+import { BookmarkButton } from "@/shared/social/BookmarkButton";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { getAccessToken, hasRole } from "@/lib/authStorage";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -122,6 +125,17 @@ function EventDetailAside({
         <span className="uc-event-aside__badge">
           {t(`community_events.status.${event.status}`)}
         </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <ShareButton title={event.title} text={event.description ?? undefined} />
+        <BookmarkButton
+          type="event"
+          id={event.id}
+          title={event.title}
+          path={`/events/${event.id}`}
+          meta={{ status: event.status }}
+        />
       </div>
 
       {event.maxParticipants ? (
@@ -306,6 +320,7 @@ export function EventDetailPage() {
       <PageMeta
         title={event?.title ?? t("public.events.not_found")}
         description={event?.description ?? undefined}
+        image={resolveMediaUrl(heroUrl) ?? undefined}
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (

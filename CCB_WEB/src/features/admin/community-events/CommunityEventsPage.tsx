@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminCrudDialogs, AdminListPageShell } from "@/features/admin/_shared/crud";
+import { AdminCrudDialogs, AdminListPageShell, useListStatusFromUrl } from "@/features/admin/_shared/crud";
 import {
   AdminImportDialog,
   ImportExcelButton,
@@ -21,6 +21,7 @@ export function CommunityEventsPage() {
   const [importOpen, setImportOpen] = useState(false);
   const navigate = useNavigate();
   const list = useCommunityEventsList();
+  useListStatusFromUrl(list, EVENT_STATUSES);
   const { crud, regions, openCreate } = useCommunityEventsPageCrud(list.refresh);
 
   const formatEventDate = useCallback(
