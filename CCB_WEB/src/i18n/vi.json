@@ -60,6 +60,17 @@
     "description": "Dashboard hồ sơ CCB, thống kê kết nối và sự kiện của bạn.",
     "load_failed": "Không tải được dữ liệu tổng quan.",
     "edit_profile": "Chỉnh sửa hồ sơ",
+    "verification_banner": {
+      "none_title": "Xác thực hồ sơ cựu chiến binh của bạn",
+      "none_desc": "Tải ảnh CCCD để được cấp huy hiệu xác thực, tăng độ tin cậy và kết nối với đồng đội.",
+      "none_cta": "Xác thực ngay",
+      "rejected_title": "Yêu cầu xác thực bị từ chối",
+      "rejected_desc": "Vui lòng kiểm tra lại thông tin và gửi lại ảnh CCCD để được xác thực.",
+      "rejected_cta": "Gửi lại",
+      "pending_title": "Đang chờ duyệt xác thực",
+      "pending_desc": "Yêu cầu xác thực của bạn đã được gửi và đang chờ quản trị viên duyệt.",
+      "dismiss": "Đóng"
+    },
     "view_all_registrations": "Xem tất cả sự kiện",
     "view_all_connections": "Xem tất cả kết nối",
     "prev_month": "Tháng trước",
@@ -178,7 +189,21 @@
     "avatar_upload_success": "Đã tải ảnh đại diện.",
     "avatar_upload_failed": "Tải ảnh thất bại.",
     "service_history_button": "Quản lý quá trình phục vụ",
-    "service_history_desc": "Thêm hoặc cập nhật đơn vị, khu vực và giai đoạn phục vụ của bạn."
+    "service_history_desc": "Thêm hoặc cập nhật đơn vị, khu vực và giai đoạn phục vụ của bạn.",
+    "completeness": {
+      "title": "Mức độ hoàn thiện hồ sơ",
+      "percent": "{percent}% hoàn thiện",
+      "all_done": "Hồ sơ của bạn đã đầy đủ. Cảm ơn bạn!",
+      "hint": "Hoàn thiện các mục dưới đây để đồng đội dễ tìm và kết nối với bạn hơn.",
+      "items": {
+        "avatar": "Ảnh đại diện",
+        "birth_year": "Năm sinh",
+        "hometown": "Quê quán",
+        "bio": "Thành tích / tiểu sử",
+        "service_history": "Quá trình phục vụ",
+        "verified": "Xác thực CCCD"
+      }
+    }
   },
   "veteran_registrations": {
     "page_title": "Đăng ký sự kiện",
@@ -198,14 +223,28 @@
     "label": "Thông báo",
     "title": "Thông báo",
     "page_title": "Thông báo",
-    "page_description": "Toàn bộ thông báo hệ thống — bấm một mục để đánh dấu đã đọc.",
-    "empty": "Không có thông báo nào.",
+    "page_description": "Toàn bộ thông báo hệ thống. Bấm một mục để mở và đánh dấu đã đọc.",
+    "empty": "Bạn chưa có thông báo nào. Các cập nhật về kết nối, sự kiện và bài viết sẽ hiện tại đây.",
+    "empty_title": "Chưa có thông báo",
     "unread_count": "{count} chưa đọc",
+    "unread_badge": "Chưa đọc",
+    "summary_hint": "Bấm vào từng mục để xem chi tiết và đánh dấu đã đọc.",
+    "all_read": "Bạn đã đọc hết thông báo.",
+    "group": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "earlier": "Trước đó"
+    },
     "refresh": "Làm mới",
     "view_all": "Xem tất cả",
+    "mark_all_read": "Đọc tất cả",
     "back_to_dashboard": "Về tổng quan",
     "load_failed": "Không tải được thông báo.",
     "mark_read_failed": "Không đánh dấu đã đọc được."
+  },
+  "media": {
+    "file_too_large": "File vượt quá giới hạn kích thước cho phép.",
+    "invalid_type": "Loại file không được hỗ trợ."
   },
   "roles": {
     "admin": "Quản trị",
@@ -277,6 +316,8 @@
     "articles": "Bài viết",
     "media": "Thư viện media",
     "audit_logs": "Nhật ký hệ thống",
+    "announcements": "Gửi thông báo",
+    "moderation": "Kiểm duyệt bài viết",
     "group": {
       "shared": "Chung",
       "dt1": "Đề tài 1 — Cộng đồng CCB",
@@ -294,6 +335,14 @@
     "section_dt1_desc": "Thống kê hồ sơ, kết nối và hoạt động cộng đồng.",
     "section_dt2": "Đề tài 2 — Lịch sử số",
     "section_dt2_desc": "Thống kê nội dung lịch sử và lượt xem.",
+    "actions": {
+      "title": "Việc cần xử lý",
+      "pending_verifications": "CCCD chờ duyệt",
+      "pending_connections": "Kết nối chờ duyệt",
+      "draft_events": "Sự kiện lịch sử nháp",
+      "draft_articles": "Bài viết nháp",
+      "upcoming_events": "Sự kiện sắp tới"
+    },
     "stats": {
       "total_veterans": "Tổng CCB",
       "active_veterans": "CCB còn sống",
@@ -432,6 +481,13 @@
     "more_actions": "Thêm thao tác",
     "yes": "Có",
     "no": "Không",
+    "share": "Chia sẻ",
+    "share_copied": "Đã sao chép liên kết vào bộ nhớ tạm.",
+    "share_failed": "Không chia sẻ được.",
+    "bookmark": "Lưu",
+    "bookmark_saved": "Đã lưu",
+    "bookmark_added": "Đã lưu để đọc sau.",
+    "bookmark_removed": "Đã bỏ lưu.",
     "api_unreachable": "Không kết nối được API tại {url}. Chạy backend: cd CCB_API && dotnet run",
     "request_failed": "Yêu cầu thất bại. Thử lại sau.",
     "empty_dash": "—",
@@ -707,12 +763,93 @@
       "document": "Tài liệu"
     }
   },
+  "admin": {
+    "bulk": {
+      "select_row": "Chọn dòng",
+      "selected": "Đã chọn {count}",
+      "clear": "Bỏ chọn",
+      "publish": "Xuất bản hàng loạt",
+      "delete": "Xóa hàng loạt",
+      "publish_success": "Đã xuất bản {count} mục.",
+      "delete_success": "Đã xóa {count} mục.",
+      "nothing_to_publish": "Không có mục nháp nào trong vùng chọn."
+    },
+    "export": {
+      "csv": "Xuất CSV",
+      "success": "Đã xuất {count} dòng.",
+      "failed": "Không xuất được CSV."
+    }
+  },
+  "announcements": {
+    "page_title": "Gửi thông báo",
+    "page_description": "Gửi thông báo in-app tới người dùng theo đối tượng.",
+    "hint": "Thông báo hiển thị trong chuông thông báo của từng người dùng.",
+    "send_button": "Gửi thông báo",
+    "send_success": "Đã gửi {count} thông báo.",
+    "send_failed": "Không gửi được thông báo.",
+    "progress": "Đang gửi {sent}/{total}...",
+    "fields": {
+      "target": "Đối tượng",
+      "type": "Loại thông báo",
+      "user_id": "ID người dùng",
+      "user_id_placeholder": "Nhập GUID người dùng",
+      "role": "Vai trò",
+      "event": "Sự kiện",
+      "event_placeholder": "Chọn sự kiện",
+      "title": "Tiêu đề",
+      "title_placeholder": "Tiêu đề thông báo",
+      "content": "Nội dung",
+      "content_placeholder": "Nội dung chi tiết (tuỳ chọn)"
+    },
+    "target": {
+      "all": "Tất cả người dùng",
+      "user": "Một người dùng",
+      "role": "Theo vai trò",
+      "event_registrants": "Người đăng ký sự kiện"
+    },
+    "type": {
+      "general": "Thông báo chung",
+      "event_reminder": "Nhắc sự kiện",
+      "content_update": "Cập nhật nội dung"
+    },
+    "errors": {
+      "title_required": "Vui lòng nhập tiêu đề.",
+      "user_required": "Vui lòng nhập ID người dùng.",
+      "event_required": "Vui lòng chọn sự kiện.",
+      "no_recipients": "Không có người nhận phù hợp."
+    }
+  },
+  "moderation": {
+    "page_title": "Kiểm duyệt bài viết",
+    "page_description": "Xem và gỡ bài đăng cộng đồng không phù hợp.",
+    "load_failed": "Không tải được bài đăng.",
+    "search_placeholder": "Tìm theo nội dung hoặc tác giả...",
+    "empty_title": "Chưa có bài đăng",
+    "empty_description": "Chưa có bài đăng nào trong feed.",
+    "entity_name": "bài đăng",
+    "delete_title": "Gỡ bài đăng",
+    "delete_description": "Gỡ bài đăng của {author}? Hành động này không thể hoàn tác.",
+    "delete_success": "Đã gỡ bài đăng.",
+    "delete_failed": "Không gỡ được bài đăng.",
+    "fields": {
+      "author": "Tác giả",
+      "content": "Nội dung",
+      "likes": "Lượt thích",
+      "comments": "Bình luận",
+      "created_at": "Thời gian đăng"
+    }
+  },
   "audit_logs": {
     "page_title": "Nhật ký hệ thống",
     "page_description": "Theo dõi thay đổi quan trọng — chỉ đọc.",
     "detail_title": "Chi tiết nhật ký",
     "search_placeholder": "Lọc theo loại thực thể (server-side)...",
     "filter_entity": "Loại thực thể",
+    "filter_from": "Từ ngày",
+    "filter_to": "Đến ngày",
+    "filter_user": "Người thực hiện",
+    "filter_user_all": "Tất cả người dùng",
+    "reset_filters": "Xóa bộ lọc",
     "empty_title": "Chưa có bản ghi",
     "empty_description": "Chưa có nhật ký thao tác nào.",
     "load_failed": "Không tải được nhật ký.",
@@ -1031,6 +1168,11 @@
     "view_all": "Tất cả",
     "all_events": "Tất cả sự kiện",
     "filter_event": "Lọc theo sự kiện",
+    "bulk": {
+      "mark_attended": "Đánh dấu đã tham dự",
+      "mark_attended_success": "Đã cập nhật {count} đăng ký.",
+      "nothing_to_mark": "Không có đăng ký nào cần cập nhật trong vùng chọn."
+    },
     "status": {
       "registered": "Đã đăng ký",
       "attended": "Đã tham dự",
@@ -1140,10 +1282,12 @@
     "save_success": "Đã lưu sự kiện.",
     "delete_success": "Đã xóa sự kiện.",
     "publish_success": "Đã xuất bản.",
+    "unpublish_success": "Đã chuyển về nháp.",
     "create_failed": "Không thể tạo.",
     "save_failed": "Không thể lưu.",
     "delete_failed": "Không thể xóa.",
     "publish_failed": "Không thể xuất bản.",
+    "unpublish_failed": "Không thể chuyển về nháp.",
     "search_placeholder": "Tìm theo tiêu đề...",
     "empty_title": "Không có sự kiện",
     "empty_description": "Thêm sự kiện hoặc đổi bộ lọc.",
@@ -1181,6 +1325,7 @@
     },
     "actions": {
       "publish": "Xuất bản",
+      "unpublish": "Gỡ xuất bản (nháp)",
       "figures": "Nhân vật"
     }
   },
@@ -1282,11 +1427,24 @@
     },
     "status": {
       "draft": "Nháp",
+      "scheduled": "Đã lên lịch",
       "published": "Đã xuất bản"
     },
     "actions": {
       "publish": "Xuất bản",
-      "unpublish": "Gỡ xuất bản (nháp)"
+      "unpublish": "Gỡ xuất bản (nháp)",
+      "schedule": "Lên lịch xuất bản"
+    },
+    "schedule": {
+      "title": "Lên lịch xuất bản",
+      "datetime": "Thời điểm xuất bản",
+      "hint": "Chọn thời điểm trong tương lai để lên lịch; chọn quá khứ hoặc hiện tại để xuất bản ngay.",
+      "confirm": "Lưu lịch",
+      "success_scheduled": "Đã lên lịch xuất bản.",
+      "errors": {
+        "datetime_required": "Vui lòng chọn thời điểm xuất bản.",
+        "datetime_invalid": "Thời điểm không hợp lệ."
+      }
     }
   },
   "regions": {
@@ -1378,7 +1536,38 @@
     "search_button": "Tra cứu",
     "featured_section": "Sự kiện tiêu biểu",
     "no_events": "Chưa có sự kiện nào.",
-    "load_failed": "Không tải được dữ liệu sidebar."
+    "load_failed": "Không tải được dữ liệu sidebar.",
+    "saved": "Đã lưu",
+    "saved_empty": "Chưa có mục nào được lưu.",
+    "saved_remove": "Bỏ lưu",
+    "saved_categories": {
+      "veteran": "Cựu chiến binh",
+      "history": "Lịch sử",
+      "news": "Tin tức",
+      "event": "Sự kiện"
+    }
+  },
+  "saved_page": {
+    "title": "Đã lưu",
+    "description": "Danh sách nội dung bạn đã lưu — cựu chiến binh, sự kiện, tin tức, lịch sử.",
+    "all": "Tất cả",
+    "filter_label": "Lọc theo loại nội dung",
+    "type_label": "Loại nội dung",
+    "sort_label": "Sắp xếp",
+    "sort": {
+      "recent": "Mới lưu nhất",
+      "name": "Tên A → Z"
+    },
+    "clear_filters": "Xóa bộ lọc",
+    "filter": {
+      "status": "Trạng thái",
+      "unit": "Đơn vị",
+      "region": "Khu vực",
+      "period": "Giai đoạn",
+      "month": "Tháng"
+    },
+    "empty_title": "Chưa có mục nào được lưu",
+    "empty_description": "Bấm nút Lưu trên trang cựu chiến binh, sự kiện, tin tức hoặc lịch sử để thêm vào đây."
   },
   "user_breadcrumb": {
     "label": "Đường dẫn trang",
@@ -1426,7 +1615,7 @@
       "title": "Sức mạnh của khối đại đoàn kết",
       "veterans": {
         "label": "Cựu chiến binh đã đăng ký",
-        "hint": "+12,4% so với năm trước"
+        "hint": "Hồ sơ trên toàn cộng đồng"
       },
       "activities": {
         "label": "Hoạt động trong năm {year}",
@@ -1595,8 +1784,15 @@
   "user_library": {
     "eyebrow": "— THƯ VIỆN SỐ —",
     "title": "Thư viện số",
-    "description": "Duyệt hình ảnh, video và tư liệu số theo danh mục.",
+    "description": "Mỗi sự kiện lịch sử gồm đầy đủ hình ảnh, video và tài liệu.",
     "categories_label": "Danh mục thư viện",
+    "media_type_label": "Loại tư liệu",
+    "media_type": {
+      "all": "Tất cả",
+      "images": "Hình ảnh",
+      "videos": "Video",
+      "documents": "Tài liệu"
+    },
     "filters_title": "Tìm kiếm & lọc",
     "search_placeholder": "Tìm theo giai đoạn, sự kiện hoặc tên tư liệu...",
     "filter_period": "Giai đoạn",
@@ -1609,6 +1805,14 @@
     "empty_filtered": "Không có tư liệu phù hợp với bộ lọc hiện tại.",
     "load_failed": "Không tải được thư viện số.",
     "showing_category": "Danh mục: {category}",
+    "section_images": "Hình ảnh",
+    "section_videos": "Video",
+    "section_documents": "Tài liệu",
+    "count_images": "{count} ảnh",
+    "count_videos": "{count} video",
+    "count_documents": "{count} tài liệu",
+    "view_event": "Xem sự kiện",
+    "play_video": "Phát video: {name}",
     "categories": {
       "articles": "Bài viết",
       "images": "Hình ảnh",
@@ -1617,7 +1821,15 @@
     },
     "open_article": "Đọc bài viết: {title}",
     "view_media": "Xem tư liệu: {name}",
-    "download_file": "Tải tài liệu: {name}"
+    "download_file": "Tải tài liệu: {name}",
+    "phase": "Giai đoạn {n}",
+    "media_count_badge": "{count} tư liệu",
+    "showing_media": "{count} tư liệu",
+    "landmark_badge": "Trọng đại",
+    "prev_event": "Sự kiện trước",
+    "next_event": "Sự kiện tiếp",
+    "page_of": "{current} / {total}",
+    "timeline_label": "Dòng thời gian thư viện số"
   },
   "user_footer": {
     "brand_title": "HỘI CCB VIỆT NAM",
@@ -1701,7 +1913,14 @@
       "figures": "Nhân vật tiêu biểu",
       "related": "Sự kiện liên quan",
       "view_veteran_profile": "Xem hồ sơ CCB",
-      "view_count": "{count} lượt xem"
+      "view_count": "{count} lượt xem",
+      "resources_kicker": "Tư liệu số",
+      "resources": "Ảnh · Video · Tài liệu",
+      "resources_images": "Hình ảnh",
+      "resources_videos": "Video",
+      "resources_documents": "Tài liệu",
+      "open_in_library": "Mở trong Thư viện số",
+      "media_count": "{count} tư liệu"
     },
     "news": {
       "eyebrow": "— TIN TỨC & NGHIÊN CỨU —",
@@ -1848,6 +2067,21 @@
       "portrait_alt": "Chân dung {name}",
       "sidebar_meta": "Đơn vị phục vụ",
       "no_service_aside": "Chưa có thông tin quá trình phục vụ.",
+      "connect": {
+        "action": "Kết nối",
+        "pending": "Đang chờ chấp nhận",
+        "incoming": "Đã gửi cho bạn",
+        "connected": "Đã kết nối",
+        "dialog_title": "Gửi yêu cầu kết nối",
+        "dialog_desc": "Chọn mối liên hệ với {name} rồi gửi yêu cầu kết nối.",
+        "type_label": "Loại kết nối",
+        "submit": "Gửi yêu cầu",
+        "success": "Đã gửi yêu cầu kết nối.",
+        "failed": "Không gửi được yêu cầu kết nối.",
+        "accept": "Chấp nhận",
+        "accepted": "Đã chấp nhận kết nối.",
+        "accept_failed": "Không chấp nhận được kết nối."
+      },
       "memories": {
         "title": "Hồi ức cựu chiến binh",
         "highlight_title": "Hồi ức CCB",

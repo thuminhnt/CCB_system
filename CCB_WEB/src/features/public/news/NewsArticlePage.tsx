@@ -19,13 +19,17 @@ import {
   UserPortalDetailRoot,
   UserPortalDetailSection,
 } from "@/features/user/_shared/portal/UserPortalDetail";
+import { articleMonthKey } from "@/features/public/news/newsPortalGrouping";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { ContentLoadingState } from "@/shared/ui";
+import { ShareButton } from "@/shared/social/ShareButton";
+import { BookmarkButton } from "@/shared/social/BookmarkButton";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 
 export function NewsArticlePage() {
   const { slug = "" } = useParams();
@@ -100,6 +104,7 @@ export function NewsArticlePage() {
       <PageMeta
         title={article?.title ?? t("public.news.not_found")}
         description={article?.content?.slice(0, 160) ?? undefined}
+        image={resolveMediaUrl(heroUrl) ?? undefined}
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
@@ -161,8 +166,21 @@ export function NewsArticlePage() {
                 </>
               }
               aside={
-                hasAsideLinks ? (
-                  <UserPortalDetailPanel title={t("public.news.sidebar_links")}>
+                <UserPortalDetailPanel title={t("public.news.sidebar_links")}>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    <ShareButton
+                      title={article.title}
+                      text={article.content?.slice(0, 160) ?? undefined}
+                    />
+                    <BookmarkButton
+                      type="news"
+                      id={article.slug}
+                      title={article.title}
+                      path={`/news/${article.slug}`}
+                      meta={{ month: articleMonthKey(article) }}
+                    />
+                  </div>
+                  {hasAsideLinks ? (
                     <div className="uc-detail-panel__links">
                       {article.historicalEventTitle ? (
                         <div>
@@ -185,8 +203,8 @@ export function NewsArticlePage() {
                         </div>
                       ) : null}
                     </div>
-                  </UserPortalDetailPanel>
-                ) : undefined
+                  ) : null}
+                </UserPortalDetailPanel>
               }
             />
 

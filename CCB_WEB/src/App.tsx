@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ForbiddenPage } from "@/shared/auth/ForbiddenPage";
 import { RequireAuth } from "@/shared/auth/RequireAuth";
@@ -15,43 +16,115 @@ import { NewsArticlePage } from "@/features/public/news/NewsArticlePage";
 import { SearchPage } from "@/features/public/search/SearchPage";
 import { VeteransListPage } from "@/features/public/veterans/VeteransListPage";
 import { VeteranDetailPage } from "@/features/public/veterans/VeteranDetailPage";
-import { VeteransMapPage } from "@/features/public/veterans/VeteransMapPage";
 import { EventsListPage } from "@/features/public/events/EventsListPage";
 import { EventDetailPage } from "@/features/public/events/EventDetailPage";
 import { CommunityAppealsListPage } from "@/features/public/community/CommunityAppealsListPage";
 import { CommunityAppealDetailPage } from "@/features/public/community/CommunityAppealDetailPage";
 import { ProfilePage } from "@/shared/profile/ProfilePage";
-import { PeriodsPage } from "@/features/admin/periods/PeriodsPage";
-import { RegionsPage } from "@/features/admin/regions/RegionsPage";
-import { TagsPage } from "@/features/admin/tags/TagsPage";
-import { UnitsPage } from "@/features/admin/units/UnitsPage";
-import { DashboardPage } from "@/features/admin/dashboard/DashboardPage";
-import { UsersPage } from "@/features/admin/users/UsersPage";
-import { ArticlesPage } from "@/features/admin/articles/ArticlesPage";
-import { HistoricalEventsPage } from "@/features/admin/historical-events/HistoricalEventsPage";
-import { HistoricalFiguresPage } from "@/features/admin/historical-figures/HistoricalFiguresPage";
-import { CommunityEventsPage } from "@/features/admin/community-events/CommunityEventsPage";
-import { CommunityAppealsPage } from "@/features/admin/community-appeals/CommunityAppealsPage";
-import { EventRegistrationsPage } from "@/features/admin/event-registrations/EventRegistrationsPage";
 import { NotificationsPage } from "@/shared/notifications/NotificationsPage";
 import { CrossRoleShellLayout } from "@/shared/layout/CrossRoleShellLayout";
-import { ConnectionsPage } from "@/features/admin/connections/ConnectionsPage";
-import { MediaPage } from "@/features/admin/media/MediaPage";
-import { AuditLogsPage } from "@/features/admin/audit-logs/AuditLogsPage";
 import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
 import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
 import { VeteranHomeRedirect } from "@/layout/veteran/VeteranHomeRedirect";
 import { UserHubPage } from "@/features/user/hub/UserHubPage";
 import { HistoryPage } from "@/features/user/history/HistoryPage";
 import { LibraryPage } from "@/features/user/library/LibraryPage";
+import { SavedBookmarksPage } from "@/features/user/saved/SavedBookmarksPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
-import { VeteranVerificationsPage } from "@/features/admin/veteran-verifications/VeteranVerificationsPage";
-import { StoryPage } from "@/features/user/story/StoryPage";
+import { RouteFallback } from "@/shared/ui/RouteFallback";
+
+// Heavy, route-scoped bundles (three.js, leaflet, admin CRUD kit) are split out
+// so the public/user portal loads without them.
+const StoryPage = lazy(() =>
+  import("@/features/user/story/StoryPage").then((m) => ({ default: m.StoryPage }))
+);
+const VeteransMapPage = lazy(() =>
+  import("@/features/public/veterans/VeteransMapPage").then((m) => ({
+    default: m.VeteransMapPage,
+  }))
+);
+const PeriodsPage = lazy(() =>
+  import("@/features/admin/periods/PeriodsPage").then((m) => ({ default: m.PeriodsPage }))
+);
+const RegionsPage = lazy(() =>
+  import("@/features/admin/regions/RegionsPage").then((m) => ({ default: m.RegionsPage }))
+);
+const TagsPage = lazy(() =>
+  import("@/features/admin/tags/TagsPage").then((m) => ({ default: m.TagsPage }))
+);
+const UnitsPage = lazy(() =>
+  import("@/features/admin/units/UnitsPage").then((m) => ({ default: m.UnitsPage }))
+);
+const DashboardPage = lazy(() =>
+  import("@/features/admin/dashboard/DashboardPage").then((m) => ({
+    default: m.DashboardPage,
+  }))
+);
+const UsersPage = lazy(() =>
+  import("@/features/admin/users/UsersPage").then((m) => ({ default: m.UsersPage }))
+);
+const ArticlesPage = lazy(() =>
+  import("@/features/admin/articles/ArticlesPage").then((m) => ({ default: m.ArticlesPage }))
+);
+const HistoricalEventsPage = lazy(() =>
+  import("@/features/admin/historical-events/HistoricalEventsPage").then((m) => ({
+    default: m.HistoricalEventsPage,
+  }))
+);
+const HistoricalFiguresPage = lazy(() =>
+  import("@/features/admin/historical-figures/HistoricalFiguresPage").then((m) => ({
+    default: m.HistoricalFiguresPage,
+  }))
+);
+const CommunityEventsPage = lazy(() =>
+  import("@/features/admin/community-events/CommunityEventsPage").then((m) => ({
+    default: m.CommunityEventsPage,
+  }))
+);
+const CommunityAppealsPage = lazy(() =>
+  import("@/features/admin/community-appeals/CommunityAppealsPage").then((m) => ({
+    default: m.CommunityAppealsPage,
+  }))
+);
+const EventRegistrationsPage = lazy(() =>
+  import("@/features/admin/event-registrations/EventRegistrationsPage").then((m) => ({
+    default: m.EventRegistrationsPage,
+  }))
+);
+const ConnectionsPage = lazy(() =>
+  import("@/features/admin/connections/ConnectionsPage").then((m) => ({
+    default: m.ConnectionsPage,
+  }))
+);
+const MediaPage = lazy(() =>
+  import("@/features/admin/media/MediaPage").then((m) => ({ default: m.MediaPage }))
+);
+const AuditLogsPage = lazy(() =>
+  import("@/features/admin/audit-logs/AuditLogsPage").then((m) => ({
+    default: m.AuditLogsPage,
+  }))
+);
+const VeteranVerificationsPage = lazy(() =>
+  import("@/features/admin/veteran-verifications/VeteranVerificationsPage").then((m) => ({
+    default: m.VeteranVerificationsPage,
+  }))
+);
+const AnnouncementsPage = lazy(() =>
+  import("@/features/admin/announcements/AnnouncementsPage").then((m) => ({
+    default: m.AnnouncementsPage,
+  }))
+);
+const CommunityModerationPage = lazy(() =>
+  import("@/features/admin/moderation/CommunityModerationPage").then((m) => ({
+    default: m.CommunityModerationPage,
+  }))
+);
 
 export default function App() {
   return (
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -60,6 +133,7 @@ export default function App() {
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
+        <Route path="/saved" element={<SavedBookmarksPage />} />
         <Route path="/story" element={<StoryPage />} />
         <Route path="/news" element={<NewsHubPage />} />
         <Route path="/news/posts" element={<Navigate to="/posts" replace />} />
@@ -123,11 +197,14 @@ export default function App() {
             <Route path="articles" element={<ArticlesPage />} />
             <Route path="media" element={<MediaPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
+            <Route path="announcements" element={<AnnouncementsPage />} />
+            <Route path="moderation" element={<CommunityModerationPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
           </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

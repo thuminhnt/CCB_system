@@ -60,6 +60,17 @@
     "description": "Your veteran profile dashboard with connections and events.",
     "load_failed": "Could not load overview data.",
     "edit_profile": "Edit profile",
+    "verification_banner": {
+      "none_title": "Verify your veteran profile",
+      "none_desc": "Upload your ID card to earn a verified badge, build trust, and connect with comrades.",
+      "none_cta": "Verify now",
+      "rejected_title": "Verification request rejected",
+      "rejected_desc": "Please review your details and resubmit your ID card photo for verification.",
+      "rejected_cta": "Resubmit",
+      "pending_title": "Verification pending review",
+      "pending_desc": "Your verification request has been submitted and is awaiting admin approval.",
+      "dismiss": "Dismiss"
+    },
     "view_all_registrations": "View all events",
     "view_all_connections": "View all connections",
     "prev_month": "Previous month",
@@ -178,7 +189,21 @@
     "avatar_upload_success": "Avatar uploaded.",
     "avatar_upload_failed": "Avatar upload failed.",
     "service_history_button": "Manage service history",
-    "service_history_desc": "Add or update your military units, regions, and service periods."
+    "service_history_desc": "Add or update your military units, regions, and service periods.",
+    "completeness": {
+      "title": "Profile completeness",
+      "percent": "{percent}% complete",
+      "all_done": "Your profile is complete. Thank you!",
+      "hint": "Complete the items below so comrades can find and connect with you more easily.",
+      "items": {
+        "avatar": "Profile photo",
+        "birth_year": "Birth year",
+        "hometown": "Hometown",
+        "bio": "Achievements / bio",
+        "service_history": "Service history",
+        "verified": "ID verification"
+      }
+    }
   },
   "veteran_registrations": {
     "page_title": "Event registrations",
@@ -198,14 +223,28 @@
     "label": "Notifications",
     "title": "Notifications",
     "page_title": "Notifications",
-    "page_description": "All system notifications — click an item to mark as read.",
-    "empty": "No notifications yet.",
+    "page_description": "All of your system notifications. Tap an item to open it and mark it as read.",
+    "empty": "You have no notifications yet. Updates about connections, events and posts will show up here.",
+    "empty_title": "No notifications yet",
     "unread_count": "{count} unread",
+    "unread_badge": "Unread",
+    "summary_hint": "Tap any item to view details and mark it as read.",
+    "all_read": "You are all caught up.",
+    "group": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
     "refresh": "Refresh",
     "view_all": "View all",
+    "mark_all_read": "Mark all read",
     "back_to_dashboard": "Back to dashboard",
     "load_failed": "Could not load notifications.",
     "mark_read_failed": "Could not mark as read."
+  },
+  "media": {
+    "file_too_large": "File exceeds the allowed size limit.",
+    "invalid_type": "File type is not supported."
   },
   "roles": {
     "admin": "Admin",
@@ -277,6 +316,8 @@
     "articles": "Articles",
     "media": "Media library",
     "audit_logs": "Audit logs",
+    "announcements": "Announcements",
+    "moderation": "Post moderation",
     "group": {
       "shared": "shared",
       "dt1": "DT1 — CCB community",
@@ -294,6 +335,14 @@
     "section_dt1_desc": "Profiles, connections, and community activity.",
     "section_dt2": "DT2 — Digital history",
     "section_dt2_desc": "Content production and view counts.",
+    "actions": {
+      "title": "Needs attention",
+      "pending_verifications": "CCCD pending review",
+      "pending_connections": "Pending connections",
+      "draft_events": "Draft historical events",
+      "draft_articles": "Draft articles",
+      "upcoming_events": "Upcoming events"
+    },
     "stats": {
       "total_veterans": "Total veterans",
       "active_veterans": "Active veterans",
@@ -432,6 +481,13 @@
     "more_actions": "More actions",
     "yes": "Yes",
     "no": "No",
+    "share": "Share",
+    "share_copied": "Link copied to clipboard.",
+    "share_failed": "Could not share.",
+    "bookmark": "Save",
+    "bookmark_saved": "Saved",
+    "bookmark_added": "Saved for later.",
+    "bookmark_removed": "Removed from saved.",
     "api_unreachable": "Cannot reach API at {url}. Start backend: cd CCB_API && dotnet run",
     "request_failed": "Request failed. Please try again.",
     "empty_dash": "—",
@@ -707,12 +763,93 @@
       "document": "Document"
     }
   },
+  "admin": {
+    "bulk": {
+      "select_row": "Select row",
+      "selected": "{count} selected",
+      "clear": "Clear selection",
+      "publish": "Bulk publish",
+      "delete": "Bulk delete",
+      "publish_success": "Published {count} item(s).",
+      "delete_success": "Deleted {count} item(s).",
+      "nothing_to_publish": "No draft items in the current selection."
+    },
+    "export": {
+      "csv": "Export CSV",
+      "success": "Exported {count} row(s).",
+      "failed": "Could not export CSV."
+    }
+  },
+  "announcements": {
+    "page_title": "Send announcements",
+    "page_description": "Send in-app notifications to users by audience.",
+    "hint": "Notifications appear in each user's notification bell.",
+    "send_button": "Send",
+    "send_success": "Sent {count} notification(s).",
+    "send_failed": "Could not send notifications.",
+    "progress": "Sending {sent}/{total}...",
+    "fields": {
+      "target": "Audience",
+      "type": "Notification type",
+      "user_id": "User ID",
+      "user_id_placeholder": "Enter user GUID",
+      "role": "Role",
+      "event": "Event",
+      "event_placeholder": "Select event",
+      "title": "Title",
+      "title_placeholder": "Notification title",
+      "content": "Content",
+      "content_placeholder": "Optional details"
+    },
+    "target": {
+      "all": "All users",
+      "user": "Single user",
+      "role": "By role",
+      "event_registrants": "Event registrants"
+    },
+    "type": {
+      "general": "General",
+      "event_reminder": "Event reminder",
+      "content_update": "Content update"
+    },
+    "errors": {
+      "title_required": "Title is required.",
+      "user_required": "User ID is required.",
+      "event_required": "Please select an event.",
+      "no_recipients": "No matching recipients."
+    }
+  },
+  "moderation": {
+    "page_title": "Post moderation",
+    "page_description": "Review and remove inappropriate community posts.",
+    "load_failed": "Could not load posts.",
+    "search_placeholder": "Search by content or author...",
+    "empty_title": "No posts",
+    "empty_description": "No community posts in the feed yet.",
+    "entity_name": "post",
+    "delete_title": "Remove post",
+    "delete_description": "Remove post by {author}? This cannot be undone.",
+    "delete_success": "Post removed.",
+    "delete_failed": "Could not remove post.",
+    "fields": {
+      "author": "Author",
+      "content": "Content",
+      "likes": "Likes",
+      "comments": "Comments",
+      "created_at": "Posted at"
+    }
+  },
   "audit_logs": {
     "page_title": "Audit logs",
     "page_description": "Track important changes — read only.",
     "detail_title": "Log detail",
     "search_placeholder": "Filter by entity type (server-side)...",
     "filter_entity": "Entity type",
+    "filter_from": "From date",
+    "filter_to": "To date",
+    "filter_user": "Actor",
+    "filter_user_all": "All users",
+    "reset_filters": "Clear filters",
     "empty_title": "No records",
     "empty_description": "No audit log entries yet.",
     "load_failed": "Could not load audit logs.",
@@ -1031,6 +1168,11 @@
     "view_all": "All",
     "all_events": "All events",
     "filter_event": "Filter by event",
+    "bulk": {
+      "mark_attended": "Mark attended",
+      "mark_attended_success": "Updated {count} registration(s).",
+      "nothing_to_mark": "No registrations to update in the current selection."
+    },
     "status": {
       "registered": "Registered",
       "attended": "Attended",
@@ -1140,10 +1282,12 @@
     "save_success": "Event saved.",
     "delete_success": "Event deleted.",
     "publish_success": "Published.",
+    "unpublish_success": "Moved to draft.",
     "create_failed": "Could not create.",
     "save_failed": "Could not save.",
     "delete_failed": "Could not delete.",
     "publish_failed": "Could not publish.",
+    "unpublish_failed": "Could not unpublish.",
     "search_placeholder": "Search by title...",
     "empty_title": "No events",
     "empty_description": "Add an event or change filters.",
@@ -1181,6 +1325,7 @@
     },
     "actions": {
       "publish": "Publish",
+      "unpublish": "Unpublish (draft)",
       "figures": "Figures"
     }
   },
@@ -1282,11 +1427,24 @@
     },
     "status": {
       "draft": "Draft",
+      "scheduled": "Scheduled",
       "published": "Published"
     },
     "actions": {
       "publish": "Publish",
-      "unpublish": "Unpublish (draft)"
+      "unpublish": "Unpublish (draft)",
+      "schedule": "Schedule publish"
+    },
+    "schedule": {
+      "title": "Schedule publish",
+      "datetime": "Publish time",
+      "hint": "Pick a future time to schedule; pick past or now to publish immediately.",
+      "confirm": "Save schedule",
+      "success_scheduled": "Publish scheduled.",
+      "errors": {
+        "datetime_required": "Please choose a publish time.",
+        "datetime_invalid": "Invalid date/time."
+      }
     }
   },
   "regions": {
@@ -1379,7 +1537,38 @@
     "search_button": "Search",
     "featured_section": "Featured events",
     "no_events": "No events yet.",
-    "load_failed": "Could not load sidebar data."
+    "load_failed": "Could not load sidebar data.",
+    "saved": "Saved",
+    "saved_empty": "No saved items yet.",
+    "saved_remove": "Remove bookmark",
+    "saved_categories": {
+      "veteran": "Veterans",
+      "history": "History",
+      "news": "News",
+      "event": "Events"
+    }
+  },
+  "saved_page": {
+    "title": "Saved",
+    "description": "Content you have saved — veterans, events, news, history.",
+    "all": "All",
+    "filter_label": "Filter by content type",
+    "type_label": "Content type",
+    "sort_label": "Sort",
+    "sort": {
+      "recent": "Recently saved",
+      "name": "Name A → Z"
+    },
+    "clear_filters": "Clear filters",
+    "filter": {
+      "status": "Status",
+      "unit": "Unit",
+      "region": "Region",
+      "period": "Period",
+      "month": "Month"
+    },
+    "empty_title": "No saved items yet",
+    "empty_description": "Use the Save button on a veteran, event, news or history page to add it here."
   },
   "user_breadcrumb": {
     "label": "Breadcrumb",
@@ -1427,7 +1616,7 @@
       "title": "The strength of national unity",
       "veterans": {
         "label": "Registered veterans",
-        "hint": "+12.4% year over year"
+        "hint": "Profiles across the community"
       },
       "activities": {
         "label": "Activities in {year}",
@@ -1596,8 +1785,15 @@
   "user_library": {
     "eyebrow": "— DIGITAL LIBRARY —",
     "title": "Digital library",
-    "description": "Browse images, videos, and digital resources by category.",
+    "description": "Every historical event, with its images, videos, and documents together.",
     "categories_label": "Library categories",
+    "media_type_label": "Media type",
+    "media_type": {
+      "all": "All",
+      "images": "Images",
+      "videos": "Videos",
+      "documents": "Documents"
+    },
     "filters_title": "Search & filter",
     "search_placeholder": "Search by period, event, or media name...",
     "filter_period": "Period",
@@ -1610,6 +1806,14 @@
     "empty_filtered": "No media matches the current filters.",
     "load_failed": "Could not load library content.",
     "showing_category": "Category: {category}",
+    "section_images": "Images",
+    "section_videos": "Videos",
+    "section_documents": "Documents",
+    "count_images": "{count} images",
+    "count_videos": "{count} videos",
+    "count_documents": "{count} documents",
+    "view_event": "View event",
+    "play_video": "Play video: {name}",
     "categories": {
       "articles": "Articles",
       "images": "Images",
@@ -1618,7 +1822,15 @@
     },
     "open_article": "Read article: {title}",
     "view_media": "View media: {name}",
-    "download_file": "Download file: {name}"
+    "download_file": "Download file: {name}",
+    "phase": "Phase {n}",
+    "media_count_badge": "{count} items",
+    "showing_media": "{count} items",
+    "landmark_badge": "Landmark",
+    "prev_event": "Previous event",
+    "next_event": "Next event",
+    "page_of": "{current} / {total}",
+    "timeline_label": "Digital library timeline"
   },
   "user_footer": {
     "brand_title": "VIETNAM VETERANS ASSOCIATION",
@@ -1702,7 +1914,14 @@
       "figures": "Notable figures",
       "related": "Related events",
       "view_veteran_profile": "View veteran profile",
-      "view_count": "{count} views"
+      "view_count": "{count} views",
+      "resources_kicker": "Digital resources",
+      "resources": "Photos · Video · Documents",
+      "resources_images": "Images",
+      "resources_videos": "Videos",
+      "resources_documents": "Documents",
+      "open_in_library": "Open in Digital library",
+      "media_count": "{count} media"
     },
     "news": {
       "eyebrow": "— NEWS & RESEARCH —",
@@ -1849,6 +2068,21 @@
       "portrait_alt": "Portrait of {name}",
       "sidebar_meta": "Service units",
       "no_service_aside": "No service history on record.",
+      "connect": {
+        "action": "Connect",
+        "pending": "Awaiting acceptance",
+        "incoming": "Sent to you",
+        "connected": "Connected",
+        "dialog_title": "Send connection request",
+        "dialog_desc": "Choose your relationship with {name}, then send the request.",
+        "type_label": "Connection type",
+        "submit": "Send request",
+        "success": "Connection request sent.",
+        "failed": "Could not send the connection request.",
+        "accept": "Accept",
+        "accepted": "Connection accepted.",
+        "accept_failed": "Could not accept the connection."
+      },
       "memories": {
         "title": "Veteran memories",
         "highlight_title": "CCB memories",

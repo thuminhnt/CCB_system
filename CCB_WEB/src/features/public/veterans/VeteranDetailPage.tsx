@@ -14,8 +14,12 @@ import {
 } from "@/features/user/_shared/portal/UserPortalDetail";
 import { useReveal } from "@/shared/motion/useReveal";
 import { ContentLoadingState } from "@/shared/ui";
+import { ShareButton } from "@/shared/social/ShareButton";
+import { BookmarkButton } from "@/shared/social/BookmarkButton";
+import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { useI18n } from "@/i18n/I18nProvider";
 import { VeteranDetailPortrait } from "@/features/public/veterans/VeteranDetailPortrait";
+import { VeteranConnectButton } from "@/features/public/veterans/VeteranConnectButton";
 import { VeteranMemoriesSection } from "@/features/public/veterans/VeteranMemoriesSection";
 import "@/features/public/veterans/veteransPortal.css";
 
@@ -88,6 +92,7 @@ export function VeteranDetailPage() {
       <PageMeta
         title={veteran?.fullName ?? t("public.veterans.not_found")}
         description={veteran?.achievements ?? veteran?.hometown ?? undefined}
+        image={resolveMediaUrl(veteran?.avatarUrl) ?? undefined}
       />
       <UserPortalDetailRoot rootRef={rootRef}>
         {loading ? (
@@ -150,6 +155,29 @@ export function VeteranDetailPage() {
                       {veteran.achievements}
                     </p>
                   ) : null}
+
+                  <div className="uc-veteran-masthead__actions">
+                    <VeteranConnectButton
+                      targetVeteranId={veteran.id}
+                      targetName={veteran.fullName}
+                    />
+                    <ShareButton
+                      title={veteran.fullName}
+                      text={veteran.achievements ?? veteran.hometown ?? undefined}
+                    />
+                    <BookmarkButton
+                      type="veteran"
+                      id={veteran.id}
+                      title={veteran.fullName}
+                      path={`/veterans/${veteran.id}`}
+                      meta={{
+                        status: veteran.status,
+                        ...(history[0]?.unitId ? { unitId: history[0].unitId } : {}),
+                        ...(history[0]?.regionId ? { regionId: history[0].regionId } : {}),
+                        ...(history[0]?.periodId ? { periodId: history[0].periodId } : {}),
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -87,6 +87,13 @@ export async function publishHistoricalEvent(id: string) {
   return unwrapApi(data);
 }
 
+export async function unpublishHistoricalEvent(id: string) {
+  const { data } = await apiClient.put<ApiResponse<boolean>>(
+    `/api/historical-events/${id}/unpublish`
+  );
+  return unwrapApi(data);
+}
+
 export async function fetchRelatedHistoricalEvents(eventId: string) {
   const { data } = await apiClient.get<ApiResponse<HistoricalEvent[]>>(
     `/api/historical-events/${eventId}/related`

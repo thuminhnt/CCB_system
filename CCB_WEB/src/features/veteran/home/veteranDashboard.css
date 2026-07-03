@@ -4,6 +4,89 @@
   padding-bottom: clamp(2.5rem, 6vh, 4rem);
 }
 
+/* Verification reminder banner */
+.veteran-verify-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--uc-canvas-line-gold, var(--uc-canvas-line));
+  background: var(--uc-canvas-paper);
+  padding: 0.95rem 1.1rem;
+  box-shadow: 0 8px 24px rgba(42, 10, 12, 0.05);
+}
+
+.veteran-verify-banner.is-danger {
+  border-color: color-mix(in srgb, #b3261e 45%, var(--uc-canvas-line));
+  background: color-mix(in srgb, #b3261e 6%, var(--uc-canvas-paper));
+}
+
+.veteran-verify-banner.is-pending {
+  border-color: color-mix(in srgb, var(--uc-gold, #b8860b) 45%, var(--uc-canvas-line));
+}
+
+.veteran-verify-banner__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--uc-canvas-red) 12%, transparent);
+  color: var(--uc-canvas-red);
+  flex-shrink: 0;
+}
+
+.veteran-verify-banner.is-danger .veteran-verify-banner__icon {
+  background: color-mix(in srgb, #b3261e 14%, transparent);
+  color: #b3261e;
+}
+
+.veteran-verify-banner__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.veteran-verify-banner__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--uc-canvas-ink);
+}
+
+.veteran-verify-banner__desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.veteran-verify-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.veteran-verify-banner__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--uc-canvas-ink-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.veteran-verify-banner__dismiss:hover {
+  background: var(--uc-canvas-cream);
+  color: var(--uc-canvas-ink);
+}
+
 .veteran-dashboard [data-slot="card"] {
   border-color: var(--uc-canvas-line);
   background: var(--uc-canvas-cream);
@@ -13,6 +96,15 @@
 
 .veteran-dashboard [data-slot="card"]:hover {
   border-color: var(--uc-canvas-line-gold);
+}
+
+.veteran-dashboard__stat-link {
+  text-decoration: none;
+}
+
+.veteran-dashboard__stat-link:hover .veteran-dashboard__stat--link {
+  border-color: var(--uc-canvas-line-gold);
+  background: color-mix(in srgb, var(--uc-canvas-red) 4%, var(--uc-canvas-cream));
 }
 
 .veteran-dashboard [data-slot="card-title"] {

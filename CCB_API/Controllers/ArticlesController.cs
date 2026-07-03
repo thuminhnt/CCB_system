@@ -80,9 +80,9 @@ public class ArticlesController : ControllerBase
 
     [HttpPut("{id}/publish")]
     [Authorize(Roles = "admin")]
-    public async Task<IActionResult> Publish(Guid id)
+    public async Task<IActionResult> Publish(Guid id, [FromBody] PublishArticleRequest? request = null)
     {
-        var result = await _service.PublishAsync(id);
+        var result = await _service.PublishAsync(id, request?.PublishAt);
         return result.Success ? Ok(result) : NotFound(result);
     }
 

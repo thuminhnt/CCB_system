@@ -29,6 +29,8 @@ public static class ErrorMessageKeys
     public const string CommunityEventNotRegistered = "community_events.not_registered";
 
     public const string MediaUploadFailed = "media.upload_failed";
+    public const string MediaFileTooLarge = "media.file_too_large";
+    public const string MediaInvalidType = "media.invalid_type";
 
     public const string VeteranProfileRequired = "veterans.profile_required";
 

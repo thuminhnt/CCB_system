@@ -7,6 +7,7 @@ import { VeteranDashboardRecentConnectionsCard } from "@/features/veteran/home/V
 import { VeteranDashboardServiceHistoryCard } from "@/features/veteran/home/VeteranDashboardServiceHistoryCard";
 import { VeteranDashboardStatsRow } from "@/features/veteran/home/VeteranDashboardStatsRow";
 import { VeteranDashboardUpcomingEventsCard } from "@/features/veteran/home/VeteranDashboardUpcomingEventsCard";
+import { VeteranVerificationBanner } from "@/features/veteran/home/VeteranVerificationBanner";
 import { useVeteranDashboardViewModel } from "@/features/veteran/home/useVeteranDashboardViewModel";
 import type { VeteranDashboardData } from "@/features/veteran/home/useVeteranDashboardData";
 import { Button } from "@/ui/button";
@@ -25,6 +26,8 @@ export function VeteranDashboard({ data }: VeteranDashboardProps) {
   return (
     <div className="veteran-dashboard uc-portal__body !pt-6" ref={rootRef}>
       <div className="flex w-full flex-col gap-6">
+        <VeteranVerificationBanner />
+
         <VeteranDashboardStatsRow
           t={vm.t}
           connections={vm.connections}
