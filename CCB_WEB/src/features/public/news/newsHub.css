@@ -748,11 +748,18 @@
 }
 
 .uc-post-card {
-  padding: 1rem;
+  padding: 1.25rem;
   border: 1px solid var(--uc-canvas-line);
   border-radius: 0.75rem;
   background: var(--uc-canvas-paper);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--uc-canvas-ink) 6%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--uc-canvas-ink) 3%, transparent), 0 1px 2px color-mix(in srgb, var(--uc-canvas-ink) 5%, transparent);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.uc-post-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--uc-canvas-line-gold);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--uc-canvas-ink) 6%, transparent), 0 2px 4px color-mix(in srgb, var(--uc-canvas-ink) 4%, transparent);
 }
 
 .uc-post-card__head {
@@ -883,7 +890,7 @@
 
 .uc-post-card__actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 0.35rem;
   padding-top: 0.35rem;
   border-top: 1px solid var(--uc-canvas-line);

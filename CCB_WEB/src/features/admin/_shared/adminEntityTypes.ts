@@ -3,6 +3,7 @@ export const ADMIN_ENTITY_TYPE_VALUES = [
   "user",
   "veteran",
   "community_event",
+  "community_appeal",
   "historical_event",
   "article",
   "tag",

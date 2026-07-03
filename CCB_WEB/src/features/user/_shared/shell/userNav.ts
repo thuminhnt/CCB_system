@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Calendar,
+  HeartHandshake,
   Home,
   Library,
   MessageSquare,
@@ -41,6 +42,11 @@ export const USER_NAV_ITEMS: UserNavItem[] = [
     to: "/posts",
     labelKey: "user_header.nav.posts",
     icon: MessageSquare,
+  },
+  {
+    to: "/community",
+    labelKey: "user_header.nav.community",
+    icon: HeartHandshake,
   },
   {
     to: "/events",

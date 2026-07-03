@@ -27,6 +27,8 @@ public class AppDbContext : DbContext
     public DbSet<ServiceHistory> ServiceHistories => Set<ServiceHistory>();
     public DbSet<VeteranConnection> VeteranConnections => Set<VeteranConnection>();
     public DbSet<CommunityEvent> CommunityEvents => Set<CommunityEvent>();
+    public DbSet<CommunityAppeal> CommunityAppeals => Set<CommunityAppeal>();
+    public DbSet<CommunityAppealComment> CommunityAppealComments => Set<CommunityAppealComment>();
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
 
     // DT2

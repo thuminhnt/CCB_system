@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { getAccessToken } from "@/lib/authStorage";
 import { PostAuthorIdentity } from "@/features/public/news/components/PostAuthorIdentity";
-import type { CommentNode } from "@/features/public/news/commentTree";
+import type { CommentNode } from "@/features/public/_shared/commentTree";
 
 type CommentAvatarProps = {
   name: string;

@@ -1,5 +1,6 @@
 using AutoMapper;
 using CCB_API.DTOs.Articles;
+using CCB_API.DTOs.CommunityAppeals;
 using CCB_API.DTOs.CommunityEvents;
 using CCB_API.DTOs.HistoricalEvents;
 using CCB_API.DTOs.Media;
@@ -55,6 +56,11 @@ public class MappingProfile : Profile
             .ForMember(d => d.RegionName, opt => opt.MapFrom(s => s.Region != null ? s.Region.Name : null))
             .ForMember(d => d.CurrentParticipants, opt => opt.MapFrom(s => s.EventRegistrations.Count(er => er.Status != "cancelled")));
         CreateMap<CreateCommunityEventRequest, CommunityEvent>();
+
+        // CommunityAppeal
+        CreateMap<CommunityAppeal, CommunityAppealDto>()
+            .ForMember(d => d.AuthorName, opt => opt.MapFrom(s => s.Author.FullName));
+        CreateMap<CreateCommunityAppealRequest, CommunityAppeal>();
 
         // HistoricalEvent
         CreateMap<HistoricalEvent, HistoricalEventDto>()
