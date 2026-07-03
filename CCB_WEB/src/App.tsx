@@ -18,6 +18,8 @@ import { VeteranDetailPage } from "@/features/public/veterans/VeteranDetailPage"
 import { VeteransMapPage } from "@/features/public/veterans/VeteransMapPage";
 import { EventsListPage } from "@/features/public/events/EventsListPage";
 import { EventDetailPage } from "@/features/public/events/EventDetailPage";
+import { CommunityAppealsListPage } from "@/features/public/community/CommunityAppealsListPage";
+import { CommunityAppealDetailPage } from "@/features/public/community/CommunityAppealDetailPage";
 import { ProfilePage } from "@/shared/profile/ProfilePage";
 import { PeriodsPage } from "@/features/admin/periods/PeriodsPage";
 import { RegionsPage } from "@/features/admin/regions/RegionsPage";
@@ -29,6 +31,7 @@ import { ArticlesPage } from "@/features/admin/articles/ArticlesPage";
 import { HistoricalEventsPage } from "@/features/admin/historical-events/HistoricalEventsPage";
 import { HistoricalFiguresPage } from "@/features/admin/historical-figures/HistoricalFiguresPage";
 import { CommunityEventsPage } from "@/features/admin/community-events/CommunityEventsPage";
+import { CommunityAppealsPage } from "@/features/admin/community-appeals/CommunityAppealsPage";
 import { EventRegistrationsPage } from "@/features/admin/event-registrations/EventRegistrationsPage";
 import { NotificationsPage } from "@/shared/notifications/NotificationsPage";
 import { CrossRoleShellLayout } from "@/shared/layout/CrossRoleShellLayout";
@@ -68,6 +71,8 @@ export default function App() {
         <Route path="/veterans" element={<VeteransListPage />} />
         <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/events" element={<EventsListPage />} />
+        <Route path="/community/:slug" element={<CommunityAppealDetailPage />} />
+        <Route path="/community" element={<CommunityAppealsListPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/user" element={<UserOnlyLayout />}>
             <Route index element={<Navigate to="/" replace />} />
@@ -107,6 +112,7 @@ export default function App() {
             <Route path="units" element={<UnitsPage />} />
             <Route path="regions" element={<RegionsPage />} />
             <Route path="community-events" element={<CommunityEventsPage />} />
+            <Route path="community-appeals" element={<CommunityAppealsPage />} />
             <Route
               path="event-registrations"
               element={<EventRegistrationsPage />}

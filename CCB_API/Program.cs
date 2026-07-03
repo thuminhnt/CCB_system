@@ -111,6 +111,7 @@ builder.Services.AddScoped<IServiceHistoryRepository, ServiceHistoryRepository>(
 builder.Services.AddScoped<IMilitaryUnitRepository, MilitaryUnitRepository>();
 builder.Services.AddScoped<IRegionRepository, RegionRepository>();
 builder.Services.AddScoped<ICommunityEventRepository, CommunityEventRepository>();
+builder.Services.AddScoped<ICommunityAppealRepository, CommunityAppealRepository>();
 builder.Services.AddScoped<IEventRegistrationRepository, EventRegistrationRepository>();
 builder.Services.AddScoped<IVeteranConnectionRepository, VeteranConnectionRepository>();
 builder.Services.AddScoped<IHistoricalEventRepository, HistoricalEventRepository>();
@@ -133,6 +134,7 @@ builder.Services.AddScoped<IVeteranService, VeteranService>();
 builder.Services.AddScoped<IVeteranConnectionService, VeteranConnectionService>();
 builder.Services.AddScoped<IServiceHistoryService, ServiceHistoryService>();
 builder.Services.AddScoped<ICommunityEventService, CommunityEventService>();
+builder.Services.AddScoped<ICommunityAppealService, CommunityAppealService>();
 builder.Services.AddScoped<IHistoricalEventService, HistoricalEventService>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<ICommunityPostService, CommunityPostService>();
