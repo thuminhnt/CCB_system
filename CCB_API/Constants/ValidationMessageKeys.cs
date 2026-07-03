@@ -13,6 +13,7 @@ public static class ValidationMessageKeys
     public const string PasswordConfirmMismatch = "validation.password_confirm_mismatch";
     public const string VeteranStatusInvalid = "validation.veteran_status_invalid";
     public const string EventTypeInvalid = "validation.event_type_invalid";
+    public const string CommunityAppealTypeInvalid = "validation.community_appeal_type_invalid";
     public const string EventRegistrationAudienceInvalid = "validation.event_registration_audience_invalid";
     public const string EventDateFuture = "validation.event_date_future";
     public const string YearStartPositive = "validation.year_start_positive";

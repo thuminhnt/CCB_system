@@ -18,6 +18,8 @@ import { VeteransListPage } from "@/features/public/veterans/VeteransListPage";
 import { VeteranDetailPage } from "@/features/public/veterans/VeteranDetailPage";
 import { EventsListPage } from "@/features/public/events/EventsListPage";
 import { EventDetailPage } from "@/features/public/events/EventDetailPage";
+import { CommunityAppealsListPage } from "@/features/public/community/CommunityAppealsListPage";
+import { CommunityAppealDetailPage } from "@/features/public/community/CommunityAppealDetailPage";
 import { ProfilePage } from "@/shared/profile/ProfilePage";
 import { NotificationsPage } from "@/shared/notifications/NotificationsPage";
 import { CrossRoleShellLayout } from "@/shared/layout/CrossRoleShellLayout";
@@ -81,6 +83,11 @@ const CommunityEventsPage = lazy(() =>
     default: m.CommunityEventsPage,
   }))
 );
+const CommunityAppealsPage = lazy(() =>
+  import("@/features/admin/community-appeals/CommunityAppealsPage").then((m) => ({
+    default: m.CommunityAppealsPage,
+  }))
+);
 const EventRegistrationsPage = lazy(() =>
   import("@/features/admin/event-registrations/EventRegistrationsPage").then((m) => ({
     default: m.EventRegistrationsPage,
@@ -138,6 +145,8 @@ export default function App() {
         <Route path="/veterans" element={<VeteransListPage />} />
         <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/events" element={<EventsListPage />} />
+        <Route path="/community/:slug" element={<CommunityAppealDetailPage />} />
+        <Route path="/community" element={<CommunityAppealsListPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/user" element={<UserOnlyLayout />}>
             <Route index element={<Navigate to="/" replace />} />
@@ -177,6 +186,7 @@ export default function App() {
             <Route path="units" element={<UnitsPage />} />
             <Route path="regions" element={<RegionsPage />} />
             <Route path="community-events" element={<CommunityEventsPage />} />
+            <Route path="community-appeals" element={<CommunityAppealsPage />} />
             <Route
               path="event-registrations"
               element={<EventRegistrationsPage />}
