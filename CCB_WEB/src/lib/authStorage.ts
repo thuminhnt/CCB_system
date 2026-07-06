@@ -98,6 +98,7 @@ export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem("ccb.bookmarks");
   userSnapshot = null;
   dispatchUserChanged();
 }

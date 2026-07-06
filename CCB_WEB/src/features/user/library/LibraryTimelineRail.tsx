@@ -60,21 +60,25 @@ export function LibraryTimelineRail({
               key={phase.periodId ?? `phase-${phase.phaseIndex}`}
               className="uc-lib-timeline__phase"
             >
-              <div className="uc-lib-timeline__phase-label">
+              <div
+                className="uc-lib-timeline__sep"
+                role="separator"
+                aria-label={phase.periodName}
+              >
+                <span className="uc-lib-timeline__sep-year" aria-hidden />
                 <span className="uc-lib-timeline__phase-badge">{phase.periodName}</span>
+                <span className="uc-lib-timeline__sep-tail" aria-hidden />
               </div>
-              <div className="uc-lib-timeline__phase-nodes">
-                {phase.items.map((item) => (
-                  <TimelineNode
-                    key={item.event.id}
-                    item={item}
-                    periodName={phase.periodName}
-                    active={item.event.id === activeEventId}
-                    onSelect={onSelect}
-                    setNodeRef={setNodeRef}
-                  />
-                ))}
-              </div>
+              {phase.items.map((item) => (
+                <TimelineNode
+                  key={item.event.id}
+                  item={item}
+                  periodName={phase.periodName}
+                  active={item.event.id === activeEventId}
+                  onSelect={onSelect}
+                  setNodeRef={setNodeRef}
+                />
+              ))}
             </div>
           ))}
         </div>
