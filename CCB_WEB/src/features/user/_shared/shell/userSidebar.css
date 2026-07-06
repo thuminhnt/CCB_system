@@ -40,7 +40,11 @@
 
 .user-sidebar.is-collapsed .user-sidebar__brand {
   justify-content: center;
-  padding-inline: 14px;
+}
+
+.user-sidebar.is-collapsed .user-sidebar__brand-mark {
+  width: 36px;
+  height: 36px;
 }
 
 .user-sidebar__brand-mark {
@@ -76,9 +80,7 @@
 }
 
 .user-sidebar.is-collapsed .user-sidebar__brand-text {
-  width: 0;
-  opacity: 0;
-  pointer-events: none;
+  display: none;
 }
 
 .user-sidebar__body {
@@ -93,7 +95,7 @@
 }
 
 .user-sidebar.is-collapsed .user-sidebar__body {
-  padding-inline: 10px;
+  padding: 8px 10px;
 }
 
 .user-sidebar__footer {
@@ -164,9 +166,7 @@
 }
 
 .user-sidebar.is-collapsed .user-sidebar__nav-link {
-  justify-content: center;
-  padding-inline: 10px;
-  transition:
+    transition:
     background 0.15s ease,
     color 0.15s ease,
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),

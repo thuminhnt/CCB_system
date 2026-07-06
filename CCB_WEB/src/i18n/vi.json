@@ -1759,7 +1759,11 @@
     "events_in_stage": "{count} sự kiện",
     "pick_year": "Chọn một năm có dấu chấm trên dòng thời gian bên trái.",
     "pick_stage": "Chọn một giai đoạn có dấu chấm trên dòng thời gian bên trái.",
-    "periods_label": "Lọc theo giai đoạn lịch sử"
+    "periods_label": "Lọc theo giai đoạn lịch sử",
+    "timeline_label": "Dòng thời gian",
+    "phase_label": "Giai đoạn {n}",
+    "explore_cta": "Khám phá chi tiết",
+    "media_section": "Tư liệu sự kiện"
   },
   "user_connections": {
     "eyebrow": "— KẾT NỐI CCB —",
