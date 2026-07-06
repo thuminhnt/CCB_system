@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { HistoricalEventsTimeline } from "@/features/user/history/HistoricalEventsTimeline";
 import { useHistoryTimeline } from "@/features/user/history/useHistoryTimeline";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
-import { Button } from "@/ui/button";
+import type { MediaFile } from "@/shared/media/media.types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
 import "@/features/user/history/historyPage.css";
+
+const HISTORICAL_EVENT_ENTITY = "historical_event";
 
 export function HistoryPage() {
   const { t, locale } = useI18n();
@@ -40,22 +42,24 @@ export function HistoryPage() {
   const eventIds = useMemo(() => events.map((event) => event.id), [events]);
   const covers = useEntityCoverUrls("historical_event", eventIds);
 
-  const [mediaCounts, setMediaCounts] = useState<Record<string, number>>({});
+  const [mediaByEventId, setMediaByEventId] = useState<Record<string, MediaFile[]>>({});
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
         const files = await fetchMediaFiles();
         if (cancelled) return;
-        const counts: Record<string, number> = {};
+        const map: Record<string, MediaFile[]> = {};
         for (const file of files) {
-          if (file.entityType === "historical_event" && file.entityId) {
-            counts[file.entityId] = (counts[file.entityId] ?? 0) + 1;
+          if (file.entityType === HISTORICAL_EVENT_ENTITY && file.entityId) {
+            const bucket = map[file.entityId] ?? [];
+            bucket.push(file);
+            map[file.entityId] = bucket;
           }
         }
-        setMediaCounts(counts);
+        setMediaByEventId(map);
       } catch {
-        if (!cancelled) setMediaCounts({});
+        if (!cancelled) setMediaByEventId({});
       }
     })();
     return () => {
@@ -78,18 +82,12 @@ export function HistoryPage() {
         revealBand={false}
         eyebrow={t("user_history.eyebrow")}
         title={t("user_history.title")}
-        description={t("user_history.description")}
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/search">{t("public.search.open_filters")}</Link>
-          </Button>
-        }
       >
         <HistoricalEventsTimeline
           events={events}
           periods={periods}
           covers={covers}
-          mediaCounts={mediaCounts}
+          mediaByEventId={mediaByEventId}
           loading={loading}
           emptyLabel={t("user_history.empty")}
           loadingLabel={t("common.loading")}
