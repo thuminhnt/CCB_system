@@ -1,4 +1,8 @@
 import { useCallback, useSyncExternalStore } from "react";
+import {
+  getStoredUserSnapshot,
+  subscribeStoredUser,
+} from "@/lib/authStorage";
 
 export type Bookmark = {
   /** Loại nội dung: history | news | event ... */
@@ -16,12 +20,43 @@ export type Bookmark = {
   meta?: Record<string, string>;
 };
 
-const STORAGE_KEY = "ccb.bookmarks";
+const STORAGE_PREFIX = "ccb.bookmarks";
+const LEGACY_STORAGE_KEY = "ccb.bookmarks";
+const GUEST_STORAGE_KEY = `${STORAGE_PREFIX}.guest`;
 const EVENT = "ccb-bookmarks-changed";
+
+function getStorageKey(): string {
+  const userId = getStoredUserSnapshot()?.id;
+  return userId ? `${STORAGE_PREFIX}.${userId}` : GUEST_STORAGE_KEY;
+}
+
+/** Chuyển dữ liệu cũ (một key chung) sang key theo user khi đăng nhập. */
+function migrateLegacyBookmarksIfNeeded(userId: string) {
+  const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (!legacy) return;
+
+  const userKey = `${STORAGE_PREFIX}.${userId}`;
+  if (!localStorage.getItem(userKey)) {
+    localStorage.setItem(userKey, legacy);
+  }
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
+}
+
+/** Xóa key cũ khi chưa đăng nhập — tránh hiện bookmark của phiên trước sau đăng xuất. */
+function discardLegacyBookmarksIfNeeded() {
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
+}
 
 function read(): Bookmark[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const userId = getStoredUserSnapshot()?.id;
+    if (userId) {
+      migrateLegacyBookmarksIfNeeded(userId);
+    } else {
+      discardLegacyBookmarksIfNeeded();
+    }
+
+    const raw = localStorage.getItem(getStorageKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as Bookmark[]) : [];
@@ -32,7 +67,7 @@ function read(): Bookmark[] {
 
 function write(list: Bookmark[]) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    localStorage.setItem(getStorageKey(), JSON.stringify(list));
   } catch {
     /* storage unavailable — ignore */
   }
@@ -40,16 +75,21 @@ function write(list: Bookmark[]) {
 }
 
 function subscribe(callback: () => void) {
-  const handler = () => callback();
+  const handler = () => {
+    cache = read();
+    callback();
+  };
   window.addEventListener(EVENT, handler);
   window.addEventListener("storage", handler);
+  const unsubscribeUser = subscribeStoredUser(handler);
   return () => {
     window.removeEventListener(EVENT, handler);
     window.removeEventListener("storage", handler);
+    unsubscribeUser();
   };
 }
 
-let cache: Bookmark[] = read();
+let cache: Bookmark[] = typeof window !== "undefined" ? read() : [];
 function getSnapshot(): Bookmark[] {
   const next = read();
   if (
