@@ -16,6 +16,7 @@ import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchCommunityAppealBySlug, recordCommunityAppealView } from "@/features/admin/community-appeals/communityAppealsService";
 import type { CommunityAppeal } from "@/features/admin/community-appeals/communityAppeal.types";
 import { communityAppealTypeLabel } from "@/features/admin/community-appeals/communityAppealsPage.utils";
+import { recordViewOnce, viewSessionKey } from "@/shared/analytics/recordViewOnce";
 import {
   pickGalleryImageUrls,
   pickHeroImageUrl,
@@ -173,18 +174,13 @@ export function CommunityAppealDetailPage() {
         }
         setAppeal(data);
 
-        const viewKey = `ccb-appeal-view:${slug}`;
-        if (!sessionStorage.getItem(viewKey)) {
-          sessionStorage.setItem(viewKey, "pending");
-          try {
-            const viewCount = await recordCommunityAppealView(slug);
-            if (!cancelled) {
-              setAppeal((prev) => (prev ? { ...prev, viewCount } : prev));
-            }
-          } catch {
-            sessionStorage.removeItem(viewKey);
+        void recordViewOnce(viewSessionKey("community-appeal", slug), () =>
+          recordCommunityAppealView(slug)
+        ).then((viewCount) => {
+          if (!cancelled && viewCount != null) {
+            setAppeal((prev) => (prev ? { ...prev, viewCount } : prev));
           }
-        }
+        });
 
         const media = await fetchMediaFiles({
           entityType: "community_appeal",

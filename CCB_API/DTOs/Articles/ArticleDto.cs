@@ -11,6 +11,7 @@ public class ArticleDto
     public string? ImageUrl { get; set; }
     public Guid? HistoricalEventId { get; set; }
     public string? HistoricalEventTitle { get; set; }
+    public string? HistoricalEventSlug { get; set; }
     public Guid? CommunityEventId { get; set; }
     public string? CommunityEventTitle { get; set; }
     public string Status { get; set; } = string.Empty;

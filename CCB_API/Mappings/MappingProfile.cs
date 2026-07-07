@@ -80,6 +80,7 @@ public class MappingProfile : Profile
         CreateMap<Article, ArticleDto>()
             .ForMember(d => d.AuthorName, opt => opt.MapFrom(s => s.Author.FullName))
             .ForMember(d => d.HistoricalEventTitle, opt => opt.MapFrom(s => s.HistoricalEvent != null ? s.HistoricalEvent.Title : null))
+            .ForMember(d => d.HistoricalEventSlug, opt => opt.MapFrom(s => s.HistoricalEvent != null ? s.HistoricalEvent.Slug : null))
             .ForMember(d => d.CommunityEventTitle, opt => opt.MapFrom(s => s.CommunityEvent != null ? s.CommunityEvent.Title : null))
             .ForMember(d => d.Tags, opt => opt.MapFrom(s => s.ArticleTags.Select(at => at.Tag.Name).ToList()));
         CreateMap<CreateArticleRequest, Article>();

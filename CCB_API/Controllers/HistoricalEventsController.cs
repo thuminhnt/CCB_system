@@ -40,6 +40,14 @@ public class HistoricalEventsController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
+    [HttpPost("slug/{slug}/view")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RecordView(string slug)
+    {
+        var result = await _service.RecordViewBySlugAsync(slug);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet("timeline")]
     [AllowAnonymous]
     public async Task<IActionResult> GetTimeline([FromQuery] Guid? periodId = null)

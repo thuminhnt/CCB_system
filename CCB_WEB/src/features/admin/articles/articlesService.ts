@@ -39,6 +39,13 @@ export async function fetchArticleBySlug(slug: string) {
   return unwrapApi(data);
 }
 
+export async function recordArticleView(slug: string) {
+  const { data } = await apiClient.post<ApiResponse<number>>(
+    `/api/articles/slug/${encodeURIComponent(slug)}/view`
+  );
+  return unwrapApi(data);
+}
+
 export async function fetchArticles(params: ArticlesQuery) {
   const { data } = await apiClient.get<ApiResponse<PaginatedResponse<Article>>>(
     "/api/articles",

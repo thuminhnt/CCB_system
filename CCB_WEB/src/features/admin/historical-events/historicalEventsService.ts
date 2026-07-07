@@ -31,6 +31,13 @@ export async function fetchHistoricalEventBySlug(slug: string) {
   return unwrapApi(data);
 }
 
+export async function recordHistoricalEventView(slug: string) {
+  const { data } = await apiClient.post<ApiResponse<number>>(
+    `/api/historical-events/slug/${encodeURIComponent(slug)}/view`
+  );
+  return unwrapApi(data);
+}
+
 export async function fetchHistoricalEventById(id: string) {
   const { data } = await apiClient.get<ApiResponse<HistoricalEvent>>(
     `/api/historical-events/${id}`
