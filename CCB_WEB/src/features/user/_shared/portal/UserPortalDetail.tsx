@@ -126,12 +126,16 @@ export function UserPortalDetailBody({ main, aside }: UserPortalDetailBodyProps)
 type UserPortalDetailPanelProps = {
   title: string;
   children: ReactNode;
+  action?: ReactNode;
 };
 
-export function UserPortalDetailPanel({ title, children }: UserPortalDetailPanelProps) {
+export function UserPortalDetailPanel({ title, children, action }: UserPortalDetailPanelProps) {
   return (
     <div className="uc-detail-panel" data-reveal>
-      <h2 className="uc-detail-panel__title">{title}</h2>
+      <div className="uc-detail-panel__head">
+        <h2 className="uc-detail-panel__title">{title}</h2>
+        {action}
+      </div>
       {children}
     </div>
   );

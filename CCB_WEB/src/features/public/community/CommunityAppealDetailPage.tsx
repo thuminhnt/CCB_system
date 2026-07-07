@@ -5,15 +5,18 @@ import {
   Calendar,
   Copy,
   CreditCard,
+  Eye,
   FileText,
   Mail,
+  Pencil,
   Phone,
   User,
 } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
-import { fetchCommunityAppealBySlug } from "@/features/admin/community-appeals/communityAppealsService";
+import { fetchCommunityAppealBySlug, recordCommunityAppealView } from "@/features/admin/community-appeals/communityAppealsService";
 import type { CommunityAppeal } from "@/features/admin/community-appeals/communityAppeal.types";
 import { communityAppealTypeLabel } from "@/features/admin/community-appeals/communityAppealsPage.utils";
+import { recordViewOnce, viewSessionKey } from "@/shared/analytics/recordViewOnce";
 import {
   pickGalleryImageUrls,
   pickHeroImageUrl,
@@ -34,23 +37,34 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
-import { isRichHtml, sanitizeRichHtml, stripHtml } from "@/lib/richHtml";
+import { isRichHtml, sanitizeRichHtml } from "@/lib/richHtml";
 import { appToast } from "@/lib/appToast";
 import { CommunityAppealCommentsSection } from "@/features/public/community/CommunityAppealCommentsSection";
+import { CommunityAppealAdminMediaEditor } from "@/features/public/community/CommunityAppealAdminMediaEditor";
+import { CommunityAppealBankEditDialog } from "@/features/public/community/CommunityAppealBankEditDialog";
 import "@/features/public/community/communityAppeals.css";
 import { Button } from "@/ui/button";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 
 function BankTransferPanel({
   appeal,
   t,
+  isAdmin,
+  onAppealChange,
 }: {
   appeal: CommunityAppeal;
   t: ReturnType<typeof useI18n>["t"];
+  isAdmin: boolean;
+  onAppealChange: (appeal: CommunityAppeal) => void;
 }) {
+  const [bankEditOpen, setBankEditOpen] = useState(false);
   const hasBankInfo =
-    appeal.bankName || appeal.bankAccount || appeal.transferNote || appeal.organizationName;
+    appeal.bankName ||
+    appeal.bankAccount ||
+    appeal.bankImageUrl ||
+    appeal.transferNote;
 
-  if (!hasBankInfo) return null;
+  if (!hasBankInfo && !isAdmin) return null;
 
   const copyAccount = async () => {
     if (!appeal.bankAccount) return;
@@ -63,58 +77,80 @@ function BankTransferPanel({
   };
 
   return (
-    <UserPortalDetailPanel title={t("public.community_appeals.bank_panel_title")}>
-      <dl className="uc-event-facts">
-        {appeal.organizationName ? (
-          <div className="uc-event-facts__item">
-            <dt>
-              <Building2 className="size-3.5" strokeWidth={1.75} />
-              {t("community_appeals.fields.organization_name")}
-            </dt>
-            <dd>{appeal.organizationName}</dd>
+    <>
+      <UserPortalDetailPanel
+        title={t("public.community_appeals.bank_panel_title")}
+        action={
+          isAdmin ? (
+            <button
+              type="button"
+              className="uc-bank-transfer__edit"
+              aria-label={t("public.community_appeals.bank_edit_title")}
+              onClick={() => setBankEditOpen(true)}
+            >
+              <Pencil className="size-3.5" />
+            </button>
+          ) : undefined
+        }
+      >
+        {appeal.bankImageUrl ? (
+          <div className="uc-bank-transfer__image">
+            <img
+              src={resolveMediaUrl(appeal.bankImageUrl) ?? undefined}
+              alt={t("community_appeals.fields.bank_qr")}
+            />
           </div>
         ) : null}
-        {appeal.bankName ? (
-          <div className="uc-event-facts__item">
-            <dt>
-              <CreditCard className="size-3.5" strokeWidth={1.75} />
-              {t("community_appeals.fields.bank_name")}
-            </dt>
-            <dd>{appeal.bankName}</dd>
-          </div>
-        ) : null}
-        {appeal.bankAccount ? (
-          <div className="uc-event-facts__item">
-            <dt>
-              <CreditCard className="size-3.5" strokeWidth={1.75} />
-              {t("community_appeals.fields.bank_account")}
-            </dt>
-            <dd className="flex flex-wrap items-center gap-2">
-              <span className="font-mono">{appeal.bankAccount}</span>
-              <Button type="button" size="sm" variant="outline" onClick={() => void copyAccount()}>
-                <Copy className="size-3.5" />
-                {t("public.community_appeals.copy_account")}
-              </Button>
-            </dd>
-          </div>
-        ) : null}
-        {appeal.transferNote ? (
-          <div className="uc-event-facts__item">
-            <dt>{t("community_appeals.fields.transfer_note")}</dt>
-            <dd>{appeal.transferNote}</dd>
-          </div>
-        ) : null}
-      </dl>
-      <p className="mt-4 text-sm text-muted-foreground">
-        {t("public.community_appeals.bank_disclaimer")}
-      </p>
-    </UserPortalDetailPanel>
+        <dl className="uc-event-facts">
+          {appeal.bankAccount ? (
+            <div className="uc-event-facts__item">
+              <dt>
+                <CreditCard className="size-3.5" strokeWidth={1.75} />
+                {t("community_appeals.fields.bank_account")}
+              </dt>
+              <dd className="flex flex-wrap items-center gap-2">
+                <span className="font-mono">{appeal.bankAccount}</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => void copyAccount()}>
+                  <Copy className="size-3.5" />
+                  {t("public.community_appeals.copy_account")}
+                </Button>
+              </dd>
+            </div>
+          ) : null}
+          {appeal.bankName ? (
+            <div className="uc-event-facts__item">
+              <dt>
+                <Building2 className="size-3.5" strokeWidth={1.75} />
+                {t("community_appeals.fields.bank_name")}
+              </dt>
+              <dd>{appeal.bankName}</dd>
+            </div>
+          ) : null}
+          {appeal.transferNote ? (
+            <div className="uc-event-facts__item">
+              <dt>
+                <User className="size-3.5" strokeWidth={1.75} />
+                {t("community_appeals.fields.bank_account_holder")}
+              </dt>
+              <dd>{appeal.transferNote}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </UserPortalDetailPanel>
+      <CommunityAppealBankEditDialog
+        appeal={appeal}
+        open={bankEditOpen}
+        onOpenChange={setBankEditOpen}
+        onSaved={onAppealChange}
+      />
+    </>
   );
 }
 
 export function CommunityAppealDetailPage() {
   const { slug = "" } = useParams();
   const { t, locale } = useI18n();
+  const isAdmin = useIsAdmin();
   const [appeal, setAppeal] = useState<CommunityAppeal | null>(null);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,6 +173,15 @@ export function CommunityAppealDetailPage() {
           return;
         }
         setAppeal(data);
+
+        void recordViewOnce(viewSessionKey("community-appeal", slug), () =>
+          recordCommunityAppealView(slug)
+        ).then((viewCount) => {
+          if (!cancelled && viewCount != null) {
+            setAppeal((prev) => (prev ? { ...prev, viewCount } : prev));
+          }
+        });
+
         const media = await fetchMediaFiles({
           entityType: "community_appeal",
           entityId: data.id,
@@ -156,8 +201,8 @@ export function CommunityAppealDetailPage() {
   }, [slug]);
 
   const heroUrl =
-    pickHeroImageUrl(mediaFiles) ??
-    (appeal?.imageUrl ? resolveMediaUrl(appeal.imageUrl) : null);
+    (appeal?.imageUrl ? resolveMediaUrl(appeal.imageUrl) : null) ??
+    pickHeroImageUrl(mediaFiles);
   const galleryUrls = pickGalleryImageUrls(mediaFiles);
   const typeLabel = appeal ? communityAppealTypeLabel(t, appeal.appealType) : "";
   const hasAside =
@@ -165,9 +210,10 @@ export function CommunityAppealDetailPage() {
     Boolean(
       appeal?.bankName ||
         appeal?.bankAccount ||
-        appeal?.transferNote ||
-        appeal?.organizationName
-    );
+        appeal?.bankImageUrl ||
+        appeal?.transferNote
+    ) ||
+    isAdmin;
 
   return (
     <>
@@ -191,7 +237,6 @@ export function CommunityAppealDetailPage() {
               backLabel={t("public.community_appeals.back_to_list")}
               eyebrow={typeLabel}
               title={appeal.title}
-              lead={appeal.excerpt ?? stripHtml(appeal.content ?? "").slice(0, 220)}
               coverUrl={heroUrl}
               fallbackIcon={FileText}
               meta={
@@ -218,7 +263,7 @@ export function CommunityAppealDetailPage() {
             <UserPortalDetailBody
               main={
                 <>
-                  {appeal.content || galleryUrls.length > 0 ? (
+                  {appeal.content || galleryUrls.length > 0 || isAdmin ? (
                     <UserPortalDetailSection title="">
                       {appeal.content ? (
                         isRichHtml(appeal.content) ? (
@@ -232,7 +277,16 @@ export function CommunityAppealDetailPage() {
                           <UserPortalDetailProse>{appeal.content}</UserPortalDetailProse>
                         )
                       ) : null}
-                      <UserPortalDetailGallery imageUrls={galleryUrls} />
+                      {isAdmin ? (
+                        <CommunityAppealAdminMediaEditor
+                          appeal={appeal}
+                          mediaFiles={mediaFiles}
+                          onMediaChange={setMediaFiles}
+                          onAppealChange={setAppeal}
+                        />
+                      ) : (
+                        <UserPortalDetailGallery imageUrls={galleryUrls} />
+                      )}
                     </UserPortalDetailSection>
                   ) : null}
                   <CommunityAppealCommentsSection
@@ -244,7 +298,12 @@ export function CommunityAppealDetailPage() {
               aside={
                 hasAside ? (
                   <>
-                    <BankTransferPanel appeal={appeal} t={t} />
+                    <BankTransferPanel
+                      appeal={appeal}
+                      t={t}
+                      isAdmin={isAdmin}
+                      onAppealChange={setAppeal}
+                    />
                     {appeal.contactPhone || appeal.contactEmail || appeal.deadline ? (
                       <UserPortalDetailPanel
                         title={t("public.community_appeals.contact_panel_title")}
@@ -280,7 +339,8 @@ export function CommunityAppealDetailPage() {
                         </dl>
                       </UserPortalDetailPanel>
                     ) : null}
-                    <p className="text-sm text-muted-foreground">
+                    <p className="uc-community-appeal-detail__views">
+                      <Eye className="size-3.5" aria-hidden />
                       {t("public.community_appeals.views", {
                         count: formatLocaleNumber(appeal.viewCount, locale),
                       })}

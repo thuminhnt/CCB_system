@@ -1,13 +1,35 @@
 import { useEffect, useRef } from "react";
-import { Bold, Palette } from "lucide-react";
+import { Bold, Italic, Palette, Underline } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/I18nProvider";
 
+/** Facebook/Word-style preset sizes (px). */
 const FONT_SIZES = [
-  { labelKey: "public.community_appeals.editor_size_small", value: "14px" },
-  { labelKey: "public.community_appeals.editor_size_normal", value: "16px" },
-  { labelKey: "public.community_appeals.editor_size_large", value: "20px" },
-  { labelKey: "public.community_appeals.editor_size_xlarge", value: "24px" },
+  "10px",
+  "11px",
+  "12px",
+  "13px",
+  "14px",
+  "15px",
+  "16px",
+  "17px",
+  "18px",
+  "20px",
+  "22px",
+  "24px",
+  "28px",
+  "32px",
+  "36px",
+  "48px",
+] as const;
+
+const TEXT_COLORS = [
+  { label: "Đen", value: "#1c1917" },
+  { label: "Đỏ", value: "#7a1f1f" },
+  { label: "Xanh", value: "#1d4ed8" },
+  { label: "Xanh lá", value: "#15803d" },
+  { label: "Cam", value: "#c2410c" },
+  { label: "Tím", value: "#7e22ce" },
 ] as const;
 
 type RichTextEditorProps = {
@@ -16,6 +38,29 @@ type RichTextEditorProps = {
   placeholder?: string;
   className?: string;
 };
+
+function wrapSelectionWithStyle(
+  range: Range,
+  apply: (span: HTMLSpanElement) => void
+) {
+  const span = document.createElement("span");
+  apply(span);
+
+  if (range.collapsed) {
+    span.appendChild(document.createTextNode("\u200b"));
+    range.insertNode(span);
+    const textNode = span.firstChild!;
+    range.setStart(textNode, textNode.textContent?.length ?? 1);
+    range.collapse(true);
+    return range;
+  }
+
+  span.appendChild(range.extractContents());
+  range.insertNode(span);
+  range.selectNodeContents(span);
+  range.collapse(false);
+  return range;
+}
 
 export function RichTextEditor({ value, onChange, placeholder, className }: RichTextEditorProps) {
   const { t } = useI18n();
@@ -36,36 +81,41 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
     onChange(el.innerHTML);
   };
 
+  const focusEditor = () => editorRef.current?.focus();
+
   const exec = (command: string, commandValue?: string) => {
-    editorRef.current?.focus();
+    focusEditor();
+    document.execCommand("styleWithCSS", false, "true");
     document.execCommand(command, false, commandValue);
     emitChange();
   };
 
-  const applyFontSize = (px: string) => {
+  const applyInlineStyle = (apply: (span: HTMLSpanElement) => void) => {
     const el = editorRef.current;
     if (!el) return;
     el.focus();
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) {
-      el.style.fontSize = px;
-      emitChange();
-      return;
-    }
+    if (!selection || selection.rangeCount === 0) return;
 
     const range = selection.getRangeAt(0);
-    if (range.collapsed) {
-      el.style.fontSize = px;
-      emitChange();
-      return;
-    }
+    if (!el.contains(range.commonAncestorContainer)) return;
 
-    const span = document.createElement("span");
-    span.style.fontSize = px;
-    span.appendChild(range.extractContents());
-    range.insertNode(span);
+    const nextRange = wrapSelectionWithStyle(range, apply);
     selection.removeAllRanges();
+    selection.addRange(nextRange);
     emitChange();
+  };
+
+  const applyFontSize = (px: string) => {
+    applyInlineStyle((span) => {
+      span.style.fontSize = px;
+    });
+  };
+
+  const applyColor = (color: string) => {
+    applyInlineStyle((span) => {
+      span.style.color = color;
+    });
   };
 
   return (
@@ -79,6 +129,22 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
         >
           <Bold className="size-4" />
         </button>
+        <button
+          type="button"
+          className="uc-rich-editor__btn"
+          aria-label={t("public.community_appeals.editor_italic")}
+          onClick={() => exec("italic")}
+        >
+          <Italic className="size-4" />
+        </button>
+        <button
+          type="button"
+          className="uc-rich-editor__btn"
+          aria-label={t("public.community_appeals.editor_underline")}
+          onClick={() => exec("underline")}
+        >
+          <Underline className="size-4" />
+        </button>
         <select
           className="uc-rich-editor__size"
           defaultValue="16px"
@@ -86,15 +152,27 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onChange={(e) => applyFontSize(e.target.value)}
         >
           {FONT_SIZES.map((size) => (
-            <option key={size.value} value={size.value}>
-              {t(size.labelKey)}
+            <option key={size} value={size}>
+              {size}
             </option>
           ))}
         </select>
+        <div className="uc-rich-editor__colors" role="group" aria-label={t("public.community_appeals.editor_color")}>
+          {TEXT_COLORS.map((color) => (
+            <button
+              key={color.value}
+              type="button"
+              className="uc-rich-editor__color-swatch"
+              title={color.label}
+              style={{ backgroundColor: color.value }}
+              onClick={() => applyColor(color.value)}
+            />
+          ))}
+        </div>
         <button
           type="button"
           className="uc-rich-editor__btn"
-          aria-label={t("public.community_appeals.editor_color")}
+          aria-label={t("public.community_appeals.editor_custom_color")}
           onClick={() => colorInputRef.current?.click()}
         >
           <Palette className="size-4" />
@@ -103,8 +181,8 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           ref={colorInputRef}
           type="color"
           className="sr-only"
-          defaultValue="#7a1f1f"
-          onChange={(e) => exec("foreColor", e.target.value)}
+          defaultValue="#1c1917"
+          onChange={(e) => applyColor(e.target.value)}
         />
       </div>
       <div

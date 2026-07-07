@@ -8,6 +8,7 @@ public interface IHistoricalEventService
     Task<ApiResponse<PaginatedResponse<HistoricalEventDto>>> GetAllAsync(int page, int pageSize, string? search, Guid? periodId, Guid? regionId, string? status);
     Task<ApiResponse<HistoricalEventDto>> GetByIdAsync(Guid id);
     Task<ApiResponse<HistoricalEventDto>> GetBySlugAsync(string slug);
+    Task<ApiResponse<int>> RecordViewBySlugAsync(string slug);
     Task<ApiResponse<HistoricalEventDto>> CreateAsync(CreateHistoricalEventRequest request);
     Task<ApiResponse<HistoricalEventDto>> UpdateAsync(Guid id, UpdateHistoricalEventRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);
