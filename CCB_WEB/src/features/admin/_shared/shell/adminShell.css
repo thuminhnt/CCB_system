@@ -3,7 +3,7 @@
 /* Admin shell — cùng chrome đỏ + canvas kem với user portal */
 
 body[data-app-shell="admin"] {
-  background-color: var(--uc-chrome-0);
+  background-color: var(--uc-canvas-base);
 }
 
 .admin-shell {
@@ -16,7 +16,7 @@ body[data-app-shell="admin"] {
 }
 
 .admin-shell > .admin-shell__column {
-  background: var(--uc-chrome-0);
+  background: transparent;
 }
 
 .admin-shell__main {

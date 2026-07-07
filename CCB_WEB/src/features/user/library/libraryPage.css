@@ -2,6 +2,18 @@
 
 .uc-portal.uc-portal--library {
   padding-bottom: 0;
+  /* Scrim trên ảnh — light: nâu đậm; dark: đen (không flip canvas-ink) */
+  --hc-media-scrim: color-mix(in srgb, var(--uc-surface-ink-fixed) 62%, transparent);
+  --hc-media-scrim-mid: color-mix(in srgb, var(--uc-surface-ink-fixed) 58%, transparent);
+  --hc-media-scrim-strong: color-mix(in srgb, var(--uc-surface-ink-fixed) 78%, transparent);
+  --hc-media-on-scrim: var(--uc-canvas-paper);
+}
+
+html.dark .uc-portal.uc-portal--library {
+  --hc-media-scrim: color-mix(in srgb, var(--uc-canvas-base) 72%, transparent);
+  --hc-media-scrim-mid: color-mix(in srgb, var(--uc-canvas-base) 58%, transparent);
+  --hc-media-scrim-strong: color-mix(in srgb, var(--uc-canvas-base) 88%, transparent);
+  --hc-media-on-scrim: var(--uc-canvas-ink);
 }
 
 .uc-portal--library .uc-portal__band {
@@ -274,13 +286,29 @@
 /* ---- Hero ---- */
 
 .uc-lib-hero {
+  --hc-hero-scrim: var(--uc-chrome-0);
+  --hc-hero-scrim-end: var(--hc-hero-scrim);
+
   position: relative;
   min-height: clamp(14rem, 32vw, 22rem);
   display: flex;
   align-items: flex-end;
-  background-color: color-mix(in srgb, var(--uc-canvas-red) 18%, var(--uc-canvas-ink));
+  background-color: color-mix(in srgb, var(--uc-canvas-red) 18%, var(--hc-hero-scrim));
   background-size: cover;
   background-position: center;
+}
+
+html.dark .uc-lib-hero {
+  --hc-hero-scrim-end: var(--uc-canvas-base);
+}
+
+html.dark .uc-lib-hero__overlay {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hc-hero-scrim) 6%, transparent) 0%,
+    color-mix(in srgb, var(--hc-hero-scrim-end) 58%, transparent) 52%,
+    var(--hc-hero-scrim-end) 100%
+  );
 }
 
 .uc-lib-hero__overlay {
@@ -288,8 +316,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--uc-canvas-ink) 15%, transparent) 0%,
-    color-mix(in srgb, var(--uc-canvas-ink) 72%, transparent) 100%
+    color-mix(in srgb, var(--hc-hero-scrim) 8%, transparent) 0%,
+    color-mix(in srgb, var(--hc-hero-scrim) 28%, transparent) 42%,
+    color-mix(in srgb, var(--hc-hero-scrim-end) 94%, transparent) 100%
   );
 }
 
@@ -490,8 +519,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--uc-canvas-ink) 72%, transparent);
-  color: #fff;
+  background: var(--hc-media-scrim-mid);
+  color: var(--hc-media-on-scrim);
 }
 
 .uc-lib-grid__caption {
@@ -499,16 +528,12 @@
   inset-inline: 0;
   bottom: 0;
   padding: 2.25rem 0.85rem 0.75rem;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--uc-canvas-ink) 82%, transparent) 100%
-  );
+  background: linear-gradient(180deg, transparent 0%, var(--hc-media-scrim-strong) 100%);
   font-family: var(--font-heading);
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.35;
-  color: #fff;
+  color: var(--hc-media-on-scrim);
 }
 
 /* ---- Documents ---- */
@@ -570,67 +595,6 @@
   margin: 0.15rem 0 0;
   font-size: 0.75rem;
   color: var(--uc-canvas-ink-muted);
-}
-
-/* ---- Pager ---- */
-
-.uc-lib-pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--uc-canvas-line);
-}
-
-.uc-lib-pager__status {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--uc-canvas-ink-muted);
-}
-
-.uc-lib-pager__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.uc-lib-pager__btn:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-}
-
-.uc-lib-pager__btn--ghost {
-  border: 1px solid var(--uc-canvas-line);
-  background: transparent;
-  color: var(--uc-canvas-ink-muted);
-}
-
-.uc-lib-pager__btn--ghost:not(:disabled):hover {
-  border-color: var(--uc-canvas-red);
-  color: var(--uc-canvas-red);
-}
-
-.uc-lib-pager__btn--primary {
-  border: 1px solid var(--uc-canvas-red);
-  background: var(--uc-canvas-red);
-  color: #fff;
-}
-
-.uc-lib-pager__btn--primary:not(:disabled):hover {
-  background: color-mix(in srgb, var(--uc-canvas-red) 88%, #000);
 }
 
 /* ---- Lightbox (unchanged chrome) ---- */

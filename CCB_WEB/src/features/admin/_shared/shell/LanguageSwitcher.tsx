@@ -8,7 +8,15 @@ import {
 } from "@/ui/dropdown-menu";
 import { LOCALES, useI18n, type Locale } from "@/i18n/I18nProvider";
 
-export function LanguageSwitcher() {
+type LanguageSwitcherProps = {
+  triggerClassName?: string;
+  showLabel?: boolean;
+};
+
+export function LanguageSwitcher({
+  triggerClassName,
+  showLabel = false,
+}: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useI18n();
 
   return (
@@ -18,10 +26,12 @@ export function LanguageSwitcher() {
           variant="ghost"
           size="sm"
           aria-label={t("language.label")}
-          className="gap-2"
+          className={triggerClassName ?? "gap-2"}
         >
           <LanguagesIcon className="size-4" />
-          <span className="hidden sm:inline">{t(`language.${locale}`)}</span>
+          <span className={showLabel ? "inline" : "hidden sm:inline"}>
+            {t(`language.${locale}`)}
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

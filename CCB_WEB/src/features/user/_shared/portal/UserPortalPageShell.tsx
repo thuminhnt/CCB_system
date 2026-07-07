@@ -2,6 +2,8 @@ import type { ReactNode, RefObject } from "react";
 import { cn } from "@/lib/utils";
 
 type UserPortalPageShellProps = {
+  /** Hide the cream title band (e.g. history portal uses hero-only chrome). */
+  hideBand?: boolean;
   eyebrow?: string;
   title: string;
   description?: string;
@@ -30,6 +32,7 @@ export function UserPortalPageShell({
   className,
   fullBleedBody = false,
   revealBand = true,
+  hideBand = false,
   bodyClassName,
   centerBandActions = false,
 }: UserPortalPageShellProps) {
@@ -37,27 +40,29 @@ export function UserPortalPageShell({
 
   return (
     <div className={cn("uc-portal", className)} ref={rootRef}>
-      <header className="uc-portal__band" {...(revealBand ? { "data-reveal": true } : {})}>
-        <div
-          className={cn(
-            "uc-portal__band-inner",
-            eyebrowHero && "uc-portal__band-inner--eyebrow-hero",
-            centerBandActions && "uc-portal__band-inner--center-actions"
-          )}
-        >
-          <div className="uc-portal__band-copy">
-            {eyebrowHero ? (
-              <h1 className="uc-portal__eyebrow uc-portal__eyebrow--hero">{eyebrow}</h1>
-            ) : (
-              <>
-                <h1 className="uc-portal__title">{title}</h1>
-                {description ? <p className="uc-portal__desc">{description}</p> : null}
-              </>
+      {!hideBand ? (
+        <header className="uc-portal__band" {...(revealBand ? { "data-reveal": true } : {})}>
+          <div
+            className={cn(
+              "uc-portal__band-inner",
+              eyebrowHero && "uc-portal__band-inner--eyebrow-hero",
+              centerBandActions && "uc-portal__band-inner--center-actions"
             )}
+          >
+            <div className="uc-portal__band-copy">
+              {eyebrowHero ? (
+                <h1 className="uc-portal__eyebrow uc-portal__eyebrow--hero">{eyebrow}</h1>
+              ) : (
+                <>
+                  <h1 className="uc-portal__title">{title}</h1>
+                  {description ? <p className="uc-portal__desc">{description}</p> : null}
+                </>
+              )}
+            </div>
+            {actions ? <div className="uc-portal__band-actions">{actions}</div> : null}
           </div>
-          {actions ? <div className="uc-portal__band-actions">{actions}</div> : null}
-        </div>
-      </header>
+        </header>
+      ) : null}
       <div
         className={cn(
           "uc-portal__body",

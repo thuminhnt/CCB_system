@@ -19,8 +19,9 @@
   position: relative;
   padding: clamp(2.25rem, 5.5vh, 3.5rem) clamp(1.25rem, 4vw, 2rem)
     clamp(2rem, 4.5vh, 2.75rem);
-  background: var(--uc-chrome-0);
-  color: var(--uc-ink);
+  background: var(--uc-canvas-base);
+  color: var(--uc-canvas-ink);
+  border-bottom: 1px solid var(--uc-canvas-line);
 }
 
 .uc-portal__band::after {
@@ -89,18 +90,18 @@
   flex-shrink: 0;
 }
 
-/* shadcn Button/Link on maroon band — tránh chữ cream trên nền cream (outline) */
+/* shadcn Button/Link on canvas band */
 .uc-portal__band-actions [data-slot="button"] {
-  border-color: var(--uc-line-gold);
-  background: color-mix(in srgb, var(--uc-ink) 8%, transparent);
-  color: var(--uc-gold-soft);
+  border-color: var(--uc-canvas-line-gold);
+  background: var(--uc-canvas-paper);
+  color: var(--uc-canvas-ink);
   box-shadow: none;
 }
 
 .uc-portal__band-actions [data-slot="button"]:hover {
-  border-color: color-mix(in srgb, var(--uc-gold-soft) 70%, var(--uc-line-gold));
-  background: color-mix(in srgb, var(--uc-gold) 22%, transparent);
-  color: var(--uc-ink);
+  border-color: color-mix(in srgb, var(--story-gold) 55%, var(--uc-canvas-line));
+  background: var(--uc-canvas-warm);
+  color: var(--uc-canvas-red);
 }
 
 .uc-portal__eyebrow {
@@ -109,10 +110,10 @@
   font-weight: 500;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--uc-gold-soft);
+  color: var(--uc-canvas-red);
 }
 
-/* Eyebrow làm tiêu đề chính — thay title trắng + mô tả trên chrome band */
+/* Eyebrow làm tiêu đề chính trên canvas band */
 .uc-portal__eyebrow--hero {
   margin: 0;
   font-family: var(--uc-serif);
@@ -121,7 +122,7 @@
   line-height: 1.1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--uc-gold-soft);
+  color: color-mix(in srgb, var(--uc-canvas-red) 82%, var(--uc-canvas-ink));
   text-wrap: balance;
 }
 
@@ -132,7 +133,7 @@
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  color: var(--uc-ink);
+  color: var(--uc-canvas-ink);
   text-wrap: balance;
 }
 
@@ -141,7 +142,7 @@
   max-width: 52ch;
   font-size: clamp(0.92rem, 1.1vw, 1.02rem);
   line-height: 1.68;
-  color: var(--uc-ink-soft);
+  color: var(--uc-canvas-ink-soft);
 }
 
 .uc-portal__body {

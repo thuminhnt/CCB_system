@@ -60,7 +60,7 @@ Icon Lucide trên sidebar **không** thay ảnh nội dung. Bảng dưới: màn
 | ~~Bug~~ | Filter **tag** `/history` (UUID vs tên tag) | ✅ #1 — `historyFilters.ts` |
 | ~~Bug~~ | `LibraryPage` tab bài — không link `/news/:slug` | ✅ #2 |
 | ~~Thiếu~~ | `LibraryPage` tab media — không preview/tải | ✅ #3 |
-| ~~Thiếu~~ | `HistoryPage` — metadata list, pagination, filter `regionId` | ✅ #4, #5 |
+| ~~Thiếu~~ | `HistoryPage` — metadata list, pagination, filter `regionId` | ✅ #4, #5 — **list/filter chuyển `/search`**; portal timeline 2026 |
 | ~~Thiếu~~ | Figure → link CCB; veteran detail avatar + `note` | ✅ #6, #7 |
 | ~~Thiếu~~ | `EventsListPage` status filter + metadata card | ✅ #8 |
 | ~~Thiếu~~ | `UserHome` event ảnh từ media API | ✅ #9 |
@@ -96,20 +96,31 @@ Ký hiệu cột **Hiển thị FE:** ✅ đủ field hợp lý · ⚠️ một 
 
 ---
 
-### 3.2 Lịch sử `/history` — `HistoryPage`
+### 3.2 Lịch sử `/history` — `HistoryPage` (cổng timeline)
+
+**UX (redesign 2026):** Một sự kiện / mốc timeline mỗi “trang”; drawer dòng thời gian (FAB); pager `PortalEventPager` (prev/next qua **mọi** mốc 1890–1986, kể cả mốc chưa có sự kiện). Lọc period/tag/region **không** còn trên page — query legacy redirect sang `/search`.
 
 | Nguồn API | Endpoint | Field DTO | Hiển thị FE | Ghi chú |
 |-----------|----------|-----------|-------------|---------|
-| List | `GET /api/historical-events` | `HistoricalEventDto` đầy đủ | ✅ | Card: năm, title, overview, `periodName`, `regionName`, chips `tags`, thumb, `viewCount` (#4, #14, #19) |
-| Filter period | query `periodId` | — | ✅ | Gửi API |
-| Filter tag | sidebar chip `tagId` (UUID) | `Tags: string[]` (tên) | ✅ | `eventMatchesTag` + `useUserSidebarData().tags` (#1) |
-| Filter region | query `regionId` (API hỗ trợ) | — | ✅ | Chip `HistorySearchPanel` (#5) |
-| Featured | `GET /api/historical-events/timeline` | top `viewCount` | ✅ | Sidebar + block featured |
-| Pagination | `page`, `pageSize` | `total` | ✅ | `pageSize: 20` + nút “Xem thêm” (#4) |
+| Timeline events | `GET /api/historical-events/timeline` | `HistoricalEventDto` | ✅ | `useHistoryTimeline` — published, sort năm |
+| Giai đoạn | `GET /api/historical-periods` | `HistoricalPeriodDto` | ✅ | Nhóm rail: `GIAI ĐOẠN {n} — {name}` |
+| Mốc timeline | `historyTimeline.constants` | scaffold 1890–1986 | ✅ | Cố định UI; không mock event |
+| Media sự kiện | `GET /api/media?entityType=historical_event&entityId=` | `MediaFileDto` | ✅ | `useHistoryEventMedia` — batch theo `eventId` (#5.4) |
+| Cover hero | `useEntityCoverUrls` | `fileUrl` (ảnh đầu) | ✅ | Fallback khi không có ảnh trong media |
+| Pager | — | — | ✅ | `PortalEventPager`; label `user_library.prev_event` / `next_event` |
+| Empty mốc | — | — | ✅ | `user_history.stage_empty` |
+| Empty media | — | — | ✅ | `user_history.media_section_empty` |
+| Chi tiết | — | `slug` | ✅ | CTA hero → `/history/:slug` |
 
-**File:** `HistoryPage.tsx`, `HistorySearchPanel.tsx`, `userSidebarService.ts`
+**Field trên portal (hero + showcase):** `title`, `overview`, `yearStart`/`yearEnd`, `periodName`, `viewCount`, media count; ảnh/video/tài liệu qua `resolveMediaUrl`.
+
+**Chỉ trên `/history/:slug`:** `regionName`, `tags`, `historicalContext`, `keyDevelopments`, nhân vật, related.
+
+**File:** `HistoryPage.tsx`, `HistoricalEventsTimeline.tsx`, `YearTimelineRail.tsx`, `HistoryStageHero.tsx`, `HistoryMediaShowcase.tsx`, `useHistoryTimeline.ts`, `useHistoryEventMedia.ts`, `historyTimeline.constants.ts`
 
 **DTO backend** (`HistoricalEventDto.cs`): `PeriodId`, `PeriodName`, `RegionId`, `RegionName`, `Title`, `Slug`, `Overview`, `HistoricalContext`, `KeyDevelopments`, `YearStart`, `YearEnd`, `Status`, `ViewCount`, `Tags[]`, `CreatedAt`, `UpdatedAt`
+
+**Tra cứu list + filter (cũ):** `HistoricalEventsList` + `historyFilters.ts` — dùng tại `/search`, không còn `HistorySearchPanel` trên `/history`.
 
 ---
 
@@ -698,7 +709,7 @@ Notification.type            event_registration | connection_request | connectio
 | Chức năng | File |
 |-----------|------|
 | Home data | `CCB_WEB/src/features/user/home/userHomeService.ts`, `UserHomePage.tsx` |
-| History list + filter | `CCB_WEB/src/features/user/history/HistoryPage.tsx`, `HistorySearchPanel.tsx` |
+| History portal timeline | `CCB_WEB/src/features/user/history/HistoryPage.tsx`, `HistoricalEventsTimeline.tsx`, `useHistoryEventMedia.ts` |
 | Library | `CCB_WEB/src/features/user/library/LibraryPage.tsx` |
 | Sidebar data | `CCB_WEB/src/features/user/_shared/shell/userSidebarService.ts`, `useUserSidebarData.ts` |
 | Public history detail | `CCB_WEB/src/features/public/history/HistoricalEventPublicPage.tsx` |
@@ -782,7 +793,7 @@ Path gốc: `CCB_WEB/src/`. **Hoàn tất:** 2026-06-12 · `npm run build` pass 
 |----------|------|---|
 | UserHome `maxParticipants`, `creatorName` | `userHomeService`, `UserHomePaintingFlow` | ✅ |
 | Event detail `status` badge + `creatorName` | `EventDetailPage` | ✅ |
-| `viewCount` history list | `HistoryPage` | ✅ |
+| `viewCount` history portal | `HistoryStageHero` | ✅ |
 | Link contextual list (#17) | `ArticleLinkedEntities`, `NewsListPage`, `LibraryPage` | ✅ |
 | Voices — nhiều dòng service history | `userHomeService`, `UserHomeVoicesSection` | ✅ |
 
