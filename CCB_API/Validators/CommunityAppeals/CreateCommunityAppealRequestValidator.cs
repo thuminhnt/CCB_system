@@ -10,8 +10,7 @@ public class CreateCommunityAppealRequestValidator : AbstractValidator<CreateCom
     private static readonly string[] AllowedTypes =
     [
         CommunityAppealType.Charity,
-        CommunityAppealType.CommunityActivity,
-        CommunityAppealType.GeneralNotice
+        CommunityAppealType.CommunityActivity
     ];
 
     public CreateCommunityAppealRequestValidator()

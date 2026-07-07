@@ -13,10 +13,11 @@ public class CommunityAppealConfiguration : IEntityTypeConfiguration<CommunityAp
         builder.Property(a => a.Title).IsRequired().HasMaxLength(500);
         builder.Property(a => a.Slug).IsRequired().HasMaxLength(500);
         builder.Property(a => a.Excerpt).HasMaxLength(500);
-        builder.Property(a => a.AppealType).IsRequired().HasMaxLength(30).HasDefaultValue("general_notice");
+        builder.Property(a => a.AppealType).IsRequired().HasMaxLength(30).HasDefaultValue("community_activity");
         builder.Property(a => a.OrganizationName).HasMaxLength(300);
         builder.Property(a => a.BankName).HasMaxLength(200);
         builder.Property(a => a.BankAccount).HasMaxLength(50);
+        builder.Property(a => a.BankImageUrl).HasMaxLength(500);
         builder.Property(a => a.TransferNote).HasMaxLength(500);
         builder.Property(a => a.ContactPhone).HasMaxLength(30);
         builder.Property(a => a.ContactEmail).HasMaxLength(200);

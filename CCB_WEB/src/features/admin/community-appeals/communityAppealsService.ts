@@ -20,6 +20,7 @@ export type CommunityAppealPayload = {
   organizationName?: string | null;
   bankName?: string | null;
   bankAccount?: string | null;
+  bankImageUrl?: string | null;
   transferNote?: string | null;
   contactPhone?: string | null;
   contactEmail?: string | null;
@@ -46,6 +47,13 @@ export async function fetchCommunityAppeals(params: CommunityAppealsQuery) {
 export async function fetchCommunityAppealBySlug(slug: string) {
   const { data } = await apiClient.get<ApiResponse<CommunityAppeal>>(
     `/api/community-appeals/slug/${encodeURIComponent(slug)}`
+  );
+  return unwrapApi(data);
+}
+
+export async function recordCommunityAppealView(slug: string) {
+  const { data } = await apiClient.post<ApiResponse<number>>(
+    `/api/community-appeals/slug/${encodeURIComponent(slug)}/view`
   );
   return unwrapApi(data);
 }

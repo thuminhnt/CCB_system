@@ -35,6 +35,7 @@ public class CommunityAppealService : ICommunityAppealService
     {
         var query = _context.CommunityAppeals
             .Include(a => a.Author)
+            .Where(a => a.AppealType != "general_notice")
             .AsQueryable();
 
         if (SearchQueryHelper.HasTerm(search))
@@ -70,21 +71,29 @@ public class CommunityAppealService : ICommunityAppealService
         var entity = await _repo.GetWithDetailsAsync(id);
         if (entity == null) return ApiResponse<CommunityAppealDto>.Fail(ApiErrors.NotFound("community_appeal"));
 
-        entity.ViewCount++;
-        await _repo.UpdateAsync(entity);
-
         return ApiResponse<CommunityAppealDto>.Ok(_mapper.Map<CommunityAppealDto>(entity));
     }
 
     public async Task<ApiResponse<CommunityAppealDto>> GetBySlugAsync(string slug)
     {
         var entity = await _repo.GetBySlugAsync(slug);
-        if (entity == null) return ApiResponse<CommunityAppealDto>.Fail(ApiErrors.NotFound("community_appeal"));
+        if (entity == null || entity.AppealType == "general_notice")
+            return ApiResponse<CommunityAppealDto>.Fail(ApiErrors.NotFound("community_appeal"));
+
+        return ApiResponse<CommunityAppealDto>.Ok(_mapper.Map<CommunityAppealDto>(entity));
+    }
+
+    public async Task<ApiResponse<int>> RecordViewBySlugAsync(string slug)
+    {
+        var entity = await _repo.GetBySlugAsync(slug);
+        if (entity == null) return ApiResponse<int>.Fail(ApiErrors.NotFound("community_appeal"));
+        if (entity.Status != "published")
+            return ApiResponse<int>.Fail(ApiErrors.NotFound("community_appeal"));
 
         entity.ViewCount++;
         await _repo.UpdateAsync(entity);
 
-        return ApiResponse<CommunityAppealDto>.Ok(_mapper.Map<CommunityAppealDto>(entity));
+        return ApiResponse<int>.Ok(entity.ViewCount);
     }
 
     public async Task<ApiResponse<CommunityAppealDto>> CreateAsync(CreateCommunityAppealRequest request, Guid authorId)
@@ -119,6 +128,7 @@ public class CommunityAppealService : ICommunityAppealService
         if (request.OrganizationName != null) entity.OrganizationName = string.IsNullOrWhiteSpace(request.OrganizationName) ? null : request.OrganizationName.Trim();
         if (request.BankName != null) entity.BankName = string.IsNullOrWhiteSpace(request.BankName) ? null : request.BankName.Trim();
         if (request.BankAccount != null) entity.BankAccount = string.IsNullOrWhiteSpace(request.BankAccount) ? null : request.BankAccount.Trim();
+        if (request.BankImageUrl != null) entity.BankImageUrl = string.IsNullOrWhiteSpace(request.BankImageUrl) ? null : request.BankImageUrl.Trim();
         if (request.TransferNote != null) entity.TransferNote = string.IsNullOrWhiteSpace(request.TransferNote) ? null : request.TransferNote.Trim();
         if (request.ContactPhone != null) entity.ContactPhone = string.IsNullOrWhiteSpace(request.ContactPhone) ? null : request.ContactPhone.Trim();
         if (request.ContactEmail != null) entity.ContactEmail = string.IsNullOrWhiteSpace(request.ContactEmail) ? null : request.ContactEmail.Trim();
