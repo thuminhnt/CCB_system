@@ -4,6 +4,8 @@ export type MonthFilterValue = string;
 
 export const ALL_MONTHS_FILTER: MonthFilterValue = "all";
 
+export const MONTH_FILTER_LOOKBACK = 36;
+
 /** ISO month key: YYYY-MM */
 export function articleMonthKey(article: Article): string {
   const raw = article.publishedAt ?? article.createdAt;
@@ -22,7 +24,49 @@ export function parseMonthFilter(value: MonthFilterValue): { year?: number; mont
   return { year, month };
 }
 
-export function buildRecentMonthOptions(_locale: string, count = 36): MonthFilterValue[] {
+export function getMonthFilterBounds(lookback = MONTH_FILTER_LOOKBACK): {
+  minYear: number;
+  minMonth: number;
+  maxYear: number;
+  maxMonth: number;
+} {
+  const now = new Date();
+  const maxYear = now.getFullYear();
+  const maxMonth = now.getMonth() + 1;
+  const minDate = new Date(now);
+  minDate.setDate(1);
+  minDate.setMonth(minDate.getMonth() - (lookback - 1));
+  return {
+    minYear: minDate.getFullYear(),
+    minMonth: minDate.getMonth() + 1,
+    maxYear,
+    maxMonth,
+  };
+}
+
+export function toMonthFilterValue(year: number, month: number): MonthFilterValue {
+  return `${year}-${String(month).padStart(2, "0")}`;
+}
+
+export function isMonthInFilterRange(
+  year: number,
+  month: number,
+  lookback = MONTH_FILTER_LOOKBACK
+): boolean {
+  const { minYear, minMonth, maxYear, maxMonth } = getMonthFilterBounds(lookback);
+  const value = year * 12 + month;
+  const min = minYear * 12 + minMonth;
+  const max = maxYear * 12 + maxMonth;
+  return value >= min && value <= max;
+}
+
+export function formatMonthShort(month: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", {
+    month: "short",
+  }).format(new Date(2024, month - 1, 1));
+}
+
+export function buildRecentMonthOptions(_locale: string, count = MONTH_FILTER_LOOKBACK): MonthFilterValue[] {
   const options: MonthFilterValue[] = [];
   const cursor = new Date();
   cursor.setDate(1);

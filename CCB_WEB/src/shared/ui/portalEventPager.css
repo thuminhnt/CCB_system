@@ -1,0 +1,86 @@
+/* Shared event pager — library + history portal */
+
+.uc-portal-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: clamp(1.35rem, 3vw, 2.25rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--uc-canvas-line);
+}
+
+.uc-portal-pager__status {
+  justify-self: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-portal-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.uc-portal-pager__btn--ghost {
+  justify-self: start;
+  border: 1px solid var(--uc-canvas-line);
+  background: transparent;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-portal-pager__btn--primary {
+  justify-self: end;
+  border: 1px solid var(--uc-canvas-red);
+  background: var(--uc-canvas-red);
+  color: var(--uc-canvas-paper);
+}
+
+.uc-portal-pager__btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.uc-portal-pager__btn--ghost:not(:disabled):hover {
+  border-color: var(--uc-canvas-red);
+  color: var(--uc-canvas-red);
+}
+
+.uc-portal-pager__btn--primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--uc-canvas-red) 88%, var(--uc-canvas-ink));
+}
+
+@media (max-width: 639px) {
+  .uc-portal-pager {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: center;
+  }
+
+  .uc-portal-pager__btn--ghost,
+  .uc-portal-pager__btn--primary {
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  .uc-portal-pager__status {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uc-portal-pager__btn {
+    transition: none;
+  }
+}

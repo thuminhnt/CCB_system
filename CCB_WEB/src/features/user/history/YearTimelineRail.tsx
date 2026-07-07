@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
-import { Calendar, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import {
@@ -14,7 +14,9 @@ import {
   HISTORY_TIMELINE_YEAR_START,
   type HistoryTimelineStage,
 } from "@/features/user/history/historyTimeline.constants";
+import { useHistoryTimelineDrawerOptional } from "@/features/user/history/historyTimelineDrawerContext";
 import { useI18n } from "@/i18n/I18nProvider";
+import { cn } from "@/lib/utils";
 
 type YearTimelineRailProps = {
   selectedStageId: string | null;
@@ -23,6 +25,7 @@ type YearTimelineRailProps = {
   events: HistoricalEvent[];
   onStageSelect: (stage: HistoryTimelineStage) => void;
   scrollContainerRef?: RefObject<HTMLDivElement | null>;
+  variant?: "drawer" | "inline";
 };
 
 export function YearTimelineRail({
@@ -32,8 +35,10 @@ export function YearTimelineRail({
   events,
   onStageSelect,
   scrollContainerRef,
+  variant = "drawer",
 }: YearTimelineRailProps) {
   const { t } = useI18n();
+  const timelineDrawer = useHistoryTimelineDrawerOptional();
   const trackRef = useRef<HTMLDivElement>(null);
 
   const setTrackNode = useCallback(
@@ -68,22 +73,19 @@ export function YearTimelineRail({
       top: Math.max(0, nextScrollTop),
       behavior: "auto",
     });
-  }, [selectedStageId]);
+  }, [selectedStageId, timelineDrawer?.open]);
+
+  const railClassName =
+    variant === "inline" ? "uc-history-rail uc-history-rail--inline" : "uc-history-rail uc-history-rail--drawer";
 
   return (
     <aside
-      className="uc-history-rail"
+      className={railClassName}
       aria-label={`${HISTORY_TIMELINE_YEAR_START}–${HISTORY_TIMELINE_YEAR_END}`}
       data-lenis-prevent
     >
-      <div className="uc-history-rail__head">
-        <Calendar className="uc-history-rail__head-icon size-4 shrink-0" strokeWidth={1.75} />
-        <h2 className="uc-history-rail__head-title">{t("user_history.timeline_label")}</h2>
-      </div>
-
       <nav className="uc-history-rail__nav">
         <div ref={setTrackNode} className="uc-history-rail__track ccb-scroll">
-          <span className="uc-history-rail__spine" aria-hidden="true" />
           {stageGroups.map((group, groupIndex) => (
             <div key={group.period.id} className="uc-history-rail__era-block">
               <div
@@ -91,14 +93,17 @@ export function YearTimelineRail({
                 role="separator"
                 aria-label={group.period.name}
               >
-                <p className="uc-history-rail__phase-kicker">
+                <p className="uc-history-rail__phase-label">
                   {t("user_history.phase_label", {
                     n: formatHistoryPhaseRoman(groupIndex + 1),
                   })}
+                  {" — "}
+                  {group.period.name}
                 </p>
-                <p className="uc-history-rail__phase-title">{group.period.name}</p>
               </div>
-              {group.stages.map((stage) => {
+              <div className="uc-history-rail__stage-list">
+                {group.stages.map((stage, stageIndex) => {
+                const isLastInGroup = stageIndex === group.stages.length - 1;
                 const hasEvent = stagesWithEvents.has(stage.id);
                 const isSelected = stage.id === selectedStageId;
                 const label = formatHistoryTimelineStageLabel(stage);
@@ -114,32 +119,35 @@ export function YearTimelineRail({
                       }}
                       className={[
                         "uc-history-rail__year",
-                        hasEvent ? "uc-history-rail__year--has-event" : "",
+                        hasEvent ? "uc-history-rail__year--has-event" : "uc-history-rail__year--no-event",
                         isSelected ? "uc-history-rail__year--selected" : "",
                       ]
                         .filter(Boolean)
                         .join(" ")}
-                      disabled={!hasEvent}
                       aria-current={isSelected ? "true" : undefined}
                       aria-label={
                         hasEvent && hint
                           ? `${label}, ${hint}, ${group.period.name}`
                           : `${label}, ${group.period.name}`
                       }
-                      onClick={() => {
-                        if (hasEvent) onStageSelect(stage);
-                      }}
+                      onClick={() => onStageSelect(stage)}
                     >
                       <span className="uc-history-rail__tick" aria-hidden="true">
-                        {hasEvent ? (
-                          isSelected ? (
-                            <span className="uc-history-rail__dot" />
-                          ) : (
-                            <Star className="uc-history-rail__star size-3.5" strokeWidth={1.75} />
-                          )
-                        ) : (
-                          <span className="uc-history-rail__ring" />
-                        )}
+                        <span
+                          className={cn(
+                            "uc-history-rail__icon",
+                            isSelected && "uc-history-rail__icon--active",
+                            !hasEvent && "uc-history-rail__icon--disabled"
+                          )}
+                        >
+                          <Star
+                            className={cn("size-3.5", isSelected && hasEvent && "fill-current")}
+                            strokeWidth={isSelected && hasEvent ? 2.5 : 1.75}
+                          />
+                        </span>
+                        {!isLastInGroup ? (
+                          <span className="uc-history-rail__stem" aria-hidden="true" />
+                        ) : null}
                       </span>
                       <span className="uc-history-rail__year-copy">
                         <span className="uc-history-rail__year-num">{label}</span>
@@ -151,6 +159,7 @@ export function YearTimelineRail({
                   </div>
                 );
               })}
+              </div>
             </div>
           ))}
         </div>

@@ -78,11 +78,11 @@ body[data-app-shell="admin"] [data-slot="dropdown-menu-item"].text-destructive:f
   --brand-on-surface-ink: var(--uc-on-gold-ink);
 }
 
-/* Chrome band — chữ cream trên nền đỏ, không kế thừa canvas ink */
+/* Canvas band — chữ canvas ink, không kế thừa chrome cream */
 .uc-portal__band {
-  --foreground: var(--uc-ink);
-  --muted-foreground: var(--uc-ink-soft);
-  --card-foreground: var(--uc-ink);
+  --foreground: var(--uc-canvas-ink);
+  --muted-foreground: var(--uc-canvas-ink-muted);
+  --card-foreground: var(--uc-canvas-ink);
 }
 
 /* Canvas portal — đảm bảo descendant dùng ink theo theme */

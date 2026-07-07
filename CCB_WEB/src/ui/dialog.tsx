@@ -44,19 +44,21 @@ function DialogOverlay({
 
 type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  overlayClassName?: string;
 };
 
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  overlayClassName,
   ...props
 }: DialogContentProps) {
   const { t } = useI18n();
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
@@ -72,6 +74,31 @@ function DialogContent({
             <span className="sr-only">{t("common.close")}</span>
           </DialogPrimitive.Close>
         ) : null}
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+}
+
+type DialogPanelContentProps = React.ComponentProps<typeof DialogPrimitive.Content> & {
+  overlayClassName?: string;
+};
+
+/** Slide-over / full-bleed panel — no centered modal chrome (history timeline drawer, etc.). */
+function DialogPanelContent({
+  className,
+  children,
+  overlayClassName,
+  ...props
+}: DialogPanelContentProps) {
+  return (
+    <DialogPortal>
+      <DialogOverlay className={overlayClassName} />
+      <DialogPrimitive.Content
+        data-slot="dialog-panel-content"
+        className={cn(className)}
+        {...props}
+      >
+        {children}
       </DialogPrimitive.Content>
     </DialogPortal>
   );
@@ -133,6 +160,7 @@ export {
   DialogClose,
   DialogTrigger,
   DialogContent,
+  DialogPanelContent,
   DialogHeader,
   DialogFooter,
   DialogTitle,

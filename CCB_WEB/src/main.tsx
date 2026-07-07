@@ -9,6 +9,7 @@ import { AppToaster } from "@/ui/sonner";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import "./styles/index.css";
 import "@/shared/ui/scrollbar.css";
+import "@/shared/ui/portalEventPager.css";
 import "leaflet/dist/leaflet.css";
 
 function initialResolvedTheme(): "light" | "dark" {
