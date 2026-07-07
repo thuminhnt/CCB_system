@@ -23,6 +23,12 @@ export type AdminListController<T> = {
   refresh: () => void | Promise<void>;
 };
 
+export type AdminListRenderProps<T> = {
+  data: T[];
+  emptyTitle: string;
+  emptyDescription: string;
+};
+
 type AdminListPageShellProps<T> = {
   title: string;
   description?: string;
@@ -31,7 +37,9 @@ type AdminListPageShellProps<T> = {
   headerActions?: ReactNode;
   searchPlaceholder: string;
   list: AdminListController<T>;
-  columns: ColumnDef<T, unknown>[];
+  columns?: ColumnDef<T, unknown>[];
+  /** Thay bảng bằng danh sách thẻ / layout tuỳ biến (vd. kết nối CCB). */
+  renderList?: (props: AdminListRenderProps<T>) => ReactNode;
   emptyTitle: string;
   emptyDescription: string;
   filterOptions?: FilterOption[];
@@ -45,6 +53,8 @@ type AdminListPageShellProps<T> = {
   toolbarExtra?: ReactNode;
   /** Ẩn ô search khi API không hỗ trợ full-text (vd. audit logs). */
   hideSearch?: boolean;
+  /** Ẩn phân trang khi danh sách hiển thị toàn bộ (vd. thư viện media nhóm theo giai đoạn). */
+  hidePagination?: boolean;
   bulkActions?: BulkAction[];
   selectedCount?: number;
   onClearSelection?: () => void;
@@ -64,6 +74,7 @@ export function AdminListPageShell<T>({
   searchPlaceholder,
   list,
   columns,
+  renderList,
   emptyTitle,
   emptyDescription,
   filterOptions,
@@ -74,6 +85,7 @@ export function AdminListPageShell<T>({
   toolbarInlineExtra,
   toolbarExtra,
   hideSearch,
+  hidePagination,
   bulkActions,
   selectedCount = 0,
   onClearSelection,
@@ -126,9 +138,15 @@ export function AdminListPageShell<T>({
 
             {list.loading ? (
               <LoadingState columns={loadingColumns} />
+            ) : renderList ? (
+              renderList({
+                data: list.data.data,
+                emptyTitle,
+                emptyDescription,
+              })
             ) : (
               <DataTable
-                columns={columns}
+                columns={columns ?? []}
                 data={list.data.data}
                 emptyTitle={emptyTitle}
                 emptyDescription={emptyDescription}
@@ -139,14 +157,16 @@ export function AdminListPageShell<T>({
               />
             )}
 
-            <PaginationControls
-              page={list.data.page}
-              pageSize={list.data.pageSize}
-              total={list.data.total}
-              totalPages={list.data.totalPages}
-              onPageChange={list.setPage}
-              onPageSizeChange={list.setPageSize}
-            />
+            {!hidePagination ? (
+              <PaginationControls
+                page={list.data.page}
+                pageSize={list.data.pageSize}
+                total={list.data.total}
+                totalPages={list.data.totalPages}
+                onPageChange={list.setPage}
+                onPageSizeChange={list.setPageSize}
+              />
+            ) : null}
           </CardContent>
         </Card>
 

@@ -1,7 +1,6 @@
 import { DonutChart } from "@/features/admin/dashboard/components/DonutChart";
 import { HorizontalBarChart } from "@/features/admin/dashboard/components/HorizontalBarChart";
 import { VerticalBarChart } from "@/features/admin/dashboard/components/VerticalBarChart";
-import { DashboardSectionHeader } from "@/features/admin/dashboard/DashboardSectionHeader";
 import type { ChartItem } from "@/features/admin/dashboard/components/chart.types";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -23,12 +22,7 @@ export function DashboardDt2Section({
   const { t } = useI18n();
 
   return (
-    <section className="flex flex-col gap-4">
-      <DashboardSectionHeader
-        title={t("dashboard.section_dt2")}
-        description={t("dashboard.section_dt2_desc")}
-      />
-      <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-2">
         <DonutChart
           title={t("dashboard.charts.publication_mix")}
           description={t("dashboard.charts.publication_mix_desc")}
@@ -50,6 +44,5 @@ export function DashboardDt2Section({
           formatValue={formatNumber}
         />
       </div>
-    </section>
   );
 }

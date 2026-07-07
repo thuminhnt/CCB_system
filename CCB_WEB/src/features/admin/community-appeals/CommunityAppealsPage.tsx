@@ -1,24 +1,24 @@
+import { useCallback } from "react";
 import { AdminCrudDialogs, AdminListPageShell } from "@/features/admin/_shared/crud";
+import { CommunityAppealCardList } from "@/features/admin/community-appeals/CommunityAppealCardList";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { CommunityAppealFormFields } from "@/features/admin/community-appeals/CommunityAppealFormFields";
 import { COMMUNITY_APPEAL_STATUSES } from "@/features/admin/community-appeals/communityAppeal.types";
 import { communityAppealStatusLabel } from "@/features/admin/community-appeals/communityAppealsPage.utils";
-import { useCommunityAppealsColumns } from "@/features/admin/community-appeals/useCommunityAppealsColumns";
 import { useCommunityAppealsList } from "@/features/admin/community-appeals/useCommunityAppealsList";
 import { useCommunityAppealsPageCrud } from "@/features/admin/community-appeals/useCommunityAppealsPageCrud";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 
 export function CommunityAppealsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const list = useCommunityAppealsList();
   const { crud, handlePublish, handleUnpublish } = useCommunityAppealsPageCrud(list.refresh);
 
-  const columns = useCommunityAppealsColumns({
-    onEdit: crud.openEdit,
-    onDelete: crud.setDeleteTarget,
-    onPublish: handlePublish,
-    onUnpublish: handleUnpublish,
-  });
+  const formatDate = useCallback(
+    (iso: string) => formatLocaleDate(iso, locale),
+    [locale]
+  );
 
   const statusLabel = (status: string) => communityAppealStatusLabel(t, status);
 
@@ -30,7 +30,19 @@ export function CommunityAppealsPage() {
       createLabel={t("community_appeals.create_button")}
       searchPlaceholder={t("community_appeals.search_placeholder")}
       list={list}
-      columns={columns}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <CommunityAppealCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatDate={formatDate}
+          onEdit={crud.openEdit}
+          onDelete={crud.setDeleteTarget}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+        />
+      )}
       emptyTitle={t("community_appeals.empty_title")}
       emptyDescription={t("community_appeals.empty_description")}
       filterOptions={COMMUNITY_APPEAL_STATUSES.filter((s) => s !== "archived").map((s) => ({

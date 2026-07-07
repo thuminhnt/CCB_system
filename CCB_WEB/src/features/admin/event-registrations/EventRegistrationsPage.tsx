@@ -1,13 +1,10 @@
-﻿import { useMemo, useState, useCallback } from "react";
+﻿import { useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { ColumnDef } from "@tanstack/react-table";
 import { Download } from "lucide-react";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
-  adminActionsColumn,
-  createSelectColumn,
   useBulkSelection,
 } from "@/features/admin/_shared/crud";
 import {
@@ -15,16 +12,15 @@ import {
   ImportExcelButton,
   eventRegistrationsImportConfig,
 } from "@/features/admin/_shared/import";
+import { EventRegistrationCardList } from "@/features/admin/event-registrations/EventRegistrationCardList";
 import { useAdminCrudForm } from "@/features/admin/_shared/crud/useAdminCrudForm";
-import { Badge } from "@/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/ui/select";
-import { useCommunityEventsPicker } from "@/features/admin/community-events/useCommunityEventsPicker";
+} from "@/ui/select";import { useCommunityEventsPicker } from "@/features/admin/community-events/useCommunityEventsPicker";
 import { useEventRegistrationsAllList } from "@/features/admin/event-registrations/useEventRegistrationsAllList";
 import { useI18n } from "@/i18n/I18nProvider";
 import { updateEventRegistrationStatus } from "@/features/admin/event-registrations/eventRegistrationsService";
@@ -122,53 +118,7 @@ export function EventRegistrationsPage() {
 
   const showEventColumn = !eventFilterId;
 
-  const columns = useMemo<ColumnDef<EventRegistration, unknown>[]>(
-    () => {
-      const cols: ColumnDef<EventRegistration, unknown>[] = [
-        createSelectColumn<EventRegistration>({
-          selectedIds: bulk.selectedIds,
-          onToggleRow: bulk.toggleRow,
-          onToggleAll: bulk.toggleAll,
-          ariaLabel: t("admin.bulk.select_row"),
-        }),
-      ];
-      if (showEventColumn) {
-        cols.push({
-          accessorKey: "eventTitle",
-          header: t("event_registrations.fields.event"),
-          cell: ({ row }) => row.original.eventTitle ?? "—",
-        });
-      }
-      cols.push(
-        {
-          accessorKey: "veteranName",
-          header: t("event_registrations.fields.veteran"),
-        },
-        {
-          accessorKey: "status",
-          header: t("event_registrations.fields.status"),
-          cell: ({ row }) => (
-            <Badge variant="secondary">{regStatusLabel(row.original.status)}</Badge>
-          ),
-        },
-        {
-          accessorKey: "registeredAt",
-          header: t("event_registrations.fields.registered_at"),
-          cell: ({ row }) => formatDate(row.original.registeredAt),
-        },
-        adminActionsColumn<EventRegistration>({
-          t,
-          entityName: t("event_registrations.entity_name"),
-          onEdit: crud.openEdit,
-        })
-      );
-      return cols;
-    },
-    [t, locale, crud.openEdit, showEventColumn, bulk.selectedIds, bulk.toggleRow, bulk.toggleAll]
-  );
-
   const selectedRows = list.data.data.filter((row) => bulk.selectedIds.has(row.id));
-
   const handleBulkMarkAttended = async () => {
     const targets = selectedRows.filter((row) => row.status !== "attended");
     if (targets.length === 0) {
@@ -291,9 +241,21 @@ export function EventRegistrationsPage() {
       headerActions={exportButton}
       searchPlaceholder={t("event_registrations.search_placeholder")}
       list={list}
-      columns={columns}
-      emptyTitle={t("event_registrations.empty_title")}
-      emptyDescription={t("event_registrations.empty_description")}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <EventRegistrationCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatDate={formatDate}
+          showEvent={showEventColumn}
+          onEdit={crud.openEdit}
+          selectedIds={bulk.selectedIds}
+          onToggleRow={bulk.toggleRow}
+          bulkAriaLabel={t("admin.bulk.select_row")}
+        />
+      )}
+      emptyTitle={t("event_registrations.empty_title")}      emptyDescription={t("event_registrations.empty_description")}
       filterOptions={REGISTRATION_STATUSES.map((s) => ({
         value: s,
         label: regStatusLabel(s),

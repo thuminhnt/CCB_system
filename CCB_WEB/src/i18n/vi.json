@@ -310,7 +310,7 @@
     "community_events": "Sự kiện cộng đồng",
     "community_appeals": "Thông báo cộng đồng",
     "event_registrations": "Đăng ký sự kiện",
-    "connections": "Kết nối CCB",
+    "connections": "Theo dõi kết nối",
     "historical_events": "Sự kiện lịch sử",
     "historical_figures": "Nhân vật lịch sử",
     "articles": "Bài viết",
@@ -335,6 +335,12 @@
     "section_dt1_desc": "Thống kê hồ sơ, kết nối và hoạt động cộng đồng.",
     "section_dt2": "Đề tài 2 — Lịch sử số",
     "section_dt2_desc": "Thống kê nội dung lịch sử và lượt xem.",
+    "kpi": {
+      "title": "Chỉ số tổng quan"
+    },
+    "tabs": {
+      "label": "Phân loại thống kê"
+    },
     "actions": {
       "title": "Việc cần xử lý",
       "pending_verifications": "CCCD chờ duyệt",
@@ -491,6 +497,8 @@
     "api_unreachable": "Không kết nối được API tại {url}. Chạy backend: cd CCB_API && dotnet run",
     "request_failed": "Yêu cầu thất bại. Thử lại sau.",
     "empty_dash": "—",
+    "show_technical": "Xem thông tin kỹ thuật",
+    "hide_technical": "Ẩn thông tin kỹ thuật",
     "file_size_b": "{size} B",
     "file_size_kb": "{size} KB",
     "file_size_mb": "{size} MB",
@@ -630,8 +638,8 @@
     "request_sent": "Đã gửi yêu cầu kết nối."
   },
   "connections": {
-    "page_title": "Quản lý kết nối CCB",
-    "page_description": "Duyệt và quản lý yêu cầu kết nối giữa các cựu chiến binh.",
+    "page_title": "Theo dõi kết nối CCB",
+    "page_description": "Xem danh sách yêu cầu kết nối giữa các cựu chiến binh. Việc chấp nhận hoặc từ chối do người nhận thực hiện trên tài khoản CCB.",
     "entity_name": "kết nối",
     "edit_title": "Cập nhật trạng thái kết nối",
     "search_placeholder": "Tìm theo tên CCB, loại kết nối...",
@@ -652,7 +660,7 @@
       "created_at": "Thời gian tạo"
     },
     "status": {
-      "pending": "Chờ duyệt",
+      "pending": "Chờ phản hồi",
       "accepted": "Đã chấp nhận",
       "rejected": "Đã từ chối"
     },
@@ -665,6 +673,15 @@
     "actions": {
       "accept": "Chấp nhận",
       "reject": "Từ chối"
+    },
+    "card": {
+      "sender": "Người gửi",
+      "receiver": "Người nhận",
+      "connection_reason": "Kết nối vì",
+      "sent_at": "Gửi lúc",
+      "pending_hint": "Yêu cầu đang chờ người nhận chấp nhận hoặc từ chối — admin không cần thao tác.",
+      "accepted_hint": "Hai cựu chiến binh đã kết nối thành công.",
+      "rejected_hint": "Người nhận đã từ chối yêu cầu kết nối."
     },
     "suggestions": {
       "title": "Gợi ý kết nối",
@@ -706,6 +723,8 @@
     "user": "Người dùng",
     "veteran": "Cựu chiến binh",
     "community_event": "Sự kiện cộng đồng",
+    "community_appeal": "Thông báo cộng đồng",
+    "community_post": "Bài đăng cộng đồng",
     "historical_event": "Sự kiện lịch sử",
     "article": "Bài viết",
     "tag": "Thẻ"
@@ -724,7 +743,7 @@
   },
   "media_library": {
     "page_title": "Thư viện media",
-    "page_description": "Quản lý file đã tải lên — ảnh, video, tài liệu.",
+    "page_description": "Xem và quản lý hình ảnh, video, tài liệu đã tải lên hệ thống.",
     "entity_name": "tệp media",
     "search_placeholder": "Tìm theo tên file, người tải...",
     "filter_entity": "Gắn với",
@@ -761,7 +780,25 @@
       "image": "Hình ảnh",
       "video": "Video",
       "document": "Tài liệu"
-    }
+    },
+    "card": {
+      "open_file": "Mở file {name}",
+      "uploaded_by": "Tải bởi {name}",
+      "uploaded_at": "Thời gian: {date}"
+    },
+    "media_type_tabs_label": "Loại tư liệu",
+    "media_type": {
+      "images": "Hình ảnh",
+      "videos": "Video",
+      "documents": "Tài liệu"
+    },
+    "uncategorized_period": "Chưa phân loại",
+    "unknown_event": "Sự kiện không xác định",
+    "period_year_range": "Giai đoạn: {range}",
+    "item_count": "{count} tư liệu",
+    "showing_media": "{count} tư liệu",
+    "empty_type_title": "Chưa có {type}",
+    "empty_type_description": "Chưa có tư liệu loại này hoặc không khớp bộ lọc hiện tại."
   },
   "admin": {
     "bulk": {
@@ -841,27 +878,87 @@
   },
   "audit_logs": {
     "page_title": "Nhật ký hệ thống",
-    "page_description": "Theo dõi thay đổi quan trọng — chỉ đọc.",
-    "detail_title": "Chi tiết nhật ký",
+    "page_description": "Theo dõi ai đã làm gì trên hệ thống — chỉ xem, không chỉnh sửa.",
+    "detail_title": "Chi tiết hoạt động",
+    "view_detail": "Xem chi tiết",
     "search_placeholder": "Lọc theo loại thực thể (server-side)...",
-    "filter_entity": "Loại thực thể",
+    "filter_entity": "Phân loại",
     "filter_from": "Từ ngày",
     "filter_to": "Đến ngày",
     "filter_user": "Người thực hiện",
     "filter_user_all": "Tất cả người dùng",
     "reset_filters": "Xóa bộ lọc",
     "empty_title": "Chưa có bản ghi",
-    "empty_description": "Chưa có nhật ký thao tác nào.",
+    "empty_description": "Chưa có hoạt động nào được ghi nhận.",
     "load_failed": "Không tải được nhật ký.",
+    "system_user": "Hệ thống / khách",
+    "ip_local": "Máy chủ nội bộ",
+    "no_data": "Không có dữ liệu chi tiết.",
+    "show_technical": "Xem thông tin kỹ thuật",
+    "hide_technical": "Ẩn thông tin kỹ thuật",
+    "actions": {
+      "create": "Tạo mới",
+      "update": "Cập nhật",
+      "delete": "Xóa"
+    },
+    "headlines": {
+      "create": "Tạo mới {module}",
+      "update": "Cập nhật {module}",
+      "delete": "Xóa {module}",
+      "fallback": "{action} · {module}"
+    },
+    "modules": {
+      "auth": "Đăng nhập / tài khoản",
+      "users": "Người dùng",
+      "veterans": "Cựu chiến binh",
+      "veteran-connections": "Kết nối CCB",
+      "veteran-verification": "Xác thực CCCD",
+      "veteran-memories": "Kỷ niệm CCB",
+      "community-events": "Sự kiện cộng đồng",
+      "community-appeals": "Thông báo cộng đồng",
+      "community-posts": "Bài đăng cộng đồng",
+      "event-registrations": "Đăng ký sự kiện",
+      "notifications": "Thông báo",
+      "historical-events": "Sự kiện lịch sử",
+      "historical-figures": "Nhân vật lịch sử",
+      "historical-periods": "Giai đoạn lịch sử",
+      "articles": "Bài viết",
+      "media": "Thư viện media",
+      "tags": "Thẻ",
+      "regions": "Khu vực",
+      "military-units": "Đơn vị quân đội",
+      "service-history": "Quá trình phục vụ"
+    },
+    "card": {
+      "meta": "{user} · {time}"
+    },
+    "data_fields": {
+      "raw": "Nội dung",
+      "title": "Tiêu đề",
+      "name": "Tên",
+      "fullname": "Họ tên",
+      "full_name": "Họ tên",
+      "email": "Email",
+      "status": "Trạng thái",
+      "content": "Nội dung",
+      "description": "Mô tả",
+      "type": "Loại",
+      "phone": "Số điện thoại",
+      "nationalid": "CCCD",
+      "national_id": "CCCD"
+    },
     "fields": {
       "created_at": "Thời gian",
       "user": "Người thực hiện",
       "action": "Hành động",
-      "entity_type": "Loại",
-      "entity_id": "ID thực thể",
+      "entity_type": "Phân loại",
+      "entity_id": "Mã đối tượng",
       "ip": "IP",
-      "old_data": "Dữ liệu cũ",
-      "new_data": "Dữ liệu mới"
+      "ip_raw": "Địa chỉ IP (gốc)",
+      "access_from": "Truy cập từ",
+      "summary": "Tóm tắt",
+      "old_data": "Trước khi thay đổi",
+      "new_data": "Sau khi thay đổi"
     }
   },
   "users": {
@@ -1020,7 +1117,7 @@
   },
   "community_events": {
     "page_title": "Sự kiện cộng đồng",
-    "page_description": "Tạo và quản lý sự kiện; phân trang và lọc trạng thái phía server.",
+    "page_description": "Tạo và quản lý sự kiện cộng đồng — xem đăng ký, chỉnh sửa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách sự kiện.",
     "create_button": "Thêm sự kiện",
     "create_title": "Thêm sự kiện",
@@ -1079,6 +1176,9 @@
     },
     "actions": {
       "registrations": "Danh sách đăng ký"
+    },
+    "card": {
+      "participants_count": "{current} / {max} người đăng ký"
     }
   },
   "community_appeals": {
@@ -1209,7 +1309,7 @@
   },
   "periods": {
     "page_title": "Giai đoạn lịch sử",
-    "page_description": "Khoảng thời gian phục vụ và sự kiện lịch sử.",
+    "page_description": "Quản lý các giai đoạn lịch sử — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách giai đoạn.",
     "create_button": "Thêm giai đoạn",
     "create_title": "Thêm giai đoạn",
@@ -1238,11 +1338,14 @@
       "year_start": "Năm bắt đầu",
       "year_end": "Năm kết thúc",
       "description": "Mô tả"
+    },
+    "card": {
+      "no_description": "Chưa có mô tả"
     }
   },
   "units": {
     "page_title": "Đơn vị quân đội",
-    "page_description": "Danh sách đơn vị quân đội và quan hệ đơn vị cấp trên.",
+    "page_description": "Quản lý danh sách đơn vị quân đội theo tỉnh/thành — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách đơn vị.",
     "create_button": "Thêm đơn vị",
     "create_title": "Thêm đơn vị",
@@ -1270,8 +1373,13 @@
       "code": "Mã",
       "parent": "Đơn vị cấp trên",
       "parent_none": "Không có",
+      "province": "Tỉnh / thành",
+      "province_none": "Không chọn",
       "description": "Mô tả",
       "created_at": "Ngày tạo"
+    },
+    "card": {
+      "province": "Tỉnh / thành"
     }
   },
   "historical_events": {
@@ -1452,7 +1560,7 @@
   },
   "regions": {
     "page_title": "Khu vực",
-    "page_description": "Tỉnh, huyện, chiến trường và tọa độ.",
+    "page_description": "Quản lý tỉnh, huyện, chiến trường — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách khu vực.",
     "create_button": "Thêm khu vực",
     "create_title": "Thêm khu vực",
@@ -1487,6 +1595,9 @@
       "province": "Tỉnh / thành",
       "district": "Huyện / quận",
       "battlefield": "Chiến trường"
+    },
+    "card": {
+      "parent": "Khu vực cha"
     }
   },
   "validation": {

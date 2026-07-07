@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
-  createSelectColumn,
   useBulkSelection,
   useListStatusFromUrl,
 } from "@/features/admin/_shared/crud";
@@ -12,24 +11,24 @@ import {
   ImportExcelButton,
   historicalEventsImportConfig,
 } from "@/features/admin/_shared/import";
+import { HistoricalEventCardList } from "@/features/admin/historical-events/HistoricalEventCardList";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { HistoricalEventFormFields } from "@/features/admin/historical-events/HistoricalEventFormFields";
 import { HISTORICAL_EVENT_STATUSES } from "@/features/admin/historical-events/historicalEvent.types";
-import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import {
   deleteHistoricalEvent,
   publishHistoricalEvent,
 } from "@/features/admin/historical-events/historicalEventsService";
 import { historicalEventStatusLabel } from "@/features/admin/historical-events/historicalEventsPage.utils";
-import { useHistoricalEventsColumns } from "@/features/admin/historical-events/useHistoricalEventsColumns";
 import { useHistoricalEventsList } from "@/features/admin/historical-events/useHistoricalEventsList";
 import { useHistoricalEventsPageCrud } from "@/features/admin/historical-events/useHistoricalEventsPageCrud";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 
 export function HistoricalEventsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [importOpen, setImportOpen] = useState(false);
   const navigate = useNavigate();
   const list = useHistoricalEventsList();
@@ -39,26 +38,9 @@ export function HistoricalEventsPage() {
     list.refresh
   );
 
-  const baseColumns = useHistoricalEventsColumns({
-    onEdit: crud.openEdit,
-    onDelete: crud.setDeleteTarget,
-    onPublish: handlePublish,
-    onUnpublish: handleUnpublish,
-    onFigures: (eventId) =>
-      navigate(`/admin/historical-figures?eventId=${eventId}`),
-  });
-
-  const columns = useMemo(
-    () => [
-      createSelectColumn<HistoricalEvent>({
-        selectedIds: bulk.selectedIds,
-        onToggleRow: bulk.toggleRow,
-        onToggleAll: bulk.toggleAll,
-        ariaLabel: t("admin.bulk.select_row"),
-      }),
-      ...baseColumns,
-    ],
-    [baseColumns, bulk.selectedIds, bulk.toggleRow, bulk.toggleAll, t]
+  const formatDate = useCallback(
+    (iso: string) => formatLocaleDate(iso, locale),
+    [locale]
   );
 
   const selectedRows = list.data.data.filter((row) => bulk.selectedIds.has(row.id));
@@ -103,7 +85,25 @@ export function HistoricalEventsPage() {
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("historical_events.search_placeholder")}
       list={list}
-      columns={columns}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <HistoricalEventCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatDate={formatDate}
+          onEdit={crud.openEdit}
+          onDelete={crud.setDeleteTarget}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+          onFigures={(eventId) =>
+            navigate(`/admin/historical-figures?eventId=${eventId}`)
+          }
+          selectedIds={bulk.selectedIds}
+          onToggleRow={bulk.toggleRow}
+          bulkAriaLabel={t("admin.bulk.select_row")}
+        />
+      )}
       emptyTitle={t("historical_events.empty_title")}
       emptyDescription={t("historical_events.empty_description")}
       filterOptions={HISTORICAL_EVENT_STATUSES.map((s) => ({

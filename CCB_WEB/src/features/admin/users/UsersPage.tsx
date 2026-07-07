@@ -3,6 +3,8 @@ import {
   AdminCrudDialogs,
   AdminListPageShell,
 } from "@/features/admin/_shared/crud";
+import { UserAccountCardList } from "@/features/admin/users/UserAccountCardList";
+import { VeteranCardList } from "@/features/admin/users/VeteranCardList";
 import { UserDetailDialog } from "@/features/admin/users/UserDetailDialog";
 import { UserCreateForm, UserEditForm } from "@/features/admin/users/UserFormFields";
 import { VeteranImportDialog } from "@/features/admin/users/VeteranImportDialog";
@@ -44,7 +46,20 @@ export function UsersPage() {
           headerActions={importButton}
           searchPlaceholder={page.t("users.search_placeholder")}
           list={page.accountsList}
-          columns={page.accountColumns}
+          renderList={({ data, emptyTitle, emptyDescription }) => (
+            <UserAccountCardList
+              t={page.t}
+              data={data}
+              emptyTitle={emptyTitle}
+              emptyDescription={emptyDescription}
+              formatDate={page.formatDate}
+              onView={page.setViewUser}
+              onEdit={page.editCrud.openEdit}
+              onVeteranProfile={page.setVeteranProfileUserId}
+              onServiceHistory={page.openServiceHistory}
+              onToggleStatus={page.toggleStatus}
+            />
+          )}
           emptyTitle={page.t("users.empty_title")}
           emptyDescription={page.t("users.empty_description")}
           statusFilterLabel={page.t("users.filters.status")}
@@ -106,7 +121,22 @@ export function UsersPage() {
           description={page.t("users.page_description")}
           searchPlaceholder={page.t("veterans.search_placeholder")}
           list={page.veteransList}
-          columns={page.veteranColumns}
+          renderList={({ data, emptyTitle, emptyDescription }) => (
+            <VeteranCardList
+              t={page.t}
+              data={data}
+              emptyTitle={emptyTitle}
+              emptyDescription={emptyDescription}
+              formatDate={page.formatDate}
+              onProfile={page.openVeteranProfile}
+              onServiceHistory={(veteran) =>
+                page.setServiceHistory({
+                  veteranId: veteran.id,
+                  veteranName: veteran.fullName,
+                })
+              }
+            />
+          )}
           emptyTitle={page.t("veterans.empty_title")}
           emptyDescription={page.t("veterans.empty_description")}
           statusFilterLabel={page.t("veterans.filters.status")}
