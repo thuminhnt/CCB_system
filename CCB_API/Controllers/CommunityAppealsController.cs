@@ -46,6 +46,14 @@ public class CommunityAppealsController : ControllerBase
         return result.Success ? Ok(result) : NotFound(result);
     }
 
+    [HttpPost("slug/{slug}/view")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RecordView(string slug)
+    {
+        var result = await _service.RecordViewBySlugAsync(slug);
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpPost]
     [Authorize(Roles = "admin")]
     public async Task<IActionResult> Create([FromBody] CreateCommunityAppealRequest request)

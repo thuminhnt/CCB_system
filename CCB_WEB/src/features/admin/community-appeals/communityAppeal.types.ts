@@ -11,6 +11,7 @@ export type CommunityAppeal = {
   organizationName?: string | null;
   bankName?: string | null;
   bankAccount?: string | null;
+  bankImageUrl?: string | null;
   transferNote?: string | null;
   contactPhone?: string | null;
   contactEmail?: string | null;
@@ -26,7 +27,6 @@ export type CommunityAppeal = {
 export const COMMUNITY_APPEAL_TYPES = [
   "charity",
   "community_activity",
-  "general_notice",
 ] as const;
 
 export const COMMUNITY_APPEAL_STATUSES = ["draft", "published", "archived"] as const;

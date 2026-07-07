@@ -138,6 +138,19 @@ export function CommunityAppealFormFields({
             />
           </FormField>
           <FormField
+            label={t("community_appeals.fields.bank_image")}
+            htmlFor={`${idPrefix}-bankImageUrl`}
+          >
+            <ImageUrlField
+              id={`${idPrefix}-bankImageUrl`}
+              placeholder={t("community_appeals.fields.bank_image_hint")}
+              value={crud.form.bankImageUrl}
+              onChange={(bankImageUrl) => crud.patchForm({ bankImageUrl })}
+              entityType="community_appeal"
+              entityId={entityId ?? undefined}
+            />
+          </FormField>
+          <FormField
             label={t("community_appeals.fields.transfer_note")}
             htmlFor={`${idPrefix}-transferNote`}
           >

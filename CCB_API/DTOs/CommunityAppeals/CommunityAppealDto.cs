@@ -14,6 +14,7 @@ public class CommunityAppealDto
     public string? OrganizationName { get; set; }
     public string? BankName { get; set; }
     public string? BankAccount { get; set; }
+    public string? BankImageUrl { get; set; }
     public string? TransferNote { get; set; }
     public string? ContactPhone { get; set; }
     public string? ContactEmail { get; set; }
