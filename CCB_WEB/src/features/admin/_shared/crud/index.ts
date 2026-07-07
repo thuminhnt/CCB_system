@@ -1,6 +1,7 @@
 export {
   AdminListPageShell,
   type AdminListController,
+  type AdminListRenderProps,
 } from "./AdminListPageShell";
 export { PageHeader } from "./PageHeader";
 export { TableToolbar, type FilterOption } from "./TableToolbar";

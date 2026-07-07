@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
   FormField,
-  adminActionsColumn,
-  TableImageCell,
-  TableTextCell,
 } from "@/features/admin/_shared/crud";
+import { HistoricalFigureCardList } from "@/features/admin/historical-figures/HistoricalFigureCardList";
 import { ImageUrlField } from "@/features/admin/_shared/ImageUrlField";
 import {
   AdminImportDialog,
@@ -209,55 +206,9 @@ export function HistoricalFiguresPage() {
 
   const showEventColumn = !eventFilterId;
 
-  const columns = useMemo<ColumnDef<HistoricalFigure, unknown>[]>(
-    () => {
-      const cols: ColumnDef<HistoricalFigure, unknown>[] = [];
-      if (showEventColumn) {
-        cols.push({
-          accessorKey: "eventTitle",
-          header: t("historical_figures.fields.event"),
-          cell: ({ row }) => row.original.eventTitle ?? "—",
-        });
-      }
-      cols.push(
-        {
-          accessorKey: "imageUrl",
-          header: t("historical_figures.fields.image_url"),
-          cell: ({ row }) => <TableImageCell url={row.original.imageUrl} />,
-        },
-        { accessorKey: "name", header: t("historical_figures.fields.name") },
-        {
-          accessorKey: "roleInEvent",
-          header: t("historical_figures.fields.role"),
-          cell: ({ row }) => row.original.roleInEvent ?? "—",
-        },
-        {
-          accessorKey: "veteranName",
-          header: t("historical_figures.fields.veteran"),
-          cell: ({ row }) => row.original.veteranName ?? "—",
-        },
-        {
-          accessorKey: "biography",
-          header: t("historical_figures.fields.biography"),
-          cell: ({ row }) => (
-            <TableTextCell value={row.original.biography} muted clamp />
-          ),
-        },
-        {
-          accessorKey: "createdAt",
-          header: t("historical_figures.fields.created_at"),
-          cell: ({ row }) => formatLocaleDate(row.original.createdAt, locale),
-        },
-        adminActionsColumn<HistoricalFigure>({
-          t,
-          entityName: t("historical_figures.entity_name"),
-          onEdit: crud.openEdit,
-          onDelete: crud.setDeleteTarget,
-        })
-      );
-      return cols;
-    },
-    [t, locale, crud.openEdit, showEventColumn]
+  const formatDate = useCallback(
+    (iso: string) => formatLocaleDate(iso, locale),
+    [locale]
   );
 
   const eventSelector = (
@@ -293,7 +244,18 @@ export function HistoricalFiguresPage() {
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("historical_figures.search_placeholder")}
       list={list}
-      columns={columns}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <HistoricalFigureCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatDate={formatDate}
+          showEvent={showEventColumn}
+          onEdit={crud.openEdit}
+          onDelete={crud.setDeleteTarget}
+        />
+      )}
       emptyTitle={t("historical_figures.empty_title")}
       emptyDescription={t("historical_figures.empty_description")}
       toolbarInlineExtra={eventSelector}

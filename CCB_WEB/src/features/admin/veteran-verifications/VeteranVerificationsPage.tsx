@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DataTable } from "@/features/admin/_shared/crud/DataTable";
+import { useCallback, useEffect, useState } from "react";
+import { VeteranVerificationCardList } from "@/features/admin/veteran-verifications/VeteranVerificationCardList";
+import { VeteranVerificationDetailDialog } from "@/features/admin/veteran-verifications/VeteranVerificationDetailDialog";
 import { LoadingState } from "@/features/admin/_shared/crud/LoadingState";
 import { PageHeader } from "@/features/admin/_shared/crud/PageHeader";
-import { VeteranVerificationDetailDialog } from "@/features/admin/veteran-verifications/VeteranVerificationDetailDialog";
 import {
   approveVeteranVerification,
   fetchVeteranVerificationRequests,
@@ -14,8 +13,6 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDateTimeShort } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { Badge } from "@/ui/badge";
-import { Button } from "@/ui/button";
 import { Card, CardContent } from "@/ui/card";
 import {
   Select,
@@ -85,41 +82,9 @@ export function VeteranVerificationsPage() {
     return label === key ? status : label;
   };
 
-  const columns = useMemo<ColumnDef<VeteranVerificationRequest>[]>(
-    () => [
-      {
-        accessorKey: "userFullName",
-        header: t("users.fields.full_name"),
-      },
-      {
-        accessorKey: "extractedFullName",
-        header: t("veteran_verification.extracted_name"),
-      },
-      {
-        id: "submittedAt",
-        header: t("admin.veteran_verifications.submitted_at"),
-        cell: ({ row }) => formatLocaleDateTimeShort(row.original.submittedAt, locale),
-      },
-      {
-        id: "status",
-        header: t("users.fields.status"),
-        cell: ({ row }) => (
-          <Badge variant={row.original.status === "pending" ? "secondary" : "outline"}>
-            {statusLabel(row.original.status)}
-          </Badge>
-        ),
-      },
-      {
-        id: "actions",
-        header: "",
-        cell: ({ row }) => (
-          <Button type="button" size="sm" variant="outline" onClick={() => setSelected(row.original)}>
-            {t("common.view")}
-          </Button>
-        ),
-      },
-    ],
-    [locale, t]
+  const formatDate = useCallback(
+    (iso: string) => formatLocaleDateTimeShort(iso, locale),
+    [locale]
   );
 
   return (
@@ -151,11 +116,13 @@ export function VeteranVerificationsPage() {
           {loading ? (
             <LoadingState columns={5} />
           ) : (
-            <DataTable
-              columns={columns}
+            <VeteranVerificationCardList
+              t={t}
               data={items}
               emptyTitle={t("admin.veteran_verifications.empty_title")}
               emptyDescription={t("admin.veteran_verifications.empty_description")}
+              formatDate={formatDate}
+              onView={setSelected}
             />
           )}
         </CardContent>

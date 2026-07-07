@@ -38,6 +38,7 @@ export function useCommunityAppealsPageCrud(refresh: () => void | Promise<void>)
       organizationName: row.organizationName ?? "",
       bankName: row.bankName ?? "",
       bankAccount: row.bankAccount ?? "",
+      bankImageUrl: row.bankImageUrl ?? "",
       transferNote: row.transferNote ?? "",
       contactPhone: row.contactPhone ?? "",
       contactEmail: row.contactEmail ?? "",

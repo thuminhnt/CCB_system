@@ -8,6 +8,7 @@ public interface IArticleService
     Task<ApiResponse<PaginatedResponse<ArticleDto>>> GetAllAsync(int page, int pageSize, string? search, Guid? tagId, Guid? historicalEventId, string? status);
     Task<ApiResponse<ArticleDto>> GetByIdAsync(Guid id);
     Task<ApiResponse<ArticleDto>> GetBySlugAsync(string slug);
+    Task<ApiResponse<int>> RecordViewBySlugAsync(string slug);
     Task<ApiResponse<ArticleDto>> CreateAsync(CreateArticleRequest request, Guid authorId);
     Task<ApiResponse<ArticleDto>> UpdateAsync(Guid id, UpdateArticleRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);

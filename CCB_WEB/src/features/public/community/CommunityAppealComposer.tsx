@@ -49,7 +49,7 @@ export function CommunityAppealComposer({ onPosted }: CommunityAppealComposerPro
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [contentHtml, setContentHtml] = useState("");
-  const [appealType, setAppealType] = useState<string>("general_notice");
+  const [appealType, setAppealType] = useState<string>("community_activity");
   const [organizationName, setOrganizationName] = useState("");
   const [images, setImages] = useState<PendingImage[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +68,7 @@ export function CommunityAppealComposer({ onPosted }: CommunityAppealComposerPro
   const resetForm = () => {
     setTitle("");
     setContentHtml("");
-    setAppealType("general_notice");
+    setAppealType("community_activity");
     setOrganizationName("");
     for (const image of images) {
       URL.revokeObjectURL(image.previewUrl);

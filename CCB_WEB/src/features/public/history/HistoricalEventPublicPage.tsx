@@ -7,6 +7,7 @@ import { HistoricalEventResources } from "@/features/public/history/HistoricalEv
 import {
   fetchHistoricalEventBySlug,
   fetchRelatedHistoricalEvents,
+  recordHistoricalEventView,
 } from "@/features/admin/historical-events/historicalEventsService";
 import { fetchHistoricalFiguresByEvent } from "@/features/admin/historical-figures/historicalFiguresService";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
@@ -31,6 +32,7 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { recordViewOnce, viewSessionKey } from "@/shared/analytics/recordViewOnce";
 
 export function HistoricalEventPublicPage() {
   const { slug = "" } = useParams();
@@ -68,6 +70,15 @@ export function HistoricalEventPublicPage() {
           return;
         }
         setEvent(data);
+
+        void recordViewOnce(viewSessionKey("historical-event", slug), () =>
+          recordHistoricalEventView(slug)
+        ).then((viewCount) => {
+          if (!cancelled && viewCount != null) {
+            setEvent((prev) => (prev ? { ...prev, viewCount } : prev));
+          }
+        });
+
         const [figs, rel, media] = await Promise.all([
           fetchHistoricalFiguresByEvent(data.id),
           fetchRelatedHistoricalEvents(data.id),

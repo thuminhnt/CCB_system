@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   AdminCrudDialogs,
   AdminListPageShell,
-  createSelectColumn,
   useBulkSelection,
   useListStatusFromUrl,
 } from "@/features/admin/_shared/crud";
@@ -11,11 +10,11 @@ import {
   ImportExcelButton,
   articlesImportConfig,
 } from "@/features/admin/_shared/import";
+import { ArticleCardList } from "@/features/admin/articles/ArticleCardList";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { ArticleFormFields } from "@/features/admin/articles/ArticleFormFields";
 import { ARTICLE_STATUSES } from "@/features/admin/articles/article.types";
 import { articleStatusLabel } from "@/features/admin/articles/articlesPage.utils";
-import { useArticlesColumns } from "@/features/admin/articles/useArticlesColumns";
 import { useArticlesList } from "@/features/admin/articles/useArticlesList";
 import { ArticleScheduleDialog } from "@/features/admin/articles/ArticleScheduleDialog";
 import { useArticlesPageCrud } from "@/features/admin/articles/useArticlesPageCrud";
@@ -24,11 +23,12 @@ import type { Article } from "@/features/admin/articles/article.types";
 import { useCommunityEventsOptions } from "@/features/admin/community-events/useCommunityEventsOptions";
 import { useHistoricalEventsOptions } from "@/features/admin/historical-events/useHistoricalEventsOptions";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatLocaleDate } from "@/lib/formatLocaleDate";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 
 export function ArticlesPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [importOpen, setImportOpen] = useState(false);
   const [scheduleTarget, setScheduleTarget] = useState<Article | null>(null);
   const list = useArticlesList();
@@ -38,25 +38,9 @@ export function ArticlesPage() {
   const communityEvents = useCommunityEventsOptions();
   const { crud, tags, handlePublish, handleUnpublish } = useArticlesPageCrud(list.refresh);
 
-  const baseColumns = useArticlesColumns({
-    onEdit: crud.openEdit,
-    onDelete: crud.setDeleteTarget,
-    onPublish: handlePublish,
-    onUnpublish: handleUnpublish,
-    onSchedule: setScheduleTarget,
-  });
-
-  const columns = useMemo(
-    () => [
-      createSelectColumn<Article>({
-        selectedIds: bulk.selectedIds,
-        onToggleRow: bulk.toggleRow,
-        onToggleAll: bulk.toggleAll,
-        ariaLabel: t("admin.bulk.select_row"),
-      }),
-      ...baseColumns,
-    ],
-    [baseColumns, bulk.selectedIds, bulk.toggleRow, bulk.toggleAll, t]
+  const formatDate = useCallback(
+    (iso: string) => formatLocaleDate(iso, locale),
+    [locale]
   );
 
   const selectedRows = list.data.data.filter((row) => bulk.selectedIds.has(row.id));
@@ -101,7 +85,23 @@ export function ArticlesPage() {
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("articles.search_placeholder")}
       list={list}
-      columns={columns}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <ArticleCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatDate={formatDate}
+          onEdit={crud.openEdit}
+          onDelete={crud.setDeleteTarget}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+          onSchedule={setScheduleTarget}
+          selectedIds={bulk.selectedIds}
+          onToggleRow={bulk.toggleRow}
+          bulkAriaLabel={t("admin.bulk.select_row")}
+        />
+      )}
       emptyTitle={t("articles.empty_title")}
       emptyDescription={t("articles.empty_description")}
       filterOptions={ARTICLE_STATUSES.map((s) => ({

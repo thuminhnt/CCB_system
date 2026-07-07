@@ -9,10 +9,11 @@ public class CommunityAppeal
     public string? Content { get; set; }
     public string? Excerpt { get; set; }
     public string? ImageUrl { get; set; }
-    public string AppealType { get; set; } = "general_notice"; // charity|community_activity|general_notice
+    public string AppealType { get; set; } = "community_activity"; // charity|community_activity
     public string? OrganizationName { get; set; }
     public string? BankName { get; set; }
     public string? BankAccount { get; set; }
+    public string? BankImageUrl { get; set; }
     public string? TransferNote { get; set; }
     public string? ContactPhone { get; set; }
     public string? ContactEmail { get; set; }

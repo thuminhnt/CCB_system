@@ -1,5 +1,6 @@
-import { DashboardActionBadges } from "@/features/admin/dashboard/DashboardActionBadges";
 import { DashboardCommunitySection } from "@/features/admin/dashboard/DashboardCommunitySection";
+import { DashboardKpiRow } from "@/features/admin/dashboard/DashboardKpiRow";
+import { DashboardStatsTabs } from "@/features/admin/dashboard/DashboardStatsTabs";
 import { VeteranMapMarkersPanel } from "@/features/admin/dashboard/components/VeteranMapMarkersPanel";
 import { DashboardDt1Section } from "@/features/admin/dashboard/DashboardDt1Section";
 import { DashboardDt2Section } from "@/features/admin/dashboard/DashboardDt2Section";
@@ -7,31 +8,12 @@ import { useDashboardActivity } from "@/features/admin/dashboard/useDashboardAct
 import { useDashboardCharts } from "@/features/admin/dashboard/useDashboardCharts";
 import { useDashboardCommunity } from "@/features/admin/dashboard/useDashboardCommunity";
 import { useDashboardStats } from "@/features/admin/dashboard/useDashboardStats";
-import { fetchVeteranVerificationRequests } from "@/features/veteran/verification/veteranVerificationService";
-import { useEffect, useState } from "react";
 
 export function DashboardPage() {
   const { dt1, dt2, loading, refresh } = useDashboardStats();
   const community = useDashboardCommunity();
   const activity = useDashboardActivity();
   const charts = useDashboardCharts(dt1, dt2);
-  const [pendingVerifications, setPendingVerifications] = useState<number | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadPending() {
-      try {
-        const items = await fetchVeteranVerificationRequests("pending");
-        if (!cancelled) setPendingVerifications(items.length);
-      } catch {
-        if (!cancelled) setPendingVerifications(null);
-      }
-    }
-    void loadPending();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const totalContentItems = dt2
     ? dt2.publishedHistoricalEvents +
@@ -51,11 +33,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <DashboardActionBadges
-        dt1={dt1}
-        dt2={dt2}
-        pendingVerifications={pendingVerifications}
-      />
+      <DashboardKpiRow dt1={dt1} dt2={dt2} formatNumber={charts.formatNumber} />
 
       <DashboardCommunitySection
         metric={community.metric}
@@ -75,23 +53,29 @@ export function DashboardPage() {
         timelineLoading={activity.loading}
       />
 
-      <DashboardDt1Section
-        formatNumber={charts.formatNumber}
-        veteranDonut={charts.veteranDonut}
-        totalVeterans={charts.totalVeterans}
-        communityActivity={charts.communityActivity}
-        connectionStack={charts.connectionStack}
-        infrastructure={charts.infrastructure}
-      />
-
-      <VeteranMapMarkersPanel />
-
-      <DashboardDt2Section
-        formatNumber={charts.formatNumber}
-        contentInventory={charts.contentInventory}
-        publicationDonut={charts.publicationDonut}
-        contentViews={charts.contentViews}
-        totalContentItems={totalContentItems}
+      <DashboardStatsTabs
+        dt1Content={
+          <>
+            <DashboardDt1Section
+              formatNumber={charts.formatNumber}
+              veteranDonut={charts.veteranDonut}
+              totalVeterans={charts.totalVeterans}
+              communityActivity={charts.communityActivity}
+              connectionStack={charts.connectionStack}
+              infrastructure={charts.infrastructure}
+            />
+            <VeteranMapMarkersPanel />
+          </>
+        }
+        dt2Content={
+          <DashboardDt2Section
+            formatNumber={charts.formatNumber}
+            contentInventory={charts.contentInventory}
+            publicationDonut={charts.publicationDonut}
+            contentViews={charts.contentViews}
+            totalContentItems={totalContentItems}
+          />
+        }
       />
     </div>
   );

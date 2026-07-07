@@ -13,6 +13,7 @@ public interface ICommunityAppealService
         string? status);
     Task<ApiResponse<CommunityAppealDto>> GetByIdAsync(Guid id);
     Task<ApiResponse<CommunityAppealDto>> GetBySlugAsync(string slug);
+    Task<ApiResponse<int>> RecordViewBySlugAsync(string slug);
     Task<ApiResponse<CommunityAppealDto>> CreateAsync(CreateCommunityAppealRequest request, Guid authorId);
     Task<ApiResponse<CommunityAppealDto>> UpdateAsync(Guid id, UpdateCommunityAppealRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);

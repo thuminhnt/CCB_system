@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { useCallback, useEffect, useState } from "react";
 import { AdminListPageShell } from "@/features/admin/_shared/crud";
-import { adminActionsColumn } from "@/features/admin/_shared/crud/adminActionsColumn";
 import { DeleteConfirmDialog } from "@/features/admin/_shared/crud/DeleteConfirmDialog";
+import { ModerationCardList } from "@/features/admin/moderation/ModerationCardList";
 import type { CommunityPost } from "@/features/public/news/communityPost.types";
 import {
   deleteCommunityPost,
@@ -14,11 +13,6 @@ import { appToast } from "@/lib/appToast";
 import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import type { AdminListQuery } from "@/features/admin/_shared/crud/useAdminList";
 import type { PaginatedResult } from "@/features/admin/_shared/crud";
-
-function truncate(text: string, max = 120) {
-  const trimmed = text.trim();
-  return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max)}…`;
-}
 
 export function CommunityModerationPage() {
   const { t, locale } = useI18n();
@@ -98,43 +92,6 @@ export function CommunityModerationPage() {
 
   const formatDate = (iso: string) => formatLocaleDateTime(iso, locale);
 
-  const columns = useMemo<ColumnDef<CommunityPost, unknown>[]>(
-    () => [
-      {
-        accessorKey: "authorName",
-        header: t("moderation.fields.author"),
-      },
-      {
-        accessorKey: "content",
-        header: t("moderation.fields.content"),
-        cell: ({ row }) => (
-          <span className="line-clamp-2 max-w-xl text-sm">
-            {truncate(row.original.content)}
-          </span>
-        ),
-      },
-      {
-        accessorKey: "likeCount",
-        header: t("moderation.fields.likes"),
-      },
-      {
-        accessorKey: "commentCount",
-        header: t("moderation.fields.comments"),
-      },
-      {
-        accessorKey: "createdAt",
-        header: t("moderation.fields.created_at"),
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-      adminActionsColumn<CommunityPost>({
-        t,
-        entityName: t("moderation.entity_name"),
-        onDelete: setDeleteTarget,
-      }),
-    ],
-    [t, locale]
-  );
-
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -157,7 +114,16 @@ export function CommunityModerationPage() {
         description={t("moderation.page_description")}
         searchPlaceholder={t("moderation.search_placeholder")}
         list={list}
-        columns={columns}
+        renderList={({ data, emptyTitle, emptyDescription }) => (
+          <ModerationCardList
+            t={t}
+            data={data}
+            emptyTitle={emptyTitle}
+            emptyDescription={emptyDescription}
+            formatDate={formatDate}
+            onDelete={setDeleteTarget}
+          />
+        )}
         emptyTitle={t("moderation.empty_title")}
         emptyDescription={t("moderation.empty_description")}
         loadingColumns={5}

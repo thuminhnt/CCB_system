@@ -11,3 +11,10 @@ export function communityEventStatusLabel(t: TranslateFn, status: string): strin
   const label = t(key);
   return label === key ? status : label;
 }
+
+export function communityEventStatusVariant(status: string) {
+  if (status === "ongoing") return "default" as const;
+  if (status === "upcoming") return "secondary" as const;
+  if (status === "cancelled") return "destructive" as const;
+  return "outline" as const;
+}

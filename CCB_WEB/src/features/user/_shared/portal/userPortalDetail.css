@@ -274,6 +274,18 @@
   padding: 1.1rem 1.15rem;
 }
 
+.uc-detail-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.uc-detail-panel__head .uc-detail-panel__title {
+  margin: 0;
+}
+
 .uc-detail-panel__title {
   margin: 0 0 0.65rem;
   font-size: 0.625rem;

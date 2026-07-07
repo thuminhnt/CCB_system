@@ -95,7 +95,7 @@ export function TagsPage() {
         onDelete: crud.setDeleteTarget,
       }),
     ],
-    [t, crud.openEdit]
+    [t, crud.openEdit, crud.setDeleteTarget]
   );
 
   return (

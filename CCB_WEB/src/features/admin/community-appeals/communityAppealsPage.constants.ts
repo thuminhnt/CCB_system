@@ -7,6 +7,7 @@ export type CommunityAppealForm = {
   organizationName: string;
   bankName: string;
   bankAccount: string;
+  bankImageUrl: string;
   transferNote: string;
   contactPhone: string;
   contactEmail: string;
@@ -18,10 +19,11 @@ export const emptyCommunityAppealForm: CommunityAppealForm = {
   content: "",
   excerpt: "",
   imageUrl: "",
-  appealType: "general_notice",
+  appealType: "community_activity",
   organizationName: "",
   bankName: "",
   bankAccount: "",
+  bankImageUrl: "",
   transferNote: "",
   contactPhone: "",
   contactEmail: "",
@@ -38,6 +40,7 @@ export function toCommunityAppealPayload(form: CommunityAppealForm) {
     organizationName: form.organizationName.trim() || null,
     bankName: form.bankName.trim() || null,
     bankAccount: form.bankAccount.trim() || null,
+    bankImageUrl: form.bankImageUrl.trim() || null,
     transferNote: form.transferNote.trim() || null,
     contactPhone: form.contactPhone.trim() || null,
     contactEmail: form.contactEmail.trim() || null,

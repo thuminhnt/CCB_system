@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Building2, CreditCard, Megaphone, Phone } from "lucide-react";
+import { Megaphone } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
 import { fetchCommunityAppeals } from "@/features/admin/community-appeals/communityAppealsService";
 import {
@@ -127,55 +127,13 @@ export function CommunityAppealsListPage() {
                       key={appeal.id}
                       appeal={appeal}
                       imageUrls={imageUrls}
+                      onUpdated={refresh}
                     />
                   );
                 })}
               </div>
             )}
           </div>
-
-          <aside className="uc-community-aside">
-            <div className="uc-community-aside-card">
-              <h3 className="uc-community-aside-card__title">
-                <Building2 className="inline-block size-4 mr-1.5 -mt-0.5 text-[var(--uc-canvas-red)]" />
-                {t("public.community_appeals.about_title")}
-              </h3>
-              <p className="uc-community-aside-card__desc">
-                {t("public.community_appeals.about_desc")}
-              </p>
-            </div>
-
-            <div className="uc-community-aside-card">
-              <h3 className="uc-community-aside-card__title">
-                <CreditCard className="inline-block size-4 mr-1.5 -mt-0.5 text-[var(--uc-canvas-red)]" />
-                {t("public.community_appeals.guideline_title")}
-              </h3>
-              <p className="uc-community-aside-card__desc">
-                {t("public.community_appeals.bank_disclaimer")}
-              </p>
-            </div>
-
-            <div className="uc-community-aside-card">
-              <h3 className="uc-community-aside-card__title">
-                <Phone className="inline-block size-4 mr-1.5 -mt-0.5 text-[var(--uc-canvas-red)]" />
-                {t("public.community_appeals.contact_title")}
-              </h3>
-              <dl className="uc-community-aside-card__list">
-                <div className="uc-community-aside-card__item">
-                  <dt>{t("public.community_appeals.contact_phone")}</dt>
-                  <dd>024 3825 3789</dd>
-                </div>
-                <div className="uc-community-aside-card__item">
-                  <dt>{t("public.community_appeals.contact_email")}</dt>
-                  <dd>lienhe@hoiccb.vn</dd>
-                </div>
-                <div className="uc-community-aside-card__item">
-                  <dt>{t("public.community_appeals.contact_address")}</dt>
-                  <dd>34 Lý Nam Đế, Hoàn Kiếm, Hà Nội</dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
         </div>
       </UserPortalPageShell>
     </>
