@@ -1,25 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import { useCallback, useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { AdminListPageShell } from "@/features/admin/_shared/crud";
-import { adminEntityLabel } from "@/features/admin/_shared/adminEntityLabel";
-import { AUDIT_ENTITY_FILTER_VALUES } from "@/features/admin/_shared/adminEntityTypes";
-import { Button } from "@/ui/button";
-import { Input } from "@/ui/input";
-import { Label } from "@/ui/label";
+import { AuditLogCardList } from "@/features/admin/audit-logs/AuditLogCardList";
+import { AuditLogDetailDialog } from "@/features/admin/audit-logs/AuditLogDetailDialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/ui/dialog";
+  AUDIT_MODULE_FILTER_VALUES,
+  auditActionLabel,
+  auditModuleLabel,
+  auditPerformerLabel,
+  buildAuditLogHeadline,
+  formatAuditIp,
+} from "@/features/admin/audit-logs/auditLogLabels";
 import { useAuditLogsList } from "@/features/admin/audit-logs/useAuditLogsList";
 import type { AuditLog } from "@/features/admin/audit-logs/auditLog.types";
 import { fetchAuditLogs } from "@/features/admin/audit-logs/auditLogsService";
@@ -30,17 +21,18 @@ import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
 import { exportRowsToCsv } from "@/lib/exportCsv";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Label } from "@/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/select";
 
 const ALL_USERS = "all";
-
-function formatJson(raw: string | null, empty: string): string {
-  if (!raw) return empty;
-  try {
-    return JSON.stringify(JSON.parse(raw), null, 2);
-  } catch {
-    return raw;
-  }
-}
 
 export function AuditLogsPage() {
   const { t, locale } = useI18n();
@@ -65,64 +57,11 @@ export function AuditLogsPage() {
     };
   }, []);
 
-  const entityLabel = (entityType: string) => adminEntityLabel(t, entityType);
-
   const formatDate = (iso: string) => formatLocaleDateTime(iso, locale);
-  const emptyCell = t("common.empty_dash");
 
-  const columns = useMemo<ColumnDef<AuditLog, unknown>[]>(
-    () => [
-      {
-        accessorKey: "createdAt",
-        header: t("audit_logs.fields.created_at"),
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-      {
-        accessorKey: "userName",
-        header: t("audit_logs.fields.user"),
-        cell: ({ row }) => row.original.userName ?? emptyCell,
-      },
-      {
-        accessorKey: "action",
-        header: t("audit_logs.fields.action"),
-      },
-      {
-        accessorKey: "entityType",
-        header: t("audit_logs.fields.entity_type"),
-        cell: ({ row }) => entityLabel(row.original.entityType),
-      },
-      {
-        accessorKey: "entityId",
-        header: t("audit_logs.fields.entity_id"),
-        cell: ({ row }) => (
-          <span className="font-mono text-xs">{row.original.entityId ?? emptyCell}</span>
-        ),
-      },
-      {
-        accessorKey: "ipAddress",
-        header: t("audit_logs.fields.ip"),
-        cell: ({ row }) => row.original.ipAddress ?? emptyCell,
-      },
-      {
-        id: "actions",
-        header: () => <span className="sr-only">{t("common.view")}</span>,
-        cell: ({ row }) => (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setDetail(row.original)}
-          >
-            {t("common.view")}
-          </Button>
-        ),
-      },
-    ],
-    [t, locale, emptyCell]
-  );
-
-  const filterOptions = AUDIT_ENTITY_FILTER_VALUES.map((value) => ({
+  const filterOptions = AUDIT_MODULE_FILTER_VALUES.map((value) => ({
     value,
-    label: entityLabel(value),
+    label: auditModuleLabel(t, value),
   }));
 
   const hasActiveFilters =
@@ -161,20 +100,23 @@ export function AuditLogsPage() {
         },
         {
           header: t("audit_logs.fields.user"),
-          value: (row) => row.userName ?? "",
-        },
-        { header: t("audit_logs.fields.action"), value: (row) => row.action },
-        {
-          header: t("audit_logs.fields.entity_type"),
-          value: (row) => entityLabel(row.entityType),
+          value: (row) => auditPerformerLabel(t, row),
         },
         {
-          header: t("audit_logs.fields.entity_id"),
-          value: (row) => row.entityId ?? "",
+          header: t("audit_logs.fields.summary"),
+          value: (row) => buildAuditLogHeadline(t, row),
         },
         {
-          header: t("audit_logs.fields.ip"),
-          value: (row) => row.ipAddress ?? "",
+          header: t("audit_logs.fields.action"),
+          value: (row) => auditActionLabel(t, row.action),
+        },
+        {
+          header: t("audit_logs.filter_entity"),
+          value: (row) => auditModuleLabel(t, row.entityType),
+        },
+        {
+          header: t("audit_logs.fields.access_from"),
+          value: (row) => formatAuditIp(t, row.ipAddress),
         },
       ]);
       appToast.success(t("admin.export.success", { count: rows.length }));
@@ -183,7 +125,7 @@ export function AuditLogsPage() {
     } finally {
       setExporting(false);
     }
-  }, [entityLabel, formatDate, list.filters, list.query.statusFilter, t]);
+  }, [formatDate, list.filters, list.query.statusFilter, t]);
 
   const exportButton = (
     <Button
@@ -267,57 +209,31 @@ export function AuditLogsPage() {
         headerActions={exportButton}
         searchPlaceholder={t("audit_logs.search_placeholder")}
         list={list}
-        columns={columns}
         emptyTitle={t("audit_logs.empty_title")}
         emptyDescription={t("audit_logs.empty_description")}
         filterOptions={filterOptions}
         statusFilterLabel={t("audit_logs.filter_entity")}
-        loadingColumns={7}
+        loadingColumns={4}
         hideSearch
         toolbarExtra={filtersRow}
+        renderList={({ data, emptyTitle, emptyDescription }) => (
+          <AuditLogCardList
+            t={t}
+            data={data}
+            emptyTitle={emptyTitle}
+            emptyDescription={emptyDescription}
+            formatDate={formatDate}
+            onView={setDetail}
+          />
+        )}
       />
 
-      <Dialog open={detail != null} onOpenChange={(open) => !open && setDetail(null)}>
-        <DialogContent className="flex max-h-[90vh] max-w-2xl flex-col overflow-hidden">
-          <DialogHeader>
-            <DialogTitle>{t("audit_logs.detail_title")}</DialogTitle>
-          </DialogHeader>
-          {detail ? (
-            <div className="flex flex-col gap-4 overflow-y-auto text-sm">
-              <dl className="grid gap-2 sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted-foreground">{t("audit_logs.fields.action")}</dt>
-                  <dd className="font-medium">{detail.action}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">{t("audit_logs.fields.user")}</dt>
-                  <dd>{detail.userName ?? emptyCell}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">{t("audit_logs.fields.entity_type")}</dt>
-                  <dd>{entityLabel(detail.entityType)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">{t("audit_logs.fields.created_at")}</dt>
-                  <dd>{formatDate(detail.createdAt)}</dd>
-                </div>
-              </dl>
-              <div>
-                <p className="mb-1 text-muted-foreground">{t("audit_logs.fields.old_data")}</p>
-                <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 text-xs">
-                  {formatJson(detail.oldData, emptyCell)}
-                </pre>
-              </div>
-              <div>
-                <p className="mb-1 text-muted-foreground">{t("audit_logs.fields.new_data")}</p>
-                <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 text-xs">
-                  {formatJson(detail.newData, emptyCell)}
-                </pre>
-              </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <AuditLogDetailDialog
+        log={detail}
+        onOpenChange={(open) => !open && setDetail(null)}
+        t={t}
+        formatDate={formatDate}
+      />
     </>
   );
 }

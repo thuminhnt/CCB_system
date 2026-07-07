@@ -26,19 +26,19 @@ export function useDashboardCharts(
     {
       label: t("dashboard.labels.active"),
       value: dt1?.activeVeterans ?? null,
-      colorClass: "bg-success",
+      colorClass: "chart-red",
       href: "/admin/users?role=veteran",
     },
     {
       label: t("dashboard.labels.deceased"),
       value: dt1?.deceasedVeterans ?? null,
-      colorClass: "bg-destructive",
+      colorClass: "chart-maroon",
       href: "/admin/users?role=veteran",
     },
     {
       label: t("dashboard.labels.unknown"),
       value: unknownVeterans,
-      colorClass: "bg-accent",
+      colorClass: "chart-bronze",
       href: "/admin/users?role=veteran",
     },
   ];
@@ -47,25 +47,25 @@ export function useDashboardCharts(
     {
       label: t("dashboard.labels.events"),
       value: dt1?.totalEvents ?? null,
-      colorClass: "bg-primary",
+      colorClass: "chart-red",
       href: "/admin/community-events",
     },
     {
       label: t("dashboard.labels.upcoming"),
       value: dt1?.upcomingEvents ?? null,
-      colorClass: "bg-success",
+      colorClass: "chart-maroon",
       href: "/admin/community-events?status=upcoming",
     },
     {
       label: t("dashboard.labels.registrations"),
       value: dt1?.totalRegistrations ?? null,
-      colorClass: "chart-teal",
+      colorClass: "chart-gold",
       href: "/admin/event-registrations",
     },
     {
       label: t("dashboard.labels.connections"),
       value: dt1?.totalConnections ?? null,
-      colorClass: "chart-gold",
+      colorClass: "chart-bronze",
       href: "/admin/connections",
     },
   ];
@@ -74,13 +74,13 @@ export function useDashboardCharts(
     {
       label: t("dashboard.labels.confirmed"),
       value: confirmedConnections,
-      colorClass: "bg-success",
+      colorClass: "chart-red",
       href: "/admin/connections?status=accepted",
     },
     {
       label: t("dashboard.labels.pending"),
       value: dt1?.pendingConnections ?? null,
-      colorClass: "chart-bronze",
+      colorClass: "chart-gold",
       href: "/admin/connections?status=pending",
     },
   ];
@@ -89,13 +89,13 @@ export function useDashboardCharts(
     {
       label: t("dashboard.labels.units"),
       value: dt1?.totalMilitaryUnits ?? null,
-      colorClass: "bg-primary",
+      colorClass: "chart-red",
       href: "/admin/units",
     },
     {
       label: t("dashboard.labels.regions"),
       value: dt1?.totalRegions ?? null,
-      colorClass: "chart-gold",
+      colorClass: "chart-maroon",
       href: "/admin/regions",
     },
   ];
@@ -104,31 +104,31 @@ export function useDashboardCharts(
     {
       label: t("dashboard.labels.events"),
       value: dt2?.totalHistoricalEvents ?? null,
-      colorClass: "bg-primary",
+      colorClass: "chart-red",
       href: "/admin/historical-events",
     },
     {
       label: t("dashboard.labels.articles"),
       value: dt2?.totalArticles ?? null,
-      colorClass: "bg-success",
+      colorClass: "chart-maroon",
       href: "/admin/articles",
     },
     {
       label: t("dashboard.labels.tags"),
       value: dt2?.totalTags ?? null,
-      colorClass: "chart-teal",
+      colorClass: "chart-gold",
       href: "/admin/tags",
     },
     {
       label: t("dashboard.labels.media"),
       value: dt2?.totalMediaFiles ?? null,
-      colorClass: "chart-gold",
+      colorClass: "chart-bronze",
       href: "/admin/media",
     },
     {
       label: t("dashboard.labels.figures"),
       value: dt2?.totalHistoricalFigures ?? null,
-      colorClass: "chart-bronze",
+      colorClass: "chart-crimson",
       href: "/admin/historical-figures",
     },
   ];
@@ -137,7 +137,7 @@ export function useDashboardCharts(
     {
       label: `${t("dashboard.labels.published")} (${t("dashboard.labels.events")})`,
       value: dt2?.publishedHistoricalEvents ?? null,
-      colorClass: "bg-primary",
+      colorClass: "chart-red",
       href: "/admin/historical-events?status=published",
     },
     {
@@ -149,7 +149,7 @@ export function useDashboardCharts(
     {
       label: `${t("dashboard.labels.published")} (${t("dashboard.labels.articles")})`,
       value: dt2?.publishedArticles ?? null,
-      colorClass: "bg-success",
+      colorClass: "chart-maroon",
       href: "/admin/articles?status=published",
     },
     {
@@ -164,13 +164,13 @@ export function useDashboardCharts(
     {
       label: t("dashboard.stats.views_events"),
       value: dt2?.totalViewsHistoricalEvents ?? null,
-      colorClass: "bg-primary",
+      colorClass: "chart-red",
       href: "/admin/historical-events?status=published",
     },
     {
       label: t("dashboard.stats.views_articles"),
       value: dt2?.totalViewsArticles ?? null,
-      colorClass: "bg-success",
+      colorClass: "chart-maroon",
       href: "/admin/articles?status=published",
     },
   ];

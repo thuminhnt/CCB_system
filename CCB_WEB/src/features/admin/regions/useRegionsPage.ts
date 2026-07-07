@@ -91,7 +91,7 @@ export function useRegionsPage() {
         value: type,
         label: typeLabel(type),
       })),
-    [typeLabel]
+    [t]
   );
 
   return {

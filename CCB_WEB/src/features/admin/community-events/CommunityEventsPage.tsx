@@ -6,15 +6,15 @@ import {
   ImportExcelButton,
   communityEventsImportConfig,
 } from "@/features/admin/_shared/import";
+import { CommunityEventCardList } from "@/features/admin/community-events/CommunityEventCardList";
 import { EntityFormExtensions } from "@/features/admin/_shared/EntityFormExtensions";
 import { CommunityEventFormFields } from "@/features/admin/community-events/CommunityEventFormFields";
 import { EVENT_STATUSES } from "@/features/admin/community-events/communityEvent.types";
 import { communityEventStatusLabel } from "@/features/admin/community-events/communityEventsPage.utils";
-import { useCommunityEventsColumns } from "@/features/admin/community-events/useCommunityEventsColumns";
 import { useCommunityEventsList } from "@/features/admin/community-events/useCommunityEventsList";
 import { useCommunityEventsPageCrud } from "@/features/admin/community-events/useCommunityEventsPageCrud";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatLocaleDateTime } from "@/lib/formatLocaleDate";
+import { formatLocaleDate, formatLocaleDateTime } from "@/lib/formatLocaleDate";
 
 export function CommunityEventsPage() {
   const { t, locale } = useI18n();
@@ -29,13 +29,10 @@ export function CommunityEventsPage() {
     [locale]
   );
 
-  const columns = useCommunityEventsColumns({
-    formatEventDate,
-    onEdit: crud.openEdit,
-    onDelete: crud.setDeleteTarget,
-    onRegistrations: (eventId) =>
-      navigate(`/admin/event-registrations?eventId=${eventId}`),
-  });
+  const formatCreatedAt = useCallback(
+    (iso: string) => formatLocaleDate(iso, locale),
+    [locale]
+  );
 
   const statusLabel = (status: string) => communityEventStatusLabel(t, status);
 
@@ -49,7 +46,21 @@ export function CommunityEventsPage() {
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
       searchPlaceholder={t("community_events.search_placeholder")}
       list={list}
-      columns={columns}
+      renderList={({ data, emptyTitle, emptyDescription }) => (
+        <CommunityEventCardList
+          t={t}
+          data={data}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          formatEventDate={formatEventDate}
+          formatCreatedAt={formatCreatedAt}
+          onEdit={crud.openEdit}
+          onDelete={crud.setDeleteTarget}
+          onRegistrations={(eventId) =>
+            navigate(`/admin/event-registrations?eventId=${eventId}`)
+          }
+        />
+      )}
       emptyTitle={t("community_events.empty_title")}
       emptyDescription={t("community_events.empty_description")}
       filterOptions={EVENT_STATUSES.map((s) => ({

@@ -310,7 +310,7 @@
     "community_events": "Community events",
     "community_appeals": "Community notices",
     "event_registrations": "Event registrations",
-    "connections": "Veteran connections",
+    "connections": "Connections overview",
     "historical_events": "Historical events",
     "historical_figures": "Historical figures",
     "articles": "Articles",
@@ -335,6 +335,12 @@
     "section_dt1_desc": "Profiles, connections, and community activity.",
     "section_dt2": "DT2 — Digital history",
     "section_dt2_desc": "Content production and view counts.",
+    "kpi": {
+      "title": "Key metrics"
+    },
+    "tabs": {
+      "label": "Statistics category"
+    },
     "actions": {
       "title": "Needs attention",
       "pending_verifications": "CCCD pending review",
@@ -491,6 +497,8 @@
     "api_unreachable": "Cannot reach API at {url}. Start backend: cd CCB_API && dotnet run",
     "request_failed": "Request failed. Please try again.",
     "empty_dash": "—",
+    "show_technical": "Show technical info",
+    "hide_technical": "Hide technical info",
     "file_size_b": "{size} B",
     "file_size_kb": "{size} KB",
     "file_size_mb": "{size} MB",
@@ -630,8 +638,8 @@
     "request_sent": "Connection request sent."
   },
   "connections": {
-    "page_title": "Veteran connections",
-    "page_description": "Review and manage connection requests between veterans.",
+    "page_title": "CCB connections overview",
+    "page_description": "View connection requests between veterans. Accepting or declining is done by the recipient on their CCB account.",
     "entity_name": "connection",
     "edit_title": "Update connection status",
     "search_placeholder": "Search by veteran name or connection type...",
@@ -652,7 +660,7 @@
       "created_at": "Created at"
     },
     "status": {
-      "pending": "Pending",
+      "pending": "Awaiting response",
       "accepted": "Accepted",
       "rejected": "Rejected"
     },
@@ -665,6 +673,15 @@
     "actions": {
       "accept": "Accept",
       "reject": "Reject"
+    },
+    "card": {
+      "sender": "Sender",
+      "receiver": "Receiver",
+      "connection_reason": "Connected because",
+      "sent_at": "Sent at",
+      "pending_hint": "Waiting for the recipient to accept or decline — no admin action needed.",
+      "accepted_hint": "Both veterans are now connected.",
+      "rejected_hint": "The recipient declined this connection request."
     },
     "suggestions": {
       "title": "Connection suggestions",
@@ -706,6 +723,8 @@
     "user": "User",
     "veteran": "Veteran",
     "community_event": "Community event",
+    "community_appeal": "Community notice",
+    "community_post": "Community post",
     "historical_event": "Historical event",
     "article": "Article",
     "tag": "Tag"
@@ -724,7 +743,7 @@
   },
   "media_library": {
     "page_title": "Media library",
-    "page_description": "Manage uploaded files — images, videos, documents.",
+    "page_description": "Browse and manage images, videos, and documents uploaded to the system.",
     "entity_name": "media file",
     "search_placeholder": "Search by file name or uploader...",
     "filter_entity": "Linked to",
@@ -761,7 +780,25 @@
       "image": "Image",
       "video": "Video",
       "document": "Document"
-    }
+    },
+    "card": {
+      "open_file": "Open {name}",
+      "uploaded_by": "Uploaded by {name}",
+      "uploaded_at": "Uploaded: {date}"
+    },
+    "media_type_tabs_label": "Media type",
+    "media_type": {
+      "images": "Images",
+      "videos": "Videos",
+      "documents": "Documents"
+    },
+    "uncategorized_period": "Uncategorized",
+    "unknown_event": "Unknown event",
+    "period_year_range": "Period: {range}",
+    "item_count": "{count} items",
+    "showing_media": "{count} items",
+    "empty_type_title": "No {type} yet",
+    "empty_type_description": "There are no items of this type, or none match the current filters."
   },
   "admin": {
     "bulk": {
@@ -840,28 +877,88 @@
     }
   },
   "audit_logs": {
-    "page_title": "Audit logs",
-    "page_description": "Track important changes — read only.",
-    "detail_title": "Log detail",
+    "page_title": "System activity log",
+    "page_description": "See who did what on the system — read only.",
+    "detail_title": "Activity detail",
+    "view_detail": "View details",
     "search_placeholder": "Filter by entity type (server-side)...",
-    "filter_entity": "Entity type",
+    "filter_entity": "Category",
     "filter_from": "From date",
     "filter_to": "To date",
-    "filter_user": "Actor",
+    "filter_user": "Performed by",
     "filter_user_all": "All users",
     "reset_filters": "Clear filters",
     "empty_title": "No records",
-    "empty_description": "No audit log entries yet.",
+    "empty_description": "No activity has been recorded yet.",
     "load_failed": "Could not load audit logs.",
+    "system_user": "System / guest",
+    "ip_local": "Local server",
+    "no_data": "No detail data available.",
+    "show_technical": "Show technical info",
+    "hide_technical": "Hide technical info",
+    "actions": {
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted"
+    },
+    "headlines": {
+      "create": "Created {module}",
+      "update": "Updated {module}",
+      "delete": "Deleted {module}",
+      "fallback": "{action} · {module}"
+    },
+    "modules": {
+      "auth": "Sign-in / account",
+      "users": "Users",
+      "veterans": "Veterans",
+      "veteran-connections": "CCB connections",
+      "veteran-verification": "ID verification",
+      "veteran-memories": "Veteran memories",
+      "community-events": "Community events",
+      "community-appeals": "Community notices",
+      "community-posts": "Community posts",
+      "event-registrations": "Event registrations",
+      "notifications": "Notifications",
+      "historical-events": "Historical events",
+      "historical-figures": "Historical figures",
+      "historical-periods": "Historical periods",
+      "articles": "Articles",
+      "media": "Media library",
+      "tags": "Tags",
+      "regions": "Regions",
+      "military-units": "Military units",
+      "service-history": "Service history"
+    },
+    "card": {
+      "meta": "{user} · {time}"
+    },
+    "data_fields": {
+      "raw": "Content",
+      "title": "Title",
+      "name": "Name",
+      "fullname": "Full name",
+      "full_name": "Full name",
+      "email": "Email",
+      "status": "Status",
+      "content": "Content",
+      "description": "Description",
+      "type": "Type",
+      "phone": "Phone",
+      "nationalid": "National ID",
+      "national_id": "National ID"
+    },
     "fields": {
       "created_at": "Time",
-      "user": "User",
+      "user": "Performed by",
       "action": "Action",
-      "entity_type": "Type",
-      "entity_id": "Entity ID",
+      "entity_type": "Category",
+      "entity_id": "Object ID",
       "ip": "IP",
-      "old_data": "Old data",
-      "new_data": "New data"
+      "ip_raw": "IP address (raw)",
+      "access_from": "Accessed from",
+      "summary": "Summary",
+      "old_data": "Before change",
+      "new_data": "After change"
     }
   },
   "users": {
@@ -1020,7 +1117,7 @@
   },
   "community_events": {
     "page_title": "Community events",
-    "page_description": "Create and manage events; server-side pagination and status filters.",
+    "page_description": "Create and manage community events — view registrations, edit, or import from Excel.",
     "load_failed": "Could not load events.",
     "create_button": "Add event",
     "create_title": "Add event",
@@ -1079,6 +1176,9 @@
     },
     "actions": {
       "registrations": "View registrations"
+    },
+    "card": {
+      "participants_count": "{current} / {max} registered"
     }
   },
   "community_appeals": {
@@ -1209,7 +1309,7 @@
   },
   "periods": {
     "page_title": "Historical periods",
-    "page_description": "Time ranges for service and historical events.",
+    "page_description": "Manage historical time periods — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load periods.",
     "create_button": "Add period",
     "create_title": "Add period",
@@ -1238,11 +1338,14 @@
       "year_start": "Start year",
       "year_end": "End year",
       "description": "Description"
+    },
+    "card": {
+      "no_description": "No description yet"
     }
   },
   "units": {
     "page_title": "Military units",
-    "page_description": "Military unit list and parent-unit hierarchy.",
+    "page_description": "Manage military units by province — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load units.",
     "create_button": "Add unit",
     "create_title": "Add unit",
@@ -1270,8 +1373,13 @@
       "code": "Code",
       "parent": "Parent unit",
       "parent_none": "None",
+      "province": "Province / city",
+      "province_none": "None",
       "description": "Description",
       "created_at": "Created"
+    },
+    "card": {
+      "province": "Province / city"
     }
   },
   "historical_events": {
@@ -1452,7 +1560,7 @@
   },
   "regions": {
     "page_title": "Regions",
-    "page_description": "Provinces, districts, battlefields and coordinates.",
+    "page_description": "Manage provinces, districts, and battlefields — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load regions.",
     "create_button": "Add region",
     "create_title": "Add region",
@@ -1488,6 +1596,9 @@
       "province": "Province / city",
       "district": "District",
       "battlefield": "Battlefield"
+    },
+    "card": {
+      "parent": "Parent region"
     }
   },
   "validation": {

@@ -2,6 +2,16 @@
 import type { Feature, FeatureCollection, GeoJsonObject } from "geojson";
 import { getThemePalette, type ResolvedTheme } from "@/theme/applyThemeColors";
 
+/** Màu heatmap bản đồ — đỏ thương hiệu, tách khỏi primary xanh của UI. */
+function getMapAccentColor(theme: ResolvedTheme): string {
+  const palette = getThemePalette(theme);
+  return palette.brandRed;
+}
+
+function getMapMutedColor(theme: ResolvedTheme): string {
+  return getThemePalette(theme).muted;
+}
+
 export function normalizeRegionName(name: string): string {
   return name
     .normalize("NFD")
@@ -42,23 +52,23 @@ export function getHeatColor(
   max: number,
   theme: ResolvedTheme
 ): string {
-  const palette = getThemePalette(theme);
-  if (value <= 0 || max <= 0) return palette.muted;
+  const accent = getMapAccentColor(theme);
+  const muted = getMapMutedColor(theme);
+  if (value <= 0 || max <= 0) return muted;
   const ratio = Math.min(1, value / max);
   const mix = Math.round(35 + ratio * 65);
-  return `color-mix(in oklch, ${palette.primary} ${mix}%, ${palette.muted})`;
+  return `color-mix(in oklch, ${accent} ${mix}%, ${muted})`;
 }
 
 export function getMapStrokeColor(isSelected: boolean, theme: ResolvedTheme): string {
+  if (isSelected) return getMapAccentColor(theme);
   const palette = getThemePalette(theme);
-  if (isSelected) return palette.primary;
   // Dùng màu card của dark theme (gần đen) cho cả hai theme để viền tỉnh luôn hiển thị rõ
   return theme === "dark" ? palette.card : "oklch(0.2 0 0)";
 }
 
 export function getMapLegendGradient(theme: ResolvedTheme): string {
-  const palette = getThemePalette(theme);
-  return `linear-gradient(to right, ${palette.muted}, ${palette.primary})`;
+  return `linear-gradient(to right, ${getMapMutedColor(theme)}, ${getMapAccentColor(theme)})`;
 }
 
 export function getFeatureShapeName(feature: Feature): string | undefined {

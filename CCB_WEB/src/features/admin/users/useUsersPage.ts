@@ -1,10 +1,8 @@
 import { useCallback, useState } from "react";
-import { useUsersColumns } from "@/features/admin/users/useUsersColumns";
 import { useUsersList } from "@/features/admin/users/useUsersList";
 import { useUsersPageCrud } from "@/features/admin/users/useUsersPageCrud";
 import { roleLabel } from "@/features/admin/users/usersPage.utils";
 import { useVeteransAdminList } from "@/features/admin/users/useVeteransAdminList";
-import { useVeteransColumns } from "@/features/admin/users/useVeteransColumns";
 import type { User } from "@/features/admin/users/user.types";
 import type { Veteran } from "@/features/admin/veterans/veteran.types";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -49,24 +47,6 @@ export function useUsersPage() {
     }
   }, []);
 
-  const accountColumns = useUsersColumns({
-    formatDate,
-    onView: setViewUser,
-    onEdit: editCrud.openEdit,
-    onVeteranProfile: setVeteranProfileUserId,
-    onServiceHistory: openServiceHistory,
-    onToggleStatus: toggleStatus,
-  });
-
-  const veteranColumns = useVeteransColumns({
-    onProfile: openVeteranProfile,
-    onServiceHistory: (veteran) =>
-      setServiceHistory({
-        veteranId: veteran.id,
-        veteranName: veteran.fullName,
-      }),
-  });
-
   const closeVeteranProfile = () => {
     setVeteranProfileUserId(null);
     setVeteranProfileId(null);
@@ -93,14 +73,16 @@ export function useUsersPage() {
     createCrud,
     editCrud,
     handleAvatarUpload,
+    openServiceHistory,
+    toggleStatus,
+    openVeteranProfile,
+    setVeteranProfileUserId,
     viewUser,
     setViewUser,
     veteranProfileUserId,
     veteranProfileId,
     closeVeteranProfile,
     refreshAfterVeteranSave,
-    accountColumns,
-    veteranColumns,
   };
 }
 
