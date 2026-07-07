@@ -8,6 +8,7 @@ export type Article = {
   imageUrl?: string | null;
   historicalEventId?: string | null;
   historicalEventTitle?: string | null;
+  historicalEventSlug?: string | null;
   communityEventId?: string | null;
   communityEventTitle?: string | null;
   status: string;

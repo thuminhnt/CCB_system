@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Calendar, Eye, FileText, User } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
-import { fetchArticleBySlug, fetchRelatedArticles } from "@/features/admin/articles/articlesService";
-import { fetchHistoricalEventById } from "@/features/admin/historical-events/historicalEventsService";
+import { fetchArticleBySlug, fetchRelatedArticles, recordArticleView } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
 import {
   pickGalleryImageUrls,
@@ -30,6 +29,7 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { recordViewOnce, viewSessionKey } from "@/shared/analytics/recordViewOnce";
 
 export function NewsArticlePage() {
   const { slug = "" } = useParams();
@@ -62,24 +62,23 @@ export function NewsArticlePage() {
           return;
         }
         setArticle(data);
-        const tasks: [
-          Promise<Article[]>,
-          Promise<MediaFile[]>,
-          Promise<string | null>,
-        ] = [
+
+        void recordViewOnce(viewSessionKey("article", slug), () => recordArticleView(slug)).then(
+          (viewCount) => {
+            if (!cancelled && viewCount != null) {
+              setArticle((prev) => (prev ? { ...prev, viewCount } : prev));
+            }
+          }
+        );
+
+        const [rel, media] = await Promise.all([
           fetchRelatedArticles(data.id),
           fetchMediaFiles({ entityType: "article", entityId: data.id }),
-          data.historicalEventId
-            ? fetchHistoricalEventById(data.historicalEventId)
-                .then((event) => event.slug)
-                .catch(() => null)
-            : Promise.resolve(null),
-        ];
-        const [rel, media, histSlug] = await Promise.all(tasks);
+        ]);
         if (!cancelled) {
           setRelated(rel.filter((a) => a.id !== data.id && a.status === "published"));
           setMediaFiles(media);
-          setHistoricalEventSlug(histSlug);
+          setHistoricalEventSlug(data.historicalEventSlug ?? null);
         }
       } catch {
         if (!cancelled) setNotFound(true);

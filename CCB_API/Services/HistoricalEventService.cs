@@ -65,10 +65,6 @@ public class HistoricalEventService : IHistoricalEventService
         var entity = await _repo.GetWithDetailsAsync(id);
         if (entity == null) return ApiResponse<HistoricalEventDto>.Fail(ApiErrors.NotFound("historical_event"));
 
-        // Increment view count
-        entity.ViewCount++;
-        await _repo.UpdateAsync(entity);
-
         return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(entity));
     }
 
@@ -77,11 +73,20 @@ public class HistoricalEventService : IHistoricalEventService
         var entity = await _repo.GetBySlugAsync(slug);
         if (entity == null) return ApiResponse<HistoricalEventDto>.Fail(ApiErrors.NotFound("historical_event"));
 
-        // Increment view count
+        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(entity));
+    }
+
+    public async Task<ApiResponse<int>> RecordViewBySlugAsync(string slug)
+    {
+        var entity = await _repo.GetBySlugAsync(slug);
+        if (entity == null) return ApiResponse<int>.Fail(ApiErrors.NotFound("historical_event"));
+        if (entity.Status != "published")
+            return ApiResponse<int>.Fail(ApiErrors.NotFound("historical_event"));
+
         entity.ViewCount++;
         await _repo.UpdateAsync(entity);
 
-        return ApiResponse<HistoricalEventDto>.Ok(_mapper.Map<HistoricalEventDto>(entity));
+        return ApiResponse<int>.Ok(entity.ViewCount);
     }
 
     public async Task<ApiResponse<HistoricalEventDto>> CreateAsync(CreateHistoricalEventRequest request)

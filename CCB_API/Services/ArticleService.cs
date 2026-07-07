@@ -64,9 +64,6 @@ public class ArticleService : IArticleService
         var entity = await _repo.GetWithDetailsAsync(id);
         if (entity == null) return ApiResponse<ArticleDto>.Fail(ApiErrors.NotFound("article"));
 
-        entity.ViewCount++;
-        await _repo.UpdateAsync(entity);
-
         return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(entity));
     }
 
@@ -75,10 +72,20 @@ public class ArticleService : IArticleService
         var entity = await _repo.GetBySlugAsync(slug);
         if (entity == null) return ApiResponse<ArticleDto>.Fail(ApiErrors.NotFound("article"));
 
+        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(entity));
+    }
+
+    public async Task<ApiResponse<int>> RecordViewBySlugAsync(string slug)
+    {
+        var entity = await _repo.GetBySlugAsync(slug);
+        if (entity == null) return ApiResponse<int>.Fail(ApiErrors.NotFound("article"));
+        if (entity.Status != "published")
+            return ApiResponse<int>.Fail(ApiErrors.NotFound("article"));
+
         entity.ViewCount++;
         await _repo.UpdateAsync(entity);
 
-        return ApiResponse<ArticleDto>.Ok(_mapper.Map<ArticleDto>(entity));
+        return ApiResponse<int>.Ok(entity.ViewCount);
     }
 
     public async Task<ApiResponse<ArticleDto>> CreateAsync(CreateArticleRequest request, Guid authorId)
