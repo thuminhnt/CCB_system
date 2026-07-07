@@ -16,7 +16,7 @@ export function NewsHubPage() {
       <PageMeta title={t("public.news.title")} description={t("public.news.description")} />
       <UserPortalPageShell
         rootRef={rootRef}
-        eyebrow={t("public.news.eyebrow")}
+        hideBand
         title={t("public.news.title")}
         description={t("public.news.description")}
       >

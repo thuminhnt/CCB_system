@@ -1,3 +1,4 @@
+export { PortalEventPager, type PortalEventPagerProps } from "@/shared/ui/PortalEventPager";
 export { CardEmptyState } from "@/shared/ui/CardEmptyState";
 export { ContentLoadingState } from "@/shared/ui/ContentLoadingState";
 export { CardListScroll } from "@/shared/ui/CardListScroll";

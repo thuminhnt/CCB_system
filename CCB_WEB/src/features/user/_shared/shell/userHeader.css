@@ -11,9 +11,7 @@
   flex-shrink: 0;
   border: none;
   border-bottom: 1px solid var(--uc-line-soft);
-  background: color-mix(in srgb, var(--uc-bg-0) 80%, transparent);
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  background: var(--ushell-bg);
   color: var(--ushell-cream);
   font-family: var(--uc-sans);
 }
