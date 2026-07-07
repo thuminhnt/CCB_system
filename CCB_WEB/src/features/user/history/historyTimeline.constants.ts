@@ -1,3 +1,4 @@
+import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 
 export const HISTORY_TIMELINE_YEAR_START = 1890;
@@ -111,4 +112,42 @@ export function firstStageWithEvents(
   stagesWithEvents: ReadonlySet<string>
 ): HistoryTimelineStage | null {
   return stages.find((stage) => stagesWithEvents.has(stage.id)) ?? null;
+}
+
+export type HistoryTimelinePage = {
+  stage: HistoryTimelineStage;
+  event: HistoricalEvent | null;
+};
+
+export function buildHistoryTimelinePages(
+  stages: HistoryTimelineStage[],
+  events: HistoricalEvent[]
+): HistoryTimelinePage[] {
+  const pages: HistoryTimelinePage[] = [];
+
+  for (const stage of stages) {
+    const stageEvents = events
+      .filter((event) => eventOverlapsStage(event, stage))
+      .sort(
+        (a, b) =>
+          a.yearStart - b.yearStart || a.title.localeCompare(b.title, "vi")
+      );
+
+    if (stageEvents.length === 0) {
+      pages.push({ stage, event: null });
+    } else {
+      for (const event of stageEvents) {
+        pages.push({ stage, event });
+      }
+    }
+  }
+
+  return pages;
+}
+
+export function findPageIndexForStage(
+  pages: readonly HistoryTimelinePage[],
+  stageId: string
+): number {
+  return pages.findIndex((page) => page.stage.id === stageId);
 }

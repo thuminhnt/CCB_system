@@ -4,7 +4,7 @@ import { PageMeta } from "@/features/public/_shared/PageMeta";
 import type { MediaFile } from "@/shared/media/media.types";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { LibraryEventHero } from "@/features/user/library/LibraryEventHero";
-import { LibraryEventPager } from "@/features/user/library/LibraryEventPager";
+import { PortalEventPager } from "@/shared/ui";
 import { LibraryMediaGrid } from "@/features/user/library/LibraryMediaGrid";
 import {
   LibraryMediaTypeBar,
@@ -200,7 +200,8 @@ export function LibraryPage() {
                 />
               )}
 
-              <LibraryEventPager
+              <PortalEventPager
+                reveal
                 current={activeIndex + 1}
                 total={timelineItems.length}
                 canPrev={activeIndex > 0}

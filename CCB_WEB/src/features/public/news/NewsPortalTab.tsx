@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Loader2, Newspaper } from "lucide-react";
+import { ArrowRight, ChevronDown, Newspaper } from "lucide-react";
 import { fetchArticlePortal } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
 import { NewsPortalFilters } from "@/features/public/news/NewsPortalFilters";
@@ -13,6 +13,7 @@ import {
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
@@ -141,6 +142,36 @@ function NewsGridCard({ article, coverUrl, locale, t }: NewsGridCardProps) {
   );
 }
 
+type NewsPortalToolbarProps = {
+  monthFilter: MonthFilterValue;
+  onMonthFilterChange: (value: MonthFilterValue) => void;
+  filtersDisabled?: boolean;
+};
+
+function NewsPortalToolbar({
+  monthFilter,
+  onMonthFilterChange,
+  filtersDisabled,
+}: NewsPortalToolbarProps) {
+  const { t } = useI18n();
+
+  return (
+    <header className="uc-news-portal__toolbar">
+      <div className="uc-news-portal__head">
+        <div className="uc-news-portal__head-icon" aria-hidden>
+          <Newspaper className="size-4" />
+        </div>
+        <h2 className="uc-news-portal__head-title">{t("public.news.portal_section")}</h2>
+      </div>
+      <NewsPortalFilters
+        value={monthFilter}
+        onChange={onMonthFilterChange}
+        disabled={filtersDisabled}
+      />
+    </header>
+  );
+}
+
 export function NewsPortalTab() {
   const { t, locale } = useI18n();
   const [monthFilter, setMonthFilter] = useState<MonthFilterValue>(ALL_MONTHS_FILTER);
@@ -221,6 +252,8 @@ export function NewsPortalTab() {
   };
 
   const hasMore = items.length < listTotal;
+  const loadProgressPct =
+    totalCount > 0 ? Math.min(100, (allArticles.length / totalCount) * 100) : 0;
 
   const handleMonthFilterChange = (value: MonthFilterValue) => {
     setMonthFilter(value);
@@ -233,13 +266,10 @@ export function NewsPortalTab() {
   if (allArticles.length === 0) {
     return (
       <section className="uc-news-portal">
-        <header className="uc-news-portal__head">
-          <div className="uc-news-portal__head-icon" aria-hidden>
-            <Newspaper className="size-4" />
-          </div>
-          <h2 className="uc-news-portal__head-title">{t("public.news.portal_section")}</h2>
-        </header>
-        <NewsPortalFilters value={monthFilter} onChange={handleMonthFilterChange} />
+        <NewsPortalToolbar
+          monthFilter={monthFilter}
+          onMonthFilterChange={handleMonthFilterChange}
+        />
         <div className="uc-portal-empty uc-news-portal__empty">{t("public.news.empty")}</div>
       </section>
     );
@@ -247,23 +277,10 @@ export function NewsPortalTab() {
 
   return (
     <section className="uc-news-portal">
-      <header className="uc-news-portal__head">
-        <div className="uc-news-portal__head-icon" aria-hidden>
-          <Newspaper className="size-4" />
-        </div>
-        <h2 className="uc-news-portal__head-title">{t("public.news.portal_section")}</h2>
-        <span className="uc-news-portal__head-count">
-          {t("public.news.showing_count", {
-            shown: allArticles.length,
-            total: totalCount,
-          })}
-        </span>
-      </header>
-
-      <NewsPortalFilters
-        value={monthFilter}
-        onChange={handleMonthFilterChange}
-        disabled={loading || loadingMore}
+      <NewsPortalToolbar
+        monthFilter={monthFilter}
+        onMonthFilterChange={handleMonthFilterChange}
+        filtersDisabled={loading || loadingMore}
       />
 
       {heroMain ? (
@@ -359,30 +376,50 @@ export function NewsPortalTab() {
       ) : null}
 
       {hasMore ? (
-        <div className="uc-news-portal__footer">
-          <p className="uc-news-portal__footer-hint">
-            {t("public.news.load_more_hint", {
-              shown: allArticles.length,
-              total: totalCount,
-            })}
-          </p>
+        <footer className="uc-news-portal__footer">
+          <div className="uc-news-portal__footer-progress">
+            <div
+              className="uc-news-portal__footer-progress-track"
+              role="progressbar"
+              aria-valuenow={allArticles.length}
+              aria-valuemin={0}
+              aria-valuemax={totalCount}
+              aria-label={t("public.news.load_more_hint")}
+            >
+              <span
+                className="uc-news-portal__footer-progress-fill"
+                style={{ width: `${loadProgressPct}%` }}
+              />
+            </div>
+            <div className="uc-news-portal__footer-meta">
+              <p className="uc-news-portal__footer-count" aria-hidden>
+                <span className="uc-news-portal__footer-count-shown">{allArticles.length}</span>
+                <span className="uc-news-portal__footer-count-sep">/</span>
+                <span className="uc-news-portal__footer-count-total">{totalCount}</span>
+              </p>
+              <p className="uc-news-portal__footer-hint">{t("public.news.load_more_hint")}</p>
+            </div>
+          </div>
           <Button
-            variant="outline"
-            size="default"
+            type="button"
+            size="sm"
             className="uc-news-portal__load-more"
             onClick={() => void loadMore()}
             disabled={loadingMore}
           >
             {loadingMore ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <Spinner data-icon="inline-start" />
                 {t("common.loading")}
               </>
             ) : (
-              t("public.news.load_more")
+              <>
+                {t("public.news.load_more")}
+                <ChevronDown className="size-4" data-icon="inline-end" strokeWidth={1.75} />
+              </>
             )}
           </Button>
-        </div>
+        </footer>
       ) : null}
     </section>
   );

@@ -25,10 +25,6 @@ CREATE DATABASE ccb_system;
 \q
 ```
 
-> ✅ Chỉ cần tạo database trống. Không cần tạo bảng — EF Migration lo hết.
-
----
-
 ## Bước 2 — Cấu hình kết nối
 
 Mở file `CCB_API/appsettings.Development.json`, sửa 2 thứ:
@@ -62,9 +58,6 @@ cd CCB_API
 dotnet tool install --global dotnet-ef --version 10.0.0
 ```
 
-```bash
-dotnet ef database update
-```
 > ⚠️ **Phải dùng version 10.0.0** để khớp với packages trong project. Nếu đã cài version khác:
 > ```bash
 > dotnet tool uninstall --global dotnet-ef
@@ -99,7 +92,7 @@ Applying migration '..._InitialCreate'.
 Done.
 ```
 
-> ✅ Database giờ có **22 bảng** + **3 tài khoản** có sẵn:
+> ✅ Database có **3 tài khoản** có sẵn:
 
 | Email | Mật khẩu | Role |
 |---|---|---|
@@ -219,7 +212,7 @@ http://localhost:5112/swagger
 
 ---
 
-## Bước 7 — (Tùy chọn) Chạy Frontend
+## Bước 7 — Chạy Frontend
 
 ```bash
 cd CCB_WEB
@@ -237,20 +230,6 @@ npm run dev
 ```
 
 Mở: `http://localhost:5173`
-
----
-
-## Tóm tắt nhanh
-
-```
-1. pgAdmin → tạo DB "ccb_system"
-2. Sửa appsettings → đúng port + password postgres
-3. dotnet ef database update → tạo 22 bảng + 3 tài khoản
-4. dotnet run → tự nạp dữ liệu demo (lần đầu)
-5. Swagger/Postman → login admin@ccb.vn / 123456 → test API
-```
-
----
 
 ## Xử lý lỗi
 
