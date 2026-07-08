@@ -1,0 +1,297 @@
+﻿---
+description: CCB backend — ApiResponse, messageKey, validation, exception mapping (RULES_BACKEND)
+alwaysApply: true
+---
+# Backend Code Rules — CCB_API
+
+Bộ rule bắt buộc cho backend: response chuẩn, `code` + `messageKey`, validation, exception mapping.
+
+## 0. Đọc file nào trước (bắt buộc cho AI)
+
+User thường đính kèm rule này cùng `.cursor/rules/CCB-frontend.mdc`. **Vẫn phải đọc thêm:**
+
+| Thứ tự | File | Nội dung |
+|--------|------|----------|
+| **1** | [`doc/folder_structure.md`](../../doc/folder_structure.md) | Cây `CCB_API/` và `CCB_WEB/src/` — **đặt Controller/Service/DTO ở đâu**, feature frontend tương ứng |
+| **2** | Rule này (`.cursor/rules/CCB-backend.mdc`) | ApiResponse, lỗi, validator, checklist review |
+| 3 | `.cursor/rules/CCB-frontend.mdc` | Khi sửa contract → cập nhật `*.types.ts` + service |
+
+### Cấu trúc `CCB_API/` — tóm tắt
+
+| Folder | Đặt gì | Không đặt |
+|--------|--------|-----------|
+| `Controllers/` | `*Controller.cs` — HTTP, authorize, trả `ApiResponse` | Logic DB dài |
+| `Services/` + `Interfaces/` | Nghiệp vụ | |
+| `Repositories/` + `Interfaces/` | EF query | |
+| `Models/` | Entity EF | DTO public |
+| `DTOs/` | Request/response API | |
+| `Validators/<Feature>/` | FluentValidation + message key | Text VI cứng |
+| `Constants/` | `ApiErrors`, mã lỗi | |
+| `Mappings/` | Entity ↔ DTO | |
+| `Data/` | DbContext | |
+| `i18n/` | JSON backend (nếu dùng) | |
+
+**Luồng thêm API mới:** DTO → Validator → Repository → Service → Controller → key i18n (API + WEB) → feature `CCB_WEB/src/features/admin/<feature>/` (xem `folder_structure.md`).
+
+Chi tiết từng folder và checklist AI: **`doc/folder_structure.md`** phần CCB_API.
+
+## 1. Rule bất khả xâm phạm (AI / dev)
+
+Áp dụng mọi task CCB_API:
+
+1. **Không sửa file ngoài phạm vi task** — không refactor lan không liên quan.
+2. **Không đổi contract public** (`code`, `messageKey`, route, DTO field) tùy tiện sau khi đã release — giữ ổn định (mục 11).
+3. **Không xóa test hiện có** (`tests/`).
+4. **Không hard-code secret** — connection string, JWT key, … qua `appsettings`, User Secrets, biến môi trường; không commit credential.
+5. **Một task một lần** — không gom thay đổi không liên quan.
+6. **Đọc source trước khi sửa** — DTO, Controller, Validator, `ApiErrors`; không đoán shape response.
+7. **Nêu plan ngắn** trước thay đổi lớn (endpoint mới, migration, đổi schema).
+8. **Đồng bộ frontend** — đổi DTO/contract → cập nhật `CCB_WEB` types + service tương ứng (`.cursor/rules/CCB-frontend.mdc` mục 5.3).
+
+## 2. Quy tắc C# / .NET (coding)
+
+### 2.1 Chung
+
+- Target stack hiện tại của `CCB_API` — giữ async I/O: `async Task` / `await`, không block thread.
+- **Logging:** `ILogger<T>` — không `Console.WriteLine` trong luồng production (trừ tool/seed có kiểm soát).
+- Exception nghiệp vụ → map qua catalog/`ApiErrors` (mục 8) — không `ex.Message` thẳng ra client.
+- Không bare `catch { }` — bắt cụ thể hoặc log rồi wrap lỗi chuẩn.
+
+### 2.2 Đặt tên
+
+| Loại | Quy ước | Ví dụ |
+|------|---------|--------|
+| File / folder | PascalCase (C# convention) | `UsersController.cs`, `Validators/Tags/` |
+| Class / record / interface | PascalCase | `UserService`, `IUserRepository` |
+| Method / local / param | camelCase | `GetByIdAsync`, `pageSize` |
+| Constant / error code | SCREAMING_SNAKE_CASE | `FOREIGN_KEY_CONFLICT`, `ApiErrors.NotFound` |
+| Private field | `_camelCase` | `_logger`, `_db` |
+
+### 2.3 Kiểm thử
+
+- **API/E2E black-box** (gọi qua HTTP): `tests/api/` (top-level, ngang `CCB_API`) — script bắn request vào API đang chạy; mirror endpoint khi thêm mới.
+- **Unit/integration .NET** (xUnit bám code): project riêng `CCB_API.Tests/` tham chiếu `.csproj` — **không** để trong `tests/` top-level.
+- Mock DB/external khi cần — test độc lập, deterministic; không phụ thuộc thứ tự chạy.
+
+### 2.4 i18n / theme responsibility
+
+- Backend **không** chịu trách nhiệm render toàn bộ giao diện đa ngôn ngữ hay light/dark theme.
+- Backend chỉ nên:
+  - lưu preference như `PreferredLanguage`, `PreferredTheme` nếu cần đồng bộ đa thiết bị,
+  - trả `messageKey`/`message` cho lỗi, validation, notification, email, export PDF,
+  - đọc locale từ request/header/claim/profile khi thực sự cần sinh nội dung động.
+- Frontend là nơi map `messageKey` sang text locale hiện tại; backend không trả text UI cứng làm contract chính.
+- Backend không cần “render theme”; nếu có theme preference thì chỉ lưu/đọc giá trị như `light` / `dark` / `system`.
+- Resource map `messageKey` hiện nằm ở `CCB_API/i18n/en.json` và `CCB_API/i18n/vn.json`; key nguồn nên được định nghĩa tập trung qua `Constants/ErrorMessageKeys.cs`, `Constants/SuccessMessageKeys.cs`, `Constants/ValidationMessageKeys.cs`, `Helpers/ApiErrors.cs`.
+
+## 3. Mục tiêu cốt lõi
+
+- Backend **phải** trả lỗi theo `code` và `messageKey`.
+- Backend **không nên** trả text hiển thị làm nguồn chính cho UI.
+- Frontend là nơi dịch theo locale.
+- `message` chỉ là fallback, không phải contract chính.
+
+## 4. Rule bắt buộc cho response
+
+### 4.1 Success response
+
+- Dùng `ApiResponse` hoặc schema chuẩn của dự án.
+- Nếu có message hiển thị, ưu tiên dùng `messageKey` đi kèm `message` fallback.
+- Không hard-code câu tiếng Việt trong `Ok(...)`.
+
+### 4.2 Error response
+
+- Mỗi lỗi phải có `code` ổn định.
+- Mỗi lỗi phải có `messageKey` ổn định.
+- Có thể có `params` để nội suy câu dịch.
+- Có `traceId` để debug.
+
+### 4.3 Format chuẩn
+
+```json
+{
+  "success": false,
+  "data": null,
+  "message": "Cannot delete because this item is referenced by other records.",
+  "error": {
+    "code": "FOREIGN_KEY_CONFLICT",
+    "messageKey": "errors.foreign_key_conflict",
+    "message": "Cannot delete because this item is referenced by other records.",
+    "params": {}
+  },
+  "traceId": "..."
+}
+```
+
+**Ý nghĩa field lỗi:**
+
+- `code`: mã kỹ thuật ổn định để FE/logic xử lý.
+- `messageKey`: key i18n để FE map sang text theo locale.
+- `message`: fallback thân thiện, ưu tiên tiếng Anh.
+- `params`: dữ liệu nội suy cho câu dịch (`field`, `min`, `max`, ...).
+- `traceId`: truy vết log/debug.
+
+## 5. Rule về message
+
+- Không dùng text tiếng Việt hard-coded trong service/controller/validator để làm thông điệp chính.
+- Nếu bắt buộc trả message trực tiếp, message đó chỉ là fallback.
+- Ưu tiên đặt text mặc định bằng tiếng Anh để làm chuẩn hệ thống.
+- Frontend sẽ dịch `messageKey` sang ngôn ngữ hiện tại.
+
+## 6. Rule về error code
+
+- `code` phải là hằng số rõ ràng, viết hoa, có gạch dưới.
+- Ví dụ hợp lệ:
+  - `FOREIGN_KEY_CONFLICT`
+  - `VALIDATION_FAILED`
+  - `NOT_FOUND`
+  - `UNAUTHORIZED`
+- Không dùng câu mô tả dài làm `code`.
+- Không đổi `code` tùy tiện sau khi đã public API.
+
+## 7. Rule về message key
+
+- `messageKey` phải theo namespace rõ ràng.
+- Quy ước gợi ý:
+  - `errors.*`
+  - `validation.*`
+  - `auth.*`
+  - `success.*`
+- Ví dụ:
+  - `errors.foreign_key_conflict`
+  - `validation.title_required`
+  - `auth.invalid_credentials`
+  - `success.created`
+
+## 8. Rule cho exception mapping
+
+### 8.1 Database exception
+
+- PostgreSQL foreign key violation phải map sang `FOREIGN_KEY_CONFLICT`.
+- Unique constraint violation phải map sang `UNIQUE_CONFLICT` hoặc key tương đương.
+- Không để raw exception message của Npgsql/PG đi thẳng ra client.
+
+### 8.2 Application exception
+
+- Exception nghiệp vụ phải map qua helper/catalog lỗi chung.
+- Không throw exception rồi trả thẳng `ex.Message` cho client.
+- Nếu exception chưa map được, trả lỗi tổng quát `UNKNOWN_ERROR`.
+
+## 9. Rule cho validation
+
+- FluentValidation **không** dùng message tiếng Việt cứng.
+- Validator phải dùng key tương ứng, ví dụ `validation.title_required`.
+- ModelState 400 phải trả về response chuẩn của dự án, không trả format mặc định của framework.
+
+## 10. Rule cho service/controller
+
+- Service không tự hard-code message hiển thị nếu đã có catalog lỗi.
+- Controller chỉ gọi service và trả response chuẩn.
+- Khi dùng helper như `ApiErrors`, phải ưu tiên catalog lỗi thay vì string literal.
+- Không tạo thêm `Fail("...")` mới nếu đã có `Fail(ApiErrors.*)`.
+
+### 10.1 Quy tắc viết API thực hành
+
+- Validation lỗi field: ưu tiên FluentValidation + `messageKey`; không nhét text tiếng Việt trực tiếp vào attribute/validator.
+- Lỗi DB phổ biến (FK, unique, not null) phải được map tập trung trong middleware/helper, không copy-paste ở từng controller.
+- Khi thêm field preference như `PreferredLanguage` / `PreferredTheme`, DTO đọc/ghi phải khớp model và giữ naming nhất quán với JSON camelCase.
+- Nếu API cũ đang trả `message`, khi nâng cấp chuẩn lỗi thì **giữ `message` làm fallback** và bổ sung `code` + `messageKey` để không làm vỡ client cũ.
+
+### 10.2 Response mẫu nên hỗ trợ
+
+**Validation 400 mẫu:**
+
+```json
+{
+  "success": false,
+  "message": "One or more validation errors occurred.",
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "messageKey": "errors.validation_failed"
+  },
+  "validationErrors": [
+    {
+      "field": "Title",
+      "code": "VALIDATION_FAILED",
+      "messageKey": "validation.title_required",
+      "message": "Title is required."
+    }
+  ],
+  "traceId": "..."
+}
+```
+
+**Success mẫu:**
+
+```json
+{
+  "success": true,
+  "message": "Created successfully.",
+  "messageKey": "success.created",
+  "data": {}
+}
+```
+
+## 11. Rule cho frontend contract
+
+Backend cần giữ contract ổn định để frontend có thể:
+
+- đọc `error.code`
+- đọc `error.messageKey`
+- fallback sang `error.message`
+- dịch theo `locale`
+
+Vì vậy, kể cả khi đổi câu chữ hiển thị, `code` và `messageKey` vẫn nên giữ nguyên nếu bản chất lỗi không đổi.
+
+## 12. Rule triển khai khi thêm API mới
+
+Khi tạo mới controller/service/validator, phải kiểm tra:
+
+- Có dùng `ApiResponse` chuẩn không.
+- Có tránh hard-coded text không.
+- Có map exception sang `code/messageKey` không.
+- Có response lỗi theo schema chung không.
+- Có key i18n tương ứng ở frontend không.
+
+### 12.1 Migration strategy cho chuẩn lỗi
+
+- Giai đoạn đầu: giữ `message` để tương thích client cũ, bổ sung `code`, `messageKey`, `params`.
+- Sau đó FE ưu tiên `messageKey`, chỉ dùng `message` làm fallback.
+- Chuẩn hóa dần middleware/helper/catalog lỗi thay vì sửa lẻ ở từng controller/service.
+
+### 12.2 Preference locale/theme
+
+- Nếu hệ thống lưu preference, dùng các field rõ nghĩa như `PreferredLanguage`, `PreferredTheme`.
+- FE có thể khởi tạo từ localStorage trước; backend chỉ là nguồn đồng bộ sau login / đa thiết bị.
+- Nếu có endpoint hồ sơ như `GET/PUT /api/auth/me`, response/request nên chứa `preferredLanguage`, `preferredTheme` nhất quán với DTO camelCase.
+
+## 13. Checklist review code
+
+- [ ] Không sửa ngoài phạm vi task; không xóa test (mục 1).
+- [ ] Service/controller dùng `async`/`await` cho I/O; log qua `ILogger`, không `Console.WriteLine` (mục 2.1).
+- [ ] Không có `Fail("text tiếng Việt")` mới.
+- [ ] Không có `WithMessage("text tiếng Việt")` mới.
+- [ ] Không trả `ex.Message` trực tiếp cho client.
+- [ ] Có `code` cho mọi lỗi public.
+- [ ] Có `messageKey` cho mọi lỗi public.
+- [ ] Có `message` fallback.
+- [ ] Có `traceId` trong error response.
+- [ ] Frontend có key tương ứng.
+
+## 14. Ưu tiên khi conflict
+
+Nếu có xung đột giữa dễ làm và đúng chuẩn, ưu tiên theo thứ tự:
+
+1. Contract response ổn định.
+2. Có `code` + `messageKey`.
+3. Không hard-code text hiển thị.
+4. Có fallback để không vỡ UI.
+5. Tối ưu refactor sau.
+
+## 15. File liên quan
+
+- `doc/folder_structure.md` — cấu trúc repo + nơi đặt Controller/Service/DTO (đọc khi tạo module mới)
+- `doc/PROJECT_SPEC.md` — spec nghiệp vụ, schema, endpoint mục tiêu
+- `doc/veteran_import_and_auth_spec.md` — **chỉ đọc khi làm** đăng nhập/đăng ký CCCD, import Excel CCB, đổi mật khẩu lần đầu, xác thực veteran (spec tính năng, không phải rule syntax)
+- `.cursor/rules/CCB-frontend.mdc` — phía UI sau khi đổi API
+- Chuẩn `messageKey` / i18n / theme responsibility: **đã gộp trong file này** (mục 2.4, mục 4–mục 12) — không còn doc rời
