@@ -114,140 +114,426 @@ function buildStarShape(outer: number, inner: number): THREE.Shape {
   return shape;
 }
 
-const SEPIA = 0x3d2e1a;
 const NIGHT = 0x0a1020;
+const NAVY_SKY = 0x020612;
+const AMBER_MOON = 0xc9933a;
+const MOON_PALE = 0xe8d4a8;
+const CLAY_WALL = 0x2a2018;
+const THATCH_ROOF = 0x4a3828;
+const EARTH_FLOOR = 0x141820;
 
-/** Nhà tranh Bắc Bộ: thân đất + mái tranh dốc hai bên + cửa */
-function buildThatchHut(width: number, wallColor: number, roofColor: number): THREE.Group {
+function lowPolyMat(
+  color: number,
+  opts?: {
+    emissive?: number;
+    emissiveIntensity?: number;
+    roughness?: number;
+    metalness?: number;
+    opacity?: number;
+    side?: THREE.Side;
+  }
+): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color,
+    emissive: opts?.emissive ?? 0x000000,
+    emissiveIntensity: opts?.emissiveIntensity ?? 0,
+    metalness: opts?.metalness ?? 0.05,
+    roughness: opts?.roughness ?? 0.92,
+    flatShading: true,
+    transparent: (opts?.opacity ?? 1) < 1,
+    opacity: opts?.opacity ?? 1,
+    side: opts?.side ?? THREE.FrontSide,
+  });
+}
+
+type FireflySwarm = {
+  points: THREE.Points;
+  base: Float32Array;
+  phases: Float32Array;
+};
+
+function createFireflySwarm(
+  count: number,
+  spread: [number, number, number],
+  size: number
+): FireflySwarm {
+  const positions = new Float32Array(count * 3);
+  const base = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+
+  for (let i = 0; i < count; i += 1) {
+    base[i * 3] = (Math.random() - 0.5) * spread[0];
+    base[i * 3 + 1] = -0.2 + Math.random() * spread[1];
+    base[i * 3 + 2] = (Math.random() - 0.5) * spread[2];
+    phases[i] = Math.random() * Math.PI * 2;
+    positions[i * 3] = base[i * 3];
+    positions[i * 3 + 1] = base[i * 3 + 1];
+    positions[i * 3 + 2] = base[i * 3 + 2];
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+  const points = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      color: AMBER_MOON,
+      size,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    })
+  );
+
+  return { points, base, phases };
+}
+
+function tickFireflies(
+  swarm: FireflySwarm,
+  elapsed: number,
+  focus: number,
+  driftX: number
+): void {
+  const pos = swarm.points.geometry.attributes.position as THREE.BufferAttribute;
+  const mat = swarm.points.material as THREE.PointsMaterial;
+
+  for (let i = 0; i < swarm.phases.length; i += 1) {
+    const phase = swarm.phases[i];
+    const flicker = 0.35 + 0.65 * Math.sin(elapsed * 2.8 + phase) ** 2;
+    pos.setX(i, swarm.base[i * 3] + Math.sin(elapsed * 0.38 + phase) * 0.42 + driftX);
+    pos.setY(
+      i,
+      swarm.base[i * 3 + 1] + Math.sin(elapsed * 0.52 + phase * 1.4) * 0.28 * focus
+    );
+    pos.setZ(i, swarm.base[i * 3 + 2] + Math.cos(elapsed * 0.31 + phase) * 0.24);
+    if (i % 9 === 0) {
+      mat.opacity = 0.35 + flicker * 0.55 * focus;
+    }
+  }
+  pos.needsUpdate = true;
+}
+
+/** Low-poly nhà tranh Bắc Bộ — museum diorama, không bo tròn kiểu cartoon */
+function buildLowPolyThatchHut(
+  width: number,
+  depth: number,
+  wallColor: number,
+  roofColor: number,
+  windowGlow: boolean
+): THREE.Group {
   const hut = new THREE.Group();
+  const groundY = -2.2;
+  const wallH = 1.45;
+  const wallMat = lowPolyMat(wallColor, { roughness: 0.96 });
+  const roofMat = lowPolyMat(roofColor, { roughness: 0.9 });
 
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 1.1, width * 0.72),
-    emissiveMat(wallColor, 0.95)
+  const stoop = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 1.08, 0.12, depth * 0.55),
+    lowPolyMat(0x1a1410, { roughness: 0.98 })
   );
-  wall.position.y = -0.55;
-  hut.add(wall);
+  stoop.position.set(0, groundY + 0.06, depth * 0.38);
+  hut.add(stoop);
 
-  // Mái tranh: lăng trụ tam giác kéo dài (nóc nhọn, hai mái dốc)
-  const roofLen = width * 0.78;
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-width * 0.62, 0);
-  roofShape.lineTo(width * 0.62, 0);
-  roofShape.lineTo(0, width * 0.6);
-  roofShape.closePath();
-  const roof = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(roofShape, { depth: roofLen, bevelEnabled: false }),
-    emissiveMat(roofColor, 0.92)
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(width, wallH, depth, 1, 1, 1), wallMat);
+  walls.position.y = groundY + wallH * 0.5 + 0.12;
+  hut.add(walls);
+
+  const roofRise = width * 0.48;
+  const roofSpan = width * 1.12;
+  const roofLeft = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.hypot(roofSpan * 0.5, roofRise), depth * 1.05),
+    roofMat
   );
-  roof.position.set(0, 0.02, roofLen * 0.5);
-  hut.add(roof);
+  roofLeft.rotation.set(-Math.atan2(roofRise, roofSpan * 0.5), 0, 0);
+  roofLeft.position.set(-roofSpan * 0.25, groundY + wallH + roofRise * 0.38 + 0.12, 0);
+  hut.add(roofLeft);
 
-  // Cửa gỗ tối
+  const roofRight = roofLeft.clone();
+  roofRight.rotation.x = Math.atan2(roofRise, roofSpan * 0.5);
+  roofRight.position.x = roofSpan * 0.25;
+  hut.add(roofRight);
+
+  const ridge = new THREE.Mesh(
+    new THREE.BoxGeometry(roofSpan * 0.06, roofRise * 0.08, depth * 1.02),
+    lowPolyMat(0x3a2c1c, { roughness: 0.94 })
+  );
+  ridge.position.y = groundY + wallH + roofRise + 0.08;
+  hut.add(ridge);
+
   const door = new THREE.Mesh(
-    new THREE.BoxGeometry(width * 0.26, 0.66, 0.06),
-    emissiveMat(0x140d07, 1)
+    new THREE.BoxGeometry(width * 0.2, wallH * 0.52, 0.07),
+    lowPolyMat(0x120c08, { roughness: 1 })
   );
-  door.position.set(0, -0.72, width * 0.36 + 0.01);
+  door.position.set(0, groundY + wallH * 0.38 + 0.12, depth * 0.5 + 0.04);
   hut.add(door);
+
+  if (windowGlow) {
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(width * 0.14, wallH * 0.22),
+      glowMat(AMBER_MOON, 0.55)
+    );
+    glow.position.set(width * 0.22, groundY + wallH * 0.58 + 0.12, depth * 0.5 + 0.05);
+    hut.add(glow);
+
+    const lamp = new THREE.PointLight(AMBER_MOON, 0.15, 5, 2);
+    lamp.position.set(width * 0.22, groundY + wallH * 0.55, depth * 0.55);
+    hut.add(lamp);
+  }
 
   return hut;
 }
 
-/** 1890 — làng quê sepia: nhà tranh, ao sen, luỹ tre, trăng ấm */
+function buildBambooCluster(
+  stalkCount: number,
+  quality: "high" | "low"
+): THREE.Group {
+  const cluster = new THREE.Group();
+  const stalkMat = lowPolyMat(0x3a5628, {
+    emissive: 0x142010,
+    emissiveIntensity: 0.25,
+    roughness: 0.94,
+  });
+  const nodeMat = lowPolyMat(0x4a6834, { roughness: 0.92 });
+  const leafMat = lowPolyMat(0x527a3a, {
+    emissive: 0x1a2810,
+    emissiveIntensity: 0.12,
+    opacity: 0.88,
+    side: THREE.DoubleSide,
+  });
+
+  for (let s = 0; s < stalkCount; s += 1) {
+    const stalk = new THREE.Group();
+    const h = 4.8 + (s % 3) * 0.9 + Math.random() * 1.4;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, h, 6), stalkMat);
+    body.position.y = -2.2 + h * 0.5;
+    stalk.add(body);
+
+    const nodeCount = quality === "high" ? 4 : 3;
+    for (let n = 1; n <= nodeCount; n += 1) {
+      const node = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 6), nodeMat);
+      node.position.y = -2.2 + (h / (nodeCount + 1)) * n;
+      stalk.add(node);
+    }
+
+    if (quality === "high" || s % 2 === 0) {
+      const leafCount = quality === "high" ? 4 : 2;
+      for (let l = 0; l < leafCount; l += 1) {
+        const leaf = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.16), leafMat);
+        leaf.position.y = -2.2 + h - 0.35 - l * 0.08;
+        leaf.rotation.set(-0.55 + l * 0.18, l * 0.95 + s * 0.3, (l % 2 === 0 ? 1 : -1) * 0.22);
+        stalk.add(leaf);
+      }
+    }
+
+    stalk.position.set((Math.random() - 0.5) * 1.1, 0, (Math.random() - 0.5) * 0.6);
+    stalk.rotation.z = (Math.random() - 0.5) * 0.05;
+    cluster.add(stalk);
+  }
+
+  return cluster;
+}
+
+function addLangSenBackdrop(group: THREE.Group, quality: "high" | "low"): void {
+  const sky = new THREE.Mesh(
+    new THREE.PlaneGeometry(52, 26),
+    new THREE.MeshBasicMaterial({ color: NAVY_SKY })
+  );
+  sky.position.set(0, 1.8, -14);
+  group.add(sky);
+
+  const hillMat = lowPolyMat(0x0a1018, {
+    emissive: 0x060810,
+    emissiveIntensity: 0.35,
+    roughness: 1,
+  });
+  const layers = quality === "high" ? 3 : 2;
+  for (let i = 0; i < layers; i += 1) {
+    const hill = new THREE.Mesh(
+      new THREE.ConeGeometry(16 + i * 5, 4.5 + i * 1.8, 6, 1),
+      hillMat
+    );
+    hill.position.set(i % 2 === 0 ? -5 : 4.5, -2.4 - i * 0.25, -10 - i * 3.5);
+    hill.rotation.y = i * 0.55;
+    group.add(hill);
+  }
+
+  const moonCore = new THREE.Mesh(
+    new THREE.CircleGeometry(1.65, 20),
+    new THREE.MeshBasicMaterial({ color: MOON_PALE, transparent: true, opacity: 0.92 })
+  );
+  moonCore.position.set(4.2, 4.6, -13.2);
+  group.add(moonCore);
+
+  const moonHalo = new THREE.Mesh(
+    new THREE.CircleGeometry(4.2, 24),
+    glowMat(AMBER_MOON, 0.1)
+  );
+  moonHalo.position.copy(moonCore.position);
+  moonHalo.position.z += 0.05;
+  group.add(moonHalo);
+
+  const moonBeam = new THREE.Mesh(
+    new THREE.ConeGeometry(9, 18, 24, 1, true),
+    glowMat(AMBER_MOON, 0.035)
+  );
+  moonBeam.rotation.x = Math.PI;
+  moonBeam.position.set(3.5, 6, -6);
+  group.add(moonBeam);
+}
+
+/** 1890 — Làng Sen đêm: low-poly museum diorama, trăng amber, tre, sương, đom đóm */
 function create1890Art(quality: "high" | "low"): EraGraphicRoom {
   const group = new THREE.Group();
-  const accentLight = new THREE.PointLight(SEPIA, 0, 28, 2);
-  accentLight.position.set(0, 3, 2);
+  const groundY = -2.2;
+
+  const accentLight = new THREE.PointLight(AMBER_MOON, 0, 32, 1.6);
+  accentLight.position.set(-1.5, 2.2, 4);
   group.add(accentLight);
 
-  // Vầng trăng / mặt trời chiều ấm phía sau làng
-  const moon = new THREE.Mesh(
-    new THREE.CircleGeometry(3.4, 48),
-    glowMat(0xd8a04a, 0.32)
-  );
-  moon.position.set(2.5, 3.2, -4);
-  group.add(moon);
+  const moonLight = new THREE.PointLight(MOON_PALE, 0, 42, 1.4);
+  moonLight.position.set(4.2, 5.5, -6);
+  group.add(moonLight);
 
-  // Nền ruộng đồng bằng
-  const field = new THREE.Mesh(
-    new THREE.PlaneGeometry(30, 12, 1, 1),
-    emissiveMat(0x241a0e, 0.9)
+  addLangSenBackdrop(group, quality);
+
+  const nearGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 16, 1, 1),
+    lowPolyMat(EARTH_FLOOR, { emissive: 0x080c14, emissiveIntensity: 0.2, roughness: 1 })
   );
-  field.rotation.x = -Math.PI * 0.5;
-  field.position.set(0, -2.2, 1);
-  group.add(field);
+  nearGround.rotation.x = -Math.PI * 0.5;
+  nearGround.position.set(0, groundY, 2);
+  group.add(nearGround);
+
+  const midGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 14, 1, 1),
+    lowPolyMat(0x101820, { emissive: 0x060810, emissiveIntensity: 0.15, roughness: 1 })
+  );
+  midGround.rotation.x = -Math.PI * 0.5;
+  midGround.position.set(0, groundY - 0.08, -1.5);
+  group.add(midGround);
+
+  const path = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 10),
+    lowPolyMat(0x1a1814, { roughness: 0.98 })
+  );
+  path.rotation.x = -Math.PI * 0.5;
+  path.position.set(0.3, groundY + 0.02, 3.2);
+  group.add(path);
 
   const hutDefs = [
-    { x: -4.2, z: 0.4, w: 2.6 },
-    { x: 0.2, z: 0.9, w: 3 },
-    { x: 4.4, z: 0.4, w: 2.4 },
-  ];
-  hutDefs.forEach((def, i) => {
-    const hut = buildThatchHut(def.w, i === 1 ? 0x33240f : 0x2a1e12, 0x5a4326);
-    hut.position.set(def.x, -0.65, def.z);
+    { x: -4.6, z: 0.2, w: 2.5, d: 1.85, wall: CLAY_WALL, roof: THATCH_ROOF, glow: true },
+    { x: -0.4, z: 1.1, w: 3.1, d: 2.1, wall: 0x322418, roof: 0x524030, glow: true },
+    { x: 4.2, z: 0.35, w: 2.35, d: 1.75, wall: CLAY_WALL, roof: THATCH_ROOF, glow: false },
+  ] as const;
+
+  hutDefs.forEach((def) => {
+    const hut = buildLowPolyThatchHut(def.w, def.d, def.wall, def.roof, def.glow);
+    hut.position.set(def.x, 0, def.z);
+    hut.rotation.y = def.x < 0 ? 0.08 : -0.06;
     group.add(hut);
   });
 
   const pond = new THREE.Mesh(
-    new THREE.CircleGeometry(5, 40),
-    glowMat(0x2f5a44, 0.24)
+    new THREE.CircleGeometry(4.8, 24),
+    lowPolyMat(0x0c1824, {
+      emissive: 0x081018,
+      emissiveIntensity: 0.45,
+      roughness: 0.15,
+      metalness: 0.35,
+    })
   );
   pond.rotation.x = -Math.PI * 0.5;
-  pond.position.set(0, -2.14, 3.4);
+  pond.position.set(0.8, groundY + 0.03, 4.6);
   group.add(pond);
 
-  // Lá + hoa sen trên ao
-  for (let i = 0; i < (quality === "high" ? 9 : 5); i += 1) {
+  const moonReflection = new THREE.Mesh(
+    new THREE.CircleGeometry(1.1, 16),
+    glowMat(MOON_PALE, 0.14)
+  );
+  moonReflection.rotation.x = -Math.PI * 0.5;
+  moonReflection.position.set(2.2, groundY + 0.04, 4.2);
+  group.add(moonReflection);
+
+  const lotusCount = quality === "high" ? 11 : 6;
+  for (let i = 0; i < lotusCount; i += 1) {
+    const px = 0.8 + (Math.random() - 0.5) * 7.5;
+    const pz = 3.6 + Math.random() * 2.8;
     const pad = new THREE.Mesh(
-      new THREE.CircleGeometry(0.5, 14),
-      glowMat(0x3f7a52, 0.4)
+      new THREE.CylinderGeometry(0.32, 0.32, 0.035, 6),
+      lowPolyMat(0x2a4a38, { emissive: 0x142820, emissiveIntensity: 0.18 })
     );
-    pad.rotation.x = -Math.PI * 0.5;
-    const px = (Math.random() - 0.5) * 7;
-    const pz = 2 + Math.random() * 3;
-    pad.position.set(px, -2.1, pz);
+    pad.position.set(px, groundY + 0.05, pz);
     group.add(pad);
 
-    if (i % 2 === 0) {
+    if (quality === "high" && i % 3 === 0) {
       const bloom = new THREE.Mesh(
-        new THREE.ConeGeometry(0.16, 0.34, 6),
-        emissiveMat(0xe08aa0, 0.9)
+        new THREE.ConeGeometry(0.12, 0.28, 5),
+        lowPolyMat(0xc87888, { emissive: 0x502830, emissiveIntensity: 0.35 })
       );
-      bloom.position.set(px, -1.92, pz);
+      bloom.position.set(px, groundY + 0.22, pz);
       group.add(bloom);
     }
   }
 
-  // Luỹ tre: thân + đốt, cong nhẹ
-  const bambooStalk = emissiveMat(0x486b2c, 0.9);
-  const bambooLeaf = glowMat(0x5c8a38, 0.5);
-  const clusterX = [-8.4, -7.2, 7, 8.2];
-  clusterX.forEach((x, i) => {
-    const h = 5 + (i % 2) * 1.2;
-    const stalk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.12, h, 8),
-      bambooStalk
-    );
-    stalk.position.set(x, h * 0.5 - 2, 3.4);
-    stalk.rotation.z = (x < 0 ? 1 : -1) * 0.08;
-    group.add(stalk);
-    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), bambooLeaf);
-    leaves.scale.set(1.4, 0.8, 1);
-    leaves.position.set(x + (x < 0 ? 0.5 : -0.5), h - 2, 3.4);
-    group.add(leaves);
-  });
+  const bambooLeft = buildBambooCluster(quality === "high" ? 7 : 4, quality);
+  bambooLeft.position.set(-8.8, 0, 2.8);
+  bambooLeft.rotation.y = 0.12;
+  group.add(bambooLeft);
 
-  const pollen = createParticles(quality === "high" ? 90 : 36, [14, 6, 4], CREAM, 0.05);
-  pollen.position.y = 1;
-  group.add(pollen);
+  const bambooRight = buildBambooCluster(quality === "high" ? 6 : 4, quality);
+  bambooRight.position.set(8.4, 0, 3.2);
+  bambooRight.rotation.y = -0.18;
+  group.add(bambooRight);
+
+  const fogLayerCount = quality === "high" ? 3 : 2;
+  const fogMeshes: THREE.Mesh[] = [];
+  for (let i = 0; i < fogLayerCount; i += 1) {
+    const fogPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(30 + i * 4, 7 + i * 2),
+      glowMat(0x0a1428, 0.06 + i * 0.035)
+    );
+    fogPlane.rotation.x = -Math.PI * 0.5;
+    fogPlane.position.set(0, groundY + 0.12 + i * 0.22, 1.5 + i * 2.2);
+    fogPlane.userData.phase = i * 1.7;
+    fogMeshes.push(fogPlane);
+    group.add(fogPlane);
+  }
+
+  const fireflies = createFireflySwarm(
+    quality === "high" ? 72 : 32,
+    [16, 3.8, 8],
+    quality === "high" ? 0.07 : 0.055
+  );
+  fireflies.points.position.y = 0.4;
+  group.add(fireflies.points);
+
+  const dustMotes = createParticles(
+    quality === "high" ? 48 : 22,
+    [14, 4, 6],
+    MOON_PALE,
+    0.035
+  );
+  dustMotes.position.y = 0.6;
+  group.add(dustMotes);
 
   return {
     group,
     accentLight,
     tick: (elapsed, focus, mouseX, _mouseY) => {
-      accentLight.intensity = 0.35 + focus * 1.4;
-      pollen.rotation.y = elapsed * 0.04;
-      pollen.position.x = (mouseX - 0.5) * 1.5;
+      accentLight.intensity = 0.45 + focus * 1.6;
+      moonLight.intensity = 0.55 + focus * 1.85;
+      tickFireflies(fireflies, elapsed, focus, (mouseX - 0.5) * 0.35);
+      dustMotes.rotation.y = elapsed * 0.025;
+      dustMotes.position.x = (mouseX - 0.5) * 0.8;
+
+      fogMeshes.forEach((plane) => {
+        const phase = plane.userData.phase as number;
+        plane.position.x = Math.sin(elapsed * 0.12 + phase) * 0.6 * focus;
+        const mat = plane.material as THREE.MeshBasicMaterial;
+        mat.opacity = (0.05 + (plane.userData.phase as number) * 0.02) + focus * 0.08;
+      });
     },
   };
 }
@@ -926,7 +1212,7 @@ export function createEraGraphicRoom(
 }
 
 export const ERA_FOG_COLORS: Record<StoryRoomId, number> = {
-  "1890": 0x1a1408,
+  "1890": NAVY_SKY,
   "1911": 0x041828,
   "1945": 0x180808,
   "1954": 0x1a0c06,

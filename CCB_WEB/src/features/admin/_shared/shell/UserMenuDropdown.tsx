@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOutIcon, User as UserIcon } from "lucide-react";
+import { KeyRound, LogOutIcon, User as UserIcon } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -19,6 +19,8 @@ import {
 import { appToast } from "@/lib/appToast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import { useChangePasswordDialog } from "@/shared/auth/ChangePasswordDialog";
+import { PROFILE_PATH } from "@/shared/auth/authRouting";
 import { cn } from "@/lib/utils";
 
 function getInitials(fullName: string): string {
@@ -63,6 +65,7 @@ function UserAvatar({
 export function UserMenuDropdown() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { open: openChangePassword } = useChangePasswordDialog();
   const [user, setUser] = useState<StoredUser | null>(() => getStoredUserSnapshot());
 
   useEffect(() => {
@@ -121,9 +124,13 @@ export function UserMenuDropdown() {
           </div>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate("/profile")}>
+        <DropdownMenuItem onClick={() => navigate(PROFILE_PATH)}>
           <UserIcon className="size-4" />
           {t("user_menu.profile")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={openChangePassword}>
+          <KeyRound className="size-4" />
+          {t("user_menu.change_password")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -57,3 +57,7 @@ pnpm-debug.log*
 # Cursor — commit rules dùng chung; bỏ qua state cục bộ (nếu có)
 .cursor/*
 !.cursor/rules/
+
+# Agent skills (CCB_WEB) — commit full .agents cho team (skills-lock.json + skills/**)
+# Xem .cursor/rules/CCB-agent-skills.mdc; chỉ bỏ qua cache CLI nếu có
+CCB_WEB/.agents/.cache/

@@ -169,6 +169,7 @@
   "user_menu": {
     "label": "Menu tài khoản",
     "profile": "Hồ sơ cá nhân",
+    "change_password": "Đổi mật khẩu",
     "home": "Trang công khai",
     "logout": "Đăng xuất"
   },
@@ -538,6 +539,7 @@
     "change_password_required_hint": "Đây là lần đăng nhập đầu tiên. Vui lòng đặt mật khẩu mới trước khi tiếp tục.",
     "change_password_button": "Lưu mật khẩu mới",
     "current_password": "Mật khẩu hiện tại",
+    "current_password_incorrect": "Mật khẩu hiện tại không đúng.",
     "account_label": "Email hoặc CCCD",
     "account_placeholder": "email@example.com hoặc số CCCD",
     "national_id": "Số CCCD",
@@ -563,6 +565,7 @@
     "have_account_already": "Đã có tài khoản?",
     "already_have_account": "Đã có tài khoản? Đăng nhập.",
     "back_to_login": "Quay lại đăng nhập.",
+    "back_to_profile": "Quay lại hồ sơ cá nhân.",
     "full_name": "Họ tên",
     "confirm_password": "Xác nhận mật khẩu",
     "new_password": "Mật khẩu mới",
