@@ -1,15 +1,15 @@
 # API integration tests
 
-Script kiểm thử HTTP trực tiếp tới CCB API (development).
+Script kiểm thử HTTP trực tiếp tới CCB API (development). Chạy từ **repo root**.
 
 ## Chạy test
 
 ```powershell
-# API phải đang chạy trước
-cd ..\..
+# 1) API phải đang chạy trước (terminal 1)
+cd CCB_API
 dotnet run --urls "http://localhost:5062"
 
-# Terminal khác
+# 2) Chạy script test (terminal 2, từ repo root)
 cd tests/api
 powershell -ExecutionPolicy Bypass -File .\test_all_apis.ps1
 ```

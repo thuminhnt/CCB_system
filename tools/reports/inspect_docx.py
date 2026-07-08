@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+from pathlib import Path
+
 from docx import Document
 
 doc = Document(r"e:\Chienbinh\LeTrongTin_225053822_updated.docx")
@@ -14,7 +16,8 @@ for ti, t in enumerate(doc.tables):
         cells = [c.text.replace("\n", " | ") for c in row.cells]
         lines.append(f"  R{ri}: {cells}")
 
-with open(r"e:\Chienbinh\CCB_system\tools\docx_inspect.txt", "w", encoding="utf-8") as f:
+output_path = Path(__file__).resolve().parent / "docx_inspect.txt"
+with output_path.open("w", encoding="utf-8") as f:
     f.write("\n".join(lines))
 
 print("done")

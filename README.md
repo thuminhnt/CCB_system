@@ -108,7 +108,7 @@ Dữ liệu demo gồm: tỉnh/thành, đơn vị quân sự, thời kỳ lịch
 
 > **Cập nhật seed từ DB hiện tại** (khi bạn thêm/sửa dữ liệu test trên máy dev):
 > ```bash
-> dotnet run --project tools/SeedExporter
+> dotnet run --project tools/seeds/SeedExporter
 > ```
 > File `demo_data.json` sẽ được ghi lại — commit file này để máy khác có cùng dữ liệu test.
 

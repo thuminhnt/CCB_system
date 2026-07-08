@@ -1,6 +1,6 @@
 # ============================================================
 # CCB SYSTEM - COMPREHENSIVE API TEST SCRIPT
-# Location: CCB_API/tests/api/
+# Location: tests/api/ (repo root)
 # Date: 2026-05-22
 # Base URL: http://localhost:5062
 # Uses seed accounts: admin@ccb.vn / veteran@ccb.vn / user@ccb.vn

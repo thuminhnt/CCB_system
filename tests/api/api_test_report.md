@@ -83,8 +83,8 @@ dotnet run --urls "http://localhost:5062"
 $env:RESET_SEED_PASSWORDS = "true"
 dotnet run --urls "http://localhost:5062"
 
-# Terminal 2 — Test
-cd CCB_API/tests/api
+# Terminal 2 — Test (từ repo root)
+cd tests/api
 powershell -ExecutionPolicy Bypass -File .\test_all_apis.ps1
 ```
 

@@ -2,7 +2,7 @@
 
 > **Lưu ý cho AI / dev:** Đây là đặc tả nghiệp vụ và thiết kế ban đầu. Phần **schema, API, feature, routing** vẫn có giá trị tham chiếu.
 >
-> Cấu trúc code **hiện tại** (đã migrate) — đọc **`doc/folder_structure.md`**. Quy ước implement — đọc `doc/frontend/RULES_FRONTEND.md`, `doc/backend/RULES_BACKEND.md`.
+> Cấu trúc code **hiện tại** (đã migrate) — đọc **`doc/folder_structure.md`**. Quy ước implement — đọc `.cursor/rules/CCB-frontend.mdc`, `.cursor/rules/CCB-backend.mdc`.
 >
 > Một số chi tiết trong file này có thể lệch so với code thực tế (ví dụ: frontend `src/pages/` → `features/<role>/<feature>/`, backend tên project `CCB_API`, upload local thay Cloudinary).
 

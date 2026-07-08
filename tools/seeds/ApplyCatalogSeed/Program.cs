@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Npgsql;
 
-var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", ".."));
 var seedPath = Path.Combine(repoRoot, "CCB_API", "Data", "Seed", "demo_data.json");
 var connectionString = args.FirstOrDefault(arg => arg.StartsWith("--connection=", StringComparison.OrdinalIgnoreCase))?["--connection=".Length..]
     ?? "Host=localhost;Port=5432;Database=ccb_system;Username=postgres;Password=123123";
