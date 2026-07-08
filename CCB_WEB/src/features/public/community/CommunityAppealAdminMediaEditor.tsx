@@ -13,6 +13,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
+import {
+  filterPostMediaFiles,
+  isSameMediaUrl,
+} from "@/features/public/community/communityAppealMedia.utils";
 
 type CommunityAppealAdminMediaEditorProps = {
   appeal: CommunityAppeal;
@@ -31,7 +35,10 @@ export function CommunityAppealAdminMediaEditor({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  const imageFiles = mediaFiles.filter((f) => f.fileType.toLowerCase().includes("image"));
+  const imageFiles = filterPostMediaFiles(
+    mediaFiles.filter((f) => f.fileType.toLowerCase().includes("image")),
+    appeal.bankImageUrl
+  );
 
   const reloadMedia = async () => {
     const files = await fetchMediaFiles({
@@ -53,7 +60,7 @@ export function CommunityAppealAdminMediaEditor({
       );
       const nextFiles = await reloadMedia();
       const firstUrl = uploaded[0]?.fileUrl;
-      if (firstUrl && !appeal.imageUrl && imageFiles.length === 0) {
+      if (firstUrl && !appeal.imageUrl && imageFiles.length === 0 && !isSameMediaUrl(firstUrl, appeal.bankImageUrl)) {
         const updated = await updateCommunityAppeal(appeal.id, {
           title: appeal.title,
           content: appeal.content ?? null,

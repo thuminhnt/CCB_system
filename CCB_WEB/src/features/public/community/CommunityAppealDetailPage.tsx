@@ -42,6 +42,10 @@ import { appToast } from "@/lib/appToast";
 import { CommunityAppealCommentsSection } from "@/features/public/community/CommunityAppealCommentsSection";
 import { CommunityAppealAdminMediaEditor } from "@/features/public/community/CommunityAppealAdminMediaEditor";
 import { CommunityAppealBankEditDialog } from "@/features/public/community/CommunityAppealBankEditDialog";
+import {
+  filterPostMediaFiles,
+  resolvePostCoverUrl,
+} from "@/features/public/community/communityAppealMedia.utils";
 import "@/features/public/community/communityAppeals.css";
 import { Button } from "@/ui/button";
 import { useIsAdmin } from "@/lib/useIsAdmin";
@@ -200,10 +204,11 @@ export function CommunityAppealDetailPage() {
     };
   }, [slug]);
 
+  const postMediaFiles = filterPostMediaFiles(mediaFiles, appeal?.bankImageUrl);
   const heroUrl =
-    (appeal?.imageUrl ? resolveMediaUrl(appeal.imageUrl) : null) ??
-    pickHeroImageUrl(mediaFiles);
-  const galleryUrls = pickGalleryImageUrls(mediaFiles);
+    resolvePostCoverUrl(appeal?.imageUrl, appeal?.bankImageUrl) ??
+    pickHeroImageUrl(postMediaFiles);
+  const galleryUrls = pickGalleryImageUrls(postMediaFiles);
   const typeLabel = appeal ? communityAppealTypeLabel(t, appeal.appealType) : "";
   const hasAside =
     Boolean(appeal?.contactPhone || appeal?.contactEmail || appeal?.deadline) ||
@@ -280,7 +285,7 @@ export function CommunityAppealDetailPage() {
                       {isAdmin ? (
                         <CommunityAppealAdminMediaEditor
                           appeal={appeal}
-                          mediaFiles={mediaFiles}
+                          mediaFiles={postMediaFiles}
                           onMediaChange={setMediaFiles}
                           onAppealChange={setAppeal}
                         />
