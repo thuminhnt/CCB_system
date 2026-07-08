@@ -7,7 +7,7 @@ import type {
 
 export type CommunityDistributionMapLabels = {
   title: string;
-  description: string;
+  description?: string;
   metricHometown: string;
   metricUnit: string;
   metricEvents: string;

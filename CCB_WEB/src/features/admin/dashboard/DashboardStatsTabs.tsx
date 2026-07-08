@@ -14,16 +14,14 @@ export function DashboardStatsTabs({ dt1Content, dt2Content }: DashboardStatsTab
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<DashboardStatsTab>("dt1");
 
-  const tabs: { id: DashboardStatsTab; label: string; description: string }[] = [
+  const tabs: { id: DashboardStatsTab; label: string }[] = [
     {
       id: "dt1",
       label: t("dashboard.section_dt1"),
-      description: t("dashboard.section_dt1_desc"),
     },
     {
       id: "dt2",
       label: t("dashboard.section_dt2"),
-      description: t("dashboard.section_dt2_desc"),
     },
   ];
 
@@ -58,7 +56,7 @@ export function DashboardStatsTabs({ dt1Content, dt2Content }: DashboardStatsTab
         })}
       </div>
 
-      <DashboardSectionHeader title={active.label} description={active.description} />
+      <DashboardSectionHeader title={active.label} />
 
       <div role="tabpanel" className="flex flex-col gap-6">
         {activeTab === "dt1" ? dt1Content : dt2Content}

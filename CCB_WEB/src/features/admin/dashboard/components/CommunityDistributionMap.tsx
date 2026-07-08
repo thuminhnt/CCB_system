@@ -17,7 +17,9 @@ export function CommunityDistributionMap(props: CommunityDistributionMapProps) {
           </div>
           <div className="flex flex-col gap-1">
             <CardTitle className="text-base">{props.labels.title}</CardTitle>
-            <p className="text-sm text-muted-foreground">{props.labels.description}</p>
+            {props.labels.description ? (
+              <p className="text-sm text-muted-foreground">{props.labels.description}</p>
+            ) : null}
           </div>
         </div>
       </CardHeader>

@@ -190,7 +190,6 @@ export function PeriodsPage() {
     <>
     <AdminListPageShell
       title={t("periods.page_title")}
-      description={t("periods.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("periods.create_button")}
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}
