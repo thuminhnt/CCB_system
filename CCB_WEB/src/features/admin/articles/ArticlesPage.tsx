@@ -79,7 +79,6 @@ export function ArticlesPage() {
     <>
     <AdminListPageShell
       title={t("articles.page_title")}
-      description={t("articles.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("articles.create_button")}
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

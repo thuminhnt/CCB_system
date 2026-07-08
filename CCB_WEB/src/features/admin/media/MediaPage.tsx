@@ -99,7 +99,6 @@ export function MediaPage() {
     <>
       <AdminListPageShell
         title={t("media_library.page_title")}
-        description={t("media_library.page_description")}
         searchPlaceholder={t("media_library.search_placeholder")}
         list={list}
         emptyTitle={t("media_library.empty_title")}

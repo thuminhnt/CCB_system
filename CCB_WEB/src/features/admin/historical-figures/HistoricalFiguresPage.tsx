@@ -238,7 +238,6 @@ export function HistoricalFiguresPage() {
     <>
     <AdminListPageShell
       title={t("historical_figures.page_title")}
-      description={t("historical_figures.page_description")}
       onCreate={canCreate ? openCreate : undefined}
       createLabel={t("historical_figures.create_button")}
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

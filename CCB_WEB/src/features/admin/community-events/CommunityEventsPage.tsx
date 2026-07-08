@@ -40,7 +40,6 @@ export function CommunityEventsPage() {
     <>
     <AdminListPageShell
       title={t("community_events.page_title")}
-      description={t("community_events.page_description")}
       onCreate={openCreate}
       createLabel={t("community_events.create_button")}
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

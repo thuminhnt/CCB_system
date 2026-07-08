@@ -101,7 +101,6 @@ export function TagsPage() {
   return (
     <AdminListPageShell
       title={t("tags.page_title")}
-      description={t("tags.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("tags.create_button")}
       searchPlaceholder={t("tags.search_placeholder")}

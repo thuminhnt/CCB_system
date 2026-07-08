@@ -20,7 +20,6 @@ export function RegionsPage() {
     <>
       <AdminListPageShell
         title={page.t("regions.page_title")}
-        description={page.t("regions.page_description")}
         onCreate={page.crud.openCreate}
         createLabel={page.t("regions.create_button")}
         headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

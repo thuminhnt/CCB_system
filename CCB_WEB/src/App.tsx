@@ -106,11 +106,6 @@ const AuditLogsPage = lazy(() =>
     default: m.AuditLogsPage,
   }))
 );
-const VeteranVerificationsPage = lazy(() =>
-  import("@/features/admin/veteran-verifications/VeteranVerificationsPage").then((m) => ({
-    default: m.VeteranVerificationsPage,
-  }))
-);
 const AnnouncementsPage = lazy(() =>
   import("@/features/admin/announcements/AnnouncementsPage").then((m) => ({
     default: m.AnnouncementsPage,
@@ -179,7 +174,6 @@ export default function App() {
           <Route path="profile" element={<Navigate to="/profile" replace />} />
           <Route element={<RequireAuth roles={["admin"]} />}>
             <Route path="users" element={<UsersPage />} />
-            <Route path="veteran-verifications" element={<VeteranVerificationsPage />} />
             <Route path="veterans" element={<Navigate to="/admin/users" replace />} />
             <Route path="tags" element={<TagsPage />} />
             <Route path="periods" element={<PeriodsPage />} />
