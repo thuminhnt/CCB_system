@@ -99,10 +99,7 @@ export function AnnouncementsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={t("announcements.page_title")}
-        description={t("announcements.page_description")}
-      />
+      <PageHeader title={t("announcements.page_title")} />
 
       <Card>
         <CardContent className="flex flex-col gap-5 pt-6">

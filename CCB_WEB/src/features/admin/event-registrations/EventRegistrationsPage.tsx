@@ -237,7 +237,6 @@ export function EventRegistrationsPage() {
     <>
     <AdminListPageShell
       title={t("event_registrations.page_title")}
-      description={t("event_registrations.page_description")}
       headerActions={exportButton}
       searchPlaceholder={t("event_registrations.search_placeholder")}
       list={list}

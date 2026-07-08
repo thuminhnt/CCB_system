@@ -11,7 +11,7 @@ type ActivityTimelineProps = {
   locale: string;
   labels: {
     title: string;
-    description: string;
+    description?: string;
     empty: string;
     loading: string;
     registeredAt: string;
@@ -54,7 +54,9 @@ export function ActivityTimeline({
     <Card className="h-full">
       <CardHeader className="border-b pb-4">
         <CardTitle className="text-base">{labels.title}</CardTitle>
-        <p className="text-sm text-muted-foreground">{labels.description}</p>
+        {labels.description ? (
+          <p className="text-sm text-muted-foreground">{labels.description}</p>
+        ) : null}
       </CardHeader>
       <CardContent className="max-h-[520px] overflow-y-auto p-4">
         {loading ? (

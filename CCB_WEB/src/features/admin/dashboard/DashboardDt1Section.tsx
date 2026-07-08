@@ -42,7 +42,6 @@ export function DashboardDt1Section({
         />
         <StackedBarChart
           title={t("dashboard.charts.connection_health")}
-          description={t("dashboard.charts.connection_health_desc")}
           data={connectionStack}
           formatValue={formatNumber}
         />

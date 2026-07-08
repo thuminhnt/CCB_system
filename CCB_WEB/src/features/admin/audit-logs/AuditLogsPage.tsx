@@ -205,7 +205,6 @@ export function AuditLogsPage() {
     <>
       <AdminListPageShell
         title={t("audit_logs.page_title")}
-        description={t("audit_logs.page_description")}
         headerActions={exportButton}
         searchPlaceholder={t("audit_logs.search_placeholder")}
         list={list}

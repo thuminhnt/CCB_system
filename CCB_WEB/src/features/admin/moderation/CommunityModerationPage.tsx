@@ -111,7 +111,6 @@ export function CommunityModerationPage() {
     <>
       <AdminListPageShell
         title={t("moderation.page_title")}
-        description={t("moderation.page_description")}
         searchPlaceholder={t("moderation.search_placeholder")}
         list={list}
         renderList={({ data, emptyTitle, emptyDescription }) => (
