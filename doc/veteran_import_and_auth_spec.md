@@ -2,7 +2,7 @@
 
 > **Phiên bản:** 1.1 — khớp codebase `CCB_API` + `CCB_WEB` hiện tại (tháng 06/2026).  
 > **Không dùng ASP.NET Identity** — giữ custom `User` + `PasswordHelper` (BCrypt) + JWT như `Program.cs`.  
-> **Quy chuẩn implement:** `doc/backend/RULES_BACKEND.md`, `doc/frontend/RULES_FRONTEND.md`, `doc/folder_structure.md`.
+> **Quy chuẩn implement:** `.cursor/rules/CCB-backend.mdc`, `.cursor/rules/CCB-frontend.mdc`, `doc/folder_structure.md`.
 
 ---
 
@@ -669,5 +669,5 @@ sequenceDiagram
 | User entity | `CCB_API/Models/User.cs` |
 | Admin users UI | `CCB_WEB/src/features/admin/users/UsersPage.tsx` |
 | Login UI | `CCB_WEB/src/features/public/auth/LoginPage.tsx` |
-| Backend rules | `doc/backend/RULES_BACKEND.md` |
-| Frontend rules | `doc/frontend/RULES_FRONTEND.md` |
+| Backend rules | `.cursor/rules/CCB-backend.mdc` |
+| Frontend rules | `.cursor/rules/CCB-frontend.mdc` |

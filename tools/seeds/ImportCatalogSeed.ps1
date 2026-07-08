@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$WorkbookPath,
-    [string]$SeedPath = (Join-Path $PSScriptRoot "..\CCB_API\Data\Seed\demo_data.json"),
+    [string]$SeedPath = (Join-Path $PSScriptRoot "..\..\CCB_API\Data\Seed\demo_data.json"),
     [switch]$ApplyToDatabase
 )
 
