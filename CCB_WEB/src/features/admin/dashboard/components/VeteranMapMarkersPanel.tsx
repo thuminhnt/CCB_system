@@ -42,7 +42,6 @@ export function VeteranMapMarkersPanel() {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{t("dashboard.veteran_map.title")}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t("dashboard.veteran_map.description")}</p>
       </CardHeader>
       <CardContent>
         {loading ? (

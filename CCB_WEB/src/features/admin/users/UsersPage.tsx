@@ -40,7 +40,6 @@ export function UsersPage() {
       {page.tab === "accounts" ? (
         <AdminListPageShell
           title={page.t("users.page_title")}
-          description={page.t("users.page_description")}
           onCreate={page.createCrud.openCreate}
           createLabel={page.t("users.create_button")}
           headerActions={importButton}
@@ -118,7 +117,6 @@ export function UsersPage() {
       ) : (
         <AdminListPageShell
           title={page.t("users.page_title")}
-          description={page.t("users.page_description")}
           searchPlaceholder={page.t("veterans.search_placeholder")}
           list={page.veteransList}
           renderList={({ data, emptyTitle, emptyDescription }) => (

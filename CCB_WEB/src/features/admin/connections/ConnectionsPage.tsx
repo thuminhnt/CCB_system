@@ -8,7 +8,6 @@ export function ConnectionsPage() {
   return (
     <AdminListPageShell
       title={page.t("connections.page_title")}
-      description={page.t("connections.page_description")}
       searchPlaceholder={page.t("connections.search_placeholder")}
       list={page.list}
       emptyTitle={page.t("connections.empty_title")}

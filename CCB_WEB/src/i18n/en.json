@@ -278,31 +278,10 @@
         "failed": "Failed",
         "skipped": "Skipped"
       }
-    },
-    "veteran_verifications": {
-      "page_title": "CCCD verification review",
-      "page_description": "Review ID card images and AI-extracted fields before granting the verified badge.",
-      "submitted_at": "Submitted",
-      "approve": "Approve",
-      "reject": "Reject",
-      "reject_reason": "Rejection reason",
-      "reject_reason_placeholder": "e.g. ID image is unclear or does not match the profile",
-      "approve_success": "Veteran verification approved.",
-      "reject_success": "Verification request rejected.",
-      "action_failed": "Could not complete review action.",
-      "load_failed": "Could not load verification requests.",
-      "empty_title": "No requests",
-      "empty_description": "No CCCD verification requests match the current filter.",
-      "status": {
-        "pending": "Pending",
-        "approved": "Approved",
-        "rejected": "Rejected"
-      }
     }
   },
   "menu": {
     "users": "Users",
-    "veteran_verifications": "CCCD verification",
     "dashboard": "Dashboard",
     "tags": "Tags",
     "periods": "Periods (CCB & history)",
@@ -314,7 +293,7 @@
     "connections": "Connections overview",
     "historical_events": "Historical events",
     "historical_figures": "Historical figures",
-    "articles": "Articles",
+    "articles": "News",
     "media": "Media library",
     "audit_logs": "Audit logs",
     "announcements": "Announcements",
@@ -327,15 +306,11 @@
   },
   "dashboard": {
     "page_title": "System overview",
-    "page_description": "Quick stats for DT1 and DT2.",
     "load_failed": "Could not load dashboard data.",
     "community_load_failed": "Could not load map and timeline data.",
     "section_community_map": "Community distribution & activity",
-    "section_community_map_desc": "Vietnam map by province and veteran event participation timeline.",
     "section_dt1": "DT1 — Veteran community",
-    "section_dt1_desc": "Profiles, connections, and community activity.",
     "section_dt2": "DT2 — Digital history",
-    "section_dt2_desc": "Content production and view counts.",
     "kpi": {
       "title": "Key metrics"
     },
@@ -376,7 +351,6 @@
       "community_activity": "Community activity",
       "community_activity_desc": "Events, registrations, and veteran connections at a glance.",
       "connection_health": "Connection status",
-      "connection_health_desc": "Approved vs pending veteran connection requests.",
       "events_funnel": "Events & registrations",
       "events_funnel_desc": "From total events to upcoming schedules and sign-ups.",
       "infrastructure": "Reference data",
@@ -412,7 +386,6 @@
     },
     "map": {
       "title": "Community distribution map",
-      "description": "Track veterans by hometown or unit province, or community events by province.",
       "metric_hometown": "Veterans by hometown",
       "metric_unit": "Veterans by active unit",
       "metric_events": "Events by province",
@@ -427,7 +400,6 @@
     },
     "veteran_map": {
       "title": "Veterans on region map",
-      "description": "Veterans with region coordinates (from /api/veterans/map).",
       "empty": "No veterans with region coordinates yet.",
       "load_failed": "Could not load veteran map data.",
       "more": "and {count} more..."
@@ -462,7 +434,6 @@
     },
     "timeline": {
       "title": "Activity participation timeline",
-      "description": "Registration and participation history for community events.",
       "empty": "No activity recorded yet.",
       "registered_at": "Registered at",
       "event_date": "Event date",
@@ -642,7 +613,6 @@
   },
   "connections": {
     "page_title": "CCB connections overview",
-    "page_description": "View connection requests between veterans. Accepting or declining is done by the recipient on their CCB account.",
     "entity_name": "connection",
     "edit_title": "Update connection status",
     "search_placeholder": "Search by veteran name or connection type...",
@@ -746,7 +716,6 @@
   },
   "media_library": {
     "page_title": "Media library",
-    "page_description": "Browse and manage images, videos, and documents uploaded to the system.",
     "entity_name": "media file",
     "search_placeholder": "Search by file name or uploader...",
     "filter_entity": "Linked to",
@@ -822,7 +791,6 @@
   },
   "announcements": {
     "page_title": "Send announcements",
-    "page_description": "Send in-app notifications to users by audience.",
     "hint": "Notifications appear in each user's notification bell.",
     "send_button": "Send",
     "send_success": "Sent {count} notification(s).",
@@ -861,7 +829,6 @@
   },
   "moderation": {
     "page_title": "Post moderation",
-    "page_description": "Review and remove inappropriate community posts.",
     "load_failed": "Could not load posts.",
     "search_placeholder": "Search by content or author...",
     "empty_title": "No posts",
@@ -881,7 +848,6 @@
   },
   "audit_logs": {
     "page_title": "System activity log",
-    "page_description": "See who did what on the system — read only.",
     "detail_title": "Activity detail",
     "view_detail": "View details",
     "search_placeholder": "Filter by entity type (server-side)...",
@@ -966,7 +932,6 @@
   },
   "users": {
     "page_title": "User management",
-    "page_description": "Manage accounts — filter by role and status; veterans can edit profile and service history here.",
     "edit_hint": "Only status can be updated via the API.",
     "save_failed": "Could not save changes.",
     "load_failed": "Could not load users.",
@@ -1052,7 +1017,6 @@
   },
   "veterans": {
     "page_title": "Veterans",
-    "page_description": "Accounts with the veteran role — edit profiles and service history.",
     "load_failed": "Could not load veterans.",
     "create_button": "Add veteran",
     "create_title": "Add veteran",
@@ -1120,7 +1084,6 @@
   },
   "community_events": {
     "page_title": "Community events",
-    "page_description": "Create and manage community events — view registrations, edit, or import from Excel.",
     "load_failed": "Could not load events.",
     "create_button": "Add event",
     "create_title": "Add event",
@@ -1186,7 +1149,6 @@
   },
   "community_appeals": {
     "page_title": "Community notices",
-    "page_description": "Publish official notices, charity appeals, and community activities managed by administrators.",
     "load_failed": "Could not load community notices.",
     "create_button": "Add notice",
     "create_title": "Add notice",
@@ -1244,7 +1206,6 @@
   },
   "event_registrations": {
     "page_title": "Event registrations",
-    "page_description": "View and update registration status per event.",
     "load_failed": "Could not load registrations.",
     "edit_title": "Update status",
     "save_success": "Status updated.",
@@ -1287,7 +1248,6 @@
   },
   "tags": {
     "page_title": "Tags",
-    "page_description": "Content tags (name, type, slug).",
     "load_failed": "Could not load tags.",
     "create_button": "Add tag",
     "create_title": "Add tag",
@@ -1312,7 +1272,6 @@
   },
   "periods": {
     "page_title": "Historical periods",
-    "page_description": "Manage historical time periods — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load periods.",
     "create_button": "Add period",
     "create_title": "Add period",
@@ -1348,7 +1307,6 @@
   },
   "units": {
     "page_title": "Military units",
-    "page_description": "Manage military units by province — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load units.",
     "create_button": "Add unit",
     "create_title": "Add unit",
@@ -1387,7 +1345,6 @@
   },
   "historical_events": {
     "page_title": "Historical events",
-    "page_description": "DT2 CMS — historical events, publish, link period/region.",
     "load_failed": "Could not load historical events.",
     "create_button": "Add event",
     "create_title": "Add historical event",
@@ -1445,7 +1402,6 @@
   },
   "historical_figures": {
     "page_title": "Historical figures",
-    "page_description": "Figures linked to each historical event.",
     "load_failed": "Could not load figures.",
     "create_button": "Add figure",
     "create_title": "Add figure",
@@ -1489,8 +1445,7 @@
     "filter_event": "Filter by event"
   },
   "articles": {
-    "page_title": "Articles",
-    "page_description": "Article CMS — draft, publish, unpublish.",
+    "page_title": "News",
     "load_failed": "Could not load articles.",
     "create_button": "Add article",
     "create_title": "Add article",
@@ -1563,7 +1518,6 @@
   },
   "regions": {
     "page_title": "Regions",
-    "page_description": "Manage provinces, districts, and battlefields — add, edit, delete, or import from Excel.",
     "load_failed": "Could not load regions.",
     "create_button": "Add region",
     "create_title": "Add region",

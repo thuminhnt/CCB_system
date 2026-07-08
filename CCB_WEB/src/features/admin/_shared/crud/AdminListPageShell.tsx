@@ -31,7 +31,6 @@ export type AdminListRenderProps<T> = {
 
 type AdminListPageShellProps<T> = {
   title: string;
-  description?: string;
   createLabel?: string;
   onCreate?: () => void;
   headerActions?: ReactNode;
@@ -67,7 +66,6 @@ type AdminListPageShellProps<T> = {
 
 export function AdminListPageShell<T>({
   title,
-  description,
   createLabel,
   onCreate,
   headerActions,
@@ -100,7 +98,6 @@ export function AdminListPageShell<T>({
       <div className="flex flex-col gap-6">
         <PageHeader
           title={title}
-          description={description}
           onCreate={onCreate}
           createLabel={createLabel}
           headerActions={headerActions}
