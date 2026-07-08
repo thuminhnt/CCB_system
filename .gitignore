@@ -54,5 +54,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Cursor / editor (optional local)
-.cursor/
+# Cursor — commit rules dùng chung; bỏ qua state cục bộ (nếu có)
+.cursor/*
+!.cursor/rules/

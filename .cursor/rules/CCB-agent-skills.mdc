@@ -1,0 +1,52 @@
+---
+description: Nguồn duy nhất về agent skill UI/design — luôn tự đọc CCB_WEB/.agents trước khi làm giao diện/motion/branding
+alwaysApply: true
+---
+
+# Agent skills — UI/design (tự khám phá từ `CCB_WEB/.agents`)
+
+File này là **nguồn duy nhất** về skill thêm ngoài (hiện chỉ skill UI/design). `.cursor/rules/CCB-frontend.mdc` chỉ **trỏ về đây**, không lặp nội dung skill.
+
+**Không hard-code danh sách skill trong file này** — skill được thêm/xóa theo thời gian. Agent **luôn tự đọc** thư mục skill tại thời điểm làm task để biết skill nào đang có.
+
+## Khi nào áp dụng
+
+Task là **UI mới / redesign / landing / user home / marketing / motion / branding** → **bắt buộc** khám phá skill (bước dưới) rồi đọc `SKILL.md` phù hợp **trước** khi code.
+
+**Không cần** khi: admin CRUD thuần (form, table, dialog qua `@/ui`) → theo `.cursor/rules/CCB-frontend.mdc` mục 4.1 + mục 8.
+
+## Bước khám phá skill (làm mỗi lần trước khi code UI)
+
+1. **Đọc catalog:** `CCB_WEB/.agents/skills-lock.json` — liệt kê skill đã đăng ký (tên + mô tả + phạm vi dùng). Đây là nguồn "skill nào tồn tại".
+2. **Liệt kê folder thật:** `CCB_WEB/.agents/skills/<tên>/SKILL.md` — xác nhận skill nào **đã tải folder** để đọc được.
+3. **Chọn skill khớp task** theo mô tả trong `skills-lock.json`; **đọc full `SKILL.md`** của nó (không đoán nội dung).
+4. Nếu `.agents/skills/` (hoặc `skills-lock.json`) **rỗng / chưa có** → chưa cài skill project nào. Dùng global (dưới) nếu có, hoặc tuân RULES `CCB-frontend.mdc` là đủ; **không** bịa nội dung skill chưa tồn tại.
+
+> Trạng thái hiện tại (có thể đã đổi khi bạn đọc): `CCB_WEB/.agents/` đang trống — user sẽ add skill + `skills-lock.json` sau. Luôn đọc lại theo bước trên, **đừng** tin danh sách cứng.
+
+## Skill global (fallback ngoài project)
+
+- Đường dẫn: `C:\Users\nguye\.agents\skills\<tên>\SKILL.md`.
+- Dùng khi project chưa có skill khớp. Trùng tên với project → ưu tiên **project** (`CCB_WEB/.agents/skills/`).
+- Cursor built-in (`~/.cursor/skills-cursor/`): chỉ cho câu hỏi về Cursor product (PR/CI, canvas, hooks, rules) — không nhét vào luồng feature thường.
+
+## Thứ tự ưu tiên khi skill mâu thuẫn RULES
+
+1. `.cursor/rules/CCB-frontend.mdc` (type, API, i18n, CRUD, test)
+2. Theme — `CCB-frontend.mdc` mục 7.1: màu từ `colors.json` / token Tailwind, không hard-code hex
+3. `@/ui` — `CCB-frontend.mdc` mục 8: component shadcn/ui có sẵn; admin CRUD giữ Lucide + kit `_shared/crud`
+4. Skill aesthetic — layout, spacing, typography, motion trong phạm vi trên
+
+## Quy tắc
+
+- **Đọc `SKILL.md` trước khi code** UI mới / refactor layout lớn — không đoán.
+- Skill **không** thay RULES, theme `colors.json`, hay contract API — chỉ bổ sung gu thẩm mỹ.
+- Code trong `features/`, reuse `@/ui` + theme; **không** copy nguyên palette/font của skill nếu trái mục 7.1 / mục 8.
+- Cần hình minh họa section → skill imagegen (nếu có trong `.agents`) **trước**, rồi implement theo reference.
+- Motion/GSAP: quy tắc kỹ thuật (cleanup, `prefers-reduced-motion`, không leak) ở `CCB-frontend.mdc` mục 5.4; gu motion lấy từ skill motion trong `.agents` nếu có.
+
+## Thêm / xóa skill (cho user)
+
+- Cài skill vào `CCB_WEB/.agents/skills/<tên>/SKILL.md` + khai trong `CCB_WEB/.agents/skills-lock.json`.
+- **Không** cần sửa file rule này khi thêm/bớt skill — agent tự đọc `.agents` + `skills-lock.json` mỗi lần.
+- **Không** tạo catalog skill trong `doc/` (tránh 2 nguồn).
