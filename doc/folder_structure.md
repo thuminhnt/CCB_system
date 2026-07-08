@@ -32,6 +32,7 @@ Cursor **tự áp dụng** `.cursor/rules/CCB-frontend.mdc` và `.cursor/rules/C
 | `doc/folder_structure.md` | Kiến trúc thư mục code (file này) |
 | `doc/PROJECT_SPEC.md` | Đặc tả dự án: schema, API, feature, routing mục tiêu |
 | `tools/` | Công cụ dev ngoài runtime API — xem mục **tools/** bên dưới |
+| `tests/` | Kiểm thử xuyên hệ thống (API HTTP, E2E FE→BE) — xem mục **tests/** bên dưới |
 
 ---
 
@@ -43,34 +44,23 @@ Tài liệu **dùng chung** cho backend + frontend + AI agent. **Không** nằm 
 doc/
 ├── folder_structure.md          # Cấu trúc thư mục code (file này)
 ├── PROJECT_SPEC.md              # Đặc tả nghiệp vụ, schema, API, routing mục tiêu
-├── list_features.md             # Danh sách chức năng theo module
-├── backend/                     # Quy chuẩn & hướng dẫn API
-│   ├── RULES_BACKEND.md
-│   ├── error_message_key_guide.md
-│   ├── multilang_theme_guide.md
-│   ├── implementation_checklist.md
-│   └── prompt_backend.md
-├── frontend/                    # Quy chuẩn & hướng dẫn UI
-│   ├── RULES_FRONTEND.md
-│   └── admin/
-│       ├── admin_crud_batches.md
-│       ├── admin_crud_page_prompt.md
-│       └── clone_crud_page_checklist.md
+├── chuyende.txt                 # Đề cương đồ án (tham chiếu)
+├── veteran_import_and_auth_spec.md   # Spec import CCB + đăng nhập/đăng ký CCCD
+└── archive/                     # Doc lịch sử — KHÔNG đọc mặc định
+    └── story_noomo_redesign.md  # Roadmap redesign trang /story
 ```
+
+> Quy chuẩn code (syntax, CRUD, i18n, theme, skill) **không** nằm trong `doc/` — đã gộp hết vào `.cursor/rules/` (xem bảng dưới).
 
 | File / folder | Vai trò |
 |---------------|---------|
 | `PROJECT_SPEC.md` | Spec ĐT1/ĐT2: tech stack, schema 22 bảng, endpoints, routing mục tiêu |
-| `list_features.md` | Checklist feature đã/ chưa làm |
-| `.cursor/rules/CCB-backend.mdc` | Quy chuẩn bắt buộc API: ApiResponse, validation, exception, auth |
-| `backend/error_message_key_guide.md` | Cách đặt và dùng `messageKey` backend |
-| `backend/multilang_theme_guide.md` | Đa ngôn ngữ + theme preferences |
-| `backend/implementation_checklist.md` | Checklist triển khai endpoint mới |
-| `backend/prompt_backend.md` | Prompt/context cho AI khi làm backend |
-| `.cursor/rules/CCB-frontend.mdc` | Quy chuẩn React, CRUD admin, toast, theme, test |
-| `frontend/admin/clone_crud_page_checklist.md` | Clone trang CRUD admin từ feature mẫu |
-| `frontend/admin/admin_crud_batches.md` | Kế hoạch triển khai admin theo lô |
-| `frontend/admin/admin_crud_page_prompt.md` | Prompt tạo trang CRUD admin |
+| `chuyende.txt` | Đề cương đồ án (tham chiếu, không phải rule) |
+| `.cursor/rules/CCB-backend.mdc` | Quy chuẩn API: ApiResponse, `messageKey`, validation, exception, i18n/theme — gộp đủ, không doc rời |
+| `.cursor/rules/CCB-frontend.mdc` | Quy chuẩn React, CRUD admin, toast, theme, test, hiển thị field/media user |
+| `.cursor/rules/CCB-agent-skills.mdc` | Skill UI/design — nguồn skill duy nhất |
+| `veteran_import_and_auth_spec.md` | Spec import CCB + đăng nhập/đăng ký CCCD, đổi mật khẩu lần đầu |
+| `archive/story_noomo_redesign.md` | Roadmap redesign trang `/story` (lịch sử, không đọc mặc định) |
 
 ---
 
@@ -80,27 +70,40 @@ Công cụ **dev-only** — không chạy lúc API/WEB production. Tách khỏi 
 
 ```
 tools/
-└── SeedExporter/
-    ├── SeedExporter.csproj
-    └── Program.cs
+├── reports/                     # Script + output phục vụ báo cáo/đồ án, không liên quan runtime app
+│   ├── generate_bao_cao_tuan.py
+│   ├── update_baocao_wewin.py
+│   ├── update_phieu_docx.py
+│   ├── create_phieu_dt2_docx.py
+│   ├── inspect_docx.py
+│   └── *.txt                    # output kiểm tra / verify docx
+└── seeds/                       # Tool import/export dữ liệu seed cho backend
+    ├── SeedExporter/
+    ├── ApplyCatalogSeed/
+    ├── ApplyHistoricalPeriodsSeed/
+    ├── ImportCatalogSeed.ps1
+    └── ImportHistoricalPeriodsSeed.ps1
 ```
 
-| File | Vai trò |
+| File / folder | Vai trò |
 |------|---------|
-| `SeedExporter/Program.cs` | Export dữ liệu từ PostgreSQL → ghi `CCB_API/Data/Seed/demo_data.json` |
-| `SeedExporter/SeedExporter.csproj` | Console app .NET, dùng Npgsql + đọc `appsettings.Development.json` |
+| `reports/` | Công cụ dev-only phục vụ sinh/cập nhật/kiểm tra file báo cáo `.docx`, phiếu tiến độ, output verify |
+| `seeds/SeedExporter/Program.cs` | Export dữ liệu từ PostgreSQL → ghi `CCB_API/Data/Seed/demo_data.json` |
+| `seeds/SeedExporter/SeedExporter.csproj` | Console app .NET, dùng Npgsql + đọc `appsettings.Development.json` |
+| `seeds/ImportCatalogSeed.ps1` | Import danh mục vùng miền/đơn vị từ workbook vào `demo_data.json`, có thể apply DB |
+| `seeds/ImportHistoricalPeriodsSeed.ps1` | Import giai đoạn lịch sử từ workbook vào `demo_data.json`, có thể apply DB |
 
 ### Luồng seed demo data
 
 ```
-tools/SeedExporter          demo_data.json           DbSeeder              PostgreSQL
-     (dev, thỉnh thoảng)  →  (file trong repo)   →  (lúc startup)    →   (DB local)
-     export DB → JSON         commit git              import JSON → DB      Regions trống mới seed
+tools/seeds/SeedExporter    demo_data.json           DbSeeder              PostgreSQL
+        (dev, thỉnh thoảng) → (file trong repo)   →  (lúc startup)    →   (DB local)
+        export DB → JSON       commit git              import JSON → DB      Regions trống mới seed
 ```
 
 | Bước | Ai / khi nào | Lệnh / trigger |
 |------|----------------|----------------|
-| **Export** | Dev sửa data test trên DB, muốn cập nhật file seed cho team | `dotnet run --project tools/SeedExporter` |
+| **Export** | Dev sửa data test trên DB, muốn cập nhật file seed cho team | `dotnet run --project tools/seeds/SeedExporter` |
 | **Import** | Máy mới clone repo, hoặc DB trống (chưa có `Regions`) | `dotnet run` trong `CCB_API/` — `DbSeeder` tự chạy (Development) |
 
 > `DbSeeder` **không** ghi đè DB đã có data. `SeedExporter` **ghi đè** `demo_data.json` — commit file sau khi export nếu muốn chia sẻ.
@@ -146,7 +149,6 @@ CCB_API/
 ├── Mappings/
 ├── Migrations/
 ├── i18n/
-├── tests/api/
 └── wwwroot/
     └── uploads/                  # File upload runtime (ảnh media)
 ```
@@ -525,16 +527,23 @@ EF Core migration — **không sửa tay** sau khi đã apply; tạo mới bằn
 
 ---
 
-## tests/api/
+## tests/ (top-level, ngang `CCB_API` / `CCB_WEB` / `doc`)
 
-Script test thủ công / tự động API (PowerShell):
+Kiểm thử **xuyên hệ thống** — không thuộc riêng backend/frontend.
 
-| File | Vai trò |
-|------|---------|
-| `test_all_apis.ps1` | Chạy loạt request test các endpoint |
-| `README.md` | Cách chạy test |
-| `api_test_report.md` | Báo cáo kết quả (nếu có) |
-| `test_results.json` | Output JSON kết quả test |
+```
+tests/
+├── api/                         # Black-box API (HTTP) — script PowerShell
+│   ├── test_all_apis.ps1        # Chạy loạt request test các endpoint
+│   ├── README.md                # Cách chạy test
+│   ├── api_test_report.md       # Báo cáo kết quả (nếu có)
+│   └── test_results.json        # Output JSON kết quả test
+└── e2e/                         # End-to-end FE → BE (Playwright/Cypress) — thêm sau
+    └── README.md
+```
+
+- **API/E2E black-box** (gọi qua HTTP/UI): đặt trong `tests/`.
+- **Unit test .NET** (xUnit bám code backend): project riêng `CCB_API.Tests/`, **không** để trong `tests/`.
 
 ---
 
@@ -560,9 +569,9 @@ Ví dụ entity `Notifications`:
 5. `Services/` + `Interfaces/` — `INotificationService`
 6. `Controllers/NotificationsController.cs`
 7. Key i18n: `CCB_API/i18n/*.json` + `CCB_WEB/src/i18n/*.json`
-8. Frontend: xem **§14.1** `doc/frontend/RULES_FRONTEND.md`
+8. Frontend: xem **§14.1** `.cursor/rules/CCB-frontend.mdc`
 
-Chi tiết response/error: `doc/backend/RULES_BACKEND.md`.
+Chi tiết response/error: `.cursor/rules/CCB-backend.mdc`.
 
 ---
 
@@ -650,7 +659,7 @@ CCB_WEB/
 
 **Ví dụ `profile`:** `/admin/profile` hôm nay; sau này `/user/profile` — cùng một `ProfilePage` → `shared/profile/`, **không** `features/public/profile` (public = guest) và **không** `features/profile/` (profile không phải role).
 
-**Dò trước — dùng lại dù khác role:** Trước khi thêm UI/hook/layout mới, tìm trong `@/ui`, `src/shared/`, `features/<role>/_shared/` và page mẫu. **Đã có sẵn thì import xài** — kể cả nằm dưới `features/admin/` khi đang làm `user`, hoặc ngược lại. Không fork duplicate; chỉ tạo bản riêng khi hành vi khác thật, rồi cân nhắc nâng lên `_shared` / `shared/`. Chi tiết: `RULES_FRONTEND.md` §4.1.
+**Dò trước — dùng lại dù khác role:** Trước khi thêm UI/hook/layout mới, tìm trong `@/ui`, `src/shared/`, `features/<role>/_shared/` và page mẫu. **Đã có sẵn thì import xài** — kể cả nằm dưới `features/admin/` khi đang làm `user`, hoặc ngược lại. Không fork duplicate; chỉ tạo bản riêng khi hành vi khác thật, rồi cân nhắc nâng lên `_shared` / `shared/`. Chi tiết: `.cursor/rules/CCB-frontend.mdc` §4.1.
 
 ---
 
@@ -854,7 +863,7 @@ Chrome quanh mọi trang `/admin/*`.
 | `AppFooter.tsx` | Footer admin |
 | `ThemeToggle.tsx` | Đổi light/dark |
 | `LanguageSwitcher.tsx` | vi / en |
-| `NotificationDropdown.tsx` | Dropdown chuông — §14.1 `RULES_FRONTEND.md` |
+| `NotificationDropdown.tsx` | Dropdown chuông — §14.1 `.cursor/rules/CCB-frontend.mdc` |
 | `UserMenuDropdown.tsx` | Menu user + logout |
 | `types.ts` | `NavItem` |
 | `index.ts` | Barrel export |
@@ -977,7 +986,7 @@ Ví dụ: `notifications` (đã có API backend).
 
 ## Checklist AI — chỉ sửa backend
 
-Tuân `RULES_BACKEND.md` + bảng folder API ở trên; sau đó cập nhật feature WEB tương ứng (service + types), **không** để path `src/services/` cũ.
+Tuân `.cursor/rules/CCB-backend.mdc` + bảng folder API ở trên; sau đó cập nhật feature WEB tương ứng (service + types), **không** để path `src/services/` cũ.
 
 ---
 
@@ -1039,8 +1048,8 @@ Trong cùng feature: ưu tiên relative `./useTagsList`, `./tagsService`.
 |-----|---------|
 | CCB_WEB `src/` | **Đã mô tả chi tiết** — cây thư mục + từng file code (phần trên) |
 | `features/user/home/` | Có page, **chưa** gắn route trong `App.tsx` |
-| `features/admin/notifications/` | §14.1 `RULES_FRONTEND.md` |
+| `features/admin/notifications/` | §14.1 `.cursor/rules/CCB-frontend.mdc` |
 | `features/veteran/` | Kế hoạch sau |
 | CCB_API | **Đã mô tả chi tiết** — cây thư mục + từng file code (phần trên) |
 
-**Tham chiếu thêm:** `.cursor/rules/CCB-frontend.mdc`, `.cursor/rules/CCB-backend.mdc`, `doc/frontend/admin/clone_crud_page_checklist.md`, `doc/PROJECT_SPEC.md`.
+**Tham chiếu thêm:** `.cursor/rules/CCB-frontend.mdc`, `.cursor/rules/CCB-backend.mdc`, `doc/PROJECT_SPEC.md`.

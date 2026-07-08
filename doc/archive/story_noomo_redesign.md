@@ -236,7 +236,7 @@ features/user/story/
 | `useStoryPageExitCleanup.ts` | ✅ Route leave cleanup |
 | `StoryMobileEntryGate.tsx` | ✅ Mobile warning on direct `/story` |
 | `storyDeviceProfile.ts` | ✅ `useThree` + quality profile |
-| `doc/frontend/user/story_noomo_redesign.md` | ✅ Doc này |
+| `doc/archive/story_noomo_redesign.md` | ✅ Doc này |
 | `user_data_coverage_audit.md` § `/story` | ✅ Cập nhật Phase 5 |
 
 ---
