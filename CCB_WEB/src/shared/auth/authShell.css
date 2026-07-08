@@ -1,6 +1,6 @@
 /* ============================================================
  * Public auth shell — login / register / forgot (+ float controls for forbidden)
- * Tokens: colors.json → --brand-* (doc/frontend/brand_palette.md)
+ * Tokens: colors.json → --brand-* (.cursor/rules/CCB-frontend.mdc §7.1)
  * Mọi rgba/opacity gom một lần tại .auth-shell — phần còn lại dùng var(--auth-*)
  * ============================================================ */
 

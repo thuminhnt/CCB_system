@@ -3,7 +3,8 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
-var apiDir = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "CCB_API"));
+var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", ".."));
+var apiDir = Path.Combine(repoRoot, "CCB_API");
 var config = new ConfigurationBuilder()
     .SetBasePath(apiDir)
     .AddJsonFile("appsettings.Development.json", optional: false)
