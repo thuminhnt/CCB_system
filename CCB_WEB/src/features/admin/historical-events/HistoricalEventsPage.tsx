@@ -79,7 +79,6 @@ export function HistoricalEventsPage() {
     <>
     <AdminListPageShell
       title={t("historical_events.page_title")}
-      description={t("historical_events.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("historical_events.create_button")}
       headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

@@ -55,7 +55,6 @@ export function DashboardCommunitySection({
       <DashboardSectionHeader
         variant="chrome"
         title={t("dashboard.section_community_map")}
-        description={t("dashboard.section_community_map_desc")}
         action={
           <DashboardRefreshButton
             isRefreshing={isRefreshing}
@@ -74,7 +73,6 @@ export function DashboardCommunitySection({
           formatNumber={formatNumber}
           labels={{
             title: t("dashboard.map.title"),
-            description: t("dashboard.map.description"),
             metricHometown: t("dashboard.map.metric_hometown"),
             metricUnit: t("dashboard.map.metric_unit"),
             metricEvents: t("dashboard.map.metric_events"),
@@ -136,7 +134,6 @@ export function DashboardCommunitySection({
         locale={locale}
         labels={{
           title: t("dashboard.timeline.title"),
-          description: t("dashboard.timeline.description"),
           empty: t("dashboard.timeline.empty"),
           loading: t("common.loading"),
           registeredAt: t("dashboard.timeline.registered_at"),

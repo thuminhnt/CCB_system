@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Newspaper } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye, Newspaper } from "lucide-react";
 import { fetchArticlePortal } from "@/features/admin/articles/articlesService";
 import type { Article } from "@/features/admin/articles/article.types";
 import { NewsPortalFilters } from "@/features/public/news/NewsPortalFilters";
@@ -17,7 +17,7 @@ import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { formatLocaleDate } from "@/lib/formatLocaleDate";
+import { formatLocaleDate, formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { cn } from "@/lib/utils";
 
 const NEW_BADGE_DAYS = 7;
@@ -52,7 +52,16 @@ function mergeArticles(featured: Article | null, items: Article[]) {
       seen.add(item.id);
     }
   }
-  return all;
+  return sortArticlesByViews(all);
+}
+
+function sortArticlesByViews(articles: Article[]) {
+  return [...articles].sort((a, b) => {
+    if (b.viewCount !== a.viewCount) return b.viewCount - a.viewCount;
+    const dateA = new Date(a.publishedAt ?? a.createdAt).getTime();
+    const dateB = new Date(b.publishedAt ?? b.createdAt).getTime();
+    return dateB - dateA;
+  });
 }
 
 type ArticleCoverProps = {
@@ -92,7 +101,7 @@ type NewsCardMetaProps = {
   article: Article;
   locale: string;
   showNewBadge?: boolean;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
 };
 
 function NewsCardMeta({ article, locale, showNewBadge, t }: NewsCardMetaProps) {
@@ -103,6 +112,12 @@ function NewsCardMeta({ article, locale, showNewBadge, t }: NewsCardMetaProps) {
           {formatLocaleDate(article.publishedAt, locale)}
         </time>
       ) : null}
+      <span className="uc-news-portal__views inline-flex items-center gap-1">
+        <Eye className="size-3 shrink-0" aria-hidden />
+        {t("public.news.view_count", {
+          count: formatLocaleNumber(article.viewCount, locale),
+        })}
+      </span>
       {showNewBadge && isRecentArticle(article) ? (
         <span className="uc-news-portal__badge">{t("public.news.new_badge")}</span>
       ) : null}

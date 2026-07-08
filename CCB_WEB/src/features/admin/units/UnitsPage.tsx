@@ -20,7 +20,6 @@ export function UnitsPage() {
     <>
       <AdminListPageShell
         title={page.t("units.page_title")}
-        description={page.t("units.page_description")}
         onCreate={page.crud.openCreate}
         createLabel={page.t("units.create_button")}
         headerActions={<ImportExcelButton onClick={() => setImportOpen(true)} />}

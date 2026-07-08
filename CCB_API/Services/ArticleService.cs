@@ -223,23 +223,17 @@ public class ArticleService : IArticleService
         }
 
         var featuredEntity = await published
-            .Where(a => a.IsFeatured)
-            .OrderBy(a => a.FeaturedOrder)
+            .OrderByDescending(a => a.ViewCount)
             .ThenByDescending(a => a.PublishedAt ?? a.CreatedAt)
             .FirstOrDefaultAsync();
-
-        if (featuredEntity == null)
-        {
-            featuredEntity = await published
-                .OrderByDescending(a => a.PublishedAt ?? a.CreatedAt)
-                .FirstOrDefaultAsync();
-        }
 
         var listQuery = published.AsQueryable();
         if (featuredEntity != null)
             listQuery = listQuery.Where(a => a.Id != featuredEntity.Id);
 
-        listQuery = listQuery.OrderByDescending(a => a.PublishedAt ?? a.CreatedAt);
+        listQuery = listQuery
+            .OrderByDescending(a => a.ViewCount)
+            .ThenByDescending(a => a.PublishedAt ?? a.CreatedAt);
 
         var paginated = await PaginationHelper.PaginateAsync(listQuery, page, pageSize);
         var response = new ArticlePortalResponse
