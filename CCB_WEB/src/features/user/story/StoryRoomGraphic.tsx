@@ -11,10 +11,15 @@ export function StoryRoomGraphic({ roomId }: StoryRoomGraphicProps) {
       <div className="stp-graphic__glow" />
       {roomId === "1890" ? (
         <>
+          <div className="stp-graphic__moon" />
+          <div className="stp-graphic__hills" />
           <div className="stp-graphic__hut stp-graphic__hut--1" />
           <div className="stp-graphic__hut stp-graphic__hut--2" />
+          <div className="stp-graphic__hut stp-graphic__hut--3" />
           <div className="stp-graphic__pond" />
-          <div className="stp-graphic__bamboo" />
+          <div className="stp-graphic__bamboo stp-graphic__bamboo--left" />
+          <div className="stp-graphic__bamboo stp-graphic__bamboo--right" />
+          <div className="stp-graphic__fireflies" />
         </>
       ) : null}
       {roomId === "1911" ? (

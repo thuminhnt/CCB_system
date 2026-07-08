@@ -169,6 +169,7 @@
   "user_menu": {
     "label": "Account menu",
     "profile": "My profile",
+    "change_password": "Change password",
     "home": "Public site",
     "logout": "Sign out"
   },
@@ -538,6 +539,7 @@
     "change_password_required_hint": "First login — set a new password before continuing.",
     "change_password_button": "Save new password",
     "current_password": "Current password",
+    "current_password_incorrect": "Current password is incorrect.",
     "account_label": "Email or national ID",
     "account_placeholder": "email@example.com or national ID",
     "national_id": "National ID (CCCD)",
@@ -563,6 +565,7 @@
     "have_account_already": "Already have an account?",
     "already_have_account": "Already have an account? Sign in.",
     "back_to_login": "Back to sign in.",
+    "back_to_profile": "Back to my profile.",
     "full_name": "Full name",
     "confirm_password": "Confirm password",
     "new_password": "New password",

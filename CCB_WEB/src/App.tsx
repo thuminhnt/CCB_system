@@ -1,10 +1,13 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ForbiddenPage } from "@/shared/auth/ForbiddenPage";
+import {
+  ChangePasswordDialogProvider,
+  ChangePasswordRouteRedirect,
+} from "@/shared/auth/ChangePasswordDialog";
 import { RequireAuth } from "@/shared/auth/RequireAuth";
 import { AdminLayout } from "@/layout/admin/AdminLayout";
 import { AdminHomeRedirect } from "@/layout/admin/AdminHomeRedirect";
-import { ChangePasswordPage } from "@/features/public/auth/ChangePasswordPage";
 import { LoginPage } from "@/features/public/auth/LoginPage";
 import { ResetPasswordPage } from "@/features/public/auth/ResetPasswordPage";
 import { UserLayout } from "@/layout/user/UserLayout";
@@ -124,6 +127,7 @@ const CommunityModerationPage = lazy(() =>
 
 export default function App() {
   return (
+    <ChangePasswordDialogProvider>
     <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -158,7 +162,7 @@ export default function App() {
         </Route>
       </Route>
       <Route element={<RequireAuth />}>
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/change-password" element={<ChangePasswordRouteRedirect />} />
         <Route path="/forbidden" element={<ForbiddenPage />} />
         <Route element={<CrossRoleShellLayout />}>
           <Route path="/profile" element={<ProfilePage />} />
@@ -206,5 +210,6 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>
+    </ChangePasswordDialogProvider>
   );
 }
