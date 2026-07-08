@@ -51,7 +51,7 @@ export function CommunityAppealBankEditDialog({
     if (!file || !appeal) return;
     setUploadingQr(true);
     try {
-      const uploaded = await uploadMediaFile(file, "community_appeal", appeal.id);
+      const uploaded = await uploadMediaFile(file);
       setBankImageUrl(uploaded.fileUrl);
       appToast.success(t("public.community_appeals.image_upload_success"));
     } catch (e: unknown) {
