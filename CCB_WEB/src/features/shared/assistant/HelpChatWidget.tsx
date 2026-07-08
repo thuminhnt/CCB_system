@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, Send, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -8,6 +8,50 @@ import { useAssistantChat } from "@/features/shared/assistant/useAssistantChat";
 import { Button } from "@/ui/button";
 import { Spinner } from "@/ui/spinner";
 import "@/features/shared/assistant/helpChat.css";
+
+const POSITION_STORAGE_KEY = "ccb.help-chat.position";
+const DRAG_THRESHOLD_PX = 6;
+const VIEWPORT_MARGIN_PX = 12;
+
+type Point = { x: number; y: number };
+
+function readStoredPosition(): Point | null {
+  try {
+    const raw = localStorage.getItem(POSITION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      typeof (parsed as Point).x === "number" &&
+      typeof (parsed as Point).y === "number"
+    ) {
+      return parsed as Point;
+    }
+  } catch {
+    // ignore invalid storage
+  }
+  return null;
+}
+
+function clampPosition(point: Point, size: { width: number; height: number }): Point {
+  const maxX = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - size.width - VIEWPORT_MARGIN_PX);
+  const maxY = Math.max(VIEWPORT_MARGIN_PX, window.innerHeight - size.height - VIEWPORT_MARGIN_PX);
+  return {
+    x: Math.min(Math.max(VIEWPORT_MARGIN_PX, point.x), maxX),
+    y: Math.min(Math.max(VIEWPORT_MARGIN_PX, point.y), maxY),
+  };
+}
+
+function defaultBottomRight(size: { width: number; height: number }): Point {
+  return clampPosition(
+    {
+      x: window.innerWidth - size.width - 20,
+      y: window.innerHeight - size.height - 20,
+    },
+    size
+  );
+}
 
 function resolveMessage(t: (key: string, params?: Record<string, string>) => string, msg: ChatMessage) {
   if (msg.text) return msg.text;
@@ -89,10 +133,134 @@ export function HelpChatWidget() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const [position, setPosition] = useState<Point | null>(null);
+  const [dragging, setDragging] = useState(false);
   const { messages, sending, ensureWelcome, sendMessage } = useAssistantChat();
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const dragRef = useRef({ active: false, startY: 0, startScrollTop: 0 });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const positionRef = useRef<Point | null>(null);
+  const scrollDragRef = useRef({ active: false, startY: 0, startScrollTop: 0 });
+  const moveDragRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+  });
+
+  const syncPosition = useCallback((next?: Point) => {
+    const el = rootRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const size = { width: rect.width, height: rect.height };
+    setPosition((prev) => clampPosition(next ?? prev ?? defaultBottomRight(size), size));
+  }, []);
+
+  useEffect(() => {
+    const stored = readStoredPosition();
+    const el = rootRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const size = { width: rect.width, height: rect.height };
+    setPosition(clampPosition(stored ?? defaultBottomRight(size), size));
+  }, []);
+
+  useEffect(() => {
+    syncPosition();
+  }, [open, syncPosition]);
+
+  useEffect(() => {
+    const onResize = () => syncPosition();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [syncPosition]);
+
+  useEffect(() => {
+    if (!position) return;
+    positionRef.current = position;
+    localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(position));
+  }, [position]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const drag = moveDragRef.current;
+
+    const isInteractiveTarget = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(
+        target.closest(
+          ".help-chat__close, .help-chat__input, .help-chat__send, .help-chat__chip, .help-chat__link, .help-chat__messages"
+        )
+      );
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || isInteractiveTarget(event.target)) return;
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest(".help-chat__launcher, .help-chat__header")
+      ) {
+        return;
+      }
+
+      drag.active = true;
+      drag.moved = false;
+      drag.pointerId = event.pointerId;
+      drag.startX = event.clientX;
+      drag.startY = event.clientY;
+      drag.originX = positionRef.current?.x ?? 0;
+      drag.originY = positionRef.current?.y ?? 0;
+      root.setPointerCapture(event.pointerId);
+      setDragging(true);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag.active || event.pointerId !== drag.pointerId) return;
+
+      const deltaX = event.clientX - drag.startX;
+      const deltaY = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
+
+      drag.moved = true;
+      const el = rootRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const size = { width: rect.width, height: rect.height };
+      setPosition(
+        clampPosition(
+          { x: drag.originX + deltaX, y: drag.originY + deltaY },
+          size
+        )
+      );
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!drag.active || event.pointerId !== drag.pointerId) return;
+      drag.active = false;
+      if (root.hasPointerCapture(event.pointerId)) {
+        root.releasePointerCapture(event.pointerId);
+      }
+      setDragging(false);
+    };
+
+    root.addEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointermove", onPointerMove);
+    root.addEventListener("pointerup", endDrag);
+    root.addEventListener("pointercancel", endDrag);
+
+    return () => {
+      drag.active = false;
+      setDragging(false);
+      root.removeEventListener("pointerdown", onPointerDown);
+      root.removeEventListener("pointermove", onPointerMove);
+      root.removeEventListener("pointerup", endDrag);
+      root.removeEventListener("pointercancel", endDrag);
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -105,7 +273,7 @@ export function HelpChatWidget() {
     const el = listRef.current;
     if (!el || !open) return;
 
-    const drag = dragRef.current;
+    const drag = scrollDragRef.current;
 
     const isInteractiveTarget = (target: EventTarget | null) =>
       target instanceof Element && Boolean(target.closest("a, button, input, textarea"));
@@ -160,6 +328,14 @@ export function HelpChatWidget() {
     el.scrollTop = el.scrollHeight;
   }, [messages, open]);
 
+  function handleLauncherClick() {
+    if (moveDragRef.current.moved) {
+      moveDragRef.current.moved = false;
+      return;
+    }
+    setOpen((value) => !value);
+  }
+
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const value = draft.trim();
@@ -169,7 +345,16 @@ export function HelpChatWidget() {
   }
 
   return (
-    <div className="help-chat" data-open={open ? "true" : "false"}>
+    <div
+      ref={rootRef}
+      className={dragging ? "help-chat help-chat--dragging" : "help-chat"}
+      data-open={open ? "true" : "false"}
+      style={
+        position
+          ? { left: `${position.x}px`, top: `${position.y}px` }
+          : undefined
+      }
+    >
       {open ? (
         <section
           className="help-chat__panel"
@@ -232,7 +417,7 @@ export function HelpChatWidget() {
         type="button"
         variant="ghost"
         className="help-chat__launcher"
-        onClick={() => setOpen((value) => !value)}
+        onClick={handleLauncherClick}
         aria-expanded={open}
         aria-controls="help-chat-panel"
         aria-label={open ? t("assistant.close") : t("assistant.open")}

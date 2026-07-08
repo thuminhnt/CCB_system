@@ -277,31 +277,10 @@
         "failed": "Thất bại",
         "skipped": "Bỏ qua"
       }
-    },
-    "veteran_verifications": {
-      "page_title": "Duyệt xác thực CCCD",
-      "page_description": "Xem ảnh căn cước và thông tin AI trích xuất trước khi cấp tick xác thực.",
-      "submitted_at": "Ngày gửi",
-      "approve": "Chấp nhận",
-      "reject": "Từ chối",
-      "reject_reason": "Lý do từ chối",
-      "reject_reason_placeholder": "Ví dụ: Ảnh CCCD không rõ hoặc không khớp hồ sơ",
-      "approve_success": "Đã duyệt xác thực cựu chiến binh.",
-      "reject_success": "Đã từ chối yêu cầu xác thực.",
-      "action_failed": "Không thực hiện được thao tác duyệt.",
-      "load_failed": "Không tải được danh sách yêu cầu.",
-      "empty_title": "Không có yêu cầu",
-      "empty_description": "Chưa có yêu cầu xác thực CCCD nào với bộ lọc hiện tại.",
-      "status": {
-        "pending": "Chờ duyệt",
-        "approved": "Đã duyệt",
-        "rejected": "Đã từ chối"
-      }
     }
   },
   "menu": {
     "users": "Người dùng",
-    "veteran_verifications": "Duyệt CCCD CCB",
     "dashboard": "Tổng quan",
     "tags": "Thẻ",
     "periods": "Giai đoạn (CCB & lịch sử)",
@@ -313,7 +292,7 @@
     "connections": "Theo dõi kết nối",
     "historical_events": "Sự kiện lịch sử",
     "historical_figures": "Nhân vật lịch sử",
-    "articles": "Bài viết",
+    "articles": "Tin tức",
     "media": "Thư viện media",
     "audit_logs": "Nhật ký hệ thống",
     "announcements": "Gửi thông báo",
@@ -326,15 +305,11 @@
   },
   "dashboard": {
     "page_title": "Tổng quan hệ thống",
-    "page_description": "Thống kê nhanh cho Đề tài 1 và Đề tài 2.",
     "load_failed": "Không tải được dữ liệu dashboard.",
     "community_load_failed": "Không tải được dữ liệu bản đồ và timeline.",
     "section_community_map": "Phân bố cộng đồng & hoạt động",
-    "section_community_map_desc": "Bản đồ Việt Nam theo tỉnh/thành và timeline tham gia sự kiện của cựu chiến binh.",
     "section_dt1": "Đề tài 1 — Cộng đồng CCB",
-    "section_dt1_desc": "Thống kê hồ sơ, kết nối và hoạt động cộng đồng.",
     "section_dt2": "Đề tài 2 — Lịch sử số",
-    "section_dt2_desc": "Thống kê nội dung lịch sử và lượt xem.",
     "kpi": {
       "title": "Chỉ số tổng quan"
     },
@@ -375,7 +350,6 @@
       "community_activity": "Hoạt động cộng đồng",
       "community_activity_desc": "Sự kiện, đăng ký và kết nối CCB trong một biểu đồ.",
       "connection_health": "Trạng thái kết nối",
-      "connection_health_desc": "Kết nối đã duyệt so với đang chờ duyệt.",
       "events_funnel": "Sự kiện & đăng ký",
       "events_funnel_desc": "Từ tổng sự kiện đến sắp diễn ra và lượt đăng ký.",
       "infrastructure": "Dữ liệu tham chiếu",
@@ -411,7 +385,6 @@
     },
     "map": {
       "title": "Bản đồ phân bố cộng đồng",
-      "description": "Theo dõi số lượng cựu chiến binh (quê quán, đơn vị) hoặc sự kiện trên từng tỉnh/thành.",
       "metric_hometown": "Cựu chiến binh theo quê quán",
       "metric_unit": "Cựu chiến binh theo đơn vị hoạt động",
       "metric_events": "Sự kiện theo tỉnh",
@@ -426,7 +399,6 @@
     },
     "veteran_map": {
       "title": "CCB trên bản đồ khu vực",
-      "description": "Cựu chiến binh có tọa độ khu vực hoạt động (từ API /api/veterans/map).",
       "empty": "Chưa có CCB nào có tọa độ khu vực.",
       "load_failed": "Không tải được dữ liệu bản đồ CCB.",
       "more": "và {count} hồ sơ khác..."
@@ -461,7 +433,6 @@
     },
     "timeline": {
       "title": "Timeline tham gia hoạt động",
-      "description": "Lịch sử đăng ký và tham gia sự kiện cộng đồng của cựu chiến binh.",
       "empty": "Chưa có hoạt động nào được ghi nhận.",
       "registered_at": "Đăng ký lúc",
       "event_date": "Ngày sự kiện",
@@ -639,7 +610,6 @@
   },
   "connections": {
     "page_title": "Theo dõi kết nối CCB",
-    "page_description": "Xem danh sách yêu cầu kết nối giữa các cựu chiến binh. Việc chấp nhận hoặc từ chối do người nhận thực hiện trên tài khoản CCB.",
     "entity_name": "kết nối",
     "edit_title": "Cập nhật trạng thái kết nối",
     "search_placeholder": "Tìm theo tên CCB, loại kết nối...",
@@ -743,7 +713,6 @@
   },
   "media_library": {
     "page_title": "Thư viện media",
-    "page_description": "Xem và quản lý hình ảnh, video, tài liệu đã tải lên hệ thống.",
     "entity_name": "tệp media",
     "search_placeholder": "Tìm theo tên file, người tải...",
     "filter_entity": "Gắn với",
@@ -819,7 +788,6 @@
   },
   "announcements": {
     "page_title": "Gửi thông báo",
-    "page_description": "Gửi thông báo in-app tới người dùng theo đối tượng.",
     "hint": "Thông báo hiển thị trong chuông thông báo của từng người dùng.",
     "send_button": "Gửi thông báo",
     "send_success": "Đã gửi {count} thông báo.",
@@ -858,7 +826,6 @@
   },
   "moderation": {
     "page_title": "Kiểm duyệt bài viết",
-    "page_description": "Xem và gỡ bài đăng cộng đồng không phù hợp.",
     "load_failed": "Không tải được bài đăng.",
     "search_placeholder": "Tìm theo nội dung hoặc tác giả...",
     "empty_title": "Chưa có bài đăng",
@@ -878,7 +845,6 @@
   },
   "audit_logs": {
     "page_title": "Nhật ký hệ thống",
-    "page_description": "Theo dõi ai đã làm gì trên hệ thống — chỉ xem, không chỉnh sửa.",
     "detail_title": "Chi tiết hoạt động",
     "view_detail": "Xem chi tiết",
     "search_placeholder": "Lọc theo loại thực thể (server-side)...",
@@ -963,7 +929,6 @@
   },
   "users": {
     "page_title": "Quản lý người dùng",
-    "page_description": "Quản lý tài khoản — lọc theo vai trò và trạng thái; với vai trò cựu chiến binh có thể sửa hồ sơ và quá trình phục vụ.",
     "edit_hint": "Chỉ có thể cập nhật trạng thái qua API.",
     "save_failed": "Không thể lưu thay đổi.",
     "load_failed": "Không tải được danh sách người dùng.",
@@ -1049,7 +1014,6 @@
   },
   "veterans": {
     "page_title": "Cựu chiến binh",
-    "page_description": "Danh sách tài khoản có vai trò cựu chiến binh — chỉnh sửa hồ sơ và quá trình phục vụ.",
     "load_failed": "Không tải được danh sách cựu chiến binh.",
     "create_button": "Thêm hồ sơ",
     "create_title": "Thêm cựu chiến binh",
@@ -1117,7 +1081,6 @@
   },
   "community_events": {
     "page_title": "Sự kiện cộng đồng",
-    "page_description": "Tạo và quản lý sự kiện cộng đồng — xem đăng ký, chỉnh sửa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách sự kiện.",
     "create_button": "Thêm sự kiện",
     "create_title": "Thêm sự kiện",
@@ -1183,7 +1146,6 @@
   },
   "community_appeals": {
     "page_title": "Thông báo cộng đồng",
-    "page_description": "Đăng thông báo chính thức, kêu gọi thiện nguyện và hoạt động cộng đồng do ban quản trị phát hành.",
     "load_failed": "Không tải được danh sách thông báo.",
     "create_button": "Thêm thông báo",
     "create_title": "Thêm thông báo",
@@ -1241,7 +1203,6 @@
   },
   "event_registrations": {
     "page_title": "Đăng ký sự kiện",
-    "page_description": "Xem và cập nhật trạng thái đăng ký theo từng sự kiện.",
     "load_failed": "Không tải được danh sách đăng ký.",
     "edit_title": "Cập nhật trạng thái",
     "save_success": "Đã cập nhật trạng thái.",
@@ -1284,7 +1245,6 @@
   },
   "tags": {
     "page_title": "Quản lý thẻ",
-    "page_description": "Thẻ phân loại nội dung (tên, loại, slug).",
     "load_failed": "Không tải được danh sách thẻ.",
     "create_button": "Thêm thẻ",
     "create_title": "Thêm thẻ",
@@ -1309,7 +1269,6 @@
   },
   "periods": {
     "page_title": "Giai đoạn lịch sử",
-    "page_description": "Quản lý các giai đoạn lịch sử — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách giai đoạn.",
     "create_button": "Thêm giai đoạn",
     "create_title": "Thêm giai đoạn",
@@ -1345,7 +1304,6 @@
   },
   "units": {
     "page_title": "Đơn vị quân đội",
-    "page_description": "Quản lý danh sách đơn vị quân đội theo tỉnh/thành — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách đơn vị.",
     "create_button": "Thêm đơn vị",
     "create_title": "Thêm đơn vị",
@@ -1384,7 +1342,6 @@
   },
   "historical_events": {
     "page_title": "Sự kiện lịch sử",
-    "page_description": "CMS DT2 — sự kiện lịch sử, xuất bản, liên kết giai đoạn/khu vực.",
     "load_failed": "Không tải được sự kiện lịch sử.",
     "create_button": "Thêm sự kiện",
     "create_title": "Thêm sự kiện lịch sử",
@@ -1442,7 +1399,6 @@
   },
   "historical_figures": {
     "page_title": "Nhân vật lịch sử",
-    "page_description": "Nhân vật gắn với từng sự kiện lịch sử.",
     "load_failed": "Không tải được nhân vật.",
     "create_button": "Thêm nhân vật",
     "create_title": "Thêm nhân vật",
@@ -1486,8 +1442,7 @@
     "filter_event": "Lọc theo sự kiện"
   },
   "articles": {
-    "page_title": "Bài viết",
-    "page_description": "CMS bài viết — nháp, xuất bản, gỡ xuất bản.",
+    "page_title": "Tin tức",
     "load_failed": "Không tải được bài viết.",
     "create_button": "Thêm bài viết",
     "create_title": "Thêm bài viết",
@@ -1560,7 +1515,6 @@
   },
   "regions": {
     "page_title": "Khu vực",
-    "page_description": "Quản lý tỉnh, huyện, chiến trường — thêm, sửa, xóa hoặc import từ Excel.",
     "load_failed": "Không tải được danh sách khu vực.",
     "create_button": "Thêm khu vực",
     "create_title": "Thêm khu vực",

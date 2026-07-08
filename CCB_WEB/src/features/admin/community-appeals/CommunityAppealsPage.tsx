@@ -25,7 +25,6 @@ export function CommunityAppealsPage() {
   return (
     <AdminListPageShell
       title={t("community_appeals.page_title")}
-      description={t("community_appeals.page_description")}
       onCreate={crud.openCreate}
       createLabel={t("community_appeals.create_button")}
       searchPlaceholder={t("community_appeals.search_placeholder")}

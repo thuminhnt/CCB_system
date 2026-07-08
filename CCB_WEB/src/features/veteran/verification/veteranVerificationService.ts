@@ -34,33 +34,3 @@ export async function fetchMyVeteranVerificationStatus() {
   );
   return unwrapApi(data);
 }
-
-export async function fetchVeteranVerificationRequests(status?: string) {
-  const { data } = await apiClient.get<ApiResponse<VeteranVerificationRequest[]>>(
-    "/api/veteran-verification",
-    { params: status ? { status } : undefined }
-  );
-  return unwrapApi(data);
-}
-
-export async function fetchVeteranVerificationRequest(id: string) {
-  const { data } = await apiClient.get<ApiResponse<VeteranVerificationRequest>>(
-    `/api/veteran-verification/${id}`
-  );
-  return unwrapApi(data);
-}
-
-export async function approveVeteranVerification(id: string) {
-  const { data } = await apiClient.post<ApiResponse<VeteranVerificationRequest>>(
-    `/api/veteran-verification/${id}/approve`
-  );
-  return unwrapApi(data);
-}
-
-export async function rejectVeteranVerification(id: string, rejectReason?: string) {
-  const { data } = await apiClient.post<ApiResponse<VeteranVerificationRequest>>(
-    `/api/veteran-verification/${id}/reject`,
-    { rejectReason: rejectReason?.trim() || null }
-  );
-  return unwrapApi(data);
-}
