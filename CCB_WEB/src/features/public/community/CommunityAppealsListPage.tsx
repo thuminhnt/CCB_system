@@ -18,7 +18,11 @@ import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
 import { appToast } from "@/lib/appToast";
-import { resolveMediaUrl } from "@/lib/mediaUrl";
+import {
+  filterPostImageUrls,
+  isSameMediaUrl,
+  resolvePostCoverUrl,
+} from "@/features/public/community/communityAppealMedia.utils";
 import "@/features/public/news/newsHub.css";
 import "@/features/public/community/communityAppeals.css";
 
@@ -111,10 +115,15 @@ export function CommunityAppealsListPage() {
             ) : (
               <div className="uc-posts-feed__list">
                 {items.map((appeal) => {
-                  const gallery = galleries[appeal.id] ?? [];
-                  const fallbackCover = appeal.imageUrl
-                    ? resolveMediaUrl(appeal.imageUrl)
-                    : covers[appeal.id];
+                  const gallery = filterPostImageUrls(
+                    galleries[appeal.id] ?? [],
+                    appeal.bankImageUrl
+                  );
+                  const fallbackCover =
+                    resolvePostCoverUrl(appeal.imageUrl, appeal.bankImageUrl) ??
+                    (covers[appeal.id] && !isSameMediaUrl(covers[appeal.id], appeal.bankImageUrl)
+                      ? covers[appeal.id]
+                      : null);
                   const imageUrls =
                     gallery.length > 0
                       ? gallery

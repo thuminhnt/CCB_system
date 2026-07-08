@@ -16,6 +16,8 @@ type ImageUrlFieldProps = {
   disabled?: boolean;
   entityType?: string;
   entityId?: string;
+  /** When false, upload is stored only as a URL and not linked to entity media. */
+  linkToEntity?: boolean;
 };
 
 export function ImageUrlField({
@@ -26,6 +28,7 @@ export function ImageUrlField({
   disabled = false,
   entityType,
   entityId,
+  linkToEntity = true,
 }: ImageUrlFieldProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -38,7 +41,11 @@ export function ImageUrlField({
 
     setUploading(true);
     try {
-      const uploaded = await uploadMediaFile(file, entityType, entityId);
+      const uploaded = await uploadMediaFile(
+        file,
+        linkToEntity ? entityType : undefined,
+        linkToEntity ? entityId : undefined
+      );
       onChange(uploaded.fileUrl);
       appToast.success(t("media_library.upload_success"));
     } catch (err: unknown) {

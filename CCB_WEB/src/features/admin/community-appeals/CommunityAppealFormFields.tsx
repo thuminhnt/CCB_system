@@ -146,8 +146,7 @@ export function CommunityAppealFormFields({
               placeholder={t("community_appeals.fields.bank_image_hint")}
               value={crud.form.bankImageUrl}
               onChange={(bankImageUrl) => crud.patchForm({ bankImageUrl })}
-              entityType="community_appeal"
-              entityId={entityId ?? undefined}
+              linkToEntity={false}
             />
           </FormField>
           <FormField
