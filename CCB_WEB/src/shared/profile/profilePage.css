@@ -312,3 +312,23 @@
   background: color-mix(in srgb, var(--uc-canvas-red) 14%, transparent);
   color: var(--uc-canvas-red);
 }
+
+.uc-profile__password-hint {
+  margin-bottom: 1rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent);
+  background: color-mix(in srgb, var(--destructive) 8%, transparent);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-profile__password-link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

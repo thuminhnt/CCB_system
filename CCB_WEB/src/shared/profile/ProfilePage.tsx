@@ -16,14 +16,17 @@ import { formatServiceHistoryYearRange } from "@/features/admin/veterans/service
 import type { ServiceHistory } from "@/features/admin/veterans/serviceHistory.types";
 import {
   isDeathYearRequired,
+  sanitizeProfilePhone,
   toOptionalYear,
   validateAccountForm,
   validateVeteranProfileForm,
   type AccountFieldErrors,
   type AccountForm,
+  type ProfileMeta,
   type VeteranFieldErrors,
   type VeteranProfileForm,
 } from "@/shared/profile/profileValidation";
+import { ProfileAccountInfoSection } from "@/shared/profile/ProfileAccountInfoSection";
 import { useReveal } from "@/shared/motion/useReveal";
 import { ContentLoadingState } from "@/shared/ui";
 import { Button } from "@/ui/button";
@@ -42,7 +45,8 @@ import { hasRole, updateStoredUser, subscribeStoredUser } from "@/lib/authStorag
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, type Locale } from "@/i18n/I18nProvider";
+import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
 import { VeteranCccdVerificationCard } from "@/features/veteran/verification/VeteranCccdVerificationCard";
 import { VeteranMemoriesManager } from "@/features/veteran/memories/VeteranMemoriesManager";
 import {
@@ -55,8 +59,29 @@ import "@/shared/profile/profilePage.css";
 const emptyAccount: AccountForm = {
   fullName: "",
   email: "",
+  phone: "",
   avatarUrl: "",
+  preferredLanguage: "vi",
+  preferredTheme: "system",
 };
+
+const emptyProfileMeta: ProfileMeta = {
+  nationalId: "",
+  roles: [],
+  isActive: true,
+  createdAt: "",
+  updatedAt: null,
+  mustChangePassword: false,
+};
+
+function resolveProfileLocale(value: string): Locale {
+  return value === "en" ? "en" : "vi";
+}
+
+function resolveProfileTheme(value: string): ThemeMode {
+  if (value === "light" || value === "dark" || value === "system") return value;
+  return "system";
+}
 
 const emptyVeteran: VeteranProfileForm = {
   fullName: "",
@@ -68,10 +93,12 @@ const emptyVeteran: VeteranProfileForm = {
 };
 
 export function ProfilePage() {
-  const { t } = useI18n();
+  const { t, setLocale } = useI18n();
+  const { setMode } = useTheme();
   const isVeteran = hasRole("veteran");
 
   const [account, setAccount] = useState<AccountForm>(emptyAccount);
+  const [profileMeta, setProfileMeta] = useState<ProfileMeta>(emptyProfileMeta);
   const [veteranForm, setVeteranForm] = useState<VeteranProfileForm>(emptyVeteran);
   const [veteranId, setVeteranId] = useState<string | null>(null);
   const [accountErrors, setAccountErrors] = useState<AccountFieldErrors>({});
@@ -116,7 +143,10 @@ export function ProfilePage() {
     return {
       fullName: data.fullName.trim(),
       email: data.email.trim(),
+      phone: sanitizeProfilePhone(data.phone) || null,
       avatarUrl: data.avatarUrl.trim() || null,
+      preferredLanguage: resolveProfileLocale(data.preferredLanguage),
+      preferredTheme: resolveProfileTheme(data.preferredTheme),
     };
   };
 
@@ -131,9 +161,22 @@ export function ProfilePage() {
 
         setAccount({
           fullName: me.fullName,
-          email: me.email,
+          email: me.email ?? "",
+          phone: me.phone ?? "",
           avatarUrl: me.avatarUrl ?? "",
+          preferredLanguage: resolveProfileLocale(me.preferredLanguage),
+          preferredTheme: resolveProfileTheme(me.preferredTheme),
         });
+        setProfileMeta({
+          nationalId: me.nationalId ?? "",
+          roles: me.roles,
+          isActive: me.isActive,
+          createdAt: me.createdAt,
+          updatedAt: me.updatedAt ?? null,
+          mustChangePassword: me.mustChangePassword ?? false,
+        });
+        setLocale(resolveProfileLocale(me.preferredLanguage));
+        setMode(resolveProfileTheme(me.preferredTheme));
         updateStoredUser({
           fullName: me.fullName,
           email: me.email,
@@ -184,7 +227,7 @@ export function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [isVeteran, t]);
+  }, [isVeteran, t, setLocale, setMode]);
 
   useEffect(() => {
     return subscribeStoredUser((user) => {
@@ -252,6 +295,21 @@ export function ProfilePage() {
         avatarUrl: updated.avatarUrl ?? account.avatarUrl ?? null,
         roles: updated.roles,
       });
+
+      const nextLocale = resolveProfileLocale(updated.preferredLanguage);
+      const nextTheme = resolveProfileTheme(updated.preferredTheme);
+      setLocale(nextLocale);
+      setMode(nextTheme);
+      patchAccount({
+        preferredLanguage: nextLocale,
+        preferredTheme: nextTheme,
+        phone: updated.phone ?? "",
+      });
+      setProfileMeta((prev) => ({
+        ...prev,
+        roles: updated.roles,
+        updatedAt: updated.updatedAt ?? prev.updatedAt,
+      }));
 
       appToast.success(t("profile.save_success"));
     } catch (err: unknown) {
@@ -357,6 +415,53 @@ export function ProfilePage() {
           disabled={submitting}
           onChange={(e) => patchAccount({ email: e.target.value })}
         />
+      </FormField>
+      <FormField label={t("users.fields.phone")} htmlFor="profile-phone" error={accountErrors.phone}>
+        <Input
+          id="profile-phone"
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          placeholder="0912345678"
+          aria-invalid={!!accountErrors.phone}
+          value={account.phone}
+          disabled={submitting}
+          onChange={(e) => patchAccount({ phone: sanitizeProfilePhone(e.target.value) })}
+        />
+      </FormField>
+      <FormField
+        label={t("profile.preferred_language")}
+        htmlFor="profile-preferred-language"
+      >
+        <Select
+          value={account.preferredLanguage}
+          onValueChange={(value) => patchAccount({ preferredLanguage: value })}
+          disabled={submitting}
+        >
+          <SelectTrigger id="profile-preferred-language" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="vi">{t("language.vi")}</SelectItem>
+            <SelectItem value="en">{t("language.en")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField label={t("profile.preferred_theme")} htmlFor="profile-preferred-theme">
+        <Select
+          value={account.preferredTheme}
+          onValueChange={(value) => patchAccount({ preferredTheme: value })}
+          disabled={submitting}
+        >
+          <SelectTrigger id="profile-preferred-theme" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="light">{t("theme.light")}</SelectItem>
+            <SelectItem value="dark">{t("theme.dark")}</SelectItem>
+            <SelectItem value="system">{t("theme.system")}</SelectItem>
+          </SelectContent>
+        </Select>
       </FormField>
     </>
   );
@@ -565,6 +670,11 @@ export function ProfilePage() {
             </header>
             <div className="vcb-profile__fields vcb-profile__fields--split">{accountFields}</div>
           </section>
+          <ProfileAccountInfoSection
+            meta={profileMeta}
+            verificationStatus={verificationStatus}
+            variant="veteran"
+          />
           <section className="vcb-profile__card vcb-profile__card--ccb" data-reveal>
             <header className="vcb-profile__card-head">
               <h2 className="vcb-profile__card-title">{t("profile.veteran_section")}</h2>
@@ -595,6 +705,10 @@ export function ProfilePage() {
         </div>
         {!(isVeteran && veteranId) ? <div className="uc-profile__actions">{saveButton}</div> : null}
       </section>
+      <ProfileAccountInfoSection
+        meta={profileMeta}
+        verificationStatus={verificationStatus}
+      />
       {isVeteran && veteranId ? (
         <section className="uc-profile__card" data-reveal>
           <header className="uc-profile__card-head">
@@ -625,9 +739,8 @@ export function ProfilePage() {
     return (
       <VeteranPortalPageShell
         rootRef={rootRef}
-        eyebrow={t("veteran_portal.profile_eyebrow")}
+        hideBand
         title={t("profile.title")}
-        description={t("profile.description")}
       >
         {formBody}
       </VeteranPortalPageShell>
@@ -635,11 +748,7 @@ export function ProfilePage() {
   }
 
   return (
-    <UserPortalPageShell
-      rootRef={rootRef}
-      title={t("profile.title")}
-      description={t("profile.description")}
-    >
+    <UserPortalPageShell rootRef={rootRef} hideBand title={t("profile.title")}>
       {formBody}
     </UserPortalPageShell>
   );

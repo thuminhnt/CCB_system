@@ -223,6 +223,12 @@ public class ArticleService : IArticleService
         }
 
         var featuredEntity = await published
+            .Where(a => a.IsFeatured)
+            .OrderBy(a => a.FeaturedOrder)
+            .ThenByDescending(a => a.PublishedAt ?? a.CreatedAt)
+            .FirstOrDefaultAsync();
+
+        featuredEntity ??= await published
             .OrderByDescending(a => a.ViewCount)
             .ThenByDescending(a => a.PublishedAt ?? a.CreatedAt)
             .FirstOrDefaultAsync();
