@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ForbiddenPage } from "@/shared/auth/ForbiddenPage";
 import {
@@ -36,7 +36,6 @@ import { SavedBookmarksPage } from "@/features/user/saved/SavedBookmarksPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
-import { RouteFallback } from "@/shared/ui/RouteFallback";
 
 // Heavy, route-scoped bundles (three.js, leaflet, admin CRUD kit) are split out
 // so the public/user portal loads without them.
@@ -114,16 +113,10 @@ const AnnouncementsPage = lazy(() =>
     default: m.AnnouncementsPage,
   }))
 );
-const CommunityModerationPage = lazy(() =>
-  import("@/features/admin/moderation/CommunityModerationPage").then((m) => ({
-    default: m.CommunityModerationPage,
-  }))
-);
 
 export default function App() {
   return (
     <ChangePasswordDialogProvider>
-    <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -196,14 +189,12 @@ export default function App() {
             <Route path="media" element={<MediaPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
             <Route path="announcements" element={<AnnouncementsPage />} />
-            <Route path="moderation" element={<CommunityModerationPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
           </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-    </Suspense>
     </ChangePasswordDialogProvider>
   );
 }

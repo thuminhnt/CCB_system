@@ -7,6 +7,7 @@ public interface IMediaService
 {
     Task<ApiResponse<MediaFileDto>> UploadAsync(IFormFile file, string? entityType, Guid? entityId, Guid uploadedBy);
     Task<ApiResponse<MediaFileDto>> LinkExternalAsync(LinkExternalMediaRequest request, Guid uploadedBy);
+    Task<ApiResponse<MediaFileDto>> AssignAsync(Guid id, AssignMediaRequest request, Guid updatedBy);
     Task<ApiResponse<List<MediaFileDto>>> GetByEntityAsync(string? entityType, Guid? entityId);
     Task<ApiResponse<PaginatedResponse<MediaFileDto>>> GetAdminPageAsync(
         int page,

@@ -56,7 +56,7 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
   const hasMoreComments = commentTree.length > visibleRootComments;
 
   const imageUrl = post.imageUrl ? resolveMediaUrl(post.imageUrl) : null;
-  const canDelete = user && (user.id === post.authorId || user.roles.includes("admin"));
+  const canDelete = user != null && user.id === post.authorId;
 
   const loadComments = useCallback(async () => {
     setLoadingComments(true);

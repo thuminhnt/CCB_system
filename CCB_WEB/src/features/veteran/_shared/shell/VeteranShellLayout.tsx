@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { UserHeader } from "@/features/user/_shared/shell/UserHeader";
 import { UserFooter } from "@/features/user/_shared/shell/UserFooter";
 import { VeteranSidebar } from "@/features/veteran/_shared/shell/VeteranSidebar";
 import { VeteranSidebarDrawer } from "@/features/veteran/_shared/shell/VeteranSidebarDrawer";
+import { ShellSuspenseOutlet } from "@/shared/ui/ShellSuspenseOutlet";
 import { useUserShellScope } from "@/features/user/_shared/shell/useUserShellScope";
 import { useUserSidebarCollapsed } from "@/features/user/_shared/shell/useUserSidebarCollapsed";
 import { LenisScrollTriggerBridge } from "@/features/user/_shared/shell/LenisScrollTriggerBridge";
@@ -81,7 +82,7 @@ export function VeteranShellLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <UserHeader onMenuClick={() => setDrawerOpen(true)} />
           <main className="user-shell__main flex-1">
-            <Outlet />
+            <ShellSuspenseOutlet />
             <UserFooter />
           </main>
         </div>

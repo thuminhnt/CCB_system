@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Calendar, Eye, MapPin } from "lucide-react";
 import { PageMeta } from "@/features/public/_shared/PageMeta";
+import { HistoricalEventDossier } from "@/features/public/history/HistoricalEventDossier";
+import { HistoricalEventFiguresStrip } from "@/features/public/history/HistoricalEventFiguresStrip";
 import { HistoricalEventNarrative } from "@/features/public/history/HistoricalEventNarrative";
+import { HistoricalEventRelatedGrid } from "@/features/public/history/HistoricalEventRelatedGrid";
 import { HistoricalEventResources } from "@/features/public/history/HistoricalEventResources";
 import {
   fetchHistoricalEventBySlug,
@@ -14,12 +17,9 @@ import type { HistoricalEvent } from "@/features/admin/historical-events/histori
 import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
 import {
   pickHeroImageUrl,
-  UserPortalDetailBody,
   UserPortalDetailEmpty,
   UserPortalDetailHero,
   UserPortalDetailHeroMetaItem,
-  UserPortalDetailPanel,
-  UserPortalDetailRelated,
   UserPortalDetailRoot,
 } from "@/features/user/_shared/portal/UserPortalDetail";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
@@ -33,6 +33,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocaleNumber } from "@/lib/formatLocaleDate";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { recordViewOnce, viewSessionKey } from "@/shared/analytics/recordViewOnce";
+import "@/features/public/history/historicalEventDetail.css";
 
 export function HistoricalEventPublicPage() {
   const { slug = "" } = useParams();
@@ -110,6 +111,18 @@ export function HistoricalEventPublicPage() {
     `${event.yearStart}${event.yearEnd && event.yearEnd !== event.yearStart ? ` — ${event.yearEnd}` : ""}`;
 
   const heroUrl = pickHeroImageUrl(mediaFiles);
+  const imageCount = mediaFiles.filter((file) => file.fileType.toLowerCase().includes("image")).length;
+  const documentCount = mediaFiles.filter((file) => {
+    const type = file.fileType.toLowerCase();
+    return !type.includes("image") && !type.includes("video");
+  }).length;
+  const videoCount = mediaFiles.filter((file) => file.fileType.toLowerCase().includes("video")).length;
+
+  const hasStory = Boolean(event?.historicalContext?.trim() || event?.keyDevelopments?.trim());
+  const hasFigures = figures.length > 0;
+  const hasMedia = mediaFiles.length > 0;
+  const hasRelated = related.length > 0;
+  const showDossier = hasStory || hasFigures || hasMedia || hasRelated;
 
   return (
     <>
@@ -161,26 +174,33 @@ export function HistoricalEventPublicPage() {
               }
             />
 
-            <UserPortalDetailBody
-              main={
-                <>
-                  <HistoricalEventNarrative
-                    t={t}
-                    historicalContext={event.historicalContext}
-                    keyDevelopments={event.keyDevelopments}
-                    galleryUrls={[]}
-                    figures={figures}
-                  />
-                  <HistoricalEventResources
-                    media={mediaFiles}
-                    eventId={event.id}
-                    eventTitle={event.title}
-                  />
-                </>
-              }
-              aside={
-                <UserPortalDetailPanel title={t("public.history.sidebar_meta")}>
-                  <div className="mb-3 flex flex-wrap gap-2">
+            <div className="uc-he-detail">
+              <div className="uc-he-detail__sheet">
+                <div className="uc-he-detail__facts-bar" data-reveal>
+                  <div className="uc-he-detail__facts">
+                    {yearLabel ? (
+                      <span className="uc-he-detail__fact uc-he-detail__fact--year">{yearLabel}</span>
+                    ) : null}
+                    {event.periodName ? (
+                      <span className="uc-he-detail__fact">{event.periodName}</span>
+                    ) : null}
+                    {event.regionName ? (
+                      <span className="uc-he-detail__fact">
+                        <MapPin className="size-3 shrink-0" strokeWidth={1.75} />
+                        {event.regionName}
+                      </span>
+                    ) : null}
+                    {event.tags.length > 0 ? (
+                      <div className="uc-he-detail__tags">
+                        {event.tags.map((tag) => (
+                          <span key={tag} className="uc-he-detail__tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="uc-he-detail__actions">
                     <ShareButton title={event.title} text={event.overview ?? undefined} />
                     <BookmarkButton
                       type="history"
@@ -194,49 +214,70 @@ export function HistoricalEventPublicPage() {
                       }}
                     />
                   </div>
-                  {yearLabel ? <p className="uc-detail-panel__year">{yearLabel}</p> : null}
-                  <div className="uc-detail-panel__links">
-                    {event.periodName ? (
-                      <div>
-                        <p>{t("user_sidebar.period_label")}</p>
-                        <span>{event.periodName}</span>
-                      </div>
-                    ) : null}
-                    {event.regionName ? (
-                      <div>
-                        <p>{t("user_history.filter_region")}</p>
-                        <span>{event.regionName}</span>
+                </div>
+
+                {hasStory ? (
+                  <div className="uc-he-detail__workspace">
+                    <div className="uc-he-detail__story">
+                      <HistoricalEventNarrative
+                        historicalContext={event.historicalContext}
+                        keyDevelopments={event.keyDevelopments}
+                      />
+                    </div>
+
+                    {showDossier ? (
+                      <div className="uc-he-detail__dossier" data-reveal>
+                        <HistoricalEventDossier
+                          figureCount={figures.length}
+                          imageCount={imageCount}
+                          documentCount={documentCount}
+                          videoCount={videoCount}
+                          hasStory={hasStory}
+                          hasFigures={hasFigures}
+                          hasMedia={hasMedia}
+                          hasRelated={hasRelated}
+                        />
                       </div>
                     ) : null}
                   </div>
-                  {event.tags.length > 0 ? (
-                    <div className="uc-detail-panel__tags">
-                      {event.tags.map((tag) => (
-                        <span key={tag} className="uc-detail-panel__tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </UserPortalDetailPanel>
-              }
-            />
+                ) : showDossier ? (
+                  <div className="uc-he-detail__dossier uc-he-detail__dossier--solo" data-reveal>
+                    <HistoricalEventDossier
+                      figureCount={figures.length}
+                      imageCount={imageCount}
+                      documentCount={documentCount}
+                      videoCount={videoCount}
+                      hasStory={hasStory}
+                      hasFigures={hasFigures}
+                      hasMedia={hasMedia}
+                      hasRelated={hasRelated}
+                    />
+                  </div>
+                ) : null}
 
-            <UserPortalDetailRelated
-              title={t("public.history.related")}
-              items={related.map((item) => ({
-                id: item.id,
-                to: `/history/${item.slug}`,
-                title: item.title,
-                meta: String(item.yearStart),
-                coverUrl: relatedCovers[item.id],
-                fallbackIcon: Calendar,
-              }))}
-            />
+                <HistoricalEventFiguresStrip figures={figures} />
+
+                <HistoricalEventResources
+                  media={mediaFiles}
+                  eventId={event.id}
+                  eventTitle={event.title}
+                />
+
+                <HistoricalEventRelatedGrid
+                  items={related.map((item) => ({
+                    id: item.id,
+                    to: `/history/${item.slug}`,
+                    title: item.title,
+                    meta: String(item.yearStart),
+                    coverUrl: relatedCovers[item.id],
+                    fallbackIcon: Calendar,
+                  }))}
+                />
+              </div>
+            </div>
           </>
         )}
       </UserPortalDetailRoot>
     </>
   );
 }
-

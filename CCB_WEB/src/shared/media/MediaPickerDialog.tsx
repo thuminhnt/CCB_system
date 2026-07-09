@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchMediaFiles, uploadMediaFile } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
+import { AssignMediaDialog } from "@/shared/media/AssignMediaDialog";
 import { Button } from "@/ui/button";
 import {
   Dialog,
@@ -30,9 +31,12 @@ export function MediaPickerDialog({
   onLinked,
 }: MediaPickerDialogProps) {
   const { t } = useI18n();
+  const canAssignExisting =
+    entityType === "historical_event" || entityType === "historical_figure";
   const [files, setFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [assignTarget, setAssignTarget] = useState<MediaFile | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -106,9 +110,18 @@ export function MediaPickerDialog({
                 >
                   <span className="truncate">{file.originalName}</span>
                   {file.entityId === entityId ? (
-                    <span className="shrink-0 text-xs text-success">
-                      {t("media_picker.linked")}
-                    </span>
+                    <span className="shrink-0 text-xs text-success">{t("media_picker.linked")}</span>
+                  ) : null}
+                  {canAssignExisting && file.entityId !== entityId ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0"
+                      onClick={() => setAssignTarget(file)}
+                    >
+                      {t("media_picker.assign_existing")}
+                    </Button>
                   ) : null}
                 </li>
               ))}
@@ -119,6 +132,22 @@ export function MediaPickerDialog({
           </Button>
         </div>
       </DialogContent>
+      {canAssignExisting ? (
+        <AssignMediaDialog
+          open={assignTarget != null}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) setAssignTarget(null);
+          }}
+          file={assignTarget}
+          initialEntityType={entityType}
+          initialEntityId={entityId}
+          onAssigned={async () => {
+            setAssignTarget(null);
+            onLinked?.();
+            await load();
+          }}
+        />
+      ) : null}
     </Dialog>
   );
 }

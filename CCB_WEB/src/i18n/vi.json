@@ -288,16 +288,15 @@
     "units": "Đơn vị quân đội",
     "regions": "Khu vực",
     "community_events": "Sự kiện cộng đồng",
-    "community_appeals": "Thông báo cộng đồng",
+    "community_appeals": "Hoạt động cộng đồng",
     "event_registrations": "Đăng ký sự kiện",
     "connections": "Theo dõi kết nối",
     "historical_events": "Sự kiện lịch sử",
     "historical_figures": "Nhân vật lịch sử",
     "articles": "Tin tức",
-    "media": "Thư viện media",
+    "media": "Thư viện số",
     "audit_logs": "Nhật ký hệ thống",
     "announcements": "Gửi thông báo",
-    "moderation": "Kiểm duyệt bài viết",
     "group": {
       "shared": "Chung",
       "dt1": "Đề tài 1 — Cộng đồng CCB",
@@ -696,9 +695,10 @@
     "user": "Người dùng",
     "veteran": "Cựu chiến binh",
     "community_event": "Sự kiện cộng đồng",
-    "community_appeal": "Thông báo cộng đồng",
+    "community_appeal": "Hoạt động cộng đồng",
     "community_post": "Bài đăng cộng đồng",
     "historical_event": "Sự kiện lịch sử",
+    "historical_figure": "Nhân vật lịch sử",
     "article": "Bài viết",
     "tag": "Thẻ"
   },
@@ -710,16 +710,28 @@
   "media_picker": {
     "title": "Gắn media",
     "open": "Quản lý media",
+    "inline_description": "Tải file mới trực tiếp vào mục này hoặc gắn nhanh các file chưa gán mà không rời form chỉnh sửa.",
     "upload_new": "Tải file mới lên entity này",
     "empty": "Chưa có file media.",
-    "linked": "Đã gắn"
+    "linked": "Đã gắn",
+    "assign_existing": "Gắn file này",
+    "linked_section": "Đã gắn vào mục này",
+    "unassigned_section": "File chưa gán",
+    "linked_empty_title": "Chưa có media đã gắn",
+    "linked_empty_description": "Tải file mới hoặc gắn file chưa gán để mục này có media riêng.",
+    "unassigned_empty_title": "Không còn file chưa gán",
+    "unassigned_empty_description": "Mọi file hiện tại đã có đích hoặc bạn có thể tải file mới ngay tại đây."
   },
   "media_library": {
-    "page_title": "Thư viện media",
+    "page_title": "Thư viện số",
     "entity_name": "tệp media",
     "search_placeholder": "Tìm theo tên file, người tải...",
     "filter_entity": "Gắn với",
     "upload_button": "Tải file lên",
+    "upload_dialog_title": "Tải file và chọn đích",
+    "upload_submit": "Tải file vào thư viện",
+    "upload_target_hint": "Chọn đúng sự kiện hoặc nhân vật lịch sử ngay khi tải file lên để không còn media mồ côi.",
+    "upload_target_load_failed": "Không tải được danh sách để chọn đích tải file.",
     "link_button": "Thêm link",
     "link_dialog_title": "Thêm link ngoài",
     "link_submit": "Thêm link",
@@ -731,7 +743,7 @@
     "delete_failed": "Không thể xóa file.",
     "delete_description": "Xóa file \"{name}\"?",
     "empty_title": "Chưa có file",
-    "empty_description": "Tải file lên để bắt đầu quản lý thư viện media.",
+    "empty_description": "Tải file lên để bắt đầu quản lý Thư viện số.",
     "load_failed": "Không tải được danh sách media.",
     "fields": {
       "preview": "Xem trước",
@@ -770,7 +782,46 @@
     "item_count": "{count} tư liệu",
     "showing_media": "{count} tư liệu",
     "empty_type_title": "Chưa có {type}",
-    "empty_type_description": "Chưa có tư liệu loại này hoặc không khớp bộ lọc hiện tại."
+    "empty_type_description": "Chưa có tư liệu loại này hoặc không khớp bộ lọc hiện tại.",
+    "page_description": "Trung tâm gắn ảnh, video và tài liệu vào sự kiện hoặc nhân vật lịch sử — mọi media hiển thị trên Thư viện số và trang nội dung đều được quản lý tại đây.",
+    "view_mode_label": "Chế độ xem",
+    "view_grouped": "Theo giai đoạn",
+    "view_all": "Tất cả tệp",
+    "scope_label": "Ngữ cảnh thư viện",
+    "scope_all": "Toàn bộ",
+    "upload_hint": "Tải file từ đây sẽ mở bước chọn sự kiện hoặc nhân vật lịch sử ngay trong luồng upload, giúp thư viện số giữ đúng ngữ cảnh ngay từ đầu.",
+    "unassigned_upload_hint": "Ưu tiên gắn file chưa có đích bên dưới, hoặc tải file mới và chọn sự kiện/nhân vật ngay khi upload.",
+    "unassigned_scope_hint": "Hàng đợi cần gắn — chọn đích cho file chưa thuộc sự kiện hoặc nhân vật nào.",
+    "unassigned_list_title": "File chưa gán",
+    "unassigned_list_description": "Mỗi file cần được gắn vào một sự kiện hoặc nhân vật lịch sử để xuất hiện đúng ngữ cảnh.",
+    "unassigned_empty_title": "Không còn file chưa gán",
+    "unassigned_empty_description": "Mọi file hiện tại đã có đích. Bạn có thể tải file mới và chọn đích ngay trong luồng upload.",
+    "assignment_hub": {
+      "title": "Luồng gắn media",
+      "description": "Thư viện số là nơi duy nhất để gắn media vào sự kiện và nhân vật lịch sử.",
+      "pending": "{count} file chờ gắn",
+      "step_label": "Bước {step}",
+      "step_upload": "Tải file mới — chọn sự kiện hoặc nhân vật ngay khi upload.",
+      "step_pick": "Hoặc chọn file chưa gán trong danh sách bên dưới.",
+      "step_assign": "Bấm Gắn media → chọn đích → lưu để file xuất hiện đúng ngữ cảnh."
+    },
+    "figure_hint": "Chế độ nhân vật lịch sử giúp bạn lọc và gắn media trực tiếp theo từng nhân vật, ngoài ảnh đại diện đơn lẻ.",
+    "unlinked_group_title": "Tệp chưa gắn sự kiện lịch sử",
+    "unlinked_group_hint": "Gồm tệp thuộc mục khác (bài viết, hồ sơ...) hoặc chưa gắn vào nội dung nào - xem nhãn trên từng thẻ.",
+    "assignment": {
+      "open": "Gắn media",
+      "title": "Chọn đích gắn media",
+      "description": "Chọn sự kiện hoặc nhân vật lịch sử để file này xuất hiện đúng ngữ cảnh trong thư viện số.",
+      "entity_type": "Loại đích",
+      "select_event": "Chọn sự kiện lịch sử",
+      "select_figure": "Chọn nhân vật lịch sử",
+      "select_event_required": "Hãy chọn một sự kiện lịch sử.",
+      "select_figure_required": "Hãy chọn một nhân vật lịch sử.",
+      "submit": "Lưu gắn media",
+      "success": "Đã cập nhật đích gắn media.",
+      "failed": "Không thể cập nhật đích gắn media.",
+      "load_failed": "Không tải được danh sách sự kiện và nhân vật để gắn media."
+    }
   },
   "admin": {
     "bulk": {
@@ -827,25 +878,6 @@
       "no_recipients": "Không có người nhận phù hợp."
     }
   },
-  "moderation": {
-    "page_title": "Kiểm duyệt bài viết",
-    "load_failed": "Không tải được bài đăng.",
-    "search_placeholder": "Tìm theo nội dung hoặc tác giả...",
-    "empty_title": "Chưa có bài đăng",
-    "empty_description": "Chưa có bài đăng nào trong feed.",
-    "entity_name": "bài đăng",
-    "delete_title": "Gỡ bài đăng",
-    "delete_description": "Gỡ bài đăng của {author}? Hành động này không thể hoàn tác.",
-    "delete_success": "Đã gỡ bài đăng.",
-    "delete_failed": "Không gỡ được bài đăng.",
-    "fields": {
-      "author": "Tác giả",
-      "content": "Nội dung",
-      "likes": "Lượt thích",
-      "comments": "Bình luận",
-      "created_at": "Thời gian đăng"
-    }
-  },
   "audit_logs": {
     "page_title": "Nhật ký hệ thống",
     "detail_title": "Chi tiết hoạt động",
@@ -884,7 +916,7 @@
       "veteran-verification": "Xác thực CCCD",
       "veteran-memories": "Kỷ niệm CCB",
       "community-events": "Sự kiện cộng đồng",
-      "community-appeals": "Thông báo cộng đồng",
+      "community-appeals": "Hoạt động cộng đồng",
       "community-posts": "Bài đăng cộng đồng",
       "event-registrations": "Đăng ký sự kiện",
       "notifications": "Thông báo",
@@ -892,7 +924,7 @@
       "historical-figures": "Nhân vật lịch sử",
       "historical-periods": "Giai đoạn lịch sử",
       "articles": "Bài viết",
-      "media": "Thư viện media",
+      "media": "Thư viện số",
       "tags": "Thẻ",
       "regions": "Khu vực",
       "military-units": "Đơn vị quân đội",
@@ -1148,7 +1180,7 @@
     }
   },
   "community_appeals": {
-    "page_title": "Thông báo cộng đồng",
+    "page_title": "Hoạt động cộng đồng",
     "load_failed": "Không tải được danh sách thông báo.",
     "create_button": "Thêm thông báo",
     "create_title": "Thêm thông báo",
@@ -1174,7 +1206,7 @@
       "content": "Nội dung",
       "excerpt": "Tóm tắt",
       "image_url": "Ảnh bìa",
-      "image_url_hint": "URL ảnh hoặc chọn từ thư viện media",
+      "image_url_hint": "URL ảnh hoặc chọn từ Thư viện số",
       "organization_name": "Tổ chức phát hành",
       "bank_name": "Ngân hàng",
       "bank_account": "Số tài khoản",
@@ -1345,10 +1377,13 @@
   },
   "historical_events": {
     "page_title": "Sự kiện lịch sử",
+    "page_description": "Quản lý nội dung hiển thị trên Cổng lịch sử (/history). Chỉ sự kiện ở trạng thái Đã xuất bản mới hiện với người xem.",
     "load_failed": "Không tải được sự kiện lịch sử.",
     "create_button": "Thêm sự kiện",
     "create_title": "Thêm sự kiện lịch sử",
+    "create_description": "Sự kiện mới tạo ở trạng thái Nháp — bấm Xuất bản trong danh sách khi nội dung sẵn sàng.",
     "edit_title": "Sửa sự kiện lịch sử",
+    "edit_description": "Cập nhật nội dung sự kiện. Có thể gắn thêm ảnh, tư liệu và nội dung liên quan ở cuối form.",
     "create_success": "Đã tạo sự kiện.",
     "save_success": "Đã lưu sự kiện.",
     "delete_success": "Đã xóa sự kiện.",
@@ -1370,6 +1405,14 @@
       "summary": "Import xong: {success}/{total} dòng thành công.",
       "failed": "Import sự kiện lịch sử thất bại.",
       "template_failed": "Không tải được file mẫu sự kiện lịch sử."
+    },
+    "form": {
+      "section_basic": "Thông tin cơ bản",
+      "section_basic_hint": "Tiêu đề, mốc năm và phân loại theo giai đoạn, khu vực.",
+      "section_content": "Nội dung hiển thị",
+      "section_content_hint": "Các đoạn văn hiển thị trên trang chi tiết sự kiện — xuống dòng 2 lần để tách đoạn.",
+      "section_media": "Minh họa & thẻ",
+      "section_media_hint": "Ảnh đại diện của sự kiện và thẻ giúp người xem tìm kiếm."
     },
     "fields": {
       "title": "Tiêu đề",
@@ -1398,10 +1441,16 @@
       "publish": "Xuất bản",
       "unpublish": "Gỡ xuất bản (nháp)",
       "figures": "Nhân vật"
+    },
+    "workspace": {
+      "browser_title": "Trình duyệt sự kiện",
+      "browser_description": "Duyệt nhanh theo giai đoạn để chọn sự kiện cần biên tập hoặc xuất bản.",
+      "same_period": "Các sự kiện cùng giai đoạn"
     }
   },
   "historical_figures": {
     "page_title": "Nhân vật lịch sử",
+    "page_description": "Biên tập nhân vật gắn với từng sự kiện lịch sử và liên kết hồ sơ CCB khi cần.",
     "load_failed": "Không tải được nhân vật.",
     "create_button": "Thêm nhân vật",
     "create_title": "Thêm nhân vật",
@@ -1442,10 +1491,17 @@
     "view_by_event": "Theo sự kiện",
     "view_all": "Tất cả",
     "all_events": "Tất cả sự kiện",
-    "filter_event": "Lọc theo sự kiện"
+    "filter_event": "Lọc theo sự kiện",
+    "workspace": {
+      "browser_title": "Trình duyệt nhân vật",
+      "browser_description": "Nhóm theo sự kiện để duyệt nhanh từng nhân vật trong cùng một bối cảnh lịch sử.",
+      "same_event": "Nhân vật cùng sự kiện",
+      "empty_biography": "Chưa có tiểu sử cho nhân vật này."
+    }
   },
   "articles": {
     "page_title": "Tin tức",
+    "page_description": "Biên tập bài viết tin tức — xuất bản, lên lịch, gắn thẻ và liên kết sự kiện trước khi hiển thị trên cổng tin.",
     "load_failed": "Không tải được bài viết.",
     "create_button": "Thêm bài viết",
     "create_title": "Thêm bài viết",
@@ -1513,6 +1569,28 @@
       "errors": {
         "datetime_required": "Vui lòng chọn thời điểm xuất bản.",
         "datetime_invalid": "Thời điểm không hợp lệ."
+      }
+    },
+    "workspace": {
+      "browser_title": "Danh sách bài viết",
+      "browser_description": "Chọn bài để xem chi tiết, xuất bản hoặc chỉnh sửa nội dung.",
+      "browser_empty": "Không có bài viết trong phạm vi hiện tại.",
+      "detail_empty": "Chọn một bài viết trong danh sách bên trái.",
+      "excerpt_empty": "Chưa có tóm tắt — thêm trong form chỉnh sửa để hiển thị trên cổng tin.",
+      "content_preview": "Xem trước nội dung",
+      "updated_at": "Cập nhật lúc",
+      "scope_all": "Toàn bộ",
+      "scope_all_hint": "Mọi trạng thái — nhóm theo nháp, đã lên lịch và đã xuất bản.",
+      "scope_draft_hint": "Bài chưa xuất bản — cần biên tập hoặc xuất bản.",
+      "scope_scheduled_hint": "Bài đã lên lịch xuất bản theo thời điểm đã chọn.",
+      "scope_published_hint": "Bài đang hiển thị trên cổng tin tức.",
+      "scope_featured": "Tin nổi bật",
+      "scope_featured_hint": "Bài đã xuất bản và được đánh dấu nổi bật trên trang Tin tức.",
+      "metrics": {
+        "views": "Lượt xem",
+        "author": "Tác giả",
+        "published_at": "Ngày xuất bản",
+        "featured_order": "Thứ tự nổi bật"
       }
     }
   },
@@ -1820,7 +1898,7 @@
   "user_history": {
     "eyebrow": "— CỔNG LỊCH SỬ —",
     "title": "Cổng lịch sử",
-    "description": "Chọn một giai đoạn trên dòng thời gian để xem sự kiện tương ứng (1890–1986). Dùng Tra cứu để lọc thêm theo giai đoạn lịch sử hoặc khu vực.",
+    "description": "Chọn một giai đoạn trên dòng thời gian để xem sự kiện tương ứng. Dùng Tra cứu để lọc thêm theo giai đoạn lịch sử hoặc khu vực.",
     "results_title": "Kết quả tra cứu",
     "empty": "Không có sự kiện lịch sử phù hợp.",
     "load_failed": "Không tải được dữ liệu lịch sử.",
@@ -1837,6 +1915,7 @@
     "periods_label": "Lọc theo giai đoạn lịch sử",
     "timeline_label": "Dòng thời gian",
     "phase_label": "Giai đoạn {n}",
+    "phase_other": "Giai đoạn khác",
     "explore_cta": "Khám phá chi tiết",
     "related_section": "Tư liệu liên quan",
     "view_all_media": "Xem tất cả",
@@ -2004,7 +2083,8 @@
       "resources_videos": "Video",
       "resources_documents": "Tài liệu",
       "open_in_library": "Mở trong Thư viện số",
-      "media_count": "{count} tư liệu"
+      "media_count": "{count} tư liệu",
+      "detail_quick_nav": "Đi tới mục"
     },
     "news": {
       "eyebrow": "— TIN TỨC & NGHIÊN CỨU —",
@@ -2304,7 +2384,7 @@
       "editor_size_normal": "Vừa",
       "editor_size_large": "Lớn",
       "editor_size_xlarge": "Rất lớn",
-      "load_failed": "Không tải được thông báo cộng đồng.",
+      "load_failed": "Không tải được Hoạt động cộng đồng.",
       "not_found_title": "Không tìm thấy thông báo",
       "back_to_list": "Quay lại danh sách",
       "type_filter_label": "Lọc theo loại thông báo",

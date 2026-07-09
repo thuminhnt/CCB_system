@@ -3,6 +3,8 @@ import type { PaginatedResult } from "@/features/admin/_shared/crud";
 import type { AdminListQuery } from "@/features/admin/_shared/crud/useAdminList";
 import { fetchHistoricalEvents } from "@/features/admin/historical-events/historicalEventsService";
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
+import { fetchHistoricalFiguresPage } from "@/features/admin/historical-figures/historicalFiguresService";
+import type { HistoricalFigure } from "@/features/admin/historical-figures/historicalFigure.types";
 import { fetchHistoricalPeriods } from "@/features/admin/periods/historicalPeriodsService";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import { filterAdminMediaFiles } from "@/features/admin/media/adminMediaGrouping";
@@ -28,6 +30,7 @@ export function useMediaLibraryPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [media, setMedia] = useState<MediaFile[]>([]);
   const [events, setEvents] = useState<HistoricalEvent[]>([]);
+  const [figures, setFigures] = useState<HistoricalFigure[]>([]);
   const [periods, setPeriods] = useState<HistoricalPeriod[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,18 +44,21 @@ export function useMediaLibraryPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [files, eventPage, periodRows] = await Promise.all([
+      const [files, eventPage, figurePage, periodRows] = await Promise.all([
         fetchMediaFiles(),
         fetchHistoricalEvents({ page: 1, pageSize: 500 }),
+        fetchHistoricalFiguresPage({ page: 1, pageSize: 500 }),
         fetchHistoricalPeriods(),
       ]);
 
       setMedia(files);
       setEvents(eventPage.data);
+      setFigures(figurePage.data);
       setPeriods([...periodRows].sort((a, b) => a.yearStart - b.yearStart));
     } catch (e: unknown) {
       setMedia([]);
       setEvents([]);
+      setFigures([]);
       setPeriods([]);
       appToast.error(formatApiError(e, "media_library.load_failed"));
     } finally {
@@ -92,6 +98,7 @@ export function useMediaLibraryPage() {
     data,
     loading,
     events,
+    figures,
     periods,
     setSearch,
     setPage,

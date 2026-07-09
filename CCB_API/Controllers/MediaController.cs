@@ -44,6 +44,17 @@ public class MediaController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    [HttpPut("{id}/assignment")]
+    public async Task<IActionResult> Assign(Guid id, [FromBody] AssignMediaRequest request)
+    {
+        var userId = JwtHelper.GetUserIdFromClaims(User);
+        var result = await _service.AssignAsync(id, request, userId);
+        if (result.Success && result.Data != null)
+            ApplyAbsoluteUrls(new[] { result.Data });
+
+        return result.Success ? Ok(result) : NotFound(result);
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetByEntity([FromQuery] string? entityType = null, [FromQuery] Guid? entityId = null)

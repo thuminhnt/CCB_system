@@ -98,7 +98,7 @@ export function useHistoricalEventsPageCrud(refresh: () => void | Promise<void>)
   const handlePublish = async (row: HistoricalEvent) => {
     try {
       await publishHistoricalEvent(row.id);
-      appToast.success("historical_events.publish_success");
+      appToast.success(t("historical_events.publish_success"));
       await refresh();
     } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "historical_events.publish_failed"));
@@ -108,7 +108,7 @@ export function useHistoricalEventsPageCrud(refresh: () => void | Promise<void>)
   const handleUnpublish = async (row: HistoricalEvent) => {
     try {
       await unpublishHistoricalEvent(row.id);
-      appToast.success("historical_events.unpublish_success");
+      appToast.success(t("historical_events.unpublish_success"));
       await refresh();
     } catch (e: unknown) {
       appToast.error(formatApiError(e, t, "historical_events.unpublish_failed"));

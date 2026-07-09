@@ -297,7 +297,6 @@
     "media": "Media library",
     "audit_logs": "Audit logs",
     "announcements": "Announcements",
-    "moderation": "Post moderation",
     "group": {
       "shared": "shared",
       "dt1": "DT1 — CCB community",
@@ -699,6 +698,7 @@
     "community_appeal": "Community notice",
     "community_post": "Community post",
     "historical_event": "Historical event",
+    "historical_figure": "Historical figure",
     "article": "Article",
     "tag": "Tag"
   },
@@ -710,9 +710,17 @@
   "media_picker": {
     "title": "Attach media",
     "open": "Manage media",
+    "inline_description": "Upload new files directly to this record or attach unassigned files without leaving the edit form.",
     "upload_new": "Upload a new file to this entity",
     "empty": "No media files yet.",
-    "linked": "Linked"
+    "linked": "Linked",
+    "assign_existing": "Attach this file",
+    "linked_section": "Already attached here",
+    "unassigned_section": "Unassigned files",
+    "linked_empty_title": "No attached media yet",
+    "linked_empty_description": "Upload a new file or attach an unassigned file to give this record its own media.",
+    "unassigned_empty_title": "No unassigned files left",
+    "unassigned_empty_description": "Every current file already has a destination, or you can upload a new one here."
   },
   "media_library": {
     "page_title": "Media library",
@@ -720,6 +728,10 @@
     "search_placeholder": "Search by file name or uploader...",
     "filter_entity": "Linked to",
     "upload_button": "Upload file",
+    "upload_dialog_title": "Upload file and choose target",
+    "upload_submit": "Upload to library",
+    "upload_target_hint": "Choose the correct historical event or historical figure before uploading so the file is attached immediately.",
+    "upload_target_load_failed": "Could not load target options for the upload flow.",
     "link_button": "Add link",
     "link_dialog_title": "Add external link",
     "link_submit": "Add link",
@@ -770,7 +782,46 @@
     "item_count": "{count} items",
     "showing_media": "{count} items",
     "empty_type_title": "No {type} yet",
-    "empty_type_description": "There are no items of this type, or none match the current filters."
+    "empty_type_description": "There are no items of this type, or none match the current filters.",
+    "page_description": "The central hub for attaching images, videos and documents to historical events and figures — all media shown in the Digital Library and content pages is managed here.",
+    "view_mode_label": "View mode",
+    "view_grouped": "By period",
+    "view_all": "All files",
+    "scope_label": "Library scope",
+    "scope_all": "Everything",
+    "upload_hint": "Uploading from here now opens a target step so you can place the file into the right historical event or historical figure before it enters the library.",
+    "unassigned_upload_hint": "Prioritize attaching unassigned files below, or upload a new file and choose the target during upload.",
+    "unassigned_scope_hint": "Assignment queue — choose a target for files not linked to any event or figure yet.",
+    "unassigned_list_title": "Unassigned files",
+    "unassigned_list_description": "Each file must be linked to a historical event or figure to appear in the right context.",
+    "unassigned_empty_title": "No unassigned files",
+    "unassigned_empty_description": "Every file currently has a target. Upload a new file and choose its target in the upload flow.",
+    "assignment_hub": {
+      "title": "Media assignment flow",
+      "description": "The media library is the only place to attach media to historical events and figures.",
+      "pending": "{count} files awaiting assignment",
+      "step_label": "Step {step}",
+      "step_upload": "Upload a new file — choose an event or figure during upload.",
+      "step_pick": "Or pick an unassigned file from the list below.",
+      "step_assign": "Click Attach media → choose target → save so the file appears in the right context."
+    },
+    "figure_hint": "Historical figure mode lets you filter and attach media directly to each figure, beyond a single cover image.",
+    "unlinked_group_title": "Files not linked to a historical event",
+    "unlinked_group_hint": "Includes files that belong to other content (articles, profiles...) or are unassigned - see the badge on each card.",
+    "assignment": {
+      "open": "Attach media",
+      "title": "Choose a media target",
+      "description": "Select the historical event or historical figure that should own this file in the digital library.",
+      "entity_type": "Target type",
+      "select_event": "Select a historical event",
+      "select_figure": "Select a historical figure",
+      "select_event_required": "Please select a historical event.",
+      "select_figure_required": "Please select a historical figure.",
+      "submit": "Save media target",
+      "success": "Media target updated.",
+      "failed": "Could not update the media target.",
+      "load_failed": "Could not load events and figures for media assignment."
+    }
   },
   "admin": {
     "bulk": {
@@ -825,25 +876,6 @@
       "user_required": "User ID is required.",
       "event_required": "Please select an event.",
       "no_recipients": "No matching recipients."
-    }
-  },
-  "moderation": {
-    "page_title": "Post moderation",
-    "load_failed": "Could not load posts.",
-    "search_placeholder": "Search by content or author...",
-    "empty_title": "No posts",
-    "empty_description": "No community posts in the feed yet.",
-    "entity_name": "post",
-    "delete_title": "Remove post",
-    "delete_description": "Remove post by {author}? This cannot be undone.",
-    "delete_success": "Post removed.",
-    "delete_failed": "Could not remove post.",
-    "fields": {
-      "author": "Author",
-      "content": "Content",
-      "likes": "Likes",
-      "comments": "Comments",
-      "created_at": "Posted at"
     }
   },
   "audit_logs": {
@@ -1345,10 +1377,13 @@
   },
   "historical_events": {
     "page_title": "Historical events",
+    "page_description": "Manage the content shown on the History portal (/history). Only events in Published status are visible to visitors.",
     "load_failed": "Could not load historical events.",
     "create_button": "Add event",
     "create_title": "Add historical event",
+    "create_description": "New events start as Draft — click Publish in the list when the content is ready.",
     "edit_title": "Edit historical event",
+    "edit_description": "Update the event content. You can attach images, media and related content at the bottom of the form.",
     "create_success": "Event created.",
     "save_success": "Event saved.",
     "delete_success": "Event deleted.",
@@ -1370,6 +1405,14 @@
       "summary": "Import done: {success}/{total} rows succeeded.",
       "failed": "Historical event import failed.",
       "template_failed": "Could not download historical event template."
+    },
+    "form": {
+      "section_basic": "Basic information",
+      "section_basic_hint": "Title, year range and classification by period and region.",
+      "section_content": "Display content",
+      "section_content_hint": "Paragraphs shown on the event detail page — press Enter twice to separate paragraphs.",
+      "section_media": "Illustration & tags",
+      "section_media_hint": "The event cover image and tags that help visitors search."
     },
     "fields": {
       "title": "Title",
@@ -1398,10 +1441,16 @@
       "publish": "Publish",
       "unpublish": "Unpublish (draft)",
       "figures": "Figures"
+    },
+    "workspace": {
+      "browser_title": "Event browser",
+      "browser_description": "Browse by period to pick the event you want to edit, review, or publish.",
+      "same_period": "Events in the same period"
     }
   },
   "historical_figures": {
     "page_title": "Historical figures",
+    "page_description": "Edit the figures connected to each historical event and link veteran profiles when needed.",
     "load_failed": "Could not load figures.",
     "create_button": "Add figure",
     "create_title": "Add figure",
@@ -1442,10 +1491,17 @@
     "view_by_event": "By event",
     "view_all": "All",
     "all_events": "All events",
-    "filter_event": "Filter by event"
+    "filter_event": "Filter by event",
+    "workspace": {
+      "browser_title": "Figure browser",
+      "browser_description": "Group figures by event so editors can work within the right historical context.",
+      "same_event": "Figures in the same event",
+      "empty_biography": "No biography has been added for this figure yet."
+    }
   },
   "articles": {
     "page_title": "News",
+    "page_description": "Editorial workspace for news articles — publish, schedule, tag and link events before they appear on the public news portal.",
     "load_failed": "Could not load articles.",
     "create_button": "Add article",
     "create_title": "Add article",
@@ -1513,6 +1569,28 @@
       "errors": {
         "datetime_required": "Please choose a publish time.",
         "datetime_invalid": "Invalid date/time."
+      }
+    },
+    "workspace": {
+      "browser_title": "Article list",
+      "browser_description": "Select an article to review details, publish or edit content.",
+      "browser_empty": "No articles in the current scope.",
+      "detail_empty": "Select an article from the list on the left.",
+      "excerpt_empty": "No excerpt yet — add one in the edit form for the news portal listing.",
+      "content_preview": "Content preview",
+      "updated_at": "Updated at",
+      "scope_all": "All",
+      "scope_all_hint": "Every status — grouped by draft, scheduled and published.",
+      "scope_draft_hint": "Unpublished articles — needs editing or publishing.",
+      "scope_scheduled_hint": "Articles scheduled for future publication.",
+      "scope_published_hint": "Articles currently visible on the news portal.",
+      "scope_featured": "Featured",
+      "scope_featured_hint": "Published articles marked as featured on the News page.",
+      "metrics": {
+        "views": "Views",
+        "author": "Author",
+        "published_at": "Published",
+        "featured_order": "Featured order"
       }
     }
   },
@@ -1821,7 +1899,7 @@
   "user_history": {
     "eyebrow": "— HISTORY PORTAL —",
     "title": "History portal",
-    "description": "Pick a stage on the timeline to view its events (1890–1986). Use Search for historical period or region filters.",
+    "description": "Pick a stage on the timeline to view its events. Use Search for historical period or region filters.",
     "results_title": "Search results",
     "empty": "No matching historical events.",
     "load_failed": "Could not load history data.",
@@ -1838,6 +1916,7 @@
     "periods_label": "Filter by historical period",
     "timeline_label": "Timeline",
     "phase_label": "Phase {n}",
+    "phase_other": "Other period",
     "explore_cta": "Explore details",
     "related_section": "Related materials",
     "view_all_media": "View all",
@@ -2005,7 +2084,8 @@
       "resources_videos": "Videos",
       "resources_documents": "Documents",
       "open_in_library": "Open in Digital library",
-      "media_count": "{count} media"
+      "media_count": "{count} media",
+      "detail_quick_nav": "Jump to section"
     },
     "news": {
       "eyebrow": "— NEWS & RESEARCH —",

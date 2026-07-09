@@ -19,6 +19,7 @@ export type HistoricalEventPayload = {
   overview?: string | null;
   historicalContext?: string | null;
   keyDevelopments?: string | null;
+  imageUrl?: string | null;
   yearStart: number;
   yearEnd?: number | null;
   tagIds?: string[] | null;

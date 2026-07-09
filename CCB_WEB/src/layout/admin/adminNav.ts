@@ -7,7 +7,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/dashboard", labelKey: "menu.dashboard" },
       { to: "/admin/announcements", labelKey: "menu.announcements" },
-      { to: "/admin/moderation", labelKey: "menu.moderation" },
       { to: "/admin/media", labelKey: "menu.media" },
       { to: "/admin/audit-logs", labelKey: "menu.audit_logs" },
     ],
