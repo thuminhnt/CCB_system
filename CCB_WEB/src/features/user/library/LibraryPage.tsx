@@ -188,7 +188,9 @@ export function LibraryPage() {
 
               {visibleCount === 0 ? (
                 <div className="uc-lib-empty uc-lib-empty--inline">
-                  {t("user_library.empty_filtered")}
+                  {activeItem.mediaCount === 0
+                    ? t("user_library.empty_event_media")
+                    : t("user_library.empty_filtered")}
                 </div>
               ) : (
                 <LibraryMediaGrid

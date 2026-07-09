@@ -10,13 +10,9 @@ import { formatHistoryEventYearLabel } from "@/features/user/history/historyStag
 import { YearTimelineRail } from "@/features/user/history/YearTimelineRail";
 import { HistoryTimelineDrawer } from "@/features/user/history/HistoryTimelineDrawer";
 import {
-  buildHistoryTimelinePages,
-  buildHistoryTimelineStages,
-  collectStagesWithEvents,
-  findPageIndexForStage,
-  formatHistoryTimelineStageLabel,
-  type HistoryTimelineStage,
-} from "@/features/user/history/historyTimeline.constants";
+  buildPortalTimelinePhases,
+  flattenPortalTimelinePhases,
+} from "@/features/user/_shared/timeline/portalTimeline";
 import type { MediaFile } from "@/shared/media/media.types";
 import { CardEmptyState, ContentLoadingState } from "@/shared/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -53,24 +49,21 @@ export function HistoricalEventsTimeline({
   const mainRef = useRef<HTMLDivElement>(null);
   const railScrollRef = useRef<HTMLDivElement>(null);
   const initializedRef = useRef(false);
-  const [activePageIndex, setActivePageIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
-  const stages = useMemo(() => buildHistoryTimelineStages(events), [events]);
-
-  const pages = useMemo(
-    () => buildHistoryTimelinePages(stages, events),
-    [stages, events]
+  const timelinePhases = useMemo(
+    () => buildPortalTimelinePhases(events, periods, t("user_library.uncategorized_period")),
+    [events, periods, t]
   );
 
-  const stagesWithEvents = useMemo(
-    () => collectStagesWithEvents(stages, events),
-    [stages, events]
+  const timelineItems = useMemo(
+    () => flattenPortalTimelinePhases(timelinePhases),
+    [timelinePhases]
   );
 
-  const activePage = pages[activePageIndex] ?? null;
-  const selectedStage = activePage?.stage ?? null;
-  const activeEvent = activePage?.event ?? null;
+  const activeItem = timelineItems[activeIndex] ?? null;
+  const activeEvent = activeItem?.event ?? null;
 
   const activeMedia = useMemo(
     () => (activeEvent ? mediaByEventId[activeEvent.id] ?? [] : []),
@@ -87,37 +80,33 @@ export function HistoricalEventsTimeline({
   }, [activeEvent, activeSplit.images, covers]);
 
   useEffect(() => {
-    if (initializedRef.current || pages.length === 0) return;
+    if (initializedRef.current || timelineItems.length === 0) return;
     if (!loading) {
       initializedRef.current = true;
-      const firstWithEvent = pages.findIndex((page) => page.event != null);
-      if (firstWithEvent >= 0) {
-        setActivePageIndex(firstWithEvent);
-      }
     }
-  }, [loading, pages]);
+  }, [loading, timelineItems.length]);
 
   useEffect(() => {
-    setActivePageIndex((current) => {
-      if (current < pages.length) return current;
-      return Math.max(0, pages.length - 1);
+    setActiveIndex((current) => {
+      if (current < timelineItems.length) return current;
+      return Math.max(0, timelineItems.length - 1);
     });
-  }, [pages.length]);
+  }, [timelineItems.length]);
 
   const scrollContentToTop = () => {
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const goToPageIndex = (index: number) => {
-    if (index < 0 || index >= pages.length) return;
-    setActivePageIndex(index);
+  const goToIndex = (index: number) => {
+    if (index < 0 || index >= timelineItems.length) return;
+    setActiveIndex(index);
     scrollContentToTop();
   };
 
-  const handleStageSelect = (stage: HistoryTimelineStage) => {
-    const index = findPageIndexForStage(pages, stage.id);
-    if (index >= 0) goToPageIndex(index);
+  const handleEventSelect = (eventId: string) => {
+    const index = timelineItems.findIndex((item) => item.event.id === eventId);
+    if (index >= 0) goToIndex(index);
   };
 
   const openLightbox = (items: MediaFile[], index: number, title: string) => {
@@ -132,7 +121,7 @@ export function HistoricalEventsTimeline({
     );
   }
 
-  if (!loading && events.length === 0) {
+  if (!loading && timelineItems.length === 0) {
     return (
       <div className="uc-history__content flex flex-1 items-center justify-center">
         <CardEmptyState className="uc-history-empty">{emptyLabel}</CardEmptyState>
@@ -140,16 +129,16 @@ export function HistoricalEventsTimeline({
     );
   }
 
-  const panelKey = `${selectedStage?.id ?? "none"}-${activeEvent?.id ?? "empty"}`;
+  const panelKey = activeEvent?.id ?? "empty";
 
   const eventPager = (
     <PortalEventPager
-      current={activePageIndex + 1}
-      total={Math.max(pages.length, 1)}
-      canPrev={activePageIndex > 0}
-      canNext={activePageIndex < pages.length - 1}
-      onPrev={() => goToPageIndex(activePageIndex - 1)}
-      onNext={() => goToPageIndex(activePageIndex + 1)}
+      current={activeIndex + 1}
+      total={Math.max(timelineItems.length, 1)}
+      canPrev={activeIndex > 0}
+      canNext={activeIndex < timelineItems.length - 1}
+      onPrev={() => goToIndex(activeIndex - 1)}
+      onNext={() => goToIndex(activeIndex + 1)}
     />
   );
 
@@ -180,17 +169,8 @@ export function HistoricalEventsTimeline({
                 split={activeSplit}
                 onOpenLightbox={openLightbox}
               />
-            ) : selectedStage ? (
-              <section className="uc-history-stage-empty" aria-labelledby="history-stage-empty-title">
-                <p id="history-stage-empty-title" className="uc-history-stage-empty__year">
-                  {formatHistoryTimelineStageLabel(selectedStage)}
-                </p>
-                <CardEmptyState bordered={false} className="uc-history-empty">
-                  {events.length === 0 ? emptyLabel : t("user_history.stage_empty")}
-                </CardEmptyState>
-              </section>
             ) : (
-              <CardEmptyState className="uc-history-empty">{t("user_history.pick_stage")}</CardEmptyState>
+              <CardEmptyState className="uc-history-empty">{emptyLabel}</CardEmptyState>
             )}
             {eventPager}
           </div>
@@ -200,12 +180,9 @@ export function HistoricalEventsTimeline({
       <HistoryTimelineDrawer>
         <YearTimelineRail
           variant="drawer"
-          stages={stages}
-          selectedStageId={selectedStage?.id ?? null}
-          stagesWithEvents={stagesWithEvents}
-          periods={periods}
-          events={events}
-          onStageSelect={handleStageSelect}
+          phases={timelinePhases}
+          activeEventId={activeEvent?.id ?? null}
+          onEventSelect={handleEventSelect}
           scrollContainerRef={railScrollRef}
         />
       </HistoryTimelineDrawer>

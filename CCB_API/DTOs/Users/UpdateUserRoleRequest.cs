@@ -15,6 +15,7 @@ public class UpdateUserRequest
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
+    public string? Phone { get; set; }
     public string? PreferredLanguage { get; set; }
     public string? PreferredTheme { get; set; }
     public bool IsActive { get; set; }

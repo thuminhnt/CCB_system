@@ -3,6 +3,7 @@ import { fetchHistoricalPeriods } from "@/features/admin/periods/historicalPerio
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import { fetchHistoricalEventsTimeline } from "@/features/user/history/historyTimelineService";
+import { sortPortalTimelineEvents } from "@/features/user/_shared/timeline/portalTimeline";
 import { fetchMediaFiles } from "@/shared/media/mediaService";
 import type { MediaFile } from "@/shared/media/media.types";
 import type { I18nContextValue } from "@/i18n/context";
@@ -42,13 +43,9 @@ export function useLibraryVisualData({
 
         setMedia(files);
         setEvents(
-          timelineEvents
-            .filter((event) => event.status === "published")
-            .sort(
-              (a, b) =>
-                a.yearStart - b.yearStart ||
-                (a.yearEnd ?? a.yearStart) - (b.yearEnd ?? b.yearStart)
-            )
+          sortPortalTimelineEvents(
+            timelineEvents.filter((event) => event.status === "published")
+          )
         );
         setPeriods([...periodRows].sort((a, b) => a.yearStart - b.yearStart));
       } catch (e: unknown) {

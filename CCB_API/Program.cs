@@ -108,9 +108,18 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // CORS
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+if (corsOrigins is null or { Length: 0 })
+{
+    var frontendBaseUrl = builder.Configuration["App:FrontendBaseUrl"];
+    corsOrigins = string.IsNullOrWhiteSpace(frontendBaseUrl)
+        ? new[] { "http://localhost:5173", "http://localhost:3000" }
+        : new[] { frontendBaseUrl.TrimEnd('/') };
+}
+
 builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+        policy.WithOrigins(corsOrigins)
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()));

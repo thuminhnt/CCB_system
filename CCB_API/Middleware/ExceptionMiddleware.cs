@@ -59,11 +59,7 @@ public class ExceptionMiddleware
 
         context.Response.StatusCode = statusCode;
 
-        var response = ApiResponse<object>.Fail(
-            error,
-            statusCode == (int)HttpStatusCode.InternalServerError
-                ? new List<string> { exception.Message }
-                : null);
+        var response = ApiResponse<object>.Fail(error);
         response.TraceId = context.TraceIdentifier;
 
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };

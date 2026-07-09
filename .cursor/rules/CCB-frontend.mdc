@@ -813,6 +813,7 @@ Khi review frontend code, kiểm tra:
 - đã dùng `@/ui` (`src/ui`) thay vì tự viết primitive UI trong feature (mục 8)
 - vùng cuộn dùng scrollbar chung (`ScrollArea` / `ccb-scroll`), không tự style `::-webkit-scrollbar` trong feature (mục 8.2)
 - portal page: `var(--uc-portal-max, 1760px)` có fallback; **không** `min-height:100%` trên `.vcb-portal`/`.uc-portal`; footer ghim đáy bằng flex-col + `margin-top:auto`; shell veteran/user đồng bộ reset scroll khi đổi route (mục 14.0.2)
+- portal shell: **không** band tiêu đề page-level khi menu đã đủ — `hideBand` mặc định (mục 14.0.3)
 - UI mới (landing/redesign, không phải CRUD admin thuần) đã đọc skill UI phù hợp theo `.cursor/rules/CCB-agent-skills.mdc` chưa
 - lỗi validation có nằm dưới input (`FormField`) đúng mục 9.1 không
 - lỗi/thành công chung có dùng `appToast` thay vì banner trang không
@@ -909,7 +910,7 @@ Trong `main` của shell, **không** bọc page bằng `max-w-*` hẹp tùy ti�
 | Quy tắc | Làm đúng | Tránh |
 |---------|----------|--------|
 | **Chiều ngang** | Root page `w-full`; list/card dùng **grid responsive** (`sm:grid-cols-2`, `xl:grid-cols-3`…) để lấp đầy vùng `main` | Một cột hẹp giữa màn hình rộng; hai block cùng chức năng xếp dọc khi còn chỗ ngang |
-| **Header page** | Hàng đầu: **tiêu đề + mô tả** (trái) và **action/toggle** (phải, `justify-between`) | Nút chuyển view nằm xa tiêu đề hoặc lặp tiêu đề ở block con |
+| **Header page (list có toggle)** | Hàng đầu trong **nội dung**: `PageViewHeader` + `actions` (vd. `SegmentToggle`) — **không** band `.uc-portal__band` (mục 14.0.3) | Band portal lặp tiêu đề menu; nút toggle xa nội dung |
 | **Toggle view** | Dùng `shared/ui/SegmentToggle.tsx` (pattern admin `UsersPage`); một slot nội dung; `description` có thể đổi theo tab | Nút outline đơn lẻ; copy markup toggle inline; hiển thị đồng thời hai view |
 | **Avatar CCB** | Dùng `shared/veteran/VeteranAvatar.tsx` + `resolveMediaUrl`; API connection trả `veteran*AvatarUrl` | Chỉ hiện tên text trong list kết nối |
 | **List trong card dashboard** | Bọc `<ul>` / nội dung dài bằng `CardListScroll` (`@/shared/ui`): `max-h-72` + `overflow-y-auto`; card `flex flex-col`, header `shrink-0`, `CardContent` `min-h-0` | Để list kéo dài card/page khi nhiều bản ghi |
@@ -932,6 +933,23 @@ Trang cổng user/veteran render trong `.user-shell__main` (window scroll qua Le
 **Chuẩn tham chiếu:** `VeteranDashboard.tsx` (page portal “đúng” — không band, không `min-height`), `userPortalPages.css` (`.uc-portal*`), `userCinematic.css` (`.user-shell__main` flex-col + footer), `veteranPortal.css` (`.vcb-portal`).
 
 **Sai:** `var(--uc-portal-max)` không fallback; `min-height:100%` trên `.vcb-portal`/`.uc-portal`; shell veteran thiếu reset scroll + `ScrollTrigger.refresh()` mà user shell có.
+
+### 14.0.3 Không band tiêu đề trang portal (`.uc-portal__band`) — mặc định ẩn
+
+Band cream/maroon với `title` + `description` lớn trên `UserPortalPageShell` / `VeteranPortalPageShell` **không cần thiết** khi sidebar, header shell, hoặc menu đã cho biết người dùng đang ở trang nào. **Mặc định dùng `hideBand`** — không render `.uc-portal__band`.
+
+| Làm đúng | Tránh |
+|----------|--------|
+| `hideBand` trên shell portal; vào thẳng nội dung (form, list, timeline) | `title={t("profile.title")}` + `description` dài lặp menu (“Hồ sơ cá nhân”, “Cập nhật thông tin…”) |
+| `PageMeta` cho SEO/tab title khi cần | Band chỉ để hiển thị tên trang đã có ở nav |
+| Tiêu đề **section** trong nội dung (`h2` card, `PageViewHeader` khi có toggle/filter) | `uc-portal__title` page-level trùng sidebar |
+| `title` prop shell chỉ để thỏa type / a11y khi `hideBand` — không hiển thị | `eyebrow` + `description` trên band form đơn |
+
+**Ngoại lệ (hiếm):** band chỉ khi có **action thật** gắn band (filter tab ngang, `SegmentToggle`, nút primary) mà không có vị trí hợp lý trong body — vẫn **không** thêm `description` marketing dài.
+
+**Mẫu:** `ProfilePage.tsx`, `HistoryPage.tsx`, `SavedBookmarksPage.tsx` — `hideBand`; tiêu đề form trong `uc-profile__card-title`.
+
+**Admin CRUD:** `PageHeader` trong `AdminListPageShell` — **khác** band portal; rule này chỉ áp `UserPortalPageShell` / `VeteranPortalPageShell` và trang cross-role (`/profile`, `/notifications`).
 
 ### 14.1 Notifications (cross-role — không phải admin)
 

@@ -4,6 +4,8 @@ import "@/features/user/_shared/portal/userPortalPages.css";
 import "@/features/veteran/_shared/shell/veteranPortal.css";
 
 type VeteranPortalPageShellProps = {
+  /** Hide the cream title band — sidebar/header đã đủ ngữ cảnh (mục 14.0.3). */
+  hideBand?: boolean;
   eyebrow?: string;
   title: string;
   description?: string;
@@ -16,6 +18,7 @@ type VeteranPortalPageShellProps = {
 
 /** Page chrome cổng CCB — dùng chung band maroon + canvas kem với portal user. */
 export function VeteranPortalPageShell({
+  hideBand,
   eyebrow,
   title,
   description,
@@ -27,6 +30,7 @@ export function VeteranPortalPageShell({
   return (
     <UserPortalPageShell
       rootRef={rootRef}
+      hideBand={hideBand}
       eyebrow={eyebrow ?? undefined}
       title={title}
       description={description}

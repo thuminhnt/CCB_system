@@ -1,6 +1,10 @@
 import type { HistoricalEvent } from "@/features/admin/historical-events/historicalEvent.types";
 import type { HistoricalPeriod } from "@/features/admin/periods/historicalPeriod.types";
 import type { MediaFile } from "@/shared/media/media.types";
+import {
+  buildPortalTimelinePhases,
+  formatPortalEventYearLabel,
+} from "@/features/user/_shared/timeline/portalTimeline";
 
 export type LibraryEventGroup = {
   event: HistoricalEvent;
@@ -45,29 +49,12 @@ export function splitEventMedia(media: MediaFile[]): LibraryEventMedia {
   return result;
 }
 
-function resolvePeriodMeta(
-  periodId: string | null,
-  periodById: Map<string, HistoricalPeriod>,
-  uncategorizedLabel: string
-): { name: string; yearStart: number } {
-  if (!periodId) {
-    return { name: uncategorizedLabel, yearStart: Number.MAX_SAFE_INTEGER };
-  }
-  const period = periodById.get(periodId);
-  return {
-    name: period?.name ?? uncategorizedLabel,
-    yearStart: period?.yearStart ?? Number.MAX_SAFE_INTEGER,
-  };
-}
-
 export function groupLibraryMediaByPeriod(
   media: MediaFile[],
   events: HistoricalEvent[],
   periods: HistoricalPeriod[],
   uncategorizedPeriodLabel: string
 ): LibraryPeriodGroup[] {
-  const eventById = new Map(events.map((event) => [event.id, event]));
-  const periodById = new Map(periods.map((period) => [period.id, period]));
   const mediaByEventId = new Map<string, MediaFile[]>();
 
   for (const file of media) {
@@ -78,43 +65,15 @@ export function groupLibraryMediaByPeriod(
     }
   }
 
-  const periodBuckets = new Map<string | null, LibraryPeriodGroup>();
-
-  for (const [eventId, files] of mediaByEventId) {
-    const knownEvent = eventById.get(eventId);
-    if (!knownEvent) continue;
-    const periodId = knownEvent?.periodId ?? null;
-    const periodMeta = resolvePeriodMeta(
-      periodId,
-      periodById,
-      uncategorizedPeriodLabel
-    );
-
-    if (!periodBuckets.has(periodId)) {
-      periodBuckets.set(periodId, {
-        periodId,
-        periodName: knownEvent?.periodName ?? periodMeta.name,
-        yearStart: periodMeta.yearStart,
-        events: [],
-      });
-    }
-
-    periodBuckets.get(periodId)!.events.push({
-      event: knownEvent,
-      media: files,
-    });
-  }
-
-  return [...periodBuckets.values()]
-    .map((group) => ({
-      ...group,
-      events: [...group.events].sort(
-        (a, b) =>
-          a.event.yearStart - b.event.yearStart ||
-          a.event.title.localeCompare(b.event.title, "vi")
-      ),
-    }))
-    .sort((a, b) => a.yearStart - b.yearStart || a.periodName.localeCompare(b.periodName, "vi"));
+  return buildPortalTimelinePhases(events, periods, uncategorizedPeriodLabel).map((phase) => ({
+    periodId: phase.periodId,
+    periodName: phase.periodName,
+    yearStart: phase.yearStart,
+    events: phase.items.map((item) => ({
+      event: item.event,
+      media: mediaByEventId.get(item.event.id) ?? [],
+    })),
+  }));
 }
 
 function matchesKeyword(
@@ -205,10 +164,7 @@ export function collectLibraryPeriodOptions(
 }
 
 export function formatEventYearLabel(event: HistoricalEvent): string {
-  if (event.yearEnd != null && event.yearEnd !== event.yearStart) {
-    return `${event.yearStart}–${event.yearEnd}`;
-  }
-  return String(event.yearStart);
+  return formatPortalEventYearLabel(event);
 }
 
 export type LibraryTimelineItem = {
@@ -235,7 +191,7 @@ export function buildLibraryTimelineItems(
       lastPeriodId = group.periodId;
     }
     for (const entry of group.events) {
-      if (entry.event.id === "__unlinked__" || entry.media.length === 0) continue;
+      if (entry.event.id === "__unlinked__") continue;
       items.push({
         event: entry.event,
         media: entry.media,
