@@ -3,7 +3,19 @@ import { VETERAN_STATUSES } from "@/features/admin/veterans/veteran.types";
 export type AccountForm = {
   fullName: string;
   email: string;
+  phone: string;
   avatarUrl: string;
+  preferredLanguage: string;
+  preferredTheme: string;
+};
+
+export type ProfileMeta = {
+  nationalId: string;
+  roles: string[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string | null;
+  mustChangePassword: boolean;
 };
 
 export type VeteranProfileForm = {
@@ -21,6 +33,15 @@ export type VeteranFieldErrors = Partial<Record<keyof VeteranProfileForm, string
 const MIN_YEAR = 1900;
 const MAX_YEAR = new Date().getFullYear() + 1;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_MAX_LENGTH = 20;
+
+function normalizePhone(value: string): string {
+  return value.replace(/[^\d+]/g, "").slice(0, PHONE_MAX_LENGTH);
+}
+
+export function sanitizeProfilePhone(value: string): string {
+  return normalizePhone(value);
+}
 
 function parseYear(value: string): number | null {
   const trimmed = value.trim();
@@ -48,6 +69,10 @@ export function validateAccountForm(
     errs.email = t("validation.required");
   } else if (!EMAIL_RE.test(email)) {
     errs.email = t("validation.email_invalid");
+  }
+  const phone = normalizePhone(form.phone);
+  if (phone && phone.length < 8) {
+    errs.phone = t("validation.phone_invalid");
   }
   return errs;
 }

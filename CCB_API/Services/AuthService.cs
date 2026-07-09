@@ -340,6 +340,8 @@ public class AuthService : IAuthService
 
         if (request.AvatarUrl != null)
             user.AvatarUrl = request.AvatarUrl;
+        if (request.Phone != null)
+            user.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
         if (!string.IsNullOrWhiteSpace(request.PreferredLanguage))
             user.PreferredLanguage = request.PreferredLanguage;
         if (!string.IsNullOrWhiteSpace(request.PreferredTheme))

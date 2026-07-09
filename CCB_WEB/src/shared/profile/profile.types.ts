@@ -2,6 +2,9 @@ export type ProfileUser = {
   id: string;
   fullName: string;
   email: string;
+  nationalId?: string | null;
+  phone?: string | null;
+  mustChangePassword?: boolean;
   avatarUrl: string | null;
   verificationStatus?: string;
   isActive: boolean;
@@ -16,6 +19,7 @@ export type UpdateProfilePayload = {
   fullName: string;
   email: string;
   avatarUrl?: string | null;
+  phone?: string | null;
   preferredLanguage?: string;
   preferredTheme?: string;
 };
