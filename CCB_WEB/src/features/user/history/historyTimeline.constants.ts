@@ -10,29 +10,36 @@ export type HistoryTimelineStage = {
   yearEnd: number;
 };
 
-export const HISTORY_TIMELINE_STAGES: HistoryTimelineStage[] = [
-  { id: "1890", yearStart: 1890, yearEnd: 1890 },
-  { id: "1897-1914", yearStart: 1897, yearEnd: 1914 },
-  { id: "1911-1918", yearStart: 1911, yearEnd: 1918 },
-  { id: "1919-1920", yearStart: 1919, yearEnd: 1920 },
-  { id: "1925-1929", yearStart: 1925, yearEnd: 1929 },
-  { id: "1930-1931", yearStart: 1930, yearEnd: 1931 },
-  { id: "1936-1939", yearStart: 1936, yearEnd: 1939 },
-  { id: "1939-1941", yearStart: 1939, yearEnd: 1941 },
-  { id: "1944-1945", yearStart: 1944, yearEnd: 1945 },
-  { id: "1946-1947", yearStart: 1946, yearEnd: 1947 },
-  { id: "1950-1951", yearStart: 1950, yearEnd: 1951 },
-  { id: "1953-1954", yearStart: 1953, yearEnd: 1954 },
-  { id: "1954-1960", yearStart: 1954, yearEnd: 1960 },
-  { id: "1961-1965", yearStart: 1961, yearEnd: 1965 },
-  { id: "1965-1968", yearStart: 1965, yearEnd: 1968 },
-  { id: "1969-1973", yearStart: 1969, yearEnd: 1973 },
-  { id: "1975", yearStart: 1975, yearEnd: 1975 },
-  { id: "1976-1977", yearStart: 1976, yearEnd: 1977 },
-  { id: "1978-1979", yearStart: 1978, yearEnd: 1979 },
-  { id: "1980-1985", yearStart: 1980, yearEnd: 1985 },
-  { id: "1986", yearStart: 1986, yearEnd: 1986 },
-];
+/**
+ * Sinh mốc timeline từ chính dữ liệu sự kiện của backend — mỗi khoảng năm
+ * (yearStart–yearEnd) duy nhất là một mốc, nên mọi sự kiện admin tạo đều
+ * hiển thị (không bị giới hạn bởi khung năm cố định).
+ */
+export function buildHistoryTimelineStages(
+  events: { yearStart: number; yearEnd?: number | null }[]
+): HistoryTimelineStage[] {
+  if (events.length === 0) return [];
+
+  const sorted = [...events].sort(
+    (a, b) =>
+      a.yearStart - b.yearStart ||
+      (a.yearEnd ?? a.yearStart) - (b.yearEnd ?? b.yearStart)
+  );
+
+  const seen = new Set<string>();
+  const stages: HistoryTimelineStage[] = [];
+  for (const event of sorted) {
+    const yearEnd = event.yearEnd ?? event.yearStart;
+    const id =
+      yearEnd === event.yearStart
+        ? String(event.yearStart)
+        : `${event.yearStart}-${yearEnd}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    stages.push({ id, yearStart: event.yearStart, yearEnd });
+  }
+  return stages;
+}
 
 export type HistoryTimelineStageGroup = {
   period: HistoricalPeriod;
@@ -45,33 +52,52 @@ export function formatHistoryTimelineStageLabel(stage: HistoryTimelineStage): st
     : `${stage.yearStart}–${stage.yearEnd}`;
 }
 
-function periodContainsStage(period: HistoricalPeriod, stage: HistoryTimelineStage): boolean {
-  return stage.yearStart >= period.yearStart && stage.yearEnd <= period.yearEnd;
+function periodStageOverlap(period: HistoricalPeriod, stage: HistoryTimelineStage): number {
+  return (
+    Math.min(stage.yearEnd, period.yearEnd) - Math.max(stage.yearStart, period.yearStart)
+  );
 }
 
+/** Giai đoạn khớp nhất theo độ trùng năm — không bỏ sót stage lệch biên giai đoạn. */
 export function findContainingPeriod(
   stage: HistoryTimelineStage,
   periods: HistoricalPeriod[]
 ): HistoricalPeriod | undefined {
-  const matches = periods.filter((period) => periodContainsStage(period, stage));
-  if (matches.length === 0) return undefined;
-  return matches.reduce((best, period) => {
-    const bestSpan = best.yearEnd - best.yearStart;
-    const periodSpan = period.yearEnd - period.yearStart;
-    return periodSpan < bestSpan ? period : best;
-  });
+  let best: HistoricalPeriod | undefined;
+  let bestOverlap = -1;
+  for (const period of periods) {
+    const overlap = periodStageOverlap(period, stage);
+    if (overlap < 0) continue;
+    const isBetter =
+      overlap > bestOverlap ||
+      (overlap === bestOverlap &&
+        best != null &&
+        period.yearEnd - period.yearStart < best.yearEnd - best.yearStart);
+    if (isBetter) {
+      best = period;
+      bestOverlap = overlap;
+    }
+  }
+  return best;
 }
+
+const OTHER_PERIOD_ID = "__history_other_period__";
 
 export function groupHistoryTimelineStages(
   stages: HistoryTimelineStage[],
-  periods: HistoricalPeriod[]
+  periods: HistoricalPeriod[],
+  fallbackPeriodName: string
 ): HistoryTimelineStageGroup[] {
   const sortedPeriods = [...periods].sort((a, b) => a.yearStart - b.yearStart);
   const groups = new Map<string, HistoryTimelineStageGroup>();
+  const orphanStages: HistoryTimelineStage[] = [];
 
   for (const stage of stages) {
     const period = findContainingPeriod(stage, sortedPeriods);
-    if (!period) continue;
+    if (!period) {
+      orphanStages.push(stage);
+      continue;
+    }
 
     const existing = groups.get(period.id);
     if (existing) {
@@ -81,9 +107,23 @@ export function groupHistoryTimelineStages(
     }
   }
 
-  return sortedPeriods
+  const result = sortedPeriods
     .map((period) => groups.get(period.id))
     .filter((group): group is HistoryTimelineStageGroup => group != null && group.stages.length > 0);
+
+  if (orphanStages.length > 0) {
+    result.push({
+      period: {
+        id: OTHER_PERIOD_ID,
+        name: fallbackPeriodName,
+        yearStart: orphanStages[0].yearStart,
+        yearEnd: orphanStages[orphanStages.length - 1].yearEnd,
+      },
+      stages: orphanStages,
+    });
+  }
+
+  return result.sort((a, b) => a.period.yearStart - b.period.yearStart);
 }
 
 export function eventOverlapsStage(

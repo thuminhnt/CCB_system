@@ -1,8 +1,6 @@
 import { ActivityTimeline } from "@/features/admin/dashboard/components/ActivityTimeline";
 import { CommunityDistributionMap } from "@/features/admin/dashboard/components/CommunityDistributionMap";
 import { ProvinceDetailPanel } from "@/features/admin/dashboard/components/ProvinceDetailPanel";
-import { DashboardRefreshButton } from "@/features/admin/dashboard/DashboardRefreshButton";
-import { DashboardSectionHeader } from "@/features/admin/dashboard/DashboardSectionHeader";
 import type {
   ActivityTimelineItem,
   ProvinceDetail,
@@ -25,8 +23,6 @@ type DashboardCommunitySectionProps = {
   loadingDistribution: boolean;
   loadingDetail: boolean;
   formatNumber: (value: number) => string;
-  isRefreshing: boolean;
-  onRefresh: () => void;
   timelineItems: ActivityTimelineItem[];
   timelineLoading: boolean;
 };
@@ -43,8 +39,6 @@ export function DashboardCommunitySection({
   loadingDistribution,
   loadingDetail,
   formatNumber,
-  isRefreshing,
-  onRefresh,
   timelineItems,
   timelineLoading,
 }: DashboardCommunitySectionProps) {
@@ -52,16 +46,6 @@ export function DashboardCommunitySection({
 
   return (
     <section className="flex flex-col gap-4">
-      <DashboardSectionHeader
-        variant="chrome"
-        title={t("dashboard.section_community_map")}
-        action={
-          <DashboardRefreshButton
-            isRefreshing={isRefreshing}
-            onRefresh={onRefresh}
-          />
-        }
-      />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <CommunityDistributionMap
           metric={metric}

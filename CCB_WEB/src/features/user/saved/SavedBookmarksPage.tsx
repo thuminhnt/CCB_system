@@ -102,9 +102,13 @@ export function SavedBookmarksPage() {
   return (
     <UserPortalPageShell
       rootRef={rootRef}
+      className="uc-portal--saved"
+      hideBand
+      fullBleedBody
       title={t("saved_page.title")}
       description={t("saved_page.description")}
     >
+      <div className="uc-saved-page">
       {visible.length === 0 ? (
         <div data-reveal>
           <CardEmptyState minHeightClass="min-h-52">
@@ -155,6 +159,7 @@ export function SavedBookmarksPage() {
           ))}
         </div>
       )}
+      </div>
     </UserPortalPageShell>
   );
 }

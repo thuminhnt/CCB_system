@@ -27,13 +27,15 @@ export function DashboardKpiCard({
         href && "hover:border-primary/30 hover:shadow-md"
       )}
     >
-      <CardContent className="flex items-start gap-3 p-4">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="size-5" strokeWidth={1.75} />
+      <CardContent className="flex items-center gap-2 p-2.5 lg:p-3">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+          <Icon className="size-4" strokeWidth={1.75} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
+          <p className="text-[0.6875rem] leading-tight font-medium text-muted-foreground lg:text-xs">
+            {label}
+          </p>
+          <p className="mt-0.5 text-lg font-semibold tabular-nums tracking-tight lg:text-xl">
             {displayValue}
           </p>
         </div>

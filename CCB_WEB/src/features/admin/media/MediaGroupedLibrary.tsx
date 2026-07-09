@@ -26,6 +26,7 @@ type MediaGroupedLibraryProps = {
   emptyDescription: string;
   formatDate: (iso: string) => string;
   onDelete: (file: MediaFile) => void;
+  onAssign?: (file: MediaFile) => void;
 };
 
 const KIND_ICONS = {
@@ -44,6 +45,7 @@ export function MediaGroupedLibrary({
   emptyDescription,
   formatDate,
   onDelete,
+  onAssign,
 }: MediaGroupedLibraryProps) {
   const [activeKind, setActiveKind] = useState<AdminMediaKindFilter>("images");
   const counts = useMemo(() => countAdminMediaByKind(media), [media]);
@@ -167,7 +169,16 @@ export function MediaGroupedLibrary({
                             })}
                           </span>
                         </div>
-                      ) : null}
+                      ) : (
+                        <div className="space-y-0.5">
+                          <h4 className="text-sm font-semibold text-foreground">
+                            {t("media_library.unlinked_group_title")}
+                          </h4>
+                          <p className="text-xs text-muted-foreground">
+                            {t("media_library.unlinked_group_hint")}
+                          </p>
+                        </div>
+                      )}
 
                       <MediaCardGrid
                         t={t}
@@ -177,6 +188,7 @@ export function MediaGroupedLibrary({
                         emptyDescription={emptyDescription}
                         formatDate={formatDate}
                         onDelete={onDelete}
+                        onAssign={onAssign}
                       />
                     </div>
                   ))}

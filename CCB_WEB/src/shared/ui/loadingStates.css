@@ -1,0 +1,22 @@
+/* Scoped loading — content area vs full viewport (shell chrome stays visible) */
+
+.ccb-route-fallback--content,
+.ccb-content-loading--content {
+  display: flex;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: min(50vh, 100%);
+  align-items: center;
+  justify-content: center;
+  background: var(--uc-canvas-base, var(--background));
+}
+
+.ccb-route-fallback--fullscreen,
+.ccb-content-loading--fullscreen {
+  display: flex;
+  width: 100%;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  background: var(--uc-canvas-base, var(--background));
+}

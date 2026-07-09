@@ -2,10 +2,13 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/ui/spinner";
 import { useI18n } from "@/i18n/I18nProvider";
+import "@/shared/ui/loadingStates.css";
 
 type ContentLoadingStateProps = HTMLAttributes<HTMLDivElement> & {
   /** Wrapper preset — portal / veteran / detail reuse existing empty-state shells. */
   variant?: "plain" | "portal" | "veteran-portal" | "detail" | "card";
+  /** content = fill main pane; inline = compact row; fullscreen = no shell. */
+  scope?: "content" | "inline" | "fullscreen";
   label?: string;
   spinnerClassName?: string;
   minHeightClass?: string;
@@ -16,6 +19,7 @@ type ContentLoadingStateProps = HTMLAttributes<HTMLDivElement> & {
 
 export function ContentLoadingState({
   variant = "plain",
+  scope,
   label,
   spinnerClassName = "size-5",
   minHeightClass,
@@ -43,6 +47,40 @@ export function ContentLoadingState({
           minHeightClass ?? "min-h-32",
           className
         )}
+        role="status"
+        aria-live="polite"
+        {...rest}
+      >
+        {inner}
+      </div>
+    );
+  }
+
+  const resolvedScope =
+    scope ??
+    (layout === "inline"
+      ? "inline"
+      : variant === "portal" || variant === "detail" || variant === "veteran-portal"
+        ? "content"
+        : "inline");
+
+  if (resolvedScope === "fullscreen") {
+    return (
+      <div
+        className={cn("ccb-content-loading--fullscreen", className)}
+        role="status"
+        aria-live="polite"
+        {...rest}
+      >
+        {inner}
+      </div>
+    );
+  }
+
+  if (resolvedScope === "content") {
+    return (
+      <div
+        className={cn("ccb-content-loading--content", className)}
         role="status"
         aria-live="polite"
         {...rest}

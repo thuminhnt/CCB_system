@@ -13,7 +13,7 @@ import { CommunityAppealFeedCard } from "@/features/public/community/CommunityAp
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
 import { useEntityCoverUrls } from "@/shared/media/useEntityCoverUrls";
 import { useEntityGalleryUrls } from "@/shared/media/useEntityGalleryUrls";
-import { ContentLoadingState, SegmentToggle } from "@/shared/ui";
+import { CardEmptyState, ContentLoadingState, PortalFullWidthTabFilter } from "@/shared/ui";
 import { useReveal } from "@/shared/motion/useReveal";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatApiError } from "@/lib/apiError";
@@ -84,36 +84,35 @@ export function CommunityAppealsListPage() {
       />
       <UserPortalPageShell
         rootRef={rootRef}
-        eyebrow={t("public.community_appeals.eyebrow")}
+        className="uc-portal--community"
+        hideBand
+        fullBleedBody
         title={t("public.community_appeals.title")}
         description={t("public.community_appeals.description")}
-        centerBandActions
-        actions={
-          <SegmentToggle
-            variant="chrome"
+      >
+        <div className="uc-community-page">
+          <PortalFullWidthTabFilter
             value={typeFilter}
             onChange={setTypeFilter}
             options={typeOptions}
             ariaLabel={t("public.community_appeals.type_filter_label")}
           />
-        }
-      >
-        <div className="uc-community-grid">
+
           <div className="uc-community-feed" data-reveal>
             <CommunityAppealComposer onPosted={refresh} />
 
             {loading ? (
               <ContentLoadingState variant="portal" />
             ) : items.length === 0 ? (
-              <div className="uc-posts-empty">
-                <span className="uc-posts-empty__icon" aria-hidden>
+              <CardEmptyState bordered={false} minHeightClass="min-h-48" className="uc-community-empty">
+                <span className="uc-community-empty__icon" aria-hidden>
                   <Megaphone className="size-6" />
                 </span>
-                <h3 className="uc-posts-empty__title">{t("public.community_appeals.empty_title")}</h3>
-                <p className="uc-posts-empty__hint">{t("public.community_appeals.empty")}</p>
-              </div>
+                <h3 className="uc-community-empty__title">{t("public.community_appeals.empty_title")}</h3>
+                <p className="uc-community-empty__hint">{t("public.community_appeals.empty")}</p>
+              </CardEmptyState>
             ) : (
-              <div className="uc-posts-feed__list">
+              <div className="uc-community-feed__list">
                 {items.map((appeal) => {
                   const gallery = filterPostImageUrls(
                     galleries[appeal.id] ?? [],

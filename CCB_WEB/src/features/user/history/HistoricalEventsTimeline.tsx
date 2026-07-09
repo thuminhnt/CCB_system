@@ -11,10 +11,10 @@ import { YearTimelineRail } from "@/features/user/history/YearTimelineRail";
 import { HistoryTimelineDrawer } from "@/features/user/history/HistoryTimelineDrawer";
 import {
   buildHistoryTimelinePages,
+  buildHistoryTimelineStages,
   collectStagesWithEvents,
   findPageIndexForStage,
   formatHistoryTimelineStageLabel,
-  HISTORY_TIMELINE_STAGES,
   type HistoryTimelineStage,
 } from "@/features/user/history/historyTimeline.constants";
 import type { MediaFile } from "@/shared/media/media.types";
@@ -56,14 +56,16 @@ export function HistoricalEventsTimeline({
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
+  const stages = useMemo(() => buildHistoryTimelineStages(events), [events]);
+
   const pages = useMemo(
-    () => buildHistoryTimelinePages(HISTORY_TIMELINE_STAGES, events),
-    [events]
+    () => buildHistoryTimelinePages(stages, events),
+    [stages, events]
   );
 
   const stagesWithEvents = useMemo(
-    () => collectStagesWithEvents(HISTORY_TIMELINE_STAGES, events),
-    [events]
+    () => collectStagesWithEvents(stages, events),
+    [stages, events]
   );
 
   const activePage = pages[activePageIndex] ?? null;
@@ -130,6 +132,14 @@ export function HistoricalEventsTimeline({
     );
   }
 
+  if (!loading && events.length === 0) {
+    return (
+      <div className="uc-history__content flex flex-1 items-center justify-center">
+        <CardEmptyState className="uc-history-empty">{emptyLabel}</CardEmptyState>
+      </div>
+    );
+  }
+
   const panelKey = `${selectedStage?.id ?? "none"}-${activeEvent?.id ?? "empty"}`;
 
   const eventPager = (
@@ -190,6 +200,7 @@ export function HistoricalEventsTimeline({
       <HistoryTimelineDrawer>
         <YearTimelineRail
           variant="drawer"
+          stages={stages}
           selectedStageId={selectedStage?.id ?? null}
           stagesWithEvents={stagesWithEvents}
           periods={periods}

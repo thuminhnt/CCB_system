@@ -64,21 +64,17 @@ export function groupLibraryMediaByPeriod(
   media: MediaFile[],
   events: HistoricalEvent[],
   periods: HistoricalPeriod[],
-  uncategorizedPeriodLabel: string,
-  unknownEventTitle: string
+  uncategorizedPeriodLabel: string
 ): LibraryPeriodGroup[] {
   const eventById = new Map(events.map((event) => [event.id, event]));
   const periodById = new Map(periods.map((period) => [period.id, period]));
   const mediaByEventId = new Map<string, MediaFile[]>();
-  const unlinked: MediaFile[] = [];
 
   for (const file of media) {
     if (file.entityType === HISTORICAL_EVENT_ENTITY && file.entityId) {
       const bucket = mediaByEventId.get(file.entityId) ?? [];
       bucket.push(file);
       mediaByEventId.set(file.entityId, bucket);
-    } else {
-      unlinked.push(file);
     }
   }
 
@@ -86,6 +82,7 @@ export function groupLibraryMediaByPeriod(
 
   for (const [eventId, files] of mediaByEventId) {
     const knownEvent = eventById.get(eventId);
+    if (!knownEvent) continue;
     const periodId = knownEvent?.periodId ?? null;
     const periodMeta = resolvePeriodMeta(
       periodId,
@@ -102,45 +99,9 @@ export function groupLibraryMediaByPeriod(
       });
     }
 
-    const fallbackEvent: HistoricalEvent = {
-      id: eventId,
-      title: unknownEventTitle,
-      slug: eventId,
-      yearStart: 0,
-      status: "published",
-      viewCount: 0,
-      tags: [],
-      createdAt: "",
-      periodId,
-      periodName: periodMeta.name,
-    };
-
     periodBuckets.get(periodId)!.events.push({
-      event: knownEvent ?? fallbackEvent,
+      event: knownEvent,
       media: files,
-    });
-  }
-
-  if (unlinked.length > 0) {
-    periodBuckets.set(null, {
-      periodId: null,
-      periodName: uncategorizedPeriodLabel,
-      yearStart: Number.MAX_SAFE_INTEGER,
-      events: [
-        {
-          event: {
-            id: "__unlinked__",
-            title: uncategorizedPeriodLabel,
-            slug: "unlinked",
-            yearStart: 0,
-            status: "published",
-            viewCount: 0,
-            tags: [],
-            createdAt: "",
-          },
-          media: unlinked,
-        },
-      ],
     });
   }
 

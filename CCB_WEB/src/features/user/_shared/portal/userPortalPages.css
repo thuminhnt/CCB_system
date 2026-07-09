@@ -300,6 +300,69 @@
   color: var(--uc-canvas-ink);
 }
 
+/* ---- Full-width portal tab filter (community, events, …) ---- */
+.uc-portal-tab-filter {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  overflow: hidden;
+  border-bottom: 1px solid var(--uc-canvas-line);
+}
+
+.uc-portal-tab-filter__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  margin: 0;
+  padding: 0.85rem clamp(0.35rem, 1.5vw, 1rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--uc-sans);
+  font-size: clamp(0.6875rem, 1.4vw, 0.8125rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: var(--uc-canvas-ink-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.uc-portal-tab-filter__btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.35rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.uc-portal-tab-filter__btn:hover:not(.uc-portal-tab-filter__btn--active) {
+  color: var(--uc-canvas-ink-soft);
+}
+
+.uc-portal-tab-filter__btn--active {
+  color: var(--uc-canvas-ink);
+  font-weight: 600;
+}
+
+.uc-portal-tab-filter__btn--active::after {
+  background: var(--uc-canvas-red);
+}
+
+.uc-portal-tab-filter__btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--uc-canvas-red) 45%, transparent);
+  outline-offset: 2px;
+}
+
 /* ---- Empty / loading ---- */
 .uc-portal-empty {
   display: flex;

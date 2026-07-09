@@ -1,5 +1,7 @@
 import { DashboardCommunitySection } from "@/features/admin/dashboard/DashboardCommunitySection";
 import { DashboardKpiRow } from "@/features/admin/dashboard/DashboardKpiRow";
+import { DashboardRefreshButton } from "@/features/admin/dashboard/DashboardRefreshButton";
+import { DashboardSectionHeader } from "@/features/admin/dashboard/DashboardSectionHeader";
 import { DashboardStatsTabs } from "@/features/admin/dashboard/DashboardStatsTabs";
 import { VeteranMapMarkersPanel } from "@/features/admin/dashboard/components/VeteranMapMarkersPanel";
 import { DashboardDt1Section } from "@/features/admin/dashboard/DashboardDt1Section";
@@ -8,8 +10,10 @@ import { useDashboardActivity } from "@/features/admin/dashboard/useDashboardAct
 import { useDashboardCharts } from "@/features/admin/dashboard/useDashboardCharts";
 import { useDashboardCommunity } from "@/features/admin/dashboard/useDashboardCommunity";
 import { useDashboardStats } from "@/features/admin/dashboard/useDashboardStats";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function DashboardPage() {
+  const { t } = useI18n();
   const { dt1, dt2, loading, refresh } = useDashboardStats();
   const community = useDashboardCommunity();
   const activity = useDashboardActivity();
@@ -33,6 +37,17 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <DashboardSectionHeader
+        variant="chrome"
+        title={t("dashboard.section_community_map")}
+        action={
+          <DashboardRefreshButton
+            isRefreshing={isRefreshing}
+            onRefresh={handleRefresh}
+          />
+        }
+      />
+
       <DashboardKpiRow dt1={dt1} dt2={dt2} formatNumber={charts.formatNumber} />
 
       <DashboardCommunitySection
@@ -47,8 +62,6 @@ export function DashboardPage() {
         loadingDistribution={community.loadingDistribution}
         loadingDetail={community.loadingDetail}
         formatNumber={charts.formatNumber}
-        isRefreshing={isRefreshing}
-        onRefresh={handleRefresh}
         timelineItems={activity.items}
         timelineLoading={activity.loading}
       />

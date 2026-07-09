@@ -19,7 +19,9 @@ export function PostsPage() {
       />
       <UserPortalPageShell
         rootRef={rootRef}
-        eyebrow={t("public.news.eyebrow")}
+        className="uc-portal--news"
+        hideBand
+        fullBleedBody
         title={t("public.news.posts_title")}
         description={t("public.news.posts_description")}
       >

@@ -628,6 +628,30 @@
   gap: clamp(2.5rem, 5vh, 3.5rem);
 }
 
+.uc-history-story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 2rem);
+}
+
+.uc-history-story-grid__main,
+.uc-history-story-grid__support {
+  min-width: 0;
+}
+
+.uc-history-story-grid__support {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1160px) {
+  .uc-history-story-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.8fr);
+    align-items: start;
+  }
+}
+
 .uc-history-chapter {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -806,6 +830,14 @@
   margin-bottom: 1.25rem;
 }
 
+.uc-history-resources__intro {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 32rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .uc-history-resources__kicker {
   margin: 0 0 0.35rem;
   font-size: 0.625rem;
@@ -820,6 +852,44 @@
   font-family: var(--uc-serif);
   font-size: clamp(1.35rem, 2.2vw, 1.75rem);
   color: var(--uc-canvas-ink);
+}
+
+.uc-history-resources__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.uc-history-resources__summary-item {
+  display: flex;
+  min-width: 7rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--uc-canvas-line) 85%, transparent);
+  background: color-mix(in srgb, var(--uc-canvas-cream) 70%, var(--uc-canvas-paper));
+}
+
+.uc-history-resources__summary-value {
+  font-family: var(--uc-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--uc-canvas-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.uc-history-resources__summary-label {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-history-resources__section + .uc-history-resources__section {
+  margin-top: 1.4rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid color-mix(in srgb, var(--uc-canvas-line) 85%, transparent);
 }
 
 .uc-history-figures-block__title {
@@ -845,8 +915,26 @@
 
 @media (min-width: 768px) {
   .uc-history-figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.uc-history-figures-block {
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--uc-canvas-line);
+  border-radius: 0.85rem;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--uc-canvas-paper) 82%, var(--uc-canvas-cream)) 0%,
+    color-mix(in srgb, var(--story-gold) 7%, var(--uc-canvas-paper)) 100%
+  );
+}
+
+.uc-history-gallery-block {
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--uc-canvas-line);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--uc-canvas-paper) 84%, var(--uc-canvas-cream));
 }
 
 .uc-history-figure-card {
@@ -887,6 +975,21 @@
   line-height: 1;
   color: color-mix(in srgb, var(--story-gold) 35%, transparent);
   pointer-events: none;
+}
+
+.uc-history-figure-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.uc-history-figure-card__portrait {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--uc-canvas-line-gold);
+  object-fit: cover;
 }
 
 .uc-history-figure-card__name {
