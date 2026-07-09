@@ -58,8 +58,7 @@ export function LibraryPage() {
         media,
         events,
         periods,
-        t("user_library.uncategorized_period"),
-        t("user_library.unknown_event")
+        t("user_library.uncategorized_period")
       ),
     [media, events, periods, t]
   );

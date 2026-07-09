@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using CCB_API.DTOs.Common;
 using CCB_API.Helpers;
 using CCB_API.DTOs.Media;
@@ -120,6 +120,21 @@ public class MediaService : IMediaService
 
         await _repo.CreateAsync(mediaFile);
         return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(mediaFile), ApiMessages.Created());
+    }
+
+    public async Task<ApiResponse<MediaFileDto>> AssignAsync(Guid id, AssignMediaRequest request, Guid updatedBy)
+    {
+        var file = await _repo.GetByIdAsync(id);
+        if (file == null)
+            return ApiResponse<MediaFileDto>.Fail(ApiErrors.NotFound("media_file"));
+
+        file.EntityType = string.IsNullOrWhiteSpace(request.EntityType) ? null : request.EntityType.Trim();
+        file.EntityId = request.EntityId;
+        file.UploadedBy = updatedBy;
+        file.UploaderId = updatedBy;
+
+        await _repo.UpdateAsync(file);
+        return ApiResponse<MediaFileDto>.Ok(_mapper.Map<MediaFileDto>(file), ApiMessages.Updated());
     }
 
     public async Task<ApiResponse<List<MediaFileDto>>> GetByEntityAsync(string? entityType, Guid? entityId)

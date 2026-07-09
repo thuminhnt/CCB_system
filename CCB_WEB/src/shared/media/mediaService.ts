@@ -80,9 +80,22 @@ export type LinkExternalMediaPayload = {
   entityId?: string | null;
 };
 
+export type AssignMediaPayload = {
+  entityType?: string | null;
+  entityId?: string | null;
+};
+
 export async function linkExternalMedia(payload: LinkExternalMediaPayload) {
   const { data } = await apiClient.post<ApiResponse<MediaFile>>(
     "/api/media/link",
+    payload
+  );
+  return unwrapApi(data);
+}
+
+export async function assignMediaFile(id: string, payload: AssignMediaPayload) {
+  const { data } = await apiClient.put<ApiResponse<MediaFile>>(
+    `/api/media/${id}/assignment`,
     payload
   );
   return unwrapApi(data);

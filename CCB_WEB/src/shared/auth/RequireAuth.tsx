@@ -1,9 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import {
-  CHANGE_PASSWORD_PATH,
-  FORBIDDEN_PATH,
-  isPasswordChangeAllowedPath,
-} from "@/shared/auth/authRouting";
+import { FORBIDDEN_PATH } from "@/shared/auth/authRouting";
 import { getAccessToken, getStoredUser } from "@/lib/authStorage";
 
 type RequireAuthProps = {
@@ -19,18 +15,6 @@ export function RequireAuth({ roles }: RequireAuthProps = {}) {
   }
 
   const user = getStoredUser();
-  if (
-    user?.mustChangePassword &&
-    !isPasswordChangeAllowedPath(location.pathname)
-  ) {
-    return (
-      <Navigate
-        to={CHANGE_PASSWORD_PATH}
-        replace
-        state={{ from: location.pathname }}
-      />
-    );
-  }
 
   if (roles?.length) {
     const userRoles = user?.roles ?? [];

@@ -15,6 +15,8 @@ async function fetchHistoricalEventsPage(
     pageSize: query.pageSize,
     search: debouncedSearch.trim() || undefined,
     status: query.statusFilter === "all" ? undefined : query.statusFilter,
+    // Bộ lọc phụ của toolbar (roleFilter) dùng cho giai đoạn lịch sử.
+    periodId: query.roleFilter === "all" ? undefined : query.roleFilter,
   });
 }
 

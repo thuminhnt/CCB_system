@@ -1,10 +1,10 @@
 ﻿import { useState } from "react";
-import { Outlet } from "react-router-dom";
 import { AppFooter } from "@/features/admin/_shared/shell/AppFooter";
 import { AppHeader } from "@/features/admin/_shared/shell/AppHeader";
 import { AppSidebar } from "@/features/admin/_shared/shell/AppSidebar";
 import { AppSidebarDrawer } from "@/features/admin/_shared/shell/AppSidebarDrawer";
 import { useAdminShellScope } from "@/features/admin/_shared/shell/useAdminShellScope";
+import { ShellSuspenseOutlet } from "@/shared/ui/ShellSuspenseOutlet";
 import { useI18n } from "@/i18n/I18nProvider";
 import "@/features/user/_shared/shell/userShellAccent.css";
 import "@/features/admin/_shared/shell/adminShell.css";
@@ -54,7 +54,7 @@ export function AppShellLayout({
         />
         <main className="admin-shell__main flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className={mainClassName ?? "admin-shell__content"}>
-            <Outlet />
+            <ShellSuspenseOutlet />
           </div>
           {showFooter ? <AppFooter titleKey={titleKey} /> : null}
         </main>

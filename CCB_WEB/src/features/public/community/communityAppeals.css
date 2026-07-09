@@ -1,10 +1,93 @@
 /* Community appeals — vertical fanpage-style feed */
 
-.uc-community-feed {
-  grid-column: 2;
+/* ---- List page layout (no chrome band) ---- */
+.uc-portal--community .uc-portal__body--bleed {
   width: 100%;
   max-width: none;
   margin-inline: 0;
+  padding-top: 0;
+  padding-inline: 0;
+}
+
+.uc-community-page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+/* ---- Feed column — open timeline, no outer card ---- */
+.uc-community-feed {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+  padding-top: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+.uc-community-feed__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.uc-community-feed .uc-post-card {
+  padding: 1.35rem 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--uc-canvas-line);
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+
+.uc-community-feed .uc-post-card:hover {
+  transform: none;
+  border-color: var(--uc-canvas-line);
+  box-shadow: none;
+}
+
+.uc-community-feed .uc-post-card:last-child {
+  border-bottom: 0;
+}
+
+.uc-community-feed .uc-appeal-composer-trigger {
+  margin-bottom: 0.25rem;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+/* ---- Empty state — no dashed card frame ---- */
+.uc-community-empty {
+  gap: 0.55rem;
+  padding: 2.5rem 1rem 3rem;
+  color: var(--uc-canvas-ink-soft);
+}
+
+.uc-community-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--uc-canvas-red) 10%, var(--uc-canvas-paper));
+  color: var(--uc-canvas-red);
+}
+
+.uc-community-empty__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--uc-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-community-empty__hint {
+  margin: 0;
+  max-width: 24rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--uc-canvas-ink-muted);
 }
 
 .uc-community-appeal-feed__submeta {

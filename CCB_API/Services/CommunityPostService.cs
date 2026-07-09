@@ -81,13 +81,13 @@ public class CommunityPostService : ICommunityPostService
         return ApiResponse<CommunityPostDto>.Ok(ToDto(created, false), ApiMessages.Created());
     }
 
-    public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid currentUserId, bool isAdmin)
+    public async Task<ApiResponse<bool>> DeleteAsync(Guid id, Guid currentUserId)
     {
         var post = await _context.CommunityPosts.FirstOrDefaultAsync(p => p.Id == id);
         if (post == null)
             return ApiResponse<bool>.Fail(ApiErrors.NotFound("community_post"));
 
-        if (!isAdmin && post.AuthorId != currentUserId)
+        if (post.AuthorId != currentUserId)
             return ApiResponse<bool>.Fail(ApiErrors.Forbidden());
 
         post.DeletedAt = DateTime.UtcNow;
@@ -232,7 +232,7 @@ public class CommunityPostService : ICommunityPostService
         return ApiResponse<CommunityPostCommentDto>.Ok(ToCommentDto(created), ApiMessages.Created());
     }
 
-    public async Task<ApiResponse<bool>> DeleteCommentAsync(Guid commentId, Guid currentUserId, bool isAdmin)
+    public async Task<ApiResponse<bool>> DeleteCommentAsync(Guid commentId, Guid currentUserId)
     {
         var comment = await _context.CommunityPostComments
             .Include(c => c.Post)
@@ -241,7 +241,7 @@ public class CommunityPostService : ICommunityPostService
         if (comment == null)
             return ApiResponse<bool>.Fail(ApiErrors.NotFound("community_post_comment"));
 
-        if (!isAdmin && comment.AuthorId != currentUserId)
+        if (comment.AuthorId != currentUserId)
             return ApiResponse<bool>.Fail(ApiErrors.Forbidden());
 
         comment.DeletedAt = DateTime.UtcNow;

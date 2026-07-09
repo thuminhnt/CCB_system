@@ -5,6 +5,7 @@ export const ADMIN_ENTITY_TYPE_VALUES = [
   "community_event",
   "community_appeal",
   "historical_event",
+  "historical_figure",
   "article",
   "tag",
 ] as const;

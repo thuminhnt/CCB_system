@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { UserHeader } from "@/features/user/_shared/shell/UserHeader";
 import { UserSidebar } from "@/features/user/_shared/shell/UserSidebar";
 import { UserSidebarDrawer } from "@/features/user/_shared/shell/UserSidebarDrawer";
 import { UserFooter } from "@/features/user/_shared/shell/UserFooter";
+import { ShellSuspenseOutlet } from "@/shared/ui/ShellSuspenseOutlet";
 import { useUserShellScope } from "@/features/user/_shared/shell/useUserShellScope";
 import { useUserSidebarCollapsed } from "@/features/user/_shared/shell/useUserSidebarCollapsed";
 import { gsap, ScrollTrigger } from "@/shared/motion/gsap";
@@ -105,7 +106,7 @@ export function UserShellLayout() {
       ) : null}
 
       {immersiveStory ? (
-        <Outlet />
+        <ShellSuspenseOutlet fullscreen />
       ) : (
         <HistoryTimelineDrawerProvider>
           <HistoryTimelineDrawerRouteReset />
@@ -122,7 +123,7 @@ export function UserShellLayout() {
             <div className="flex min-w-0 flex-1 flex-col">
               <UserHeader onMenuClick={() => setDrawerOpen(true)} />
               <main className="user-shell__main flex-1">
-                <Outlet />
+                <ShellSuspenseOutlet />
                 <UserFooter />
               </main>
             </div>

@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, FileTextIcon, FilmIcon, Trash2Icon } from "lucide-react";
+import { ExternalLinkIcon, FileTextIcon, FilmIcon, LinkIcon, Trash2Icon } from "lucide-react";
 import { adminEntityLabel } from "@/features/admin/_shared/adminEntityLabel";
 import { EmptyState } from "@/features/admin/_shared/crud/EmptyState";
 import type { MediaFile } from "@/shared/media/media.types";
@@ -16,6 +16,9 @@ type MediaCardGridProps = {
   emptyDescription: string;
   formatDate: (iso: string) => string;
   onDelete: (file: MediaFile) => void;
+  onAssign?: (file: MediaFile) => void;
+  /** Hiện nút gắn nổi bật ở chân card (luồng file chưa gán). */
+  emphasizeAssign?: boolean;
 };
 
 function fileTypeLabel(
@@ -34,7 +37,7 @@ function MediaPreview({ file }: { file: MediaFile }) {
     return (
       <img
         src={url}
-        alt=""
+        alt={file.originalName}
         loading="lazy"
         className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
       />
@@ -64,13 +67,15 @@ export function MediaCardGrid({
   emptyDescription,
   formatDate,
   onDelete,
+  onAssign,
+  emphasizeAssign = false,
 }: MediaCardGridProps) {
   if (data.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {data.map((file) => {
         const url = resolveMediaUrl(file.fileUrl);
         const entityLabel = adminEntityLabel(t, file.entityType, {
@@ -120,6 +125,18 @@ export function MediaCardGrid({
                 >
                   <Trash2Icon />
                 </Button>
+                {onAssign ? (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="secondary"
+                    className="pointer-events-auto size-8 bg-background/90 shadow-sm"
+                    onClick={() => onAssign(file)}
+                    aria-label={t("media_library.assignment.open")}
+                  >
+                    <LinkIcon />
+                  </Button>
+                ) : null}
               </div>
             </div>
 
@@ -143,16 +160,29 @@ export function MediaCardGrid({
                 </Badge>
               </div>
 
-              <div className="mt-auto space-y-0.5 text-xs text-muted-foreground">
-                <p>
-                  {sizeLabel ? `${sizeLabel} · ` : ""}
-                  {t("media_library.card.uploaded_by", { name: file.uploaderName })}
-                </p>
-                <p>
-                  {t("media_library.card.uploaded_at", {
-                    date: formatDate(file.createdAt),
-                  })}
-                </p>
+              <div className="mt-auto space-y-2">
+                <div className="space-y-0.5 text-xs text-muted-foreground">
+                  <p>
+                    {sizeLabel ? `${sizeLabel} · ` : ""}
+                    {t("media_library.card.uploaded_by", { name: file.uploaderName })}
+                  </p>
+                  <p>
+                    {t("media_library.card.uploaded_at", {
+                      date: formatDate(file.createdAt),
+                    })}
+                  </p>
+                </div>
+                {emphasizeAssign && onAssign ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => onAssign(file)}
+                  >
+                    <LinkIcon data-icon="inline-start" />
+                    {t("media_library.assignment.open")}
+                  </Button>
+                ) : null}
               </div>
             </div>
           </li>

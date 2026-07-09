@@ -1,15 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Download, Film, ImageIcon, Paperclip, Play } from "lucide-react";
+import { ArrowRight, Download, Film, Paperclip, Play } from "lucide-react";
 import type { MediaFile } from "@/shared/media/media.types";
-import {
-  splitEventMedia,
-} from "@/features/user/library/libraryEventGrouping";
+import { splitEventMedia } from "@/features/user/library/libraryEventGrouping";
 import { LibraryMediaLightbox } from "@/features/user/library/LibraryMediaLightbox";
+import { SegmentToggle } from "@/shared/ui";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { useI18n } from "@/i18n/I18nProvider";
-import "@/features/user/library/libraryPage.css";
+
+type ResourceTab = "images" | "videos" | "documents";
 
 function extractYouTubeThumbnail(url: string): string | null {
   try {
@@ -21,10 +21,7 @@ function extractYouTubeThumbnail(url: string): string | null {
       parsed.searchParams.has("v")
     ) {
       videoId = parsed.searchParams.get("v");
-    } else if (
-      parsed.hostname === "youtu.be" ||
-      parsed.hostname.endsWith(".youtu.be")
-    ) {
+    } else if (parsed.hostname === "youtu.be" || parsed.hostname.endsWith(".youtu.be")) {
       videoId = parsed.pathname.replace(/^\//, "").split("/")[0] ?? null;
     }
     if (!videoId) return null;
@@ -34,17 +31,18 @@ function extractYouTubeThumbnail(url: string): string | null {
   }
 }
 
+function pickDefaultTab(split: ReturnType<typeof splitEventMedia>): ResourceTab {
+  if (split.images.length > 0) return "images";
+  if (split.videos.length > 0) return "videos";
+  return "documents";
+}
+
 type HistoricalEventResourcesProps = {
   media: MediaFile[];
   eventId: string;
   eventTitle: string;
 };
 
-/**
- * Full "resources" block for a historical event detail page: shows every image,
- * video, and document tied to the event, with an in-app lightbox and a
- * cross-link to the same event pre-filtered in the digital library.
- */
 export function HistoricalEventResources({
   media,
   eventId,
@@ -52,144 +50,145 @@ export function HistoricalEventResources({
 }: HistoricalEventResourcesProps) {
   const { t, locale } = useI18n();
   const split = useMemo(() => splitEventMedia(media), [media]);
-  const visuals = useMemo(
-    () => [...split.images, ...split.videos],
-    [split.images, split.videos]
-  );
+  const visuals = useMemo(() => [...split.images, ...split.videos], [split.images, split.videos]);
+  const [activeTab, setActiveTab] = useState<ResourceTab>(() => pickDefaultTab(split));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const tabOptions = useMemo(() => {
+    const options: { value: ResourceTab; label: string }[] = [];
+    if (split.images.length > 0) {
+      options.push({
+        value: "images",
+        label: `${t("public.history.resources_images")} (${split.images.length})`,
+      });
+    }
+    if (split.videos.length > 0) {
+      options.push({
+        value: "videos",
+        label: `${t("public.history.resources_videos")} (${split.videos.length})`,
+      });
+    }
+    if (split.documents.length > 0) {
+      options.push({
+        value: "documents",
+        label: `${t("public.history.resources_documents")} (${split.documents.length})`,
+      });
+    }
+    return options;
+  }, [split.documents.length, split.images.length, split.videos.length, t]);
+
+  useEffect(() => {
+    const available = tabOptions.map((option) => option.value);
+    if (!available.includes(activeTab) && available[0]) {
+      setActiveTab(available[0]);
+    }
+  }, [activeTab, tabOptions]);
 
   if (media.length === 0) return null;
 
   return (
-    <section className="uc-history-resources" data-reveal>
-      <header className="uc-history-resources__head">
+    <section id="he-media" className="uc-he-media uc-he-section" data-reveal>
+      <header className="uc-he-media__head">
         <div>
-          <p className="uc-history-resources__kicker">
-            {t("public.history.resources_kicker")}
-          </p>
-          <h2 className="uc-history-resources__title">
-            {t("public.history.resources")}
-          </h2>
+          <p className="uc-he-section__kicker">{t("public.history.resources_kicker")}</p>
+          <h2 className="uc-he-section__title">{t("public.history.resources")}</h2>
         </div>
         <Link
           to={`/library?eventId=${encodeURIComponent(eventId)}`}
-          className="uc-library-event__link"
+          className="uc-he-media__library-link"
         >
           {t("public.history.open_in_library")}
           <ArrowRight className="size-3.5" strokeWidth={1.75} />
         </Link>
       </header>
 
-      {split.images.length > 0 ? (
-        <div className="uc-library-section">
-          <p className="uc-library-section__label">
-            <ImageIcon className="size-3.5" strokeWidth={1.75} />
-            {t("public.history.resources_images")}
-          </p>
-          <ul className="uc-portal-bento">
-            {split.images.map((file) => {
-              const url = resolveMediaUrl(file.fileUrl);
-              return (
-                <li key={file.id} className="uc-portal-bento__item">
-                  <button
-                    type="button"
-                    className="uc-portal-bento__card uc-portal-bento__card--image-only"
-                    aria-label={file.originalName}
-                    onClick={() => setLightboxIndex(visuals.indexOf(file))}
-                  >
-                    {url ? (
-                      <div className="uc-portal-bento__thumb">
-                        <img src={url} alt="" loading="lazy" />
-                      </div>
-                    ) : (
-                      <div className="uc-portal-bento__icon-wrap">
-                        <ImageIcon className="size-8" strokeWidth={1.5} />
-                      </div>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+      {tabOptions.length > 1 ? (
+        <SegmentToggle
+          value={activeTab}
+          onChange={setActiveTab}
+          options={tabOptions}
+          variant="chrome"
+          ariaLabel={t("public.history.resources")}
+          className="mb-4"
+        />
+      ) : null}
+
+      {activeTab === "images" && split.images.length > 0 ? (
+        <div className="uc-he-media__grid">
+          {split.images.map((file) => {
+            const url = resolveMediaUrl(file.fileUrl);
+            return (
+              <button
+                key={file.id}
+                type="button"
+                className="uc-he-media__thumb"
+                aria-label={file.originalName}
+                onClick={() => setLightboxIndex(visuals.indexOf(file))}
+              >
+                {url ? <img src={url} alt="" loading="lazy" /> : null}
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
-      {split.videos.length > 0 ? (
-        <div className="uc-library-section">
-          <p className="uc-library-section__label">
-            <Film className="size-3.5" strokeWidth={1.75} />
-            {t("public.history.resources_videos")}
-          </p>
-          <ul className="uc-library-videos">
-            {split.videos.map((file) => {
-              const url = resolveMediaUrl(file.fileUrl);
-              const thumb = url ? extractYouTubeThumbnail(url) : null;
-              return (
-                <li key={file.id} className="uc-library-videos__item">
-                  <button
-                    type="button"
-                    className="uc-library-video-card"
-                    aria-label={file.originalName}
-                    onClick={() => setLightboxIndex(visuals.indexOf(file))}
-                  >
-                    <div className="uc-library-video-card__thumb">
-                      {thumb ? (
-                        <img src={thumb} alt="" loading="lazy" />
-                      ) : (
-                        <Film className="size-8" strokeWidth={1.5} />
-                      )}
-                      <span className="uc-library-video-card__play">
-                        <Play className="size-5" strokeWidth={2} fill="currentColor" />
-                      </span>
-                    </div>
-                    <span className="uc-library-video-card__name">{file.originalName}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+      {activeTab === "videos" && split.videos.length > 0 ? (
+        <div className="uc-he-media__grid">
+          {split.videos.map((file) => {
+            const url = resolveMediaUrl(file.fileUrl);
+            const thumb = url ? extractYouTubeThumbnail(url) : null;
+            return (
+              <button
+                key={file.id}
+                type="button"
+                className="uc-he-media__thumb"
+                aria-label={file.originalName}
+                onClick={() => setLightboxIndex(visuals.indexOf(file))}
+              >
+                {thumb ? <img src={thumb} alt="" loading="lazy" /> : null}
+                <span className="uc-he-media__play">
+                  <Play className="size-4" strokeWidth={2} fill="currentColor" />
+                </span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
-      {split.documents.length > 0 ? (
-        <div className="uc-library-section">
-          <p className="uc-library-section__label">
-            <Paperclip className="size-3.5" strokeWidth={1.75} />
-            {t("public.history.resources_documents")}
-          </p>
-          <ul className="uc-library-docs">
-            {split.documents.map((file) => {
-              const url = resolveMediaUrl(file.fileUrl);
-              const sizeLabel =
-                file.fileSize > 0 ? formatFileSize(file.fileSize, locale, t) : null;
-              return (
-                <li key={file.id} className="uc-library-doc">
-                  <span className="uc-library-doc__icon">
-                    <Paperclip className="size-5" strokeWidth={1.5} />
-                  </span>
-                  <div className="uc-library-doc__body">
-                    {url ? (
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="uc-library-doc__name"
-                      >
-                        <span className="truncate">{file.originalName}</span>
-                        <Download className="size-3.5 shrink-0" strokeWidth={1.75} />
-                      </a>
-                    ) : (
-                      <span className="uc-library-doc__name">{file.originalName}</span>
-                    )}
-                    <p className="uc-library-doc__meta">
-                      {file.fileType}
-                      {sizeLabel ? ` · ${sizeLabel}` : ""}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+      {activeTab === "documents" && split.documents.length > 0 ? (
+        <div className="uc-he-media__grid uc-he-media__grid--docs">
+          {split.documents.map((file) => {
+            const url = resolveMediaUrl(file.fileUrl);
+            const sizeLabel =
+              file.fileSize > 0 ? formatFileSize(file.fileSize, locale, t) : null;
+            return url ? (
+              <a
+                key={file.id}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="uc-he-media__doc"
+              >
+                <Paperclip className="uc-he-media__doc-icon size-4" strokeWidth={1.75} />
+                <div className="min-w-0">
+                  <p className="uc-he-media__doc-name">{file.originalName}</p>
+                  <p className="uc-he-media__doc-meta">
+                    {file.fileType}
+                    {sizeLabel ? ` · ${sizeLabel}` : ""}
+                  </p>
+                </div>
+                <Download className="size-3.5 shrink-0 opacity-60" strokeWidth={1.75} />
+              </a>
+            ) : (
+              <div key={file.id} className="uc-he-media__doc">
+                <Film className="uc-he-media__doc-icon size-4" strokeWidth={1.75} />
+                <div className="min-w-0">
+                  <p className="uc-he-media__doc-name">{file.originalName}</p>
+                  <p className="uc-he-media__doc-meta">{file.fileType}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : null}
 

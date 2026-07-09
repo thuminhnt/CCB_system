@@ -1,10 +1,13 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ForbiddenPage } from "@/shared/auth/ForbiddenPage";
+import {
+  ChangePasswordDialogProvider,
+  ChangePasswordRouteRedirect,
+} from "@/shared/auth/ChangePasswordDialog";
 import { RequireAuth } from "@/shared/auth/RequireAuth";
 import { AdminLayout } from "@/layout/admin/AdminLayout";
 import { AdminHomeRedirect } from "@/layout/admin/AdminHomeRedirect";
-import { ChangePasswordPage } from "@/features/public/auth/ChangePasswordPage";
 import { LoginPage } from "@/features/public/auth/LoginPage";
 import { ResetPasswordPage } from "@/features/public/auth/ResetPasswordPage";
 import { UserLayout } from "@/layout/user/UserLayout";
@@ -33,7 +36,6 @@ import { SavedBookmarksPage } from "@/features/user/saved/SavedBookmarksPage";
 import { UserConnectionsPage } from "@/features/user/connections/UserConnectionsPage";
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
-import { RouteFallback } from "@/shared/ui/RouteFallback";
 
 // Heavy, route-scoped bundles (three.js, leaflet, admin CRUD kit) are split out
 // so the public/user portal loads without them.
@@ -111,15 +113,10 @@ const AnnouncementsPage = lazy(() =>
     default: m.AnnouncementsPage,
   }))
 );
-const CommunityModerationPage = lazy(() =>
-  import("@/features/admin/moderation/CommunityModerationPage").then((m) => ({
-    default: m.CommunityModerationPage,
-  }))
-);
 
 export default function App() {
   return (
-    <Suspense fallback={<RouteFallback />}>
+    <ChangePasswordDialogProvider>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -153,7 +150,7 @@ export default function App() {
         </Route>
       </Route>
       <Route element={<RequireAuth />}>
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/change-password" element={<ChangePasswordRouteRedirect />} />
         <Route path="/forbidden" element={<ForbiddenPage />} />
         <Route element={<CrossRoleShellLayout />}>
           <Route path="/profile" element={<ProfilePage />} />
@@ -192,13 +189,12 @@ export default function App() {
             <Route path="media" element={<MediaPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
             <Route path="announcements" element={<AnnouncementsPage />} />
-            <Route path="moderation" element={<CommunityModerationPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
           </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-    </Suspense>
+    </ChangePasswordDialogProvider>
   );
 }

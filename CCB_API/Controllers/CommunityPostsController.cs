@@ -43,8 +43,7 @@ public class CommunityPostsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);
-        var isAdmin = User.IsInRole("admin");
-        var result = await _service.DeleteAsync(id, userId, isAdmin);
+        var result = await _service.DeleteAsync(id, userId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -79,8 +78,7 @@ public class CommunityPostsController : ControllerBase
     public async Task<IActionResult> DeleteComment(Guid commentId)
     {
         var userId = JwtHelper.GetUserIdFromClaims(User);
-        var isAdmin = User.IsInRole("admin");
-        var result = await _service.DeleteCommentAsync(commentId, userId, isAdmin);
+        var result = await _service.DeleteCommentAsync(commentId, userId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }

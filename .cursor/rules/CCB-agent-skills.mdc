@@ -17,36 +17,65 @@ Task là **UI mới / redesign / landing / user home / marketing / motion / bran
 
 ## Bước khám phá skill (làm mỗi lần trước khi code UI)
 
-1. **Đọc catalog:** `CCB_WEB/.agents/skills-lock.json` — liệt kê skill đã đăng ký (tên + mô tả + phạm vi dùng). Đây là nguồn "skill nào tồn tại".
-2. **Liệt kê folder thật:** `CCB_WEB/.agents/skills/<tên>/SKILL.md` — xác nhận skill nào **đã tải folder** để đọc được.
-3. **Chọn skill khớp task** theo mô tả trong `skills-lock.json`; **đọc full `SKILL.md`** của nó (không đoán nội dung).
-4. Nếu `.agents/skills/` (hoặc `skills-lock.json`) **rỗng / chưa có** → chưa cài skill project nào. Dùng global (dưới) nếu có, hoặc tuân RULES `CCB-frontend.mdc` là đủ; **không** bịa nội dung skill chưa tồn tại.
+1. **Đọc catalog:** `CCB_WEB/.agents/skills-lock.json` — liệt kê skill đã đăng ký (tên + nguồn repo). Đây là nguồn "skill nào tồn tại".
+2. **Liệt kê folder thật:** `CCB_WEB/.agents/skills/<tên>/SKILL.md` — xác nhận skill nào **đã tải folder** để đọc được. **Chỉ đọc skill có `SKILL.md` trên disk** — catalog có mà không có file → chưa cài xong.
+3. **Chọn skill khớp task** (gợi ý mục dưới); **đọc full `SKILL.md`** (không đoán nội dung).
+4. Nếu thiếu skill → cài theo mục "Cài / cập nhật skill"; không bịa nội dung skill chưa có folder.
 
-> Trạng thái hiện tại (có thể đã đổi khi bạn đọc): `CCB_WEB/.agents/` đang trống — user sẽ add skill + `skills-lock.json` sau. Luôn đọc lại theo bước trên, **đừng** tin danh sách cứng.
+## Gợi ý chọn skill (CCB — đọc `description` trong `SKILL.md` để quyết định)
+
+| Loại task CCB | Skill gợi ý (trong `.agents/skills/`) |
+|---------------|----------------------------------------|
+| User home / landing cinematic + GSAP ScrollTrigger | `gpt-taste` |
+| Landing / portfolio anti-slop, brief-driven | `design-taste-frontend` |
+| Redesign page hiện có (user shell, marketing) | `redesign-existing-projects` |
+| Polish visual cao cấp (spacing, shadow, card) | `high-end-visual-design` |
+| Minimalist / brutalist aesthetic | `minimalist-ui` / `industrial-brutalist-ui` |
+| Mockup ảnh section trước khi code | `imagegen-frontend-web` / `imagegen-frontend-mobile` |
+| Brand kit / identity board | `brandkit` |
+| Chuyển mockup → code | `image-to-code` |
+| Admin `@/ui`, form/table/dialog shadcn | `@/ui` + `CCB-frontend.mdc` §8 — **không** cần taste skill |
+
+Nguồn chính taste/UI: **`Leonxlnx/taste-skill`** (`npx skills add Leonxlnx/taste-skill`). Có thể thêm nguồn khác (vd. `shadcn/ui`, `anthropics/skills`) — khai trong `skills-lock.json`.
 
 ## Skill global (fallback ngoài project)
 
 - Đường dẫn: `C:\Users\nguye\.agents\skills\<tên>\SKILL.md`.
 - Dùng khi project chưa có skill khớp. Trùng tên với project → ưu tiên **project** (`CCB_WEB/.agents/skills/`).
-- Cursor built-in (`~/.cursor/skills-cursor/`): chỉ cho câu hỏi về Cursor product (PR/CI, canvas, hooks, rules) — không nhét vào luồng feature thường.
+- Cursor built-in (`~/.cursor/skills-cursor/`): chỉ cho câu hỏi về Cursor product — không nhét vào luồng feature thường.
 
 ## Thứ tự ưu tiên khi skill mâu thuẫn RULES
 
 1. `.cursor/rules/CCB-frontend.mdc` (type, API, i18n, CRUD, test)
-2. Theme — `CCB-frontend.mdc` mục 7.1: màu từ `colors.json` / token Tailwind, không hard-code hex
-3. `@/ui` — `CCB-frontend.mdc` mục 8: component shadcn/ui có sẵn; admin CRUD giữ Lucide + kit `_shared/crud`
-4. Skill aesthetic — layout, spacing, typography, motion trong phạm vi trên
+2. Theme — `CCB-frontend.mdc` §7.1: màu từ `colors.json` / token Tailwind; **font chỉ** Merriweather + Be Vietnam Pro (§7.3) — taste skill **không** được đổi font/palette project
+3. `@/ui` — `CCB-frontend.mdc` §8: component shadcn/ui có sẵn; admin CRUD giữ Lucide + kit `_shared/crud`
+4. Skill aesthetic — layout, spacing, typography gu, motion trong phạm vi trên
 
 ## Quy tắc
 
 - **Đọc `SKILL.md` trước khi code** UI mới / refactor layout lớn — không đoán.
 - Skill **không** thay RULES, theme `colors.json`, hay contract API — chỉ bổ sung gu thẩm mỹ.
-- Code trong `features/`, reuse `@/ui` + theme; **không** copy nguyên palette/font của skill nếu trái mục 7.1 / mục 8.
-- Cần hình minh họa section → skill imagegen (nếu có trong `.agents`) **trước**, rồi implement theo reference.
-- Motion/GSAP: quy tắc kỹ thuật (cleanup, `prefers-reduced-motion`, không leak) ở `CCB-frontend.mdc` mục 5.4; gu motion lấy từ skill motion trong `.agents` nếu có.
+- Code trong `features/`, reuse `@/ui` + theme; **không** copy nguyên palette/font của skill nếu trái §7.1 / §7.3 / §8.
+- Cần hình minh họa section → `imagegen-frontend-*` **trước**, rồi implement theo reference.
+- Motion/GSAP: quy tắc kỹ thuật (cleanup, `prefers-reduced-motion`, không leak) ở `CCB-frontend.mdc` §5.4; gu motion từ `gpt-taste` hoặc skill motion trong `.agents`.
 
-## Thêm / xóa skill (cho user)
+## Cài / cập nhật skill (cho user)
 
-- Cài skill vào `CCB_WEB/.agents/skills/<tên>/SKILL.md` + khai trong `CCB_WEB/.agents/skills-lock.json`.
+Chạy từ `CCB_WEB/`:
+
+```bash
+# Cài full bộ taste-skill (13 skill)
+npx skills add Leonxlnx/taste-skill --yes
+
+# Cài một vài skill cụ thể
+npx skills add Leonxlnx/taste-skill -s gpt-taste -s design-taste-frontend --yes
+
+# Khôi phục từ lock (máy mới / clone repo)
+npx skills experimental_install
+```
+
+- Skill nằm tại `CCB_WEB/.agents/skills/<tên>/SKILL.md`.
+- Catalog: `CCB_WEB/.agents/skills-lock.json` — commit cùng repo để đồng bộ team.
+- Sau khi `npx skills add`, nếu lock chưa đủ entry → chạy lại add hoặc đồng bộ lock từ folder `skills/*/SKILL.md`.
 - **Không** cần sửa file rule này khi thêm/bớt skill — agent tự đọc `.agents` + `skills-lock.json` mỗi lần.
 - **Không** tạo catalog skill trong `doc/` (tránh 2 nguồn).

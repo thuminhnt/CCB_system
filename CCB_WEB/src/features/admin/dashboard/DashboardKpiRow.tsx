@@ -66,7 +66,7 @@ export function DashboardKpiRow({ dt1, dt2, formatNumber }: DashboardKpiRowProps
 
   return (
     <section
-      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
       aria-label={t("dashboard.kpi.title")}
     >
       {items.map((item) => (

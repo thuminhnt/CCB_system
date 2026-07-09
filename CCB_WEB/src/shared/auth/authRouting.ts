@@ -61,9 +61,8 @@ export function canAccessPath(roles: string[], path: string): boolean {
 export function resolvePostLoginPath(
   roles: string[],
   from?: string | null,
-  mustChangePassword?: boolean
+  _mustChangePassword?: boolean
 ): string {
-  if (mustChangePassword) return CHANGE_PASSWORD_PATH;
   if (from && canAccessPath(roles, from)) return from;
   return getDefaultHomePath(roles);
 }

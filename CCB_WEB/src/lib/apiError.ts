@@ -7,7 +7,7 @@ type TranslateFn = (key: string, params?: Record<string, string | number>) => st
 type ApiErrorBody = {
   message?: string;
   messageKey?: string;
-  error?: { message?: string; messageKey?: string };
+  error?: { message?: string; messageKey?: string; code?: string };
   errors?: string[] | Record<string, string[]>;
   validationErrors?: Array<{
     field?: string;
@@ -101,6 +101,26 @@ export function parseApiFieldErrors(
   }
   if (topKey === "auth.national_id_already_used") {
     out.nationalId = localizeMessageKey(topKey, tr);
+  }
+
+  return out;
+}
+
+/** Lỗi đổi mật khẩu — map INVALID_CREDENTIALS → ô mật khẩu hiện tại (không toast). */
+export function parseChangePasswordFieldErrors(
+  error: unknown,
+  t?: TranslateFn
+): Record<string, string> {
+  const tr = resolveTranslator(t);
+  const out = parseApiFieldErrors(error, tr);
+  if (out.currentPassword) return out;
+
+  const data = getApiErrorBody(error);
+  const topKey = data?.messageKey ?? data?.error?.messageKey;
+  const code = data?.error?.code;
+
+  if (topKey === "auth.invalid_credentials" || code === "INVALID_CREDENTIALS") {
+    out.currentPassword = localizeMessageKey("auth.current_password_incorrect", tr);
   }
 
   return out;

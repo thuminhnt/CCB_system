@@ -177,7 +177,7 @@ namespace CCB_API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
-                        .HasDefaultValue("general_notice");
+                        .HasDefaultValue("community_activity");
 
                     b.Property<Guid>("AuthorId")
                         .HasColumnType("uuid");

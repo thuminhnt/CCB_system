@@ -254,15 +254,16 @@ html.dark .uc-history-hero__overlay {
 
 /* ---- Related media grid — uniform card size (2 equal columns) ---- */
 .uc-history-showcase__grid {
-  --uc-history-card-ratio: 16 / 11;
+  --uc-history-card-ratio: 16 / 8.6;
   display: grid;
-  gap: 0.9rem;
+  gap: 0.75rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: min(100%, 50rem);
 }
 
 .uc-history-showcase__grid--count-1 {
   grid-template-columns: minmax(0, 1fr);
-  max-width: min(100%, 22rem);
+  max-width: min(100%, 20rem);
 }
 
 .uc-history-showcase__card {
@@ -271,7 +272,7 @@ html.dark .uc-history-hero__overlay {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--uc-canvas-line) 90%, transparent);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--uc-canvas-paper);
   text-align: left;
   color: inherit;
@@ -732,6 +733,130 @@ button.uc-history-showcase__card {
   padding: 2rem;
 }
 
+.uc-history-detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.uc-history-detail-discovery {
+  display: flex;
+  flex-direction: column;
+}
+
+.uc-history-evidence-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.uc-history-evidence-rail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.95rem;
+}
+
+.uc-history-evidence-rail__facts {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.uc-history-evidence-rail__fact {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--uc-canvas-line) 82%, transparent);
+}
+
+.uc-history-evidence-rail__fact:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.uc-history-evidence-rail__fact p {
+  margin: 0 0 0.2rem;
+  font-size: 0.6875rem;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-history-evidence-rail__fact span {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-history-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.uc-history-evidence-card {
+  display: flex;
+  min-height: 6.5rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--uc-canvas-line) 85%, transparent);
+  background: color-mix(in srgb, var(--uc-canvas-paper) 74%, var(--uc-canvas-cream));
+  padding: 0.8rem 0.85rem;
+}
+
+.uc-history-evidence-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--uc-canvas-red) 10%, var(--uc-canvas-paper));
+  color: var(--uc-canvas-red);
+}
+
+.uc-history-evidence-card__value {
+  font-family: var(--uc-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--uc-canvas-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.uc-history-evidence-card__label {
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--uc-canvas-ink-muted);
+}
+
+.uc-history-evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.uc-history-evidence-list__item + .uc-history-evidence-list__item {
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--uc-canvas-line) 82%, transparent);
+}
+
+.uc-history-evidence-list__title {
+  margin: 0;
+  font-family: var(--uc-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--uc-canvas-ink);
+}
+
+.uc-history-evidence-list__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--uc-canvas-ink-muted);
+}
+
 .uc-history-stage-empty {
   display: flex;
   flex-direction: column;
@@ -748,6 +873,18 @@ button.uc-history-showcase__card {
   line-height: 1.2;
   color: var(--uc-canvas-ink);
   font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+  .uc-detail-body {
+    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 22rem);
+    gap: clamp(1.75rem, 4vw, 3rem);
+    width: min(100% - 2.5rem, 1320px);
+  }
+
+  .uc-detail-related {
+    width: min(100% - 2.5rem, 1320px);
+  }
 }
 
 @media (max-width: 900px) {

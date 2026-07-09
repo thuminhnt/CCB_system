@@ -68,7 +68,7 @@ export function HistoryPage() {
           formatViewCount={formatViewCount}
         />
       </UserPortalPageShell>
-      <HistoryTimelineLauncher />
+      {events.length > 0 ? <HistoryTimelineLauncher /> : null}
     </>
   );
 }

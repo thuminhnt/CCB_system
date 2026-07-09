@@ -64,15 +64,14 @@ export function groupAdminMediaByPeriodAndKind(
   periods: HistoricalPeriod[],
   kind: AdminMediaKindFilter,
   uncategorizedPeriodLabel: string,
-  unknownEventTitle: string
+  _unknownEventTitle: string
 ): AdminMediaPeriodGroup[] {
   const periodById = new Map(periods.map((period) => [period.id, period]));
   const grouped = groupLibraryMediaByPeriod(
     media,
     events,
     periods,
-    uncategorizedPeriodLabel,
-    unknownEventTitle
+    uncategorizedPeriodLabel
   );
 
   return grouped

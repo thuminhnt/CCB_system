@@ -9,9 +9,6 @@ import {
 import {
   formatHistoryTimelineStageLabel,
   groupHistoryTimelineStages,
-  HISTORY_TIMELINE_STAGES,
-  HISTORY_TIMELINE_YEAR_END,
-  HISTORY_TIMELINE_YEAR_START,
   type HistoryTimelineStage,
 } from "@/features/user/history/historyTimeline.constants";
 import { useHistoryTimelineDrawerOptional } from "@/features/user/history/historyTimelineDrawerContext";
@@ -19,6 +16,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
 type YearTimelineRailProps = {
+  stages: HistoryTimelineStage[];
   selectedStageId: string | null;
   stagesWithEvents: ReadonlySet<string>;
   periods: HistoricalPeriod[];
@@ -29,6 +27,7 @@ type YearTimelineRailProps = {
 };
 
 export function YearTimelineRail({
+  stages,
   selectedStageId,
   stagesWithEvents,
   periods,
@@ -53,8 +52,9 @@ export function YearTimelineRail({
   const stageButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const stageGroups = useMemo(
-    () => groupHistoryTimelineStages(HISTORY_TIMELINE_STAGES, periods),
-    [periods]
+    () =>
+      groupHistoryTimelineStages(stages, periods, t("user_history.phase_other")),
+    [stages, periods, t]
   );
 
   useEffect(() => {
@@ -78,10 +78,15 @@ export function YearTimelineRail({
   const railClassName =
     variant === "inline" ? "uc-history-rail uc-history-rail--inline" : "uc-history-rail uc-history-rail--drawer";
 
+  const firstStage = stages[0];
+  const lastStage = stages[stages.length - 1];
+  const railYearLabel =
+    firstStage && lastStage ? `${firstStage.yearStart}–${lastStage.yearEnd}` : "";
+
   return (
     <aside
       className={railClassName}
-      aria-label={`${HISTORY_TIMELINE_YEAR_START}–${HISTORY_TIMELINE_YEAR_END}`}
+      aria-label={railYearLabel}
       data-lenis-prevent
     >
       <nav className="uc-history-rail__nav">
