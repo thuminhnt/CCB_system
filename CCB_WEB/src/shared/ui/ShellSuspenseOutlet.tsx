@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import { RouteFallback } from "@/shared/ui/RouteFallback";
 
 type ShellSuspenseOutletProps = {
-  /** Use fullscreen fallback when the route has no sidebar/header (e.g. /story). */
+  /** Use fullscreen fallback when the route has no sidebar/header. */
   fullscreen?: boolean;
 };
 

@@ -1,0 +1,313 @@
+/* Boot splash — hiện trước React, theo data-theme light|dark */
+
+#ccb-boot-splash {
+  --splash-bg: #fdf6ec;
+  --splash-ink: #3a2a1a;
+  --splash-ink-muted: #6e5a48;
+  --splash-bar-track: rgba(58, 42, 26, 0.15);
+  --splash-bar-fill: #c8352e;
+
+  /* Xe tăng — thân đỏ toàn bộ */
+  --splash-tank: #c8352e;
+  --splash-tank-hi: #e2574e;
+  --splash-tank-shadow: #97201b;
+  --splash-wheel-rim: #5a1512;
+  --splash-wheel-hub: #7d2320;
+  --splash-wheel-spoke: #bd463f;
+  --splash-track: #45110f;
+  --splash-star: #f4e6c6;
+  --splash-dust: rgba(58, 42, 26, 0.22);
+
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 1.5rem;
+  background: var(--splash-bg);
+  color: var(--splash-ink);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+/* Tránh flash trắng trước khi CSS splash apply */
+html,
+body {
+  background: #fdf6ec;
+}
+
+html[data-theme="dark"],
+html.dark,
+html[data-theme="dark"] body,
+html.dark body {
+  background: #171717;
+}
+
+html[data-theme="dark"] #ccb-boot-splash,
+html.dark #ccb-boot-splash {
+  --splash-bg: #171717;
+  --splash-ink: #ece6da;
+  --splash-ink-muted: #a89888;
+  --splash-bar-track: rgba(236, 230, 218, 0.15);
+  --splash-bar-fill: #e0463d;
+
+  --splash-tank: #e0463d;
+  --splash-tank-hi: #f26a60;
+  --splash-tank-shadow: #a82820;
+  --splash-wheel-rim: #3a0f0d;
+  --splash-wheel-hub: #6e211d;
+  --splash-wheel-spoke: #d9564d;
+  --splash-track: #2a0b0a;
+  --splash-star: #ffe9c2;
+  --splash-dust: rgba(236, 230, 218, 0.18);
+}
+
+#ccb-boot-splash.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ccb-boot-splash__brand {
+  text-align: center;
+}
+
+.ccb-boot-splash__title {
+  margin: 0;
+  font-family: "Times New Roman", Times, "Noto Serif", Georgia, serif;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--splash-ink);
+}
+
+.ccb-boot-splash__subtitle {
+  margin: 0.35rem 0 0;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--splash-ink-muted);
+}
+
+.ccb-boot-splash__stage {
+  position: relative;
+  width: min(92vw, 440px);
+  height: 120px;
+  overflow: hidden;
+}
+
+.ccb-boot-splash__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  height: 2px;
+  background: var(--splash-bar-track);
+}
+
+/* Wrapper: lái xe tăng chạy ngang mượt + nhún nhẹ */
+.ccb-boot-splash__tank-wrap {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: 128px;
+  height: 84px;
+  animation: ccb-tank-drive 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.ccb-boot-splash__tank {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 30% 90%;
+  animation: ccb-tank-bob 0.8s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+}
+
+.ccb-boot-splash__tank-body {
+  fill: var(--splash-tank);
+}
+
+.ccb-boot-splash__tank-hi {
+  fill: var(--splash-tank-hi);
+}
+
+.ccb-boot-splash__tank-shadow {
+  fill: var(--splash-tank-shadow);
+}
+
+.ccb-boot-splash__tank-track {
+  fill: var(--splash-track);
+}
+
+.ccb-boot-splash__tank-antenna {
+  stroke: var(--splash-tank-shadow);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ccb-boot-splash__tank-star {
+  fill: var(--splash-star);
+}
+
+.ccb-boot-splash__wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ccb-wheel-spin 0.7s linear infinite;
+}
+
+.ccb-boot-splash__wheel-rim {
+  fill: var(--splash-wheel-rim);
+}
+
+.ccb-boot-splash__wheel-hub {
+  fill: var(--splash-wheel-hub);
+}
+
+.ccb-boot-splash__wheel-spoke {
+  stroke: var(--splash-wheel-spoke);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Bụi bốc lên sau xích */
+.ccb-boot-splash__dust {
+  position: absolute;
+  left: 6px;
+  bottom: 14px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--splash-dust);
+  filter: blur(3px);
+  opacity: 0;
+  animation: ccb-dust-puff 0.9s ease-out infinite;
+}
+
+.ccb-boot-splash__dust--2 {
+  left: 18px;
+  bottom: 18px;
+  width: 12px;
+  height: 12px;
+  animation-delay: 0.45s;
+}
+
+.ccb-boot-splash__progress-wrap {
+  width: min(70vw, 220px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ccb-boot-splash__bar {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--splash-bar-track);
+  overflow: hidden;
+}
+
+.ccb-boot-splash__bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--splash-bar-fill);
+  animation: ccb-boot-progress 1.4s ease-out forwards;
+}
+
+.ccb-boot-splash__pct {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--splash-ink-muted);
+}
+
+@keyframes ccb-tank-drive {
+  0% {
+    transform: translateX(-30%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes ccb-tank-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  50% {
+    transform: translateY(-1.5px) rotate(0.6deg);
+  }
+}
+
+@keyframes ccb-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ccb-dust-puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-14px, -10px) scale(1.4);
+  }
+}
+
+@keyframes ccb-boot-progress {
+  0% {
+    width: 0%;
+  }
+  70% {
+    width: 78%;
+  }
+  100% {
+    width: 92%;
+  }
+}
+
+#ccb-boot-splash.is-done .ccb-boot-splash__bar-fill {
+  width: 100%;
+  animation: none;
+  transition: width 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccb-boot-splash__tank-wrap,
+  .ccb-boot-splash__tank,
+  .ccb-boot-splash__wheel,
+  .ccb-boot-splash__dust,
+  .ccb-boot-splash__bar-fill {
+    animation: none !important;
+  }
+
+  .ccb-boot-splash__tank-wrap {
+    left: 40%;
+  }
+
+  .ccb-boot-splash__dust {
+    opacity: 0;
+  }
+
+  .ccb-boot-splash__bar-fill {
+    width: 70%;
+  }
+}

@@ -8,7 +8,6 @@ export const AUDIT_MODULE_FILTER_VALUES = [
   "users",
   "veterans",
   "veteran-connections",
-  "veteran-verification",
   "veteran-memories",
   "community-events",
   "community-appeals",

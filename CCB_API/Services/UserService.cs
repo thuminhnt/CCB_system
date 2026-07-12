@@ -66,9 +66,6 @@ public class UserService : IUserService
             Email = request.Email.Trim(),
             PasswordHash = PasswordHelper.HashPassword(request.Password),
             IsActive = true,
-            VerificationStatus = roleName == "veteran"
-                ? UserVerificationStatus.Verified
-                : UserVerificationStatus.None,
             CreatedAt = DateTime.UtcNow
         };
 

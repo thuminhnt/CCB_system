@@ -17,25 +17,6 @@
     "profile_id_meta": "Thẻ hội viên CCB",
     "profile_eyebrow": "Hồ sơ cá nhân"
   },
-  "veteran_verification": {
-    "button": "Xác thực bằng CCCD",
-    "dialog_title": "Xác thực cựu chiến binh",
-    "dialog_desc": "Kiểm tra thông tin AI đọc từ ảnh CCCD trước khi gửi admin duyệt.",
-    "extracting": "Đang đọc thông tin từ CCCD...",
-    "submit": "Gửi yêu cầu duyệt",
-    "consent_label": "Tôi đồng ý cho hệ thống xử lý ảnh CCCD để xác thực hồ sơ (demo).",
-    "consent_required": "Vui lòng đồng ý xử lý ảnh CCCD trước khi gửi.",
-    "missing_image": "Chưa có ảnh CCCD hợp lệ.",
-    "extract_failed": "Không đọc được thông tin từ ảnh CCCD.",
-    "submit_failed": "Không gửi được yêu cầu xác thực.",
-    "submit_success": "Đã gửi yêu cầu xác thực. Vui lòng chờ admin duyệt.",
-    "low_confidence_hint": "Một số trường có thể chưa chính xác — hãy kiểm tra và sửa trước khi gửi.",
-    "status_verified": "Đã xác thực CCCD",
-    "status_pending": "Đang chờ duyệt CCCD",
-    "status_rejected": "Xác thực CCCD bị từ chối",
-    "verified_avatar": "Đã xác thực cựu chiến binh",
-    "extracted_name": "Họ tên trên CCCD"
-  },
   "veteran_menu": {
     "group": {
       "portal": "Cổng CCB",
@@ -60,17 +41,6 @@
     "description": "Dashboard hồ sơ CCB, thống kê kết nối và sự kiện của bạn.",
     "load_failed": "Không tải được dữ liệu tổng quan.",
     "edit_profile": "Chỉnh sửa hồ sơ",
-    "verification_banner": {
-      "none_title": "Xác thực hồ sơ cựu chiến binh của bạn",
-      "none_desc": "Tải ảnh CCCD để được cấp huy hiệu xác thực, tăng độ tin cậy và kết nối với đồng đội.",
-      "none_cta": "Xác thực ngay",
-      "rejected_title": "Yêu cầu xác thực bị từ chối",
-      "rejected_desc": "Vui lòng kiểm tra lại thông tin và gửi lại ảnh CCCD để được xác thực.",
-      "rejected_cta": "Gửi lại",
-      "pending_title": "Đang chờ duyệt xác thực",
-      "pending_desc": "Yêu cầu xác thực của bạn đã được gửi và đang chờ quản trị viên duyệt.",
-      "dismiss": "Đóng"
-    },
     "view_all_registrations": "Xem tất cả sự kiện",
     "view_all_connections": "Xem tất cả kết nối",
     "prev_month": "Tháng trước",
@@ -116,52 +86,6 @@
       "sun": "CN"
     }
   },
-  "user_hub": {
-    "eyebrow": "— CHỨC NĂNG CỔNG —",
-    "title": "Tất cả chức năng",
-    "description": "Danh mục đầy đủ các mục bạn có thể sử dụng trên cổng lịch sử số.",
-    "view_all": "Xem tất cả chức năng"
-  },
-  "portal": {
-    "group": {
-      "account": "Tài khoản",
-      "history": "Lịch sử số & truyền thông",
-      "community": "Cộng đồng CCB (xem)",
-      "ccb": "Cựu chiến binh",
-      "discover": "Khám phá"
-    },
-    "features": {
-      "home": "Trang chủ",
-      "home_desc": "Tổng quan cổng lịch sử số và hoạt động nổi bật.",
-      "profile": "Hồ sơ cá nhân",
-      "profile_desc": "Cập nhật tên, email và ảnh đại diện.",
-      "veteran_profile": "Hồ sơ CCB",
-      "veteran_profile_desc": "Sửa thông tin CCB và quá trình phục vụ.",
-      "registrations": "Đăng ký sự kiện",
-      "registrations_desc": "Xem và theo dõi các sự kiện bạn đã đăng ký.",
-      "notifications": "Thông báo",
-      "notifications_desc": "Xem và đánh dấu thông báo hệ thống.",
-      "history": "Cổng lịch sử",
-      "history_desc": "Danh sách sự kiện lịch sử và landing chuyên đề.",
-      "library": "Thư viện số",
-      "library_desc": "Hình ảnh, video và tư liệu số.",
-      "search": "Tìm kiếm",
-      "search_desc": "Tra cứu toàn hệ thống theo từ khóa.",
-      "news": "Tin tức",
-      "news_desc": "Bài viết và nghiên cứu do ban biên tập quản lý.",
-      "posts": "Bài viết cộng đồng",
-      "posts_desc": "Chia sẻ ký ức, cảm nghĩ và kết nối với đồng đội.",
-      "events": "Sự kiện cộng đồng",
-      "events_read_desc": "Xem hoạt động gặp mặt, tri ân, hội nghị.",
-      "events_register_desc": "Xem và đăng ký / hủy tham gia sự kiện.",
-      "lookup": "Tra cứu CCB",
-      "lookup_desc": "Tìm hồ sơ cựu chiến binh theo bộ lọc.",
-      "map": "Bản đồ phân bố",
-      "map_desc": "Phân bố cộng đồng CCB trên bản đồ.",
-      "connections": "Kết nối đồng đội",
-      "connections_desc": "Gợi ý, gửi và chấp nhận kết nối CCB."
-    }
-  },
   "layout": {
     "open_menu": "Mở menu điều hướng",
     "footer": "© {year} {app}. Bảo lưu mọi quyền."
@@ -179,12 +103,10 @@
     "account_section": "Tài khoản",
     "account_section_desc": "Họ tên, email, số điện thoại, ảnh đại diện và tùy chọn hiển thị.",
     "account_info_section": "Thông tin hệ thống",
-    "account_info_section_desc": "CCCD, vai trò, trạng thái xác thực và thời gian tài khoản.",
+    "account_info_section_desc": "CCCD, vai trò và thời gian tài khoản.",
     "not_set": "Chưa có",
     "member_since": "Ngày tạo tài khoản",
     "last_updated": "Cập nhật lần cuối",
-    "verification_label": "Xác thực CCCD",
-    "verification_none": "Chưa xác thực",
     "must_change_password_hint": "Tài khoản yêu cầu đổi mật khẩu trước khi tiếp tục sử dụng.",
     "change_password_link": "Đổi mật khẩu",
     "veteran_section": "Hồ sơ cựu chiến binh",
@@ -210,8 +132,7 @@
         "birth_year": "Năm sinh",
         "hometown": "Quê quán",
         "bio": "Thành tích / tiểu sử",
-        "service_history": "Quá trình phục vụ",
-        "verified": "Xác thực CCCD"
+        "service_history": "Quá trình phục vụ"
       }
     }
   },
@@ -262,31 +183,20 @@
     "user": "Người dùng"
   },
   "admin": {
-    "import": {
-      "button": "Import từ Excel",
-      "download_template": "Tải file mẫu",
-      "upload_button": "Chọn file Excel",
-      "uploading": "Đang import...",
-      "failed": "Import thất bại.",
-      "template_failed": "Không tải được file mẫu.",
-      "result_download_failed": "Không tải được file kết quả.",
-      "download_result": "Tải file kết quả",
-      "result_summary": "Thành công: {success} · Thất bại: {failed} · Bỏ qua: {skipped}",
-      "status_column": "Trạng thái",
-      "reason_column": "Ghi chú",
-      "success": "Import hoàn tất.",
-      "duplicate_skipped": "Bản ghi đã tồn tại — bỏ qua.",
-      "parent_not_found": "Không tìm thấy đơn vị/khu vực cha.",
-      "region_not_found": "Không tìm thấy khu vực.",
-      "period_not_found": "Không tìm thấy giai đoạn.",
-      "event_not_found": "Không tìm thấy sự kiện.",
-      "veteran_not_found": "Không tìm thấy cựu chiến binh.",
-      "tags_partial": "Một số tag không tìm thấy — đã gán tag hợp lệ.",
-      "status": {
-        "success": "Thành công",
-        "failed": "Thất bại",
-        "skipped": "Bỏ qua"
-      }
+    "bulk": {
+      "select_row": "Chọn dòng",
+      "selected": "Đã chọn {count}",
+      "clear": "Bỏ chọn",
+      "publish": "Xuất bản hàng loạt",
+      "delete": "Xóa hàng loạt",
+      "publish_success": "Đã xuất bản {count} mục.",
+      "delete_success": "Đã xóa {count} mục.",
+      "nothing_to_publish": "Không có mục nháp nào trong vùng chọn."
+    },
+    "export": {
+      "csv": "Xuất CSV",
+      "success": "Đã xuất {count} dòng.",
+      "failed": "Không xuất được CSV."
     }
   },
   "menu": {
@@ -327,7 +237,6 @@
     },
     "actions": {
       "title": "Việc cần xử lý",
-      "pending_verifications": "CCCD chờ duyệt",
       "pending_connections": "Kết nối chờ duyệt",
       "draft_events": "Sự kiện lịch sử nháp",
       "draft_articles": "Tin tức nháp",
@@ -580,7 +489,6 @@
     "forgot_step_email": "Nhập email đã đăng ký",
     "forgot_step_inbox": "Mở hộp thư và tìm email từ CCB",
     "forgot_step_reset": "Làm theo link để đặt mật khẩu mới",
-    "google_login_failed": "Đăng nhập Google thất bại.",
     "full_name_placeholder": "Nguyễn Văn A",
     "email_example_placeholder": "ten@example.com"
   },
@@ -832,23 +740,6 @@
       "load_failed": "Không tải được danh sách sự kiện và nhân vật để gắn media."
     }
   },
-  "admin": {
-    "bulk": {
-      "select_row": "Chọn dòng",
-      "selected": "Đã chọn {count}",
-      "clear": "Bỏ chọn",
-      "publish": "Xuất bản hàng loạt",
-      "delete": "Xóa hàng loạt",
-      "publish_success": "Đã xuất bản {count} mục.",
-      "delete_success": "Đã xóa {count} mục.",
-      "nothing_to_publish": "Không có mục nháp nào trong vùng chọn."
-    },
-    "export": {
-      "csv": "Xuất CSV",
-      "success": "Đã xuất {count} dòng.",
-      "failed": "Không xuất được CSV."
-    }
-  },
   "announcements": {
     "page_title": "Gửi thông báo",
     "hint": "Thông báo hiển thị trong chuông thông báo của từng người dùng.",
@@ -922,7 +813,6 @@
       "users": "Người dùng",
       "veterans": "Cựu chiến binh",
       "veteran-connections": "Kết nối CCB",
-      "veteran-verification": "Xác thực CCCD",
       "veteran-memories": "Kỷ niệm CCB",
       "community-events": "Sự kiện cộng đồng",
       "community-appeals": "Hoạt động cộng đồng",
@@ -1832,8 +1722,6 @@
       "title_years": "1890 - 1975",
       "description": "Cổng thông tin số hóa các sự kiện lịch sử trọng đại của dân tộc.",
       "cta": "Vào cổng lịch sử",
-      "story_cta": "Hành trình lịch sử",
-      "story_cta_aria": "Mở trang kể chuyện lịch sử tương tác",
       "list_aria": "Dòng thời gian lịch sử 1890–1975",
       "items": {
         "1890": {
@@ -2070,8 +1958,8 @@
       "view_all_events": "Xem tất cả sự kiện",
       "read_article": "Đọc",
       "banner_title": "CỔNG THÔNG TIN CỘNG ĐỒNG CỰU CHIẾN BINH VIỆT NAM",
-      "banner_motto": "Đoàn kết — Trung thành — Gương\u00a0mẫu",
-      "footer_description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế\u00a0hệ."
+      "banner_motto": "Đoàn kết — Trung thành — Gương mẫu",
+      "footer_description": "Cổng thông tin chính thức của cộng đồng Cựu chiến binh Việt Nam — gìn giữ ký ức, kết nối thế hệ."
     },
     "history": {
       "eyebrow": "Sự kiện lịch sử",
@@ -2171,8 +2059,7 @@
       "posts_delete": "Xóa bài viết",
       "posts_delete_success": "Đã xóa bài viết.",
       "posts_delete_failed": "Không xóa được bài viết.",
-      "posts_veteran_badge": "Cựu chiến binh đã xác minh",
-      "posts_verified_badge": "Cựu chiến binh đã xác thực CCCD"
+      "posts_veteran_badge": "Cựu chiến binh đã xác minh"
     },
     "search": {
       "eyebrow": "— TÌM KIẾM —",
@@ -2424,191 +2311,6 @@
     "dark": "Tối",
     "system": "Theo hệ thống",
     "toggle": "Đổi giao diện"
-  },
-  "story": {
-    "meta": {
-      "title": "Hành Trình Lịch Sử — 1890 đến 1975",
-      "description": "Một cuộc hành trình kể chuyện điện ảnh về lịch sử dân tộc Việt Nam, từ ngày Bác Hồ chào đời đến ngày toàn thắng 30/4/1975.",
-      "mobile_warning": "Trang Kể chuyện Lịch sử sử dụng hiệu ứng đồ họa nâng cao. Để có trải nghiệm tốt nhất, vui lòng dùng máy tính hoặc máy tính bảng nằm ngang."
-    },
-    "nav": {
-      "chapter_nav": "Điều hướng chương",
-      "prologue": "Mở đầu"
-    },
-    "prologue": {
-      "eyebrow": "Dòng chảy lịch sử",
-      "title_line1": "Ngọn lửa",
-      "title_line2": "1890 — 1975",
-      "lead": "Lịch sử không phải là tro tàn, mà là ngọn lửa được truyền lại. Cuộn để lần theo hành trình từ Làng Sen đến ngày toàn thắng.",
-      "scroll_cue": "Cuộn để khám phá"
-    },
-    "rooms": {
-      "1890": {
-        "title": "Làng Sen — nơi ươm mầm một vĩ nhân",
-        "hook": "1890: Cội nguồn",
-        "body": "Tháng 5 năm 1890, tại mảnh đất Nam Đàn, Nghệ An, một cậu bé ra đời, mang theo vận mệnh thay đổi cả một dân tộc.",
-        "quote": ""
-      },
-      "1911": {
-        "title": "Rời bến Nhà Rồng",
-        "hook": "1911: Chuyến tàu định mệnh",
-        "body": "Không cam chịu thân phận nô lệ, người thanh niên 21 tuổi lênh đênh trên đại dương, mang theo khát vọng tìm đường cứu nước.",
-        "quote": ""
-      },
-      "1945": {
-        "title": "Bình minh của dân tộc",
-        "hook": "2/9/1945: Lời thề Độc lập",
-        "body": "Bản Tuyên ngôn Độc lập vang lên giữa Quảng trường Ba Đình. Nước Việt Nam Dân chủ Cộng hòa chính thức khai sinh.",
-        "quote": "Tất cả mọi người đều sinh ra có quyền bình đẳng."
-      },
-      "1954": {
-        "title": "Chấn động địa cầu",
-        "hook": "1954: Lừng lẫy năm châu",
-        "body": "56 ngày đêm khoét núi, ngủ hầm. Lá cờ Quyết chiến Quyết thắng tung bay trên nóc hầm De Castries, kết thúc 9 năm trường kỳ kháng chiến chống Pháp.",
-        "quote": ""
-      },
-      "1972": {
-        "title": "Bản hùng ca trên không",
-        "hook": "1972: Bầu trời rực lửa",
-        "body": "12 ngày đêm khói lửa bảo vệ bầu trời Thủ đô. Ý chí sắt đá đã bẻ gãy pháo đài bay B-52, buộc Mỹ phải ngồi vào bàn đàm phán Paris.",
-        "quote": ""
-      },
-      "1975": {
-        "title": "Đất nước trọn niềm vui",
-        "hook": "30/4/1975: Đại thắng mùa Xuân",
-        "body": "Cánh cửa Dinh Độc Lập đổ sập. Nam Bắc sum họp một nhà. Dòng chảy lịch sử bước sang trang mới: Hòa bình và Thống nhất.",
-        "quote": ""
-      }
-    },
-    "modal": {
-      "title": "Trải nghiệm tốt nhất trên máy tính",
-      "confirm": "Đã hiểu, tiếp tục →",
-      "cancel": "Quay lại"
-    },
-    "chapters_ui": {
-      "birth": {
-        "eyebrow": "Chương I"
-      },
-      "departure": {
-        "eyebrow": "Chương II"
-      },
-      "party": {
-        "eyebrow": "Chương III"
-      },
-      "revolution": {
-        "eyebrow": "Chương IV · Đỉnh cao"
-      },
-      "french-war": {
-        "eyebrow": "Chương V · Kháng chiến"
-      },
-      "american-war": {
-        "eyebrow": "Chương VI · Trường chinh"
-      }
-    },
-    "chapters": {
-      "birth": {
-        "title": "Một con người, một vận mệnh dân tộc",
-        "subtitle": "Nguyễn Sinh Cung chào đời tại làng Kim Liên, Nam Đàn, Nghệ An",
-        "quote": "Tôi chỉ có một ham muốn, ham muốn tột bậc, là làm sao cho nước ta được hoàn toàn độc lập, dân ta được hoàn toàn tự do.",
-        "quote_author": "— Chủ tịch Hồ Chí Minh",
-        "body": "Ngày 19 tháng 5 năm 1890, một đứa bé cất tiếng khóc chào đời trên mảnh đất xứ Nghệ. Không ai biết rằng tiếng khóc đó sẽ vang vọng qua thế kỷ, trở thành tiếng gọi độc lập cho cả một dân tộc. Người mang tên Nguyễn Sinh Cung — sau này là Nguyễn Ái Quốc, Hồ Chí Minh."
-      },
-      "departure": {
-        "title": "Ra đi tìm đường cứu nước",
-        "subtitle": "Bến cảng Nhà Rồng — điểm khởi đầu của một cuộc trường chinh",
-        "quote": "Phía sau tôi là Tổ quốc. Phía trước là con đường dài, nhưng dù gian nan đến đâu, tôi cũng phải đi.",
-        "quote_author": "— Lịch sử ghi lại",
-        "body": "Ngày 5 tháng 6 năm 1911, người thanh niên 21 tuổi bước xuống tàu Amiral Latouche-Tréville tại bến cảng Nhà Rồng, Sài Gòn. Hành lý chỉ là đôi bàn tay trắng và trái tim cháy bỏng yêu nước. Ba mươi năm bôn ba khắp năm châu bốn bể — từ Paris đến Mátxcơva, từ Quảng Châu đến Côn Minh — người con xứ Nghệ đó đã tìm ra con đường cứu nước."
-      },
-      "party": {
-        "title": "Đảng Cộng sản Việt Nam thành lập",
-        "subtitle": "Hội nghị Cửu Long, Hương Cảng — ngọn đuốc soi đường",
-        "quote": "Từ đây, dân tộc Việt Nam có người chèo lái con thuyền cách mạng.",
-        "quote_author": "— Lịch sử Đảng",
-        "body": "Ngày 3 tháng 2 năm 1930, tại Hương Cảng (Hồng Kông), dưới sự chủ trì của Nguyễn Ái Quốc, Đảng Cộng sản Việt Nam chính thức ra đời. Đây là bước ngoặt lịch sử, chấm dứt cuộc khủng hoảng về đường lối cứu nước kéo dài gần 30 năm. Từ đây, cuộc kháng chiến của nhân dân Việt Nam có một lực lượng lãnh đạo thống nhất, có đường lối rõ ràng."
-      },
-      "revolution": {
-        "title": "Cách mạng Tháng Tám — Khai sinh nước Việt Nam Dân chủ Cộng hòa",
-        "subtitle": "Quảng trường Ba Đình, 2 tháng 9 năm 1945",
-        "quote": "Tất cả mọi người đều sinh ra có quyền bình đẳng. Tạo hóa cho họ những quyền không ai có thể xâm phạm được; trong những quyền ấy, có quyền được sống, quyền tự do và quyền mưu cầu hạnh phúc.",
-        "quote_author": "— Tuyên ngôn Độc lập, Hồ Chí Minh đọc ngày 2/9/1945",
-        "body": "Mùa thu năm 1945, toàn thể dân tộc Việt Nam đứng dậy như một người, làm nên cuộc Cách mạng Tháng Tám vĩ đại. Ngày 2 tháng 9, trên quảng trường Ba Đình lịch sử, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập, khai sinh ra nước Việt Nam Dân chủ Cộng hòa — nhà nước công nông đầu tiên ở Đông Nam Á."
-      },
-      "french-war": {
-        "title": "Chín năm kháng chiến — Điện Biên Phủ vang vọng địa cầu",
-        "subtitle": "56 ngày đêm quyết định vận mệnh Đông Dương",
-        "quote": "Quyết tử để Tổ quốc quyết sinh.",
-        "quote_author": "— Lời thề của các chiến sĩ Vệ quốc đoàn",
-        "body": "Chín năm trường kỳ kháng chiến chống thực dân Pháp kết thúc bằng chiến thắng lừng lẫy Điện Biên Phủ ngày 7 tháng 5 năm 1954. Dưới sự chỉ huy của Đại tướng Võ Nguyên Giáp, quân và dân ta đã đập tan cứ điểm kiên cố nhất Đông Dương, buộc 16.200 lính Pháp đầu hàng. Tiếng súng Điện Biên Phủ đã vang vọng khắp thế giới — dấu chấm hết cho chủ nghĩa thực dân cũ."
-      },
-      "american-war": {
-        "title": "Cuộc trường chinh thứ hai — Đường Trường Sơn huyền thoại",
-        "subtitle": "Hai mươi mốt năm — một thế hệ hi sinh cho tự do",
-        "quote": "Dù phải đốt cháy cả dãy Trường Sơn cũng phải giành cho được độc lập.",
-        "quote_author": "— Chủ tịch Hồ Chí Minh",
-        "body": "Hai mươi mốt năm kháng chiến chống Mỹ (1954–1975) là cuộc chiến tranh nhân dân vĩ đại nhất thế kỷ XX. Đường Trường Sơn — được gọi là 'đường Hồ Chí Minh' — trở thành huyết mạch của cuộc kháng chiến: hàng triệu tấn vũ khí, lương thực, hàng chục vạn chiến sĩ tiếp viện miền Nam dưới bom đạn ngày đêm. Trên 3 triệu liệt sĩ đã ngã xuống để Tổ quốc trường tồn."
-      }
-    },
-    "reel_battles": {
-      "1946": {
-        "event": "Toàn quốc kháng chiến",
-        "desc": "Lời kêu gọi của Chủ tịch Hồ Chí Minh vang vọng khắp non sông."
-      },
-      "1947": {
-        "event": "Chiến dịch Việt Bắc",
-        "desc": "Quân Pháp bị đánh bại ở Việt Bắc, chiến lược tốc chiến thất bại."
-      },
-      "1950": {
-        "event": "Biên Giới Thu Đông",
-        "desc": "Tuyến biên giới được khai thông, quân ta giành thế chủ động."
-      },
-      "1951": {
-        "event": "Chiến dịch Trung Du",
-        "desc": "Sức mạnh của chiến tranh nhân dân được khẳng định."
-      },
-      "1953": {
-        "event": "Đại thắng Điện Biên Phủ",
-        "desc": "56 ngày đêm hào hùng — 7/5/1954 cờ chiến thắng tung bay."
-      }
-    },
-    "truong_son": {
-      "1959": {
-        "event": "Khai thông Đường Trường Sơn"
-      },
-      "1961": {
-        "event": "Mở rộng tuyến giao liên"
-      },
-      "1965": {
-        "event": "Chịu đựng bom Mỹ dữ dội nhất"
-      },
-      "1968": {
-        "event": "Phong trào đường dài chiến thắng"
-      },
-      "1972": {
-        "event": "Tổng phản công toàn miền Nam"
-      }
-    },
-    "epilogue": {
-      "date": "30 · 4 · 1975",
-      "title_peace": "Hòa bình",
-      "title_unity": "Thống nhất",
-      "title_freedom": "Tự do",
-      "quote": "Bắc Nam sum họp, xuân nào vui hơn xuân này — bốn mươi năm trôi qua, dân tộc Việt Nam vẫn khắc ghi công lao những người đã đổ máu vì sự trường tồn của đất nước.",
-      "cta": "Gặp gỡ những nhân chứng lịch sử",
-      "cta_secondary": "Khám phá sự kiện lịch sử"
-    },
-    "map": {
-      "hanoi": "HÀ NỘI",
-      "saigon": "SÀI GÒN",
-      "north": "N",
-      "reel_aria": "Các chiến dịch tiêu biểu"
-    },
-    "photos": {
-      "nha_rong": "Bến cảng Nhà Rồng, Sài Gòn — nơi khởi hành tìm đường cứu nước năm 1911",
-      "ba_dinh": "Quảng trường Ba Đình, Hà Nội — ngày đọc Tuyên ngôn Độc lập 2/9/1945",
-      "dien_bien_phu": "Chủ tịch Hồ Chí Minh và các đồng chí chỉ huy bên bản đồ chiến dịch Điện Biên Phủ",
-      "reunification": "Xe tăng giải phóng húc đổ cổng Dinh Độc Lập, Sài Gòn — 30/4/1975"
-    }
   },
   "user_shell": {
     "sidebar_drawer_title": "Menu điều hướng"

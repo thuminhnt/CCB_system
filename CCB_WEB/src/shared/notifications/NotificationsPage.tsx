@@ -1,8 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BadgeCheck,
-  BadgeX,
   BellRing,
   CalendarCheck,
   CheckCheck,
@@ -37,8 +35,6 @@ const TYPE_VISUALS: Record<string, NotificationVisual> = {
   post_like: { icon: Heart },
   post_comment: { icon: MessageCircle },
   comment_reply: { icon: MessageCircle },
-  veteran_verification_approved: { icon: BadgeCheck, tone: "gold" },
-  veteran_verification_rejected: { icon: BadgeX },
 };
 
 type DayGroupKey = "today" | "yesterday" | "earlier";

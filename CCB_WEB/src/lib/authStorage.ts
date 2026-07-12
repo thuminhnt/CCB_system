@@ -10,7 +10,6 @@ export type StoredUser = {
   nationalId?: string | null;
   avatarUrl?: string | null;
   mustChangePassword?: boolean;
-  verificationStatus?: string;
   roles: string[];
 };
 

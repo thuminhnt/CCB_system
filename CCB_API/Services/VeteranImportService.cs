@@ -210,7 +210,6 @@ public class VeteranImportService : IVeteranImportService
                 PasswordHash = PasswordHelper.HashPassword(plainPassword),
                 IsActive = true,
                 MustChangePassword = true,
-                VerificationStatus = UserVerificationStatus.Verified,
                 CreatedAt = DateTime.UtcNow
             };
 

@@ -3,7 +3,6 @@ export type CommentTreeItem = {
   authorName: string;
   authorAvatarUrl?: string | null;
   authorIsVeteran?: boolean;
-  authorIsVerified?: boolean;
   authorVeteranId?: string | null;
   content: string;
   parentCommentId?: string | null;

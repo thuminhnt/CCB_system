@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import "@/shared/ui/loadingStates.css";
 
 type RouteFallbackProps = {
-  /** content = inside shell main; fullscreen = no chrome (e.g. immersive story). */
+  /** content = inside shell main; fullscreen = no chrome. */
   scope?: "content" | "fullscreen";
 };
 

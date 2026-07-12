@@ -5,8 +5,178 @@
     <link rel="icon" type="image/png" href="/brand/ccb-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CCB</title>
+    <script>
+      (function () {
+        var storedTheme = localStorage.getItem("ccb.theme");
+        var theme =
+          storedTheme === "light" || storedTheme === "dark"
+            ? storedTheme
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
+
+        /* Đồng bộ với user_footer.* / common.loading trong vi.json & en.json */
+        var storedLocale = localStorage.getItem("ccb.locale");
+        var nav = (navigator.language || "").toLowerCase();
+        var locale =
+          storedLocale === "vi" || storedLocale === "en"
+            ? storedLocale
+            : nav.indexOf("en") === 0
+              ? "en"
+              : "vi";
+        document.documentElement.lang = locale;
+        document.documentElement.dataset.locale = locale;
+        document.documentElement.dataset.bootStarted = String(Date.now());
+      })();
+    </script>
+    <link rel="stylesheet" href="/boot-splash.css" />
   </head>
   <body>
+    <div
+      id="ccb-boot-splash"
+      role="status"
+      aria-live="polite"
+      aria-label=""
+    >
+      <div class="ccb-boot-splash__brand">
+        <p class="ccb-boot-splash__title" id="ccb-boot-title"></p>
+        <p class="ccb-boot-splash__subtitle" id="ccb-boot-subtitle"></p>
+      </div>
+      <script>
+        (function () {
+          /* Bootstrap copy — giữ khớp user_footer / common.loading (vi.json, en.json) */
+          var copy = {
+            vi: {
+              title: "HỘI CCB VIỆT NAM",
+              subtitle: "EST. 1989",
+              loading: "Đang tải...",
+            },
+            en: {
+              title: "VIETNAM VETERANS ASSOCIATION",
+              subtitle: "EST. 1989",
+              loading: "Loading...",
+            },
+          };
+          var locale = document.documentElement.dataset.locale === "en" ? "en" : "vi";
+          var t = copy[locale];
+          var titleEl = document.getElementById("ccb-boot-title");
+          var subtitleEl = document.getElementById("ccb-boot-subtitle");
+          var splashEl = document.getElementById("ccb-boot-splash");
+          if (titleEl) titleEl.textContent = t.title;
+          if (subtitleEl) subtitleEl.textContent = t.subtitle;
+          if (splashEl) splashEl.setAttribute("aria-label", t.loading);
+        })();
+      </script>
+
+      <div class="ccb-boot-splash__stage" aria-hidden="true">
+        <div class="ccb-boot-splash__ground"></div>
+
+        <!-- Xe tăng đỏ tiến tới (giống landing page) -->
+        <div class="ccb-boot-splash__tank-wrap">
+          <span class="ccb-boot-splash__dust"></span>
+          <span class="ccb-boot-splash__dust ccb-boot-splash__dust--2"></span>
+          <svg class="ccb-boot-splash__tank" viewBox="0 0 200 116" aria-hidden="true">
+            <!-- vệt xích -->
+            <path
+              class="ccb-boot-splash__tank-track"
+              d="M8 96 L190 88 L188 104 L6 108 Z"
+            />
+
+            <!-- thân dưới -->
+            <path class="ccb-boot-splash__tank-body" d="M18 90 L178 82 L170 64 L28 70 Z" />
+            <!-- thân trên -->
+            <path class="ccb-boot-splash__tank-hi" d="M28 70 L170 64 L164 56 L34 62 Z" />
+            <path
+              class="ccb-boot-splash__tank-shadow"
+              d="M18 90 L28 70 L34 62 L24 82 Z"
+            />
+
+            <!-- tháp pháo -->
+            <path class="ccb-boot-splash__tank-body" d="M74 62 L134 58 L132 44 L78 48 Z" />
+            <path class="ccb-boot-splash__tank-hi" d="M78 48 L132 44 L128 38 L82 42 Z" />
+            <rect
+              class="ccb-boot-splash__tank-shadow"
+              x="96"
+              y="34"
+              width="18"
+              height="10"
+              rx="1"
+            />
+
+            <!-- nòng pháo -->
+            <path class="ccb-boot-splash__tank-shadow" d="M134 50 L196 43 L197 48 L135 55 Z" />
+            <!-- ăng-ten -->
+            <line
+              class="ccb-boot-splash__tank-antenna"
+              x1="104"
+              y1="34"
+              x2="104"
+              y2="16"
+            />
+
+            <!-- ngôi sao -->
+            <path
+              class="ccb-boot-splash__tank-star"
+              d="M100 78 L102.4 71 L109 71 L103.6 66.8 L105.8 60 L100 64 L94.2 60 L96.4 66.8 L91 71 L97.6 71 Z"
+            />
+
+            <!-- bánh xe -->
+            <g class="ccb-boot-splash__wheel">
+              <circle class="ccb-boot-splash__wheel-rim" cx="36" cy="96" r="12" />
+              <circle class="ccb-boot-splash__wheel-hub" cx="36" cy="96" r="6" />
+              <path class="ccb-boot-splash__wheel-spoke" d="M36 86 V106 M26 96 H46" />
+            </g>
+            <g class="ccb-boot-splash__wheel">
+              <circle class="ccb-boot-splash__wheel-rim" cx="68" cy="94" r="12" />
+              <circle class="ccb-boot-splash__wheel-hub" cx="68" cy="94" r="6" />
+              <path class="ccb-boot-splash__wheel-spoke" d="M68 84 V104 M58 94 H78" />
+            </g>
+            <g class="ccb-boot-splash__wheel">
+              <circle class="ccb-boot-splash__wheel-rim" cx="100" cy="92" r="12" />
+              <circle class="ccb-boot-splash__wheel-hub" cx="100" cy="92" r="6" />
+              <path class="ccb-boot-splash__wheel-spoke" d="M100 82 V102 M90 92 H110" />
+            </g>
+            <g class="ccb-boot-splash__wheel">
+              <circle class="ccb-boot-splash__wheel-rim" cx="132" cy="90" r="12" />
+              <circle class="ccb-boot-splash__wheel-hub" cx="132" cy="90" r="6" />
+              <path class="ccb-boot-splash__wheel-spoke" d="M132 80 V100 M122 90 H142" />
+            </g>
+            <g class="ccb-boot-splash__wheel">
+              <circle class="ccb-boot-splash__wheel-rim" cx="166" cy="88" r="9" />
+              <circle class="ccb-boot-splash__wheel-hub" cx="166" cy="88" r="4.5" />
+              <path class="ccb-boot-splash__wheel-spoke" d="M166 80 V96 M158 88 H174" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="ccb-boot-splash__progress-wrap">
+        <div class="ccb-boot-splash__bar">
+          <span class="ccb-boot-splash__bar-fill" id="ccb-boot-bar"></span>
+        </div>
+        <p class="ccb-boot-splash__pct" id="ccb-boot-pct">0%</p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var pctEl = document.getElementById("ccb-boot-pct");
+        if (!pctEl) return;
+        var start = performance.now();
+        var duration = 1400;
+        function tick(now) {
+          var t = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - t, 2.2);
+          var pct = Math.round(eased * 92);
+          pctEl.textContent = pct + "%";
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+    </script>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1022,13 +1022,6 @@
   min-width: 0;
 }
 
-.uc-post-author__badge {
-  flex-shrink: 0;
-  width: 0.95rem;
-  height: 0.95rem;
-  color: var(--uc-canvas-red);
-}
-
 .uc-post-card__comment-author {
   font-weight: 600;
   color: var(--uc-canvas-ink);

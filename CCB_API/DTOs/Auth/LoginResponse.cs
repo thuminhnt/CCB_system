@@ -17,6 +17,5 @@ public class UserInfo
     public string? NationalId { get; set; }
     public string? AvatarUrl { get; set; }
     public bool MustChangePassword { get; set; }
-    public string VerificationStatus { get; set; } = "none";
     public List<string> Roles { get; set; } = [];
 }

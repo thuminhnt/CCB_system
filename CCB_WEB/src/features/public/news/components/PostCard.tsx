@@ -166,7 +166,6 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
           authorName={post.authorName}
           authorAvatarUrl={post.authorAvatarUrl}
           authorIsVeteran={post.authorIsVeteran}
-          authorIsVerified={post.authorIsVerified}
           authorVeteranId={post.authorVeteranId}
           avatarClassName="uc-post-card__avatar"
           fallbackAvatarClassName="uc-post-card__avatar uc-post-card__avatar--fallback"
@@ -177,7 +176,6 @@ export function PostCard({ post, onDeleted }: PostCardProps) {
             authorName={post.authorName}
             authorAvatarUrl={post.authorAvatarUrl}
             authorIsVeteran={post.authorIsVeteran}
-            authorIsVerified={post.authorIsVerified}
             authorVeteranId={post.authorVeteranId}
             nameClassName="uc-post-card__author"
           />

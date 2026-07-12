@@ -68,7 +68,6 @@ export function UserShellLayout() {
   const progressRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   useUserShellScope();
-  const immersiveStory = pathname === "/story";
   const fixedViewportPortal = pathname === "/history";
 
   // Drive Lenis from GSAP's ticker so both engines share one RAF loop.
@@ -96,41 +95,35 @@ export function UserShellLayout() {
       ref={lenisRef}
       options={{ autoRaf: false, lerp: 0.1, duration: 1.15, smoothWheel: true }}
     >
-      {!immersiveStory ? <ShellScrollSync progressRef={progressRef} /> : null}
+      <ShellScrollSync progressRef={progressRef} />
       <LenisRouteControl disabled={fixedViewportPortal} />
       <LenisScrollTriggerBridge />
-      {!immersiveStory ? (
-        <div className="uc-progress" aria-hidden="true">
-          <div ref={progressRef} className="uc-progress__bar" />
-        </div>
-      ) : null}
+      <div className="uc-progress" aria-hidden="true">
+        <div ref={progressRef} className="uc-progress__bar" />
+      </div>
 
-      {immersiveStory ? (
-        <ShellSuspenseOutlet fullscreen />
-      ) : (
-        <HistoryTimelineDrawerProvider>
-          <HistoryTimelineDrawerRouteReset />
-          <div className="user-shell flex min-h-svh">
-            <div className="user-shell__aside hidden shrink-0 md:block">
-              <UserSidebar
-                className="user-shell__sidebar"
-                collapsible
-                collapsed={collapsed}
-                onCollapsedChange={setCollapsed}
-              />
-            </div>
-            <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <UserHeader onMenuClick={() => setDrawerOpen(true)} />
-              <main className="user-shell__main flex-1">
-                <ShellSuspenseOutlet />
-                <UserFooter />
-              </main>
-            </div>
+      <HistoryTimelineDrawerProvider>
+        <HistoryTimelineDrawerRouteReset />
+        <div className="user-shell flex min-h-svh">
+          <div className="user-shell__aside hidden shrink-0 md:block">
+            <UserSidebar
+              className="user-shell__sidebar"
+              collapsible
+              collapsed={collapsed}
+              onCollapsedChange={setCollapsed}
+            />
           </div>
-        </HistoryTimelineDrawerProvider>
-      )}
-      {!immersiveStory ? <HelpChatWidget /> : null}
+          <UserSidebarDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <UserHeader onMenuClick={() => setDrawerOpen(true)} />
+            <main className="user-shell__main flex-1">
+              <ShellSuspenseOutlet />
+              <UserFooter />
+            </main>
+          </div>
+        </div>
+      </HistoryTimelineDrawerProvider>
+      <HelpChatWidget />
     </ReactLenis>
   );
 }

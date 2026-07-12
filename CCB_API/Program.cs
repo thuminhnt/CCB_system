@@ -168,8 +168,6 @@ builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IAssistantService, AssistantService>();
-builder.Services.AddScoped<IIdCardExtractor, GeminiIdCardExtractor>();
-builder.Services.AddScoped<IVeteranVerificationService, VeteranVerificationService>();
 builder.Services.AddScoped<IVeteranMemoryService, VeteranMemoryService>();
 builder.Services.AddHostedService<ScheduledPublishBackgroundService>();
 

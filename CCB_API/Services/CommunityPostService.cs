@@ -262,7 +262,6 @@ public class CommunityPostService : ICommunityPostService
     private static CommunityPostDto ToDto(CommunityPost post, bool likedByCurrentUser)
     {
         var (isVeteran, veteranId) = ResolveAuthorVeteran(post.Author);
-        var isVerified = post.Author?.VerificationStatus == UserVerificationStatus.Verified;
         return new()
         {
             Id = post.Id,
@@ -270,7 +269,6 @@ public class CommunityPostService : ICommunityPostService
             AuthorName = post.Author?.FullName ?? string.Empty,
             AuthorAvatarUrl = post.Author?.AvatarUrl,
             AuthorIsVeteran = isVeteran,
-            AuthorIsVerified = isVerified,
             AuthorVeteranId = veteranId,
             Content = post.Content,
             ImageUrl = post.ImageUrl,
@@ -285,7 +283,6 @@ public class CommunityPostService : ICommunityPostService
     private static CommunityPostCommentDto ToCommentDto(CommunityPostComment comment)
     {
         var (isVeteran, veteranId) = ResolveAuthorVeteran(comment.Author);
-        var isVerified = comment.Author?.VerificationStatus == UserVerificationStatus.Verified;
         return new()
         {
             Id = comment.Id,
@@ -294,7 +291,6 @@ public class CommunityPostService : ICommunityPostService
             AuthorName = comment.Author?.FullName ?? string.Empty,
             AuthorAvatarUrl = comment.Author?.AvatarUrl,
             AuthorIsVeteran = isVeteran,
-            AuthorIsVerified = isVerified,
             AuthorVeteranId = veteranId,
             Content = comment.Content,
             ParentCommentId = comment.ParentCommentId,

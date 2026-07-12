@@ -1104,13 +1104,6 @@ namespace CCB_API.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("VerificationStatus")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("none");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -1134,8 +1127,7 @@ namespace CCB_API.Migrations
                             MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system",
-                            VerificationStatus = "none"
+                            PreferredTheme = "system"
                         },
                         new
                         {
@@ -1147,8 +1139,7 @@ namespace CCB_API.Migrations
                             MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system",
-                            VerificationStatus = "verified"
+                            PreferredTheme = "system"
                         },
                         new
                         {
@@ -1160,8 +1151,7 @@ namespace CCB_API.Migrations
                             MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",
                             PreferredLanguage = "vi",
-                            PreferredTheme = "system",
-                            VerificationStatus = "none"
+                            PreferredTheme = "system"
                         });
                 });
 
@@ -1396,74 +1386,6 @@ namespace CCB_API.Migrations
                     b.HasIndex("AlbumId", "SortOrder");
 
                     b.ToTable("VeteranMemoryPhotos");
-                });
-
-            modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("AiRawJson")
-                        .HasColumnType("text");
-
-                    b.Property<int?>("ExtractedBirthYear")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ExtractedFullName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("ExtractedHometown")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("ImageUrl")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("NationalId")
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
-
-                    b.Property<string>("RejectReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTime?>("ReviewedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ReviewedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<DateTime>("SubmittedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("VeteranId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ReviewedBy");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("VeteranId");
-
-                    b.HasIndex("Status", "SubmittedAt");
-
-                    b.ToTable("VeteranVerificationRequests");
                 });
 
             modelBuilder.Entity("CCB_API.Models.Article", b =>
@@ -1877,32 +1799,6 @@ namespace CCB_API.Migrations
                     b.Navigation("Album");
 
                     b.Navigation("MediaFile");
-                });
-
-            modelBuilder.Entity("CCB_API.Models.VeteranVerificationRequest", b =>
-                {
-                    b.HasOne("CCB_API.Models.User", "Reviewer")
-                        .WithMany()
-                        .HasForeignKey("ReviewedBy")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("CCB_API.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CCB_API.Models.Veteran", "Veteran")
-                        .WithMany()
-                        .HasForeignKey("VeteranId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Reviewer");
-
-                    b.Navigation("User");
-
-                    b.Navigation("Veteran");
                 });
 
             modelBuilder.Entity("CCB_API.Models.Article", b =>

@@ -17,7 +17,6 @@ const SEGMENT_LABEL_KEYS: Record<string, string> = {
   history: "user_header.nav.history",
   library: "user_header.nav.library",
   user: "user_breadcrumb.section",
-  hub: "user_hub.title",
   profile: "user_breadcrumb.profile",
   notifications: "notifications.label",
   connections: "user_connections.title",

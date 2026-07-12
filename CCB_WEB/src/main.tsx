@@ -24,6 +24,22 @@ function initialResolvedTheme(): "light" | "dark" {
 
 applyThemeColors(initialResolvedTheme());
 
+function dismissBootSplash() {
+  const el = document.getElementById("ccb-boot-splash");
+  if (!el) return;
+
+  const started = Number(document.documentElement.dataset.bootStarted || Date.now());
+  const minMs = 1000;
+  const wait = Math.max(0, minMs - (Date.now() - started));
+
+  window.setTimeout(() => {
+    const pctEl = document.getElementById("ccb-boot-pct");
+    if (pctEl) pctEl.textContent = "100%";
+    el.classList.add("is-done");
+    window.setTimeout(() => el.remove(), 420);
+  }, wait);
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
@@ -38,3 +54,7 @@ createRoot(document.getElementById("root")!).render(
     </ThemeProvider>
   </StrictMode>
 );
+
+requestAnimationFrame(() => {
+  requestAnimationFrame(dismissBootSplash);
+});

@@ -9,8 +9,6 @@ const TYPE_LINKS: Record<string, string> = {
   post_like: "/posts",
   post_comment: "/posts",
   comment_reply: "/posts",
-  veteran_verification_approved: "/profile",
-  veteran_verification_rejected: "/profile",
 };
 
 export function notificationLink(type: string): string | null {
