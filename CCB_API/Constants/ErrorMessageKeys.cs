@@ -39,9 +39,4 @@ public static class ErrorMessageKeys
     public const string UsersImportInvalidHeader = "users.import.invalid_header";
     public const string UsersImportInvalidFile = "users.import.invalid_file";
     public const string UsersImportSuccess = "users.import.success";
-
-    public const string VeteranVerificationAlreadyVerified = "veteran_verification.already_verified";
-    public const string VeteranVerificationPendingExists = "veteran_verification.pending_exists";
-    public const string VeteranVerificationExtractionFailed = "veteran_verification.extraction_failed";
-    public const string VeteranVerificationNotConfigured = "veteran_verification.not_configured";
 }

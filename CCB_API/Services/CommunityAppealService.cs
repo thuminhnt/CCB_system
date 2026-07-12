@@ -255,7 +255,6 @@ public class CommunityAppealService : ICommunityAppealService
     private static CommunityAppealCommentDto ToCommentDto(CommunityAppealComment comment)
     {
         var (isVeteran, veteranId) = ResolveAuthorVeteran(comment.Author);
-        var isVerified = comment.Author?.VerificationStatus == UserVerificationStatus.Verified;
         return new()
         {
             Id = comment.Id,
@@ -264,7 +263,6 @@ public class CommunityAppealService : ICommunityAppealService
             AuthorName = comment.Author?.FullName ?? string.Empty,
             AuthorAvatarUrl = comment.Author?.AvatarUrl,
             AuthorIsVeteran = isVeteran,
-            AuthorIsVerified = isVerified,
             AuthorVeteranId = veteranId,
             Content = comment.Content,
             ParentCommentId = comment.ParentCommentId,

@@ -64,7 +64,6 @@ public class AuthService : IAuthService
             NationalId = normalizedNationalId,
             PasswordHash = PasswordHelper.HashPassword(request.Password),
             IsActive = true,
-            VerificationStatus = UserVerificationStatus.None,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -164,7 +163,6 @@ public class AuthService : IAuthService
                 PasswordHash = PasswordHelper.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))),
                 AvatarUrl = payload.Picture,
                 IsActive = true,
-                VerificationStatus = UserVerificationStatus.None,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -254,7 +252,6 @@ public class AuthService : IAuthService
         NationalId = user.NationalId,
         AvatarUrl = user.AvatarUrl,
         MustChangePassword = user.MustChangePassword,
-        VerificationStatus = user.VerificationStatus,
         Roles = roles
     };
 

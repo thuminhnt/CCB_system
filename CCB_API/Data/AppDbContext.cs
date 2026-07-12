@@ -1,4 +1,3 @@
-using CCB_API.Constants;
 using CCB_API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,7 +40,6 @@ public class AppDbContext : DbContext
     public DbSet<CommunityPost> CommunityPosts => Set<CommunityPost>();
     public DbSet<CommunityPostComment> CommunityPostComments => Set<CommunityPostComment>();
     public DbSet<CommunityPostLike> CommunityPostLikes => Set<CommunityPostLike>();
-    public DbSet<VeteranVerificationRequest> VeteranVerificationRequests => Set<VeteranVerificationRequest>();
     public DbSet<VeteranMemoryAlbum> VeteranMemoryAlbums => Set<VeteranMemoryAlbum>();
     public DbSet<VeteranMemoryPhoto> VeteranMemoryPhotos => Set<VeteranMemoryPhoto>();
 
@@ -133,7 +131,6 @@ public class AppDbContext : DbContext
                 Id = veteranUserId,
                 FullName = "Nguyễn Văn Cựu Binh",
                 Email = "veteran@ccb.vn",
-                VerificationStatus = UserVerificationStatus.Verified,
                 PasswordHash = defaultPasswordHash,
                 IsActive = true,
                 CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)

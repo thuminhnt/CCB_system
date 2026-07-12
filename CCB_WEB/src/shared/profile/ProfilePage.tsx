@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, User as UserIcon, Award, BadgeCheck } from "lucide-react";
+import { Camera, User as UserIcon, Award } from "lucide-react";
 import { FormField } from "@/features/admin/_shared/crud";
 import { ServiceHistoryDialog } from "@/features/admin/veterans/ServiceHistoryDialog";
 import { UserPortalPageShell } from "@/features/user/_shared/portal/UserPortalPageShell";
@@ -41,13 +41,12 @@ import {
 import { Spinner } from "@/ui/spinner";
 import { Textarea } from "@/ui/textarea";
 import { formatApiError, parseApiFieldErrors } from "@/lib/apiError";
-import { hasRole, updateStoredUser, subscribeStoredUser } from "@/lib/authStorage";
+import { hasRole, updateStoredUser } from "@/lib/authStorage";
 import { resolveMediaUrl } from "@/lib/mediaUrl";
 import { patchFieldErrors } from "@/lib/crudForm";
 import { appToast } from "@/lib/appToast";
 import { useI18n, type Locale } from "@/i18n/I18nProvider";
 import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
-import { VeteranCccdVerificationCard } from "@/features/veteran/verification/VeteranCccdVerificationCard";
 import { VeteranMemoriesManager } from "@/features/veteran/memories/VeteranMemoriesManager";
 import {
   ProfileCompletenessMeter,
@@ -108,7 +107,6 @@ export function ProfilePage() {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [serviceHistoryOpen, setServiceHistoryOpen] = useState(false);
   const [serviceHistories, setServiceHistories] = useState<ServiceHistory[]>([]);
-  const [verificationStatus, setVerificationStatus] = useState<string>("none");
   const rootRef = useRef<HTMLDivElement>(null);
   useReveal(rootRef, { duration: 0.75, stagger: 0.06 }, [loading, isVeteran, veteranId]);
 
@@ -181,9 +179,7 @@ export function ProfilePage() {
           fullName: me.fullName,
           email: me.email,
           avatarUrl: me.avatarUrl ?? null,
-          verificationStatus: me.verificationStatus ?? "none",
         });
-        setVerificationStatus(me.verificationStatus ?? "none");
         setAccountErrors({});
 
         if (isVeteran) {
@@ -228,12 +224,6 @@ export function ProfilePage() {
       cancelled = true;
     };
   }, [isVeteran, t, setLocale, setMode]);
-
-  useEffect(() => {
-    return subscribeStoredUser((user) => {
-      if (user?.verificationStatus) setVerificationStatus(user.verificationStatus);
-    });
-  }, []);
 
   useEffect(() => {
     if (!serviceHistoryOpen && veteranId) {
@@ -333,7 +323,6 @@ export function ProfilePage() {
 
   const avatarUrl = resolveMediaUrl(account.avatarUrl);
   const displayName = veteranId ? veteranForm.fullName || account.fullName : account.fullName;
-  const isVerified = verificationStatus === "verified";
 
   const completenessItems: ProfileCompletenessItem[] = [
     { key: "avatar", labelKey: "profile.completeness.items.avatar", done: !!account.avatarUrl.trim() },
@@ -341,7 +330,6 @@ export function ProfilePage() {
     { key: "hometown", labelKey: "profile.completeness.items.hometown", done: !!veteranForm.hometown.trim() },
     { key: "bio", labelKey: "profile.completeness.items.bio", done: !!veteranForm.achievements.trim() },
     { key: "service_history", labelKey: "profile.completeness.items.service_history", done: serviceHistories.length > 0 },
-    { key: "verified", labelKey: "profile.completeness.items.verified", done: isVerified },
   ];
 
   const avatarBlock = (
@@ -359,11 +347,6 @@ export function ProfilePage() {
             strokeWidth={1.15}
           />
         )}
-        {isVeteran && veteranId && isVerified ? (
-          <span className="vcb-profile-id__verified-mark" aria-label={t("veteran_verification.verified_avatar")}>
-            <BadgeCheck className="size-4" strokeWidth={2.25} />
-          </span>
-        ) : null}
         {avatarUploading ? (
           <div
             className={
@@ -651,11 +634,6 @@ export function ProfilePage() {
           {avatarBlock}
           <p className="vcb-profile-id__name">{displayName}</p>
           <p className="vcb-profile-id__meta">{t("veteran_portal.profile_id_meta")}</p>
-          <VeteranCccdVerificationCard
-            veteranForm={veteranForm}
-            patchVeteran={patchVeteran}
-            patchAccountFullName={(fullName) => patchAccount({ fullName })}
-          />
           <ProfileCompletenessMeter items={completenessItems} />
           <div className={`vcb-profile-id__status-badge vcb-profile-id__status-badge--${veteranForm.status}`}>
             <span className="vcb-profile-id__status-dot" />
@@ -670,11 +648,7 @@ export function ProfilePage() {
             </header>
             <div className="vcb-profile__fields vcb-profile__fields--split">{accountFields}</div>
           </section>
-          <ProfileAccountInfoSection
-            meta={profileMeta}
-            verificationStatus={verificationStatus}
-            variant="veteran"
-          />
+          <ProfileAccountInfoSection meta={profileMeta} variant="veteran" />
           <section className="vcb-profile__card vcb-profile__card--ccb" data-reveal>
             <header className="vcb-profile__card-head">
               <h2 className="vcb-profile__card-title">{t("profile.veteran_section")}</h2>
@@ -705,10 +679,7 @@ export function ProfilePage() {
         </div>
         {!(isVeteran && veteranId) ? <div className="uc-profile__actions">{saveButton}</div> : null}
       </section>
-      <ProfileAccountInfoSection
-        meta={profileMeta}
-        verificationStatus={verificationStatus}
-      />
+      <ProfileAccountInfoSection meta={profileMeta} />
       {isVeteran && veteranId ? (
         <section className="uc-profile__card" data-reveal>
           <header className="uc-profile__card-head">

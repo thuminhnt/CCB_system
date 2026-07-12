@@ -6,7 +6,6 @@ export type User = {
   nationalId?: string | null;
   phone?: string | null;
   mustChangePassword?: boolean;
-  verificationStatus?: string;
   avatarUrl?: string | null;
   isActive: boolean;
   preferredLanguage?: string;

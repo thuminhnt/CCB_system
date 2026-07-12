@@ -9,26 +9,12 @@ import { cn } from "@/lib/utils";
 
 type ProfileAccountInfoSectionProps = {
   meta: ProfileMeta;
-  verificationStatus: string;
   variant?: "portal" | "veteran";
 };
 
 function displayOrFallback(value: string | null | undefined, fallback: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : fallback;
-}
-
-function verificationLabel(t: (key: string) => string, status: string) {
-  switch (status) {
-    case "verified":
-      return t("veteran_verification.status_verified");
-    case "pending":
-      return t("veteran_verification.status_pending");
-    case "rejected":
-      return t("veteran_verification.status_rejected");
-    default:
-      return t("profile.verification_none");
-  }
 }
 
 function roleLabel(t: (key: string) => string, role: string) {
@@ -39,7 +25,6 @@ function roleLabel(t: (key: string) => string, role: string) {
 
 export function ProfileAccountInfoSection({
   meta,
-  verificationStatus,
   variant = "portal",
 }: ProfileAccountInfoSectionProps) {
   const { t, locale } = useI18n();
@@ -92,14 +77,6 @@ export function ProfileAccountInfoSection({
               <span className="text-sm text-muted-foreground">{t("profile.not_set")}</span>
             )}
           </div>
-        </FormField>
-        <FormField label={t("profile.verification_label")} htmlFor="profile-verification">
-          <Input
-            id="profile-verification"
-            readOnly
-            value={verificationLabel(t, verificationStatus)}
-            className="bg-muted/40"
-          />
         </FormField>
         <FormField label={t("users.fields.status")} htmlFor="profile-account-status">
           <Input

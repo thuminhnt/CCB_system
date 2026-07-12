@@ -29,7 +29,6 @@ import { CrossRoleShellLayout } from "@/shared/layout/CrossRoleShellLayout";
 import { UserOnlyLayout } from "@/layout/user/UserOnlyLayout";
 import { VeteranLayout } from "@/layout/veteran/VeteranLayout";
 import { VeteranHomeRedirect } from "@/layout/veteran/VeteranHomeRedirect";
-import { UserHubPage } from "@/features/user/hub/UserHubPage";
 import { HistoryPage } from "@/features/user/history/HistoryPage";
 import { LibraryPage } from "@/features/user/library/LibraryPage";
 import { SavedBookmarksPage } from "@/features/user/saved/SavedBookmarksPage";
@@ -37,11 +36,8 @@ import { UserConnectionsPage } from "@/features/user/connections/UserConnections
 import { VeteranHomePage } from "@/features/veteran/home/VeteranHomePage";
 import { VeteranRegistrationsPage } from "@/features/veteran/registrations/VeteranRegistrationsPage";
 
-// Heavy, route-scoped bundles (three.js, leaflet, admin CRUD kit) are split out
+// Heavy, route-scoped bundles (leaflet, admin CRUD kit) are split out
 // so the public/user portal loads without them.
-const StoryPage = lazy(() =>
-  import("@/features/user/story/StoryPage").then((m) => ({ default: m.StoryPage }))
-);
 const VeteransMapPage = lazy(() =>
   import("@/features/public/veterans/VeteransMapPage").then((m) => ({
     default: m.VeteransMapPage,
@@ -126,7 +122,6 @@ export default function App() {
         <Route path="/history/:slug" element={<HistoricalEventPublicPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/saved" element={<SavedBookmarksPage />} />
-        <Route path="/story" element={<StoryPage />} />
         <Route path="/news" element={<NewsHubPage />} />
         <Route path="/news/posts" element={<Navigate to="/posts" replace />} />
         <Route path="/posts" element={<PostsPage />} />
@@ -143,7 +138,6 @@ export default function App() {
           <Route path="/user" element={<UserOnlyLayout />}>
             <Route index element={<Navigate to="/" replace />} />
             <Route path="explore" element={<Navigate to="/" replace />} />
-            <Route path="hub" element={<UserHubPage />} />
             <Route path="history" element={<Navigate to="/history" replace />} />
             <Route path="library" element={<Navigate to="/library" replace />} />
           </Route>
