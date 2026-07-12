@@ -154,9 +154,11 @@ public static class DbSeeder
             foreach (var region in dbRegions)
                 map._directIds.Add(region.Id);
 
-            var dbByName = dbRegions.ToDictionary(
-                r => RegionNameNormalizer.Normalize(r.Name),
-                r => r.Id);
+            // DB may contain duplicate display names after API integration tests;
+            // keep the first id per normalized name so startup alignment does not crash.
+            var dbByName = dbRegions
+                .GroupBy(r => RegionNameNormalizer.Normalize(r.Name))
+                .ToDictionary(g => g.Key, g => g.First().Id);
 
             var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data.json");
             if (!File.Exists(seedPath))

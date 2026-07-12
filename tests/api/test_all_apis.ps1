@@ -2,13 +2,13 @@
 # CCB SYSTEM - COMPREHENSIVE API TEST SCRIPT
 # Location: tests/api/ (repo root)
 # Date: 2026-05-22
-# Base URL: http://localhost:5062
+# Base URL: http://localhost:5112  (khớp launchSettings + CCB_WEB/.env VITE_API_URL)
 # Uses seed accounts: admin@ccb.vn / veteran@ccb.vn / user@ccb.vn
 # Default password: 123456
 # ============================================================
 
 $ScriptDir = $PSScriptRoot
-$baseUrl = "http://localhost:5062"
+$baseUrl = "http://localhost:5112"
 $results = @()
 $testCount = 0
 $passCount = 0
@@ -166,7 +166,7 @@ Write-Host "`n========== 1. AUTH MODULE =========="
 # 1.1 Login with seeded admin account
 $r = Test-Api -Module "Auth" -TestName "Login admin (seed account)" -Method "POST" `
     -Url "$baseUrl/api/auth/login" `
-    -Body @{ email = "admin@ccb.vn"; password = "123456" } `
+    -Body @{ account = "admin@ccb.vn"; password = "123456" } `
     -ExpectedStatus @(200)
 if ($r.ResponseBody -and $r.ResponseBody.data) {
     $script:adminToken = $r.ResponseBody.data.accessToken
@@ -178,7 +178,7 @@ if ($r.ResponseBody -and $r.ResponseBody.data) {
 # 1.2 Login with seeded veteran account
 $r = Test-Api -Module "Auth" -TestName "Login veteran (seed account)" -Method "POST" `
     -Url "$baseUrl/api/auth/login" `
-    -Body @{ email = "veteran@ccb.vn"; password = "123456" } `
+    -Body @{ account = "veteran@ccb.vn"; password = "123456" } `
     -ExpectedStatus @(200)
 if ($r.ResponseBody -and $r.ResponseBody.data) {
     $script:veteranToken = $r.ResponseBody.data.accessToken
@@ -189,7 +189,7 @@ if ($r.ResponseBody -and $r.ResponseBody.data) {
 # 1.3 Login with seeded user account
 $r = Test-Api -Module "Auth" -TestName "Login user (seed account)" -Method "POST" `
     -Url "$baseUrl/api/auth/login" `
-    -Body @{ email = "user@ccb.vn"; password = "123456" } `
+    -Body @{ account = "user@ccb.vn"; password = "123456" } `
     -ExpectedStatus @(200)
 if ($r.ResponseBody -and $r.ResponseBody.data) {
     $script:userToken = $r.ResponseBody.data.accessToken
@@ -228,13 +228,13 @@ $r = Test-Api -Module "Auth" -TestName "Register password mismatch (expect 400)"
 # 1.8 Login wrong password
 $r = Test-Api -Module "Auth" -TestName "Login wrong password (expect 400/401)" -Method "POST" `
     -Url "$baseUrl/api/auth/login" `
-    -Body @{ email = "admin@ccb.vn"; password = "WrongPassword" } `
+    -Body @{ account = "admin@ccb.vn"; password = "WrongPassword" } `
     -ExpectedStatus @(400, 401)
 
 # 1.9 Login non-existent email
 $r = Test-Api -Module "Auth" -TestName "Login non-existent email (expect 400/401)" -Method "POST" `
     -Url "$baseUrl/api/auth/login" `
-    -Body @{ email = "nonexist@ccb.vn"; password = "123456" } `
+    -Body @{ account = "nonexist@ccb.vn"; password = "123456" } `
     -ExpectedStatus @(400, 401)
 
 # 1.10 Get current user (authenticated admin)
@@ -963,12 +963,11 @@ if ($script:testCommunityEventId) {
         -ExpectedStatus @(200)
 }
 
-# 12.7 Register for community event
-if ($script:testCommunityEventId -and $script:testVeteranId) {
+# 12.7 Register for community event as the seeded veteran account
+if ($script:testCommunityEventId -and $script:veteranToken) {
     $r = Test-Api -Module "CommunityEvents" -TestName "Register for community event" -Method "POST" `
         -Url "$baseUrl/api/community-events/$($script:testCommunityEventId)/register" `
-        -Token $script:adminToken `
-        -Body @{ veteranId = $script:testVeteranId } `
+        -Token $script:veteranToken `
         -ExpectedStatus @(200, 201)
 }
 

@@ -8,7 +8,6 @@ public class UserDto
     public string? NationalId { get; set; }
     public string? Phone { get; set; }
     public bool MustChangePassword { get; set; }
-    public string VerificationStatus { get; set; } = "none";
     public string? AvatarUrl { get; set; }
     public bool IsActive { get; set; }
     public string PreferredLanguage { get; set; } = "vi";

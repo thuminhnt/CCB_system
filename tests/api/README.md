@@ -7,7 +7,8 @@ Script kiểm thử HTTP trực tiếp tới CCB API (development). Chạy từ 
 ```powershell
 # 1) API phải đang chạy trước (terminal 1)
 cd CCB_API
-dotnet run --urls "http://localhost:5062"
+dotnet run
+# (mặc định http://localhost:5112 — khớp launchSettings + VITE_API_URL)
 
 # 2) Chạy script test (terminal 2, từ repo root)
 cd tests/api

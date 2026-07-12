@@ -1,149 +1,71 @@
-# 📋 BÁO CÁO KIỂM THỬ API HỆ THỐNG CCB (Cựu Chiến Binh)
+# Báo cáo kiểm thử API — Cổng thông tin lịch sử số (CCB)
 
-> **Ngày thực hiện:** 2026-05-22  
-> **Môi trường:** Development (`http://localhost:5062`)  
-> **Database:** PostgreSQL (`ccb_system`)  
-> **Framework:** ASP.NET Core + Entity Framework Core  
-> **Phương pháp test:** Integration Test — `tests/api/test_all_apis.ps1`
-
----
-
-## 📊 TỔNG QUAN KẾT QUẢ
-
-| Giai đoạn | Tổng test | Pass | Fail | Tỷ lệ |
-|-----------|-----------|------|------|--------|
-| Lần đầu (trước sửa) | 126 | 121 | 5 | 96.0% |
-| Sau sửa 5 lỗi | 109 | 106 | 3 | 97.2% |
-| Sau sửa 8 lỗi | 128 | 128 | 0 | 100% |
-| **Sau i18n messageKey (lần chạy cuối)** | **128** | **128** | **0** | **100%** ✅ |
-
-**Kết quả JSON:** `tests/api/test_results.json` — timestamp **`2026-05-22 17:45:32`**
+> **Ngày thực hiện:** 2026-07-11 00:24:10  
+> **Môi trường:** Development (`http://localhost:5112`)  
+> **Database:** PostgreSQL (`ccb_system`, port 5433)  
+> **Framework:** ASP.NET Core (.NET 10) + Entity Framework Core  
+> **Phương pháp:** Integration test HTTP — `tests/api/test_all_apis.ps1`  
+> **Tài khoản seed:** `admin@ccb.vn` / `veteran@ccb.vn` / `user@ccb.vn` (mật khẩu `123456`)
 
 ---
 
-## ✅ TẤT CẢ LỖI ĐÃ SỬA (tích lũy)
+## Tổng quan kết quả (lần chạy này)
 
-### Nhóm 1 — 5 lỗi ban đầu
+| Chỉ số | Giá trị |
+|--------|---------|
+| Tổng test | **127** |
+| Pass | **127** |
+| Fail | **0** |
+| Tỷ lệ đạt | **100%** |
 
-| # | Test case | Trước | Sau |
-|---|-----------|-------|-----|
-| 1 | `POST /api/veteran-connections` | 400 | 200 ✅ |
-| 2 | `GET /api/veteran-connections?status=pending` | 400 | 200 ✅ |
-| 3 | `DELETE /api/historical-periods/{id}` | 500 | 200/409 ✅ |
-| 4 | `DELETE /api/regions/{id}` | 500 | 409 ✅ |
-| 5 | `PUT /api/veteran-connections/{id}/status` | Skip | 200 ✅ |
-
-### Nhóm 2 — 3 lỗi bổ sung
-
-| # | Test case | Trước | Sau | Nguyên nhân & cách sửa |
-|---|-----------|-------|-----|------------------------|
-| 6 | Reset password (invalid token) | 200 | **400** ✅ | Validate token qua `IMemoryCache` |
-| 7 | Create historical event | 500 | **200** ✅ | Slug unique — `SlugHelper.GenerateUniqueSlugAsync` |
-| 8 | Create article | 500 | **200** ✅ | Tương tự #7 |
+**File kết quả:** `tests/api/test_results.json` — timestamp `2026-07-10 23:39:37`
 
 ---
 
-## 🌐 i18n / messageKey (Giai đoạn 2)
+## Phân nhóm theo module
 
-Backend trả `messageKey` + `message` (fallback EN) cho lỗi, validation và thành công.
+| Module | Pass/Tổng | TB (ms) | Max (ms) | Ghi chú |
+|--------|-----------|---------|----------|---------|
+| Auth | 13/13 | 774.9 | 4031 | Login/forgot có latency cao hơn (hash + mail) |
+| Users | 8/8 | 33.9 | 100 | Gồm 401/403 |
+| Regions | 6/6 | 42.3 | 103 | |
+| MilitaryUnits | 5/5 | 48.2 | 120 | |
+| HistoricalPeriods | 5/5 | 36.0 | 50 | |
+| Veterans | 13/13 | 60.2 | 168 | Public list + admin CRUD |
+| ServiceHistory | 4/4 | 42.2 | 97 | |
+| **Tags** | **9/9** | **40.1** | **76** | **ĐT2** |
+| **HistoricalEvents** | **10/10** | **91.4** | **235** | **ĐT2** |
+| **HistoricalFigures** | **4/4** | **36.2** | **65** | **ĐT2** |
+| **Articles** | **10/10** | **81.3** | **240** | **ĐT2** |
+| CommunityEvents | 9/9 | 65.8 | 123 | |
+| EventRegistrations | 2/2 | 25.0 | 50 | |
+| VeteranConnections | 5/5 | 63.4 | 151 | |
+| **Media** | **3/3** | **66.0** | **130** | **ĐT2** |
+| **Dashboard** | **3/3** | **64.0** | **103** | Gồm `GET /api/dashboard/dt2` |
+| AuditLogs | 5/5 | 37.6 | 87 | |
+| Cleanup | 13/13 | 34.5 | 104 | 409 khi còn ràng buộc FK (period/region) — đúng kỳ vọng |
 
-| Thành phần | Mô tả |
-|------------|--------|
-| Lỗi nghiệp vụ | `error.code`, `error.messageKey`, `traceId` |
-| Validation 400 | `validationErrors[]` + `errors.validation_failed` |
-| Thành công | `messageKey` (vd. `success.created`, `auth.login_success`) |
-| File i18n FE | `i18n/en.json`, `i18n/vn.json` (đổi tên từ `errors.en.json` / `errors.vi.json`) |
+### Nhóm lõi Đề tài 2
 
-**Lưu ý:** 128 test cases kiểm tra HTTP status và `success` — không assert nội dung `messageKey`; regression i18n nên bổ sung test FE hoặc contract test riêng nếu cần.
+Modules: Tags, HistoricalEvents, HistoricalFigures, Articles, Media, Dashboard.
 
----
-
-## 🔧 THAY ĐỔI MÃ NGUỒN (tóm tắt)
-
-| File | Mô tả |
-|------|--------|
-| `Helpers/ApiErrors.cs`, `ApiMessages.cs` | Catalog lỗi & message thành công |
-| `Helpers/InvalidModelStateResponseFactory.cs` | Validation 400 → `ApiResponse` |
-| `Validators/*` | `WithMessageKey()` — 8 validator |
-| `Middleware/ExceptionMiddleware.cs` | Map exception → `ApiErrors` |
-| `Helpers/DbExceptionHelper.cs`, `SlugHelper.cs` | FK 409, slug unique |
-| `Services/AuthService.cs` | Reset token cache |
-| `i18n/en.json`, `i18n/vn.json` | Bản dịch mẫu cho frontend |
-
----
-
-## 🧪 CHẠY LẠI TEST
-
-```powershell
-# Terminal 1 — API (port 5062)
-cd CCB_API
-dotnet run --urls "http://localhost:5062"
-
-# Nếu admin login fail do mật khẩu seed bị đổi:
-$env:RESET_SEED_PASSWORDS = "true"
-dotnet run --urls "http://localhost:5062"
-
-# Terminal 2 — Test (từ repo root)
-cd tests/api
-powershell -ExecutionPolicy Bypass -File .\test_all_apis.ps1
-```
+| Chỉ số ĐT2 | Giá trị |
+|------------|---------|
+| Số test | **39/39** Pass |
+| Thời gian TB | **67.3 ms** |
+| Thời gian max | **240 ms** (Create article) |
 
 ---
 
-## 🛠️ THÔNG TIN KỸ THUẬT
+## Lịch sử (tham chiếu)
 
-### Tài khoản test (Seed)
-
-| Email | Mật khẩu | Role |
-|-------|----------|------|
-| `admin@ccb.vn` | `123456` | admin |
-| `veteran@ccb.vn` | `123456` | veteran |
-| `user@ccb.vn` | `123456` | user |
-
-### Cấu hình
-
-- **Base URL test:** `http://localhost:5062`
-- **Auth:** JWT Bearer
-- **Response thành công:** `{ success, data, message, messageKey, traceId }`
-- **Response lỗi:** `{ success, error: { code, messageKey, message }, validationErrors?, traceId }`
-
-### Ví dụ — Lỗi FK (409)
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "FOREIGN_KEY_CONFLICT",
-    "messageKey": "errors.foreign_key_conflict",
-    "message": "Cannot delete because this item is referenced by other records."
-  },
-  "traceId": "..."
-}
-```
-
-### Ví dụ — Validation (400)
-
-```json
-{
-  "success": false,
-  "error": { "code": "VALIDATION_FAILED", "messageKey": "errors.validation_failed" },
-  "validationErrors": [
-    { "field": "Password", "messageKey": "validation.password_min_length", "message": "Password must be at least 6 characters." }
-  ]
-}
-```
+| Lần chạy | Tổng | Pass | Fail | Ghi chú |
+|----------|------|------|------|---------|
+| 2026-05-22 | 128 | 128 | 0 | Báo cáo cũ trong repo |
+| **2026-07-10 23:39:37** | **127** | **127** | **0** | Lần chạy xác minh cho Chương 4 |
 
 ---
 
-## 📌 KHUYẾN NGHỊ
+## Minh chứng cho báo cáo chuyên đề
 
-| Ưu tiên | Nội dung |
-|---------|----------|
-| 🟢 Done | FK delete → 409, Veteran Connections, slug unique, reset-password, messageKey i18n |
-| 🟡 Tùy chọn | Gửi email thật khi forgot-password |
-| 🟡 Tùy chọn | Contract test assert `messageKey` trên response |
-| 🟢 | Test upload media thủ công qua Postman (multipart) |
-
----
-
-> **Kết luận:** **128/128 PASS (100%)** — timestamp `2026-05-22 17:45:32`. API ổn định; response đã chuẩn hóa `messageKey` cho frontend dùng `i18n/en.json` và `i18n/vn.json`.
+Xem `chuong4-minh-chung.md` (16 case tiêu biểu + số liệu dùng cho Bảng 4.1 / 4.4 / 4.7).

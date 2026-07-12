@@ -4,7 +4,7 @@ Kiểm thử **xuyên hệ thống** (không thuộc riêng backend hay frontend
 
 | Thư mục | Loại | Nội dung |
 |---------|------|----------|
-| `api/` | Black-box API (HTTP) | Script PowerShell bắn request thẳng vào CCB API đang chạy (`localhost:5062`) |
+| `api/` | Black-box API (HTTP) | Script PowerShell bắn request thẳng vào CCB API đang chạy (`localhost:5112`) |
 | `e2e/` | End-to-end FE → BE | Kịch bản chạy qua UI thật (frontend gọi backend) — Playwright/Cypress |
 
 ## Nguyên tắc đặt test

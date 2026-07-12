@@ -118,10 +118,7 @@ Dữ liệu demo gồm: tỉnh/thành, đơn vị quân sự, thời kỳ lịch
 
 ```bash
 dotnet run
-```
-hoặc
-```bash
-dotnet run --urls "http://localhost:5062"
+# Mặc định: http://localhost:5112 (Properties/launchSettings.json)
 ```
 
 Xem dòng `Now listening on:` để biết URL:
@@ -130,7 +127,7 @@ Xem dòng `Now listening on:` để biết URL:
 info: Now listening on: http://localhost:5112
 ```
 
-> 📌 Ghi nhớ port (ví dụ `5112`) cho các bước sau.
+> 📌 Port chuẩn: **5112** (khớp `CCB_WEB/.env` → `VITE_API_URL`).
 
 ---
 

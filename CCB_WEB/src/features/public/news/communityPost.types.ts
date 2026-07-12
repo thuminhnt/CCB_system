@@ -4,7 +4,6 @@ export type CommunityPost = {
   authorName: string;
   authorAvatarUrl?: string | null;
   authorIsVeteran?: boolean;
-  authorIsVerified?: boolean;
   authorVeteranId?: string | null;
   content: string;
   imageUrl?: string | null;
@@ -22,7 +21,6 @@ export type CommunityPostComment = {
   authorName: string;
   authorAvatarUrl?: string | null;
   authorIsVeteran?: boolean;
-  authorIsVerified?: boolean;
   authorVeteranId?: string | null;
   content: string;
   parentCommentId?: string | null;

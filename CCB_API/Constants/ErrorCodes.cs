@@ -31,8 +31,4 @@ public static class ErrorCodes
     public const string ImportEmptyFile = "IMPORT_EMPTY_FILE";
     public const string ImportInvalidHeader = "IMPORT_INVALID_HEADER";
     public const string ImportInvalidFile = "IMPORT_INVALID_FILE";
-
-    public const string AlreadyVerified = "ALREADY_VERIFIED";
-    public const string PendingVerificationExists = "PENDING_VERIFICATION_EXISTS";
-    public const string IdCardExtractionFailed = "ID_CARD_EXTRACTION_FAILED";
 }

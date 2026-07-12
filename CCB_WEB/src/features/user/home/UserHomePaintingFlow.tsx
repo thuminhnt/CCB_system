@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { formatEventCardParts } from "@/lib/formatLocaleDate";
 import { TimelineAutoScrollList } from "@/features/user/home/TimelineAutoScrollList";
-import { StoryCtaButton } from "@/features/user/story/StoryPage";
 import { EVENT_TYPE_LABEL_KEYS } from "@/features/user/home/userHomeContent";
 import type { UserHomeEventCard } from "@/features/user/home/userHomeService";
 import { Spinner } from "@/ui/spinner";
@@ -39,7 +38,6 @@ export function UserHomePaintingFlow({
                   →
                 </span>
               </Link>
-              <StoryCtaButton />
             </div>
           </div>
 

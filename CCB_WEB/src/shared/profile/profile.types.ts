@@ -6,7 +6,6 @@ export type ProfileUser = {
   phone?: string | null;
   mustChangePassword?: boolean;
   avatarUrl: string | null;
-  verificationStatus?: string;
   isActive: boolean;
   preferredLanguage: string;
   preferredTheme: string;

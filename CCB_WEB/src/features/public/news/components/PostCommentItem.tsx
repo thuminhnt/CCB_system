@@ -11,7 +11,6 @@ type CommentAvatarProps = {
   name: string;
   avatarUrl?: string | null;
   authorIsVeteran?: boolean;
-  authorIsVerified?: boolean;
   authorVeteranId?: string | null;
 };
 
@@ -19,7 +18,6 @@ function CommentAvatar({
   name,
   avatarUrl,
   authorIsVeteran,
-  authorIsVerified,
   authorVeteranId,
 }: CommentAvatarProps) {
   return (
@@ -28,7 +26,6 @@ function CommentAvatar({
       authorName={name}
       authorAvatarUrl={avatarUrl}
       authorIsVeteran={authorIsVeteran}
-      authorIsVerified={authorIsVerified}
       authorVeteranId={authorVeteranId}
       avatarClassName="uc-post-card__comment-avatar"
       fallbackAvatarClassName="uc-post-card__comment-avatar uc-post-card__comment-avatar--fallback"
@@ -80,7 +77,6 @@ export function PostCommentItem({
           name={comment.authorName}
           avatarUrl={comment.authorAvatarUrl}
           authorIsVeteran={comment.authorIsVeteran}
-          authorIsVerified={comment.authorIsVerified}
           authorVeteranId={comment.authorVeteranId}
         />
         <div className="uc-post-card__comment-content">
@@ -90,7 +86,6 @@ export function PostCommentItem({
               authorName={comment.authorName}
               authorAvatarUrl={comment.authorAvatarUrl}
               authorIsVeteran={comment.authorIsVeteran}
-              authorIsVerified={comment.authorIsVerified}
               authorVeteranId={comment.authorVeteranId}
               nameClassName="uc-post-card__comment-author"
             />
