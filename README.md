@@ -27,20 +27,30 @@ CREATE DATABASE ccb_system;
 
 ## Bước 2 — Cấu hình kết nối
 
-Mở file `CCB_API/appsettings.Development.json`, sửa 2 thứ:
+1. Copy mẫu cấu hình + secret local (các file này **không** commit lên Git):
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5433;Database=ccb_system;Username=postgres;Password=MẬT_KHẨU_CỦA_BẠN"
-  }
-}
+```bash
+cd CCB_API
+copy appsettings.Development.json.example appsettings.Development.json
+copy appsettings.Development.local.json.example appsettings.Development.local.json
 ```
 
-> ⚠️ **Quan trọng:**
-> - Thay `MẬT_KHẨU_CỦA_BẠN` bằng mật khẩu postgres thật
-> - Nếu cài **1 bản PostgreSQL** → dùng port `5432`
-> - Nếu cài **2 bản PostgreSQL** (ví dụ PG17 + PG18) → bản cũ port `5432`, bản mới port `5433`. Xem port trong pgAdmin: chuột phải Server → Properties → Connection → Port
+(Linux/macOS: dùng `cp` thay `copy`.)
+
+2. Sửa **secret thật** trong `appsettings.Development.local.json` (password Postgres, JWT, Gemini, SMTP, Google ClientId…).
+
+`Program.cs` load `*.local.json` khi chạy. File `appsettings.Development.json` và `.env` đã nằm trong `.gitignore`.
+
+Xem thêm: [`doc/DEPLOY.md`](doc/DEPLOY.md) mục bảo mật + deploy Vercel/Azure/Supabase.
+
+---
+
+<details>
+<summary>Cấu hình cũ (chỉ chỉnh ConnectionStrings trong Development.json)</summary>
+
+Mở `CCB_API/appsettings.Development.json` chỉ nên chứa placeholder. Secret đưa vào `appsettings.Development.local.json`.
+
+</details>
 
 ---
 

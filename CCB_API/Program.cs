@@ -169,6 +169,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IAssistantService, AssistantService>();
 builder.Services.AddScoped<IVeteranMemoryService, VeteranMemoryService>();
+builder.Services.AddScoped<IMetaPageService, MetaPageService>();
 builder.Services.AddHostedService<ScheduledPublishBackgroundService>();
 
 // ============================================================
@@ -210,6 +211,15 @@ using (var scope = app.Services.CreateScope())
 {
     var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
     await veteranRepo.BackfillMissingProfilesAsync();
+}
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+    // After backfill (which may sync User→Veteran), enforce historical seed display names.
+    await DbSeeder.EnsureSeedLoginDisplayNamesAsync(db, env, logger);
 }
 
 if (app.Environment.IsDevelopment())

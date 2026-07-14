@@ -32,12 +32,24 @@ TestResults/
 .parcel-cache
 .turbo
 
-# Environment & secrets (keep *.example if you add one)
+# Environment & secrets (chỉ commit *.example)
 .env
 .env.*
 !.env.example
+!**/.env.example
+
+# API secrets / máy local — không push
 appsettings.*.local.json
+**/appsettings.Development.json
+!**/appsettings.Development.json.example
+**/appsettings.Production.json
+!**/appsettings.Production.json.example
 secrets.json
+*.pem
+*.pfx
+*.key
+credentials.json
+service-account*.json
 
 # User uploads (local dev)
 **/wwwroot/uploads/
