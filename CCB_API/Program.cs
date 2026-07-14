@@ -28,9 +28,17 @@ builder.Configuration.AddJsonFile(
 // SERVICES
 // ============================================================
 
-// DbContext
+// DbContext — Railway/Production: set ConnectionStrings__DefaultConnection
+var defaultConnection = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(defaultConnection))
+{
+    throw new InvalidOperationException(
+        "Missing ConnectionStrings:DefaultConnection. " +
+        "Set Railway variable ConnectionStrings__DefaultConnection to your Supabase Postgres string.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(defaultConnection));
 
 // Authentication - JWT
 builder.Services.AddAuthentication(options =>
@@ -197,29 +205,41 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
-    await DbSeeder.SeedDemoDataAsync(db, env, logger);
-    await DbSeeder.AlignPortalHistoricalEventsOnStartupAsync(db, env, logger);
-    await DbSeeder.SeedSupplementalDemoDataAsync(db, env, logger);
-    await DbSeeder.EnsureHomePortalDemoDataAsync(db, env, logger);
-    await DbSeeder.EnsureRegistrationAudiencesFromSeedAsync(db, env, logger);
-    await DbSeeder.EnsureDemoEnrichmentAsync(db, env, logger);
+
+    // Production (Railway): apply EF migrations only — no demo seed crash loop.
+    if (!env.IsDevelopment())
+    {
+        await db.Database.MigrateAsync();
+    }
+    else
+    {
+        await DbSeeder.SeedDemoDataAsync(db, env, logger);
+        await DbSeeder.AlignPortalHistoricalEventsOnStartupAsync(db, env, logger);
+        await DbSeeder.SeedSupplementalDemoDataAsync(db, env, logger);
+        await DbSeeder.EnsureHomePortalDemoDataAsync(db, env, logger);
+        await DbSeeder.EnsureRegistrationAudiencesFromSeedAsync(db, env, logger);
+        await DbSeeder.EnsureDemoEnrichmentAsync(db, env, logger);
+        await DbSeeder.EnsureSeedUserProfilesAsync(db, env, logger);
+    }
 }
 
-// Ensure every veteran-role user has a persisted veteran profile so that
-// read endpoints stay side-effect free.
-using (var scope = app.Services.CreateScope())
+if (app.Environment.IsDevelopment())
 {
-    var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
-    await veteranRepo.BackfillMissingProfilesAsync();
-}
+    // Ensure every veteran-role user has a persisted veteran profile so that
+    // read endpoints stay side-effect free.
+    using (var scope = app.Services.CreateScope())
+    {
+        var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
+        await veteranRepo.BackfillMissingProfilesAsync();
+    }
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
-    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
-    // After backfill (which may sync User→Veteran), enforce historical seed display names.
-    await DbSeeder.EnsureSeedLoginDisplayNamesAsync(db, env, logger);
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+        await DbSeeder.EnsureSeedLoginDisplayNamesAsync(db, env, logger);
+    }
 }
 
 if (app.Environment.IsDevelopment())
