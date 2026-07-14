@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  IIS URL Rewrite sample for CCB mode B.
+  Import/adapt into the SITE that serves the SPA (same public host as /history/:slug).
+
+  Requires: URL Rewrite module. Proxy to API may need ARR (Application Request Routing).
+
+  Pattern captures: {R:1}=history|news|community, {R:2}=slug
+  Rewrite to your API meta endpoint (same-site /api/meta/... if API is reverse-proxied under /api).
+-->
+<rewrite>
+  <rules>
+    <rule name="CCB Open Graph meta for share bots" stopProcessing="true">
+      <match url="^(history|news|community)/([^/]+)/?$" />
+      <conditions logicalGrouping="MatchAny">
+        <add input="{HTTP_USER_AGENT}" pattern="facebookexternalhit|Facebot|FacebookBot" />
+        <add input="{HTTP_USER_AGENT}" pattern="Twitterbot|LinkedInBot|Slackbot|Discordbot" />
+        <add input="{HTTP_USER_AGENT}" pattern="WhatsApp|TelegramBot|SkypeUriPreview" />
+        <add input="{HTTP_USER_AGENT}" pattern="Zalo|zalo|ZaloBot" />
+        <add input="{HTTP_USER_AGENT}" pattern="Googlebot|Bingbot|DuckDuckBot|Baiduspider|YandexBot" />
+      </conditions>
+      <action type="Rewrite" url="/api/meta/{R:1}/{R:2}" appendQueryString="false" />
+    </rule>
+  </rules>
+</rewrite>

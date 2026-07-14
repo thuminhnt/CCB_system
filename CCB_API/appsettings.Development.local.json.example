@@ -1,8 +1,40 @@
 {
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=ccb_system;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
+  },
+  "Jwt": {
+    "Key": "REPLACE_WITH_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS",
+    "Issuer": "veteran-system-api",
+    "Audience": "veteran-system-web",
+    "AccessTokenExpirationMinutes": 15,
+    "RefreshTokenExpirationDays": 7
+  },
+  "Cloudinary": {
+    "CloudName": "",
+    "ApiKey": "",
+    "ApiSecret": ""
+  },
   "Assistant": {
     "Enabled": true,
     "BaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
     "ApiKey": "YOUR_GEMINI_API_KEY",
-    "Model": "gemini-2.5-flash"
+    "Model": "gemini-2.5-flash",
+    "MaxTokens": 800,
+    "Temperature": 0.35,
+    "SearchContextLimit": 8,
+    "MaxHistoryTurns": 6
+  },
+  "Smtp": {
+    "Host": "smtp.gmail.com",
+    "Port": 587,
+    "EnableSsl": true,
+    "FromEmail": "YOUR_GMAIL@gmail.com",
+    "FromName": "CCB System",
+    "Password": "YOUR_GMAIL_APP_PASSWORD"
+  },
+  "Authentication": {
+    "Google": {
+      "ClientId": "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+    }
   }
 }

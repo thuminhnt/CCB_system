@@ -6,10 +6,10 @@
     }
   },
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5433;Database=ccb_system;Username=postgres;Password=Thu@1508"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=ccb_system;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
   },
   "Jwt": {
-    "Key": "your-super-secret-key-at-least-32-characters-long",
+    "Key": "dev-only-change-me-use-local-json-for-real-secret",
     "Issuer": "veteran-system-api",
     "Audience": "veteran-system-web",
     "AccessTokenExpirationMinutes": 15,
@@ -21,12 +21,14 @@
     "ApiSecret": ""
   },
   "App": {
-    "FrontendBaseUrl": "http://localhost:5173"
+    "FrontendBaseUrl": "http://localhost:5173",
+    "PublicApiBaseUrl": "http://localhost:5112",
+    "SiteName": "CCB"
   },
   "Assistant": {
     "Enabled": true,
     "BaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
-    "ApiKey": "AQ.Ab8RN6JK-POJrgCl3Sy7n6wmMtsj-VZ6fyLChfrB3BAvezfAsQ",
+    "ApiKey": "",
     "Model": "gemini-2.5-flash",
     "MaxTokens": 800,
     "Temperature": 0.35,
@@ -35,15 +37,15 @@
   },
   "Authentication": {
     "Google": {
-      "ClientId": "200690849975-6to0v5erskcm69tnt60j5q84ga1h09h6.apps.googleusercontent.com"
+      "ClientId": ""
     }
   },
   "Smtp": {
     "Host": "smtp.gmail.com",
     "Port": 587,
     "EnableSsl": true,
-    "FromEmail": "letrongtinnn@gmail.com",
+    "FromEmail": "",
     "FromName": "CCB System",
-    "Password": "xudtpeeujpfmidgy"
+    "Password": ""
   }
 }
