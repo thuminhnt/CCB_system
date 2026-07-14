@@ -1,17 +1,17 @@
-# Deploy CCB System (Vercel + Azure + Supabase)
+# Deploy CCB System (Vercel + Railway + Supabase)
 
 Hướng dẫn deploy production và checklist **không lộ secret**.  
 Meta / slug (OG proxy) chi tiết kỹ thuật: [`../deploy/README.md`](../deploy/README.md).
 
-## Kiến trúc đề xuất
+## Kiến trúc đề xuất (khuyến nghị đồ án)
 
 | Thành phần | Nơi deploy | Ghi chú |
 |------------|------------|---------|
-| `CCB_WEB` (React/Vite) | **Vercel** | Có `middleware.ts` bắt bot UA → `/api/meta/...` |
-| `CCB_API` (.NET 10) | **Azure App Service** (hoặc Container Apps) | Vercel không chạy API .NET |
-| PostgreSQL | **Supabase** (chỉ Postgres) | Auth/JWT vẫn ở CCB_API |
+| `CCB_WEB` (React/Vite) | **Vercel** | Đã có project `ccb-web` — `middleware.ts` bắt bot → `/api/meta/...` |
+| `CCB_API` (.NET 10) | **Railway** (Docker) | Không sleep kiểu free Render; nhanh deploy hơn Azure lần đầu |
+| PostgreSQL | **Supabase** (chỉ Postgres) | Auth/JWT vẫn ở CCB_API — Supabase **không** host .NET |
 
-Không bắt buộc đủ 3 nếu chỉ demo nội bộ; có thể thay Azure bằng Render / Railway / VM.
+Azure App Service vẫn dùng được (mục 3b); không bắt buộc.
 
 ---
 
@@ -49,7 +49,7 @@ Không bắt buộc đủ 3 nếu chỉ demo nội bộ; có thể thay Azure b�
 | Môi trường | Cách |
 |------------|------|
 | Dev local | Copy `appsettings.Development.json.example` → `appsettings.Development.json` (optional) + **bắt buộc** `appsettings.Development.local.json` (copy từ `.example`) + `CCB_WEB/.env` |
-| Azure API | **Application settings** / Connection strings (portal hoặc `az`) — không ghi secret vào repo |
+| Railway API | Variables trên Railway dashboard / `railway variables` — **không** commit secret |
 | Vercel FE | Project → Settings → Environment Variables: `VITE_API_URL`, `API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID` |
 
 ### Nếu secret đã từng nằm trong repo
@@ -63,112 +63,135 @@ Không bắt buộc đủ 3 nếu chỉ demo nội bộ; có thể thay Azure b�
 ## 1. Chuẩn bị thông tin (gửi người deploy / AI agent)
 
 ```text
-Hướng: Full Vercel + Azure + Supabase
-Supabase: [tạo mới / project ref=…]
-Connection string Postgres: [URI hoặc Host=…;Password=…]
-Vercel: [personal / team=…] — GitHub repo đã push chưa: [có/chưa]
-Azure API URL: [chưa có | https://….azurewebsites.net]
+Hướng: Vercel + Railway + Supabase
+Supabase DB password / URI: […]
 Jwt:Key (≥32 ký tự): […]
 Google Client ID: […]
 (Tuỳ chọn) SMTP / Cloudinary / Gemini
 ```
 
+FE đã deploy: `https://ccb-web-lyart.vercel.app`
+
 ---
 
 ## 2. Supabase (PostgreSQL)
 
-1. Tạo project → Database → Connection string (URI hoặc params).  
-2. Trên máy / Azure, set:
+1. Dashboard → **Database** → Connection string. Dùng **URI** (Transaction / Session pooler đều được; với EF thường dùng **direct** `db.*.supabase.co:5432` lúc migrate).  
+2. Local / Railway set:
 
-`ConnectionStrings__DefaultConnection=<chuỗi Postgres Supabase>`
+`ConnectionStrings__DefaultConnection=<chuỗi>`
 
-3. Chạy schema (một trong hai):
+Ví dụ dạng Npgsql:
+
+`Host=db.xxxx.supabase.co;Port=5432;Database=postgres;Username=postgres;Password=YOUR_PASSWORD;SSL Mode=Require;Trust Server Certificate=true`
+
+3. Migrate schema (máy có .NET SDK):
 
 ```bash
 cd CCB_API
+$env:ConnectionStrings__DefaultConnection="…Supabase…"
 dotnet ef database update
 ```
 
-(hoặc publish API lần đầu và đảm bảo migration chạy theo quy trình team — hiện seed Development chỉ khi env Development).
-
-4. **Không** dùng Supabase Auth thay JWT CCB trừ khi chủ đích refactor.
+4. **Không** dùng Supabase Auth thay JWT CCB.
 
 ---
 
-## 3. Azure — CCB_API
+## 3. Railway — CCB_API (khuyến nghị)
 
-1. Tạo **App Service** hỗ trợ **.NET 10** (nếu runtime chưa có → Container Apps + Dockerfile).  
-2. Application settings tối thiểu:
+Repo đã có `CCB_API/Dockerfile` + `railway.toml`.
 
-| Setting | Ví dụ |
-|---------|--------|
-| `ConnectionStrings__DefaultConnection` | Supabase |
-| `Jwt__Key` | secret dài |
-| `Jwt__Issuer` / `Jwt__Audience` | khớp code |
-| `App__FrontendBaseUrl` | `https://xxx.vercel.app` |
-| `App__PublicApiBaseUrl` | `https://xxx.azurewebsites.net` |
-| `Cors__AllowedOrigins__0` | `https://xxx.vercel.app` |
-| `Assistant__ApiKey` | (nếu dùng AI) |
-| `Smtp__*` | (nếu gửi mail) |
+### Portal (nhanh)
 
-3. Bật HTTPS; CORS chỉ origin Vercel (+ custom domain).  
-4. Smoke: `GET /swagger` hoặc `GET /api/meta/history/{slug}` với slug đã publish.
+1. [railway.app](https://railway.app) → New Project → **Deploy from GitHub** → repo `CCB_system`.  
+2. **Root Directory** = `CCB_API` (hoặc service chỉ trỏ Dockerfile trong `CCB_API`).  
+3. Generate domain (Settings → Networking → Public domain).  
+4. Variables:
+
+| Variable | Giá trị |
+|----------|---------|
+| `ConnectionStrings__DefaultConnection` | Supabase (như trên) |
+| `Jwt__Key` | secret ≥32 ký tự |
+| `Jwt__Issuer` | `veteran-system-api` |
+| `Jwt__Audience` | `veteran-system-web` |
+| `App__FrontendBaseUrl` | `https://ccb-web-lyart.vercel.app` |
+| `App__PublicApiBaseUrl` | `https://YOUR-API.up.railway.app` |
+| `Cors__AllowedOrigins__0` | `https://ccb-web-lyart.vercel.app` |
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `Assistant__ApiKey` / `Smtp__*` | tuỳ chọn |
+
+5. Deploy xong → mở `https://YOUR-API.up.railway.app/api/tags` (healthcheck path).
+
+### CLI
+
+```bash
+cd CCB_API
+npx @railway/cli login
+npx @railway/cli init
+npx @railway/cli up
+```
+
+---
+
+## 3b. Azure — CCB_API (tuỳ chọn)
+
+Dùng khi cần ghi Azure vào báo cáo. App Service / Container Apps + cùng bộ biến môi trường như mục 3.
 
 ---
 
 ## 4. Vercel — CCB_WEB
 
-1. Import repo, **Root Directory** = `CCB_WEB`.  
-2. Build: `npm run build` (Vite).  
-3. Env (Production + Preview):
+Đã có production. Sau khi có URL Railway, set env và **Redeploy**:
 
 | Biến | Giá trị |
 |------|---------|
-| `VITE_API_URL` | URL Azure API (không dấu `/` cuối) |
-| `API_BASE_URL` | **Cùng** URL đó — middleware OG cần |
+| `VITE_API_URL` | `https://YOUR-API.up.railway.app` (không `/` cuối) |
+| `API_BASE_URL` | **Cùng** URL — middleware OG |
 | `VITE_GOOGLE_CLIENT_ID` | Google OAuth client id |
 
-4. `vercel.json` + `middleware.ts` đã có trong repo: SPA rewrite + bot → meta API.  
-5. Test OG:
-
 ```bash
-curl -A "facebookexternalhit/1.1" -sL "https://YOUR_VERCEL/history/YOUR_SLUG"
+cd CCB_WEB
+npx vercel env add VITE_API_URL production --value "https://YOUR-API.up.railway.app" --yes
+npx vercel env add API_BASE_URL production --value "https://YOUR-API.up.railway.app" --yes
+npx vercel deploy --prod --yes --scope thu-team
 ```
 
-Expect: HTML có `og:title`, header `X-CCB-Meta-Proxy: 1`.
+Test OG:
 
-Chi tiết middleware / Nginx / IIS: [`deploy/README.md`](../deploy/README.md).
+```bash
+curl -A "facebookexternalhit/1.1" -sL "https://ccb-web-lyart.vercel.app/history/YOUR_SLUG"
+```
+
+Chi tiết middleware: [`deploy/README.md`](../deploy/README.md).
 
 ---
 
-## 5. Thứ tự triển khai khuyến nghị
+## 5. Thứ tự triển khai
 
-1. Scrub secret khỏi Git (mục 0) + đổi key đã lộ.  
+1. Scrub secret (mục 0).  
 2. Supabase + `dotnet ef database update`.  
-3. Deploy API Azure + env.  
-4. Deploy FE Vercel + env trỏ Azure.  
-5. Sửa Google OAuth authorized origins / redirect URIs (domain Vercel).  
-6. Test login, một trang slug, Share preview (Facebook Sharing Debugger).
+3. Railway API + variables.  
+4. Vercel env → URL Railway + redeploy.  
+5. Google OAuth origins = domain Vercel.  
+6. Test login + slug + share preview.
 
 ---
 
-## 6. Không cần Docker?
+## 6. Docker?
 
-- Vercel FE: **không**.  
-- Supabase DB: **không**.  
-- Azure App Service chạy .NET trực tiếp: **không** bắt buộc.  
-- Docker chỉ khi dùng Container Apps / host không có runtime .NET 10.
+- Vercel / Supabase: không cần.  
+- **Railway (cách này): có** — `CCB_API/Dockerfile` (đã chuẩn bị).  
+- Azure App Service: có thể không Docker nếu runtime .NET 10 sẵn.
 
 ---
 
-## 7. File liên quan trong repo
+## 7. File liên quan
 
 | Path | Vai trò |
 |------|---------|
+| `CCB_API/Dockerfile` | Image API cho Railway |
+| `CCB_API/railway.toml` | Build/deploy Railway |
 | `CCB_WEB/middleware.ts` | Bot UA → OG HTML |
 | `CCB_WEB/vercel.json` | SPA rewrite |
-| `CCB_WEB/.env.example` | Mẫu env FE |
-| `CCB_API/appsettings.Development.local.json.example` | Mẫu secret API local |
-| `deploy/README.md` | Meta proxy (Vercel / Nginx / IIS) |
-| `deploy/nginx.ccb-meta.conf` | VPS Nginx (không dùng trên Vercel) |
+| `deploy/README.md` | Meta proxy |
 | `doc/DEPLOY.md` | File này |
