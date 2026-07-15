@@ -206,12 +206,17 @@ using (var scope = app.Services.CreateScope())
     var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
-    // Production (Railway): apply EF migrations only — no demo seed crash loop.
+    // Production (Railway): apply EF migrations first so the schema exists.
     if (!env.IsDevelopment())
     {
         await db.Database.MigrateAsync();
     }
-    else
+
+    // Idempotent demo seeding. Always runs in Development; elsewhere only when
+    // CCB_SEED_DEMO=true (see DbSeeder.ShouldSeedDemoData) so the real database
+    // is never populated by accident. Never crash-loop production over an
+    // optional seed step.
+    try
     {
         await DbSeeder.SeedDemoDataAsync(db, env, logger);
         await DbSeeder.AlignPortalHistoricalEventsOnStartupAsync(db, env, logger);
@@ -221,25 +226,26 @@ using (var scope = app.Services.CreateScope())
         await DbSeeder.EnsureDemoEnrichmentAsync(db, env, logger);
         await DbSeeder.EnsureSeedUserProfilesAsync(db, env, logger);
     }
+    catch (Exception ex) when (!env.IsDevelopment())
+    {
+        logger.LogError(ex, "Demo seeding failed; continuing without demo data.");
+    }
 }
 
-if (app.Environment.IsDevelopment())
+// Keep every veteran-role user's profile persisted so read endpoints stay
+// side-effect free. Idempotent and safe in all environments.
+using (var scope = app.Services.CreateScope())
 {
-    // Ensure every veteran-role user has a persisted veteran profile so that
-    // read endpoints stay side-effect free.
-    using (var scope = app.Services.CreateScope())
-    {
-        var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
-        await veteranRepo.BackfillMissingProfilesAsync();
-    }
+    var veteranRepo = scope.ServiceProvider.GetRequiredService<IVeteranRepository>();
+    await veteranRepo.BackfillMissingProfilesAsync();
+}
 
-    using (var scope = app.Services.CreateScope())
-    {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
-        await DbSeeder.EnsureSeedLoginDisplayNamesAsync(db, env, logger);
-    }
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+    await DbSeeder.EnsureSeedLoginDisplayNamesAsync(db, env, logger);
 }
 
 if (app.Environment.IsDevelopment())
