@@ -214,8 +214,9 @@ export function HelpChatWidget() {
       drag.startY = event.clientY;
       drag.originX = positionRef.current?.x ?? 0;
       drag.originY = positionRef.current?.y ?? 0;
-      root.setPointerCapture(event.pointerId);
-      setDragging(true);
+      // Capture only once a real drag starts (see onPointerMove); capturing on
+      // pointerdown retargets the native click to root, so a plain tap never
+      // reaches the launcher button and the panel would not open.
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -225,7 +226,11 @@ export function HelpChatWidget() {
       const deltaY = event.clientY - drag.startY;
       if (!drag.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
 
-      drag.moved = true;
+      if (!drag.moved) {
+        drag.moved = true;
+        root.setPointerCapture(event.pointerId);
+        setDragging(true);
+      }
       const el = rootRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
