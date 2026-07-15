@@ -16,6 +16,16 @@ public class EventRegistrationRepository : GenericRepository<EventRegistration>,
             er.EventId == eventId && er.UserId == userId && er.Status != "cancelled");
     }
 
+    public async Task<bool> HasActiveRegistrationAtAsync(Guid userId, DateTime eventDate, Guid excludeEventId)
+    {
+        return await _dbSet.AnyAsync(er =>
+            er.UserId == userId
+            && er.EventId != excludeEventId
+            && er.Status != "cancelled"
+            && er.Event.DeletedAt == null
+            && er.Event.EventDate == eventDate);
+    }
+
     public async Task<EventRegistration?> GetByEventAndUserAsync(Guid eventId, Guid userId)
     {
         return await _dbSet.FirstOrDefaultAsync(er => er.EventId == eventId && er.UserId == userId);

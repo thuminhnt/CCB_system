@@ -23,6 +23,7 @@ public static class ErrorCodes
     public const string EventAlreadyRegistered = "EVENT_ALREADY_REGISTERED";
     public const string EventFull = "EVENT_FULL";
     public const string EventNotRegistered = "EVENT_NOT_REGISTERED";
+    public const string EventTimeConflict = "EVENT_TIME_CONFLICT";
     public const string MediaUploadFailed = "MEDIA_UPLOAD_FAILED";
     public const string MediaFileTooLarge = "MEDIA_FILE_TOO_LARGE";
     public const string MediaInvalidType = "MEDIA_INVALID_TYPE";

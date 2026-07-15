@@ -64,6 +64,7 @@
     "already_registered": "You have already registered for this event.",
     "event_full": "This event has reached maximum capacity.",
     "not_registered": "You have not registered for this event.",
+    "time_conflict": "You are already registered for another event at the same time.",
     "registered": "Event registration successful.",
     "registration_cancelled": "Event registration cancelled."
   },

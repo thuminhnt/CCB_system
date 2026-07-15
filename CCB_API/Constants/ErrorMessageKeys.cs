@@ -27,6 +27,7 @@ public static class ErrorMessageKeys
     public const string CommunityEventAlreadyRegistered = "community_events.already_registered";
     public const string CommunityEventFull = "community_events.event_full";
     public const string CommunityEventNotRegistered = "community_events.not_registered";
+    public const string CommunityEventTimeConflict = "community_events.time_conflict";
 
     public const string MediaUploadFailed = "media.upload_failed";
     public const string MediaFileTooLarge = "media.file_too_large";
