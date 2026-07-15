@@ -5,7 +5,9 @@
   display: flex;
   width: 100%;
   flex: 1 1 auto;
-  min-height: min(50vh, 100%);
+  /* vh floor keeps the spinner vertically centered even when the parent has no
+     definite height (portal shells grow with content, so `100%` would collapse). */
+  min-height: 60vh;
   align-items: center;
   justify-content: center;
   background: var(--uc-canvas-base, var(--background));
