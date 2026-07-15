@@ -122,6 +122,9 @@ public class CommunityEventService : ICommunityEventService
         if (existing != null && existing.Status != "cancelled")
             return ApiResponse<bool>.Fail(ApiErrors.EventAlreadyRegistered());
 
+        if (await _regRepo.HasActiveRegistrationAtAsync(userId, ev.EventDate, eventId))
+            return ApiResponse<bool>.Fail(ApiErrors.EventTimeConflict());
+
         if (ev.MaxParticipants.HasValue && ev.EventRegistrations.Count(r => r.Status != "cancelled") >= ev.MaxParticipants)
             return ApiResponse<bool>.Fail(ApiErrors.EventFull());
 

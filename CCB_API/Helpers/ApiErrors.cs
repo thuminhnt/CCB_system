@@ -134,6 +134,13 @@ public static class ApiErrors
         Message = "You have not registered for this event."
     };
 
+    public static ApiErrorDetail EventTimeConflict() => new()
+    {
+        Code = ErrorCodes.EventTimeConflict,
+        MessageKey = ErrorMessageKeys.CommunityEventTimeConflict,
+        Message = "You are already registered for another event at the same time."
+    };
+
     public static ApiErrorDetail Forbidden(string? detail = null) => new()
     {
         Code = ErrorCodes.Forbidden,

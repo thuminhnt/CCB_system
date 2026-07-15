@@ -1039,6 +1039,7 @@
     },
     "already_registered": "Đã đăng ký sự kiện này.",
     "event_full": "Sự kiện đã đầy.",
+    "time_conflict": "Bạn đã đăng ký một sự kiện khác trùng ngày giờ này.",
     "registered": "Đăng ký sự kiện thành công.",
     "fields": {
       "title": "Tiêu đề",

@@ -64,6 +64,7 @@
     "already_registered": "Đã đăng ký sự kiện này.",
     "event_full": "Sự kiện đã đầy.",
     "not_registered": "Bạn chưa đăng ký sự kiện này.",
+    "time_conflict": "Bạn đã đăng ký một sự kiện khác trùng ngày giờ này.",
     "registered": "Đăng ký sự kiện thành công.",
     "registration_cancelled": "Đã hủy đăng ký sự kiện."
   },
