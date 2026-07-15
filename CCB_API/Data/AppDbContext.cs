@@ -129,7 +129,7 @@ public class AppDbContext : DbContext
             new User
             {
                 Id = veteranUserId,
-                FullName = "Nguyễn Văn Cựu Binh",
+                FullName = "Bế Xuân Trường",
                 Email = "veteran@ccb.vn",
                 PasswordHash = defaultPasswordHash,
                 IsActive = true,
