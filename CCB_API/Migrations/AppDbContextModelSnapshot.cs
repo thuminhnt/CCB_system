@@ -1134,7 +1134,7 @@ namespace CCB_API.Migrations
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Email = "veteran@ccb.vn",
-                            FullName = "Nguyễn Văn Cựu Binh",
+                            FullName = "Bế Xuân Trường",
                             IsActive = true,
                             MustChangePassword = false,
                             PasswordHash = "$2a$12$Tm3k2iPaKIH796Il0k0wE.iRr.Vso2nMvG2rvj56tuChHhSHTmagy",

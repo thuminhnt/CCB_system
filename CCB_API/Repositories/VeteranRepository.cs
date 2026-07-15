@@ -156,6 +156,8 @@ public class VeteranRepository : GenericRepository<Veteran>, IVeteranRepository
     {
         if (user.Veteran != null)
         {
+            // Keep linked names in sync for profile edits; seed startup also calls
+            // EnsureSeedLoginDisplayNamesAsync so the historical veteran name wins once after seed.
             if (user.Veteran.FullName != user.FullName)
                 user.Veteran.FullName = user.FullName;
             return user.Veteran;

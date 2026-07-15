@@ -1,0 +1,9 @@
+**/.git
+**/bin
+**/obj
+**/.vs
+**/wwwroot/uploads
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/*.md
+**/package-lock.json

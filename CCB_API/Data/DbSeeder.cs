@@ -48,9 +48,23 @@ public static class DbSeeder
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
+    /// <summary>
+    /// Demo seeding runs automatically in Development. In other environments
+    /// (e.g. Railway/Production) it only runs when CCB_SEED_DEMO=true so a real
+    /// database is never overwritten by accident. All seeders remain idempotent.
+    /// </summary>
+    private static bool ShouldSeedDemoData(IWebHostEnvironment env)
+    {
+        if (env.IsDevelopment())
+            return true;
+
+        var flag = Environment.GetEnvironmentVariable("CCB_SEED_DEMO");
+        return string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase);
+    }
+
     public static async Task SeedDemoDataAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
     {
-        if (!env.IsDevelopment())
+        if (!ShouldSeedDemoData(env))
             return;
 
         var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data.json");
@@ -131,15 +145,57 @@ public static class DbSeeder
         if (data.VeteranConnections.Count > 0)
             db.VeteranConnections.AddRange(data.VeteranConnections);
 
+        if (data.MediaFiles.Count > 0)
+            db.MediaFiles.AddRange(data.MediaFiles.Select(m =>
+            {
+                m.UploaderId = m.UploadedBy;
+                return m;
+            }));
+
+        if (data.VeteranMemoryAlbums.Count > 0)
+            db.VeteranMemoryAlbums.AddRange(data.VeteranMemoryAlbums);
+
+        if (data.VeteranMemoryPhotos.Count > 0)
+            db.VeteranMemoryPhotos.AddRange(data.VeteranMemoryPhotos);
+
+        if (data.CommunityPosts.Count > 0)
+            db.CommunityPosts.AddRange(data.CommunityPosts);
+
+        if (data.CommunityPostComments.Count > 0)
+            db.CommunityPostComments.AddRange(data.CommunityPostComments);
+
+        if (data.CommunityPostLikes.Count > 0)
+            db.CommunityPostLikes.AddRange(data.CommunityPostLikes);
+
+        if (data.CommunityAppeals.Count > 0)
+            db.CommunityAppeals.AddRange(data.CommunityAppeals);
+
+        if (data.CommunityAppealComments.Count > 0)
+            db.CommunityAppealComments.AddRange(data.CommunityAppealComments);
+
+        if (data.Notifications.Count > 0)
+            db.Notifications.AddRange(data.Notifications);
+
+        if (data.AuditLogs.Count > 0)
+            db.AuditLogs.AddRange(data.AuditLogs);
+
+        if (data.VeteranImportBatches.Count > 0)
+            db.VeteranImportBatches.AddRange(data.VeteranImportBatches);
+
         await db.SaveChangesAsync();
 
+        await ApplySeedUserProfilesAsync(db, data.UserProfiles, logger);
+
         logger.LogInformation(
-            "Demo data seeded: {Regions} regions, {Veterans} veterans, {Events} community events, {HistoricalEvents} historical events, {Articles} articles.",
+            "Demo data seeded: {Regions} regions, {Veterans} veterans, {Events} community events, {HistoricalEvents} historical events, {Articles} articles, {Posts} posts, {Appeals} appeals, {Notifications} notifications.",
             data.Regions.Count,
             data.Veterans.Count,
             data.CommunityEvents.Count,
             data.HistoricalEvents.Count,
-            data.Articles.Count);
+            data.Articles.Count,
+            data.CommunityPosts.Count,
+            data.CommunityAppeals.Count,
+            data.Notifications.Count);
     }
 
     private sealed class SeedRegionIdMap
@@ -197,7 +253,7 @@ public static class DbSeeder
     /// </summary>
     public static async Task SeedSupplementalDemoDataAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
     {
-        if (!env.IsDevelopment())
+        if (!ShouldSeedDemoData(env))
             return;
 
         try
@@ -309,19 +365,125 @@ public static class DbSeeder
             var newMedia = FilterMediaFiles(candidateMedia, fk, logger);
             var addedMedia = newMedia.Count;
             if (newMedia.Count > 0)
+            {
                 db.MediaFiles.AddRange(newMedia);
+                foreach (var mediaId in newMedia.Select(m => m.Id))
+                    fk.MediaFileIds.Add(mediaId);
+            }
+
+            var existingServiceHistoryIds = await db.ServiceHistories.Select(s => s.Id).ToListAsync();
+            var candidateServiceHistories = data.ServiceHistories
+                .Where(s => !existingServiceHistoryIds.Contains(s.Id))
+                .ToList();
+            var newServiceHistories = FilterServiceHistories(candidateServiceHistories, fk, logger);
+            if (newServiceHistories.Count > 0)
+                db.ServiceHistories.AddRange(newServiceHistories);
+
+            var existingAlbumIds = await db.VeteranMemoryAlbums.Select(a => a.Id).ToListAsync();
+            var candidateAlbums = data.VeteranMemoryAlbums
+                .Where(a => !existingAlbumIds.Contains(a.Id))
+                .ToList();
+            var newAlbums = FilterVeteranMemoryAlbums(candidateAlbums, fk, logger);
+            if (newAlbums.Count > 0)
+            {
+                db.VeteranMemoryAlbums.AddRange(newAlbums);
+                foreach (var albumId in newAlbums.Select(a => a.Id))
+                    fk.VeteranMemoryAlbumIds.Add(albumId);
+            }
+
+            var existingPhotoIds = await db.VeteranMemoryPhotos.Select(p => p.Id).ToListAsync();
+            var candidatePhotos = data.VeteranMemoryPhotos
+                .Where(p => !existingPhotoIds.Contains(p.Id))
+                .ToList();
+            var newPhotos = FilterVeteranMemoryPhotos(candidatePhotos, fk, logger);
+            if (newPhotos.Count > 0)
+                db.VeteranMemoryPhotos.AddRange(newPhotos);
+
+            var existingConnectionIds = await db.VeteranConnections.Select(c => c.Id).ToListAsync();
+            var candidateConnections = data.VeteranConnections
+                .Where(c => !existingConnectionIds.Contains(c.Id))
+                .ToList();
+            var newConnections = FilterVeteranConnections(candidateConnections, fk, logger);
+            if (newConnections.Count > 0)
+                db.VeteranConnections.AddRange(newConnections);
+
+            var existingPostIds = await db.CommunityPosts.Select(p => p.Id).ToListAsync();
+            var candidatePosts = data.CommunityPosts.Where(p => !existingPostIds.Contains(p.Id)).ToList();
+            var newPosts = FilterCommunityPosts(candidatePosts, fk, logger);
+            var addedPosts = newPosts.Count;
+            if (newPosts.Count > 0)
+            {
+                db.CommunityPosts.AddRange(newPosts);
+                foreach (var postId in newPosts.Select(p => p.Id))
+                    fk.CommunityPostIds.Add(postId);
+            }
+
+            var existingCommentIds = await db.CommunityPostComments.Select(c => c.Id).ToListAsync();
+            var candidatePostComments = data.CommunityPostComments
+                .Where(c => !existingCommentIds.Contains(c.Id))
+                .ToList();
+            var newPostComments = FilterCommunityPostComments(candidatePostComments, fk, logger);
+            if (newPostComments.Count > 0)
+                db.CommunityPostComments.AddRange(newPostComments);
+
+            var existingLikeKeys = await db.CommunityPostLikes
+                .Select(l => new { l.PostId, l.UserId })
+                .ToListAsync();
+            var candidateLikes = data.CommunityPostLikes
+                .Where(l => !existingLikeKeys.Any(k => k.PostId == l.PostId && k.UserId == l.UserId))
+                .ToList();
+            var newLikes = FilterCommunityPostLikes(candidateLikes, fk, logger);
+            if (newLikes.Count > 0)
+                db.CommunityPostLikes.AddRange(newLikes);
+
+            var existingAppealSlugs = await db.CommunityAppeals
+                .Where(a => a.DeletedAt == null)
+                .Select(a => a.Slug)
+                .ToListAsync();
+            var candidateAppeals = data.CommunityAppeals
+                .Where(a => !existingAppealSlugs.Contains(a.Slug))
+                .ToList();
+            var newAppeals = FilterCommunityAppeals(candidateAppeals, fk, logger);
+            var addedAppeals = newAppeals.Count;
+            if (newAppeals.Count > 0)
+            {
+                db.CommunityAppeals.AddRange(newAppeals);
+                foreach (var appealId in newAppeals.Select(a => a.Id))
+                    fk.CommunityAppealIds.Add(appealId);
+            }
+
+            var existingAppealCommentIds = await db.CommunityAppealComments.Select(c => c.Id).ToListAsync();
+            var candidateAppealComments = data.CommunityAppealComments
+                .Where(c => !existingAppealCommentIds.Contains(c.Id))
+                .ToList();
+            var newAppealComments = FilterCommunityAppealComments(candidateAppealComments, fk, logger);
+            if (newAppealComments.Count > 0)
+                db.CommunityAppealComments.AddRange(newAppealComments);
+
+            var existingNotificationIds = await db.Notifications.Select(n => n.Id).ToListAsync();
+            var candidateNotifications = data.Notifications
+                .Where(n => !existingNotificationIds.Contains(n.Id))
+                .ToList();
+            var newNotifications = FilterNotifications(candidateNotifications, fk, logger);
+            if (newNotifications.Count > 0)
+                db.Notifications.AddRange(newNotifications);
 
             await db.SaveChangesAsync();
 
-            if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents + addedMedia > 0)
+            await ApplySeedUserProfilesAsync(db, data.UserProfiles, logger);
+
+            if (addedEvents + newFigures.Count + addedArticles + addedCommunityEvents + addedMedia + addedPosts + addedAppeals > 0)
             {
                 logger.LogInformation(
-                    "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events, +{Media} media files.",
+                    "Supplemental demo data merged: +{Events} historical events, +{Figures} figures, +{Articles} articles, +{CommunityEvents} community events, +{Media} media files, +{Posts} posts, +{Appeals} appeals, +{Notifications} notifications.",
                     addedEvents,
                     newFigures.Count,
                     addedArticles,
                     addedCommunityEvents,
-                    addedMedia);
+                    addedMedia,
+                    addedPosts,
+                    addedAppeals,
+                    newNotifications.Count);
             }
         }
         catch (Exception ex)
@@ -342,6 +504,13 @@ public static class DbSeeder
         public HashSet<Guid> HistoricalEventIds { get; init; } = [];
         public HashSet<Guid> ArticleIds { get; init; } = [];
         public HashSet<Guid> CommunityEventIds { get; init; } = [];
+        public HashSet<Guid> MilitaryUnitIds { get; init; } = [];
+        public HashSet<Guid> VeteranMemoryAlbumIds { get; init; } = [];
+        public HashSet<Guid> MediaFileIds { get; init; } = [];
+        public HashSet<Guid> CommunityPostIds { get; init; } = [];
+        public HashSet<Guid> CommunityAppealIds { get; init; } = [];
+        public HashSet<Guid> CommunityPostCommentIds { get; init; } = [];
+        public HashSet<Guid> CommunityAppealCommentIds { get; init; } = [];
     }
 
     private static async Task<SupplementalFkRefs> LoadSupplementalFkRefsAsync(AppDbContext db) => new()
@@ -354,6 +523,13 @@ public static class DbSeeder
         HistoricalEventIds = await db.HistoricalEvents.Select(e => e.Id).ToHashSetAsync(),
         ArticleIds = await db.Articles.Select(a => a.Id).ToHashSetAsync(),
         CommunityEventIds = await db.CommunityEvents.Select(e => e.Id).ToHashSetAsync(),
+        MilitaryUnitIds = await db.MilitaryUnits.Select(u => u.Id).ToHashSetAsync(),
+        VeteranMemoryAlbumIds = await db.VeteranMemoryAlbums.Select(a => a.Id).ToHashSetAsync(),
+        MediaFileIds = await db.MediaFiles.Select(m => m.Id).ToHashSetAsync(),
+        CommunityPostIds = await db.CommunityPosts.Select(p => p.Id).ToHashSetAsync(),
+        CommunityAppealIds = await db.CommunityAppeals.Select(a => a.Id).ToHashSetAsync(),
+        CommunityPostCommentIds = await db.CommunityPostComments.Select(c => c.Id).ToHashSetAsync(),
+        CommunityAppealCommentIds = await db.CommunityAppealComments.Select(c => c.Id).ToHashSetAsync(),
     };
 
     private static List<HistoricalEvent> FilterHistoricalEvents(
@@ -587,6 +763,93 @@ public static class DbSeeder
         return valid;
     }
 
+    private static List<ServiceHistory> FilterServiceHistories(
+        List<ServiceHistory> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<ServiceHistory>();
+        foreach (var item in candidates)
+        {
+            if (!fk.VeteranIds.Contains(item.VeteranId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental service history {Id}: VeteranId {VeteranId} not found.",
+                    item.Id,
+                    item.VeteranId);
+                continue;
+            }
+
+            if (item.UnitId.HasValue && !fk.MilitaryUnitIds.Contains(item.UnitId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental service history {Id}: UnitId {UnitId} not found.",
+                    item.Id,
+                    item.UnitId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<VeteranMemoryAlbum> FilterVeteranMemoryAlbums(
+        List<VeteranMemoryAlbum> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<VeteranMemoryAlbum>();
+        foreach (var item in candidates)
+        {
+            if (!fk.VeteranIds.Contains(item.VeteranId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental memory album {Id}: VeteranId {VeteranId} not found.",
+                    item.Id,
+                    item.VeteranId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<VeteranMemoryPhoto> FilterVeteranMemoryPhotos(
+        List<VeteranMemoryPhoto> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<VeteranMemoryPhoto>();
+        foreach (var item in candidates)
+        {
+            if (!fk.VeteranMemoryAlbumIds.Contains(item.AlbumId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental memory photo {Id}: AlbumId {AlbumId} not found.",
+                    item.Id,
+                    item.AlbumId);
+                continue;
+            }
+
+            if (!fk.MediaFileIds.Contains(item.MediaFileId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental memory photo {Id}: MediaFileId {MediaFileId} not found.",
+                    item.Id,
+                    item.MediaFileId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
     private static List<MediaFile> FilterMediaFiles(
         List<MediaFile> candidates,
         SupplementalFkRefs fk,
@@ -611,12 +874,279 @@ public static class DbSeeder
         return valid;
     }
 
+    private static List<VeteranConnection> FilterVeteranConnections(
+        List<VeteranConnection> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<VeteranConnection>();
+        foreach (var item in candidates)
+        {
+            if (!fk.VeteranIds.Contains(item.VeteranId1) || !fk.VeteranIds.Contains(item.VeteranId2))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental connection {Id}: veteran not found.",
+                    item.Id);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityPost> FilterCommunityPosts(
+        List<CommunityPost> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityPost>();
+        foreach (var item in candidates)
+        {
+            if (!fk.UserIds.Contains(item.AuthorId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental community post {Id}: AuthorId {AuthorId} not found.",
+                    item.Id,
+                    item.AuthorId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityPostComment> FilterCommunityPostComments(
+        List<CommunityPostComment> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityPostComment>();
+        foreach (var item in candidates)
+        {
+            if (!fk.CommunityPostIds.Contains(item.PostId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental post comment {Id}: PostId {PostId} not found.",
+                    item.Id,
+                    item.PostId);
+                continue;
+            }
+
+            if (!fk.UserIds.Contains(item.AuthorId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental post comment {Id}: AuthorId {AuthorId} not found.",
+                    item.Id,
+                    item.AuthorId);
+                continue;
+            }
+
+            if (item.ParentCommentId.HasValue && !fk.CommunityPostCommentIds.Contains(item.ParentCommentId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental post comment {Id}: ParentCommentId {ParentId} not found.",
+                    item.Id,
+                    item.ParentCommentId);
+                continue;
+            }
+
+            valid.Add(item);
+            fk.CommunityPostCommentIds.Add(item.Id);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityPostLike> FilterCommunityPostLikes(
+        List<CommunityPostLike> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityPostLike>();
+        foreach (var item in candidates)
+        {
+            if (!fk.CommunityPostIds.Contains(item.PostId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental post like: PostId {PostId} not found.",
+                    item.PostId);
+                continue;
+            }
+
+            if (!fk.UserIds.Contains(item.UserId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental post like: UserId {UserId} not found.",
+                    item.UserId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityAppeal> FilterCommunityAppeals(
+        List<CommunityAppeal> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityAppeal>();
+        foreach (var item in candidates)
+        {
+            if (!fk.UserIds.Contains(item.AuthorId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental appeal {Slug}: AuthorId {AuthorId} not found.",
+                    item.Slug,
+                    item.AuthorId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static List<CommunityAppealComment> FilterCommunityAppealComments(
+        List<CommunityAppealComment> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<CommunityAppealComment>();
+        foreach (var item in candidates)
+        {
+            if (!fk.CommunityAppealIds.Contains(item.AppealId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental appeal comment {Id}: AppealId {AppealId} not found.",
+                    item.Id,
+                    item.AppealId);
+                continue;
+            }
+
+            if (!fk.UserIds.Contains(item.AuthorId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental appeal comment {Id}: AuthorId {AuthorId} not found.",
+                    item.Id,
+                    item.AuthorId);
+                continue;
+            }
+
+            if (item.ParentCommentId.HasValue && !fk.CommunityAppealCommentIds.Contains(item.ParentCommentId.Value))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental appeal comment {Id}: ParentCommentId {ParentId} not found.",
+                    item.Id,
+                    item.ParentCommentId);
+                continue;
+            }
+
+            valid.Add(item);
+            fk.CommunityAppealCommentIds.Add(item.Id);
+        }
+
+        return valid;
+    }
+
+    private static List<Notification> FilterNotifications(
+        List<Notification> candidates,
+        SupplementalFkRefs fk,
+        ILogger logger)
+    {
+        var valid = new List<Notification>();
+        foreach (var item in candidates)
+        {
+            if (!fk.UserIds.Contains(item.UserId))
+            {
+                logger.LogWarning(
+                    "Skipping supplemental notification {Id}: UserId {UserId} not found.",
+                    item.Id,
+                    item.UserId);
+                continue;
+            }
+
+            valid.Add(item);
+        }
+
+        return valid;
+    }
+
+    private static async Task ApplySeedUserProfilesAsync(
+        AppDbContext db,
+        List<SeedUserProfile> profiles,
+        ILogger logger)
+    {
+        if (profiles.Count == 0)
+            return;
+
+        var updated = 0;
+        foreach (var profile in profiles)
+        {
+            if (!SeedUserIds.Contains(profile.UserId))
+                continue;
+
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == profile.UserId);
+            if (user == null || string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                continue;
+
+            if (user.AvatarUrl == profile.AvatarUrl)
+                continue;
+
+            user.AvatarUrl = profile.AvatarUrl;
+            updated++;
+        }
+
+        if (updated > 0)
+        {
+            await db.SaveChangesAsync();
+            logger.LogInformation("Applied seed avatar URLs for {Count} demo users.", updated);
+        }
+    }
+
+    /// <summary>
+    /// Idempotent: apply userProfiles from seed JSON onto the three demo logins.
+    /// </summary>
+    public static async Task EnsureSeedUserProfilesAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!ShouldSeedDemoData(env))
+            return;
+
+        var profiles = new Dictionary<Guid, SeedUserProfile>();
+        foreach (var fileName in new[] { "demo_data.json", "demo_data_supplement.json" })
+        {
+            var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", fileName);
+            if (!File.Exists(seedPath))
+                continue;
+
+            var json = await File.ReadAllTextAsync(seedPath);
+            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            if (data == null)
+                continue;
+
+            foreach (var profile in data.UserProfiles)
+                profiles[profile.UserId] = profile;
+        }
+
+        if (profiles.Count == 0)
+            return;
+
+        await ApplySeedUserProfilesAsync(db, profiles.Values.ToList(), logger);
+    }
+
     /// <summary>
     /// Sync registration audience from seed JSON onto existing community events (dev only).
     /// </summary>
     public static async Task EnsureRegistrationAudiencesFromSeedAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
     {
-        if (!env.IsDevelopment())
+        if (!ShouldSeedDemoData(env))
             return;
 
         var audiences = new Dictionary<Guid, string>();
@@ -664,7 +1194,7 @@ public static class DbSeeder
     /// </summary>
     public static async Task EnsureHomePortalDemoDataAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
     {
-        if (!env.IsDevelopment())
+        if (!ShouldSeedDemoData(env))
             return;
 
         var seedPath = Path.Combine(env.ContentRootPath, "Data", "Seed", "demo_data_supplement.json");
@@ -741,6 +1271,31 @@ public static class DbSeeder
                 entity.Achievements = template.Achievements;
                 changed = true;
             }
+            if (entity.FullName != template.FullName)
+            {
+                entity.FullName = template.FullName;
+                changed = true;
+            }
+            if (entity.BirthYear != template.BirthYear)
+            {
+                entity.BirthYear = template.BirthYear;
+                changed = true;
+            }
+            if (entity.DeathYear != template.DeathYear)
+            {
+                entity.DeathYear = template.DeathYear;
+                changed = true;
+            }
+            if (entity.Hometown != template.Hometown)
+            {
+                entity.Hometown = template.Hometown;
+                changed = true;
+            }
+            if (entity.UserId != template.UserId)
+            {
+                entity.UserId = template.UserId is { } uid && SeedUserIds.Contains(uid) ? uid : null;
+                changed = true;
+            }
             if (changed)
                 restoredVeterans++;
         }
@@ -763,6 +1318,13 @@ public static class DbSeeder
 
         foreach (var template in data.ServiceHistories.Where(s =>
                      veteranTemplates.ContainsKey(s.VeteranId)))
+        {
+            if (await db.ServiceHistories.AnyAsync(s => s.Id == template.Id))
+                continue;
+            db.ServiceHistories.Add(CloneServiceHistory(template, regionIdMap));
+        }
+
+        foreach (var template in data.ServiceHistories.Where(s => s.VeteranId == Guid.Parse("88888888-0000-0000-0000-000000000001")))
         {
             if (await db.ServiceHistories.AnyAsync(s => s.Id == template.Id))
                 continue;
@@ -865,12 +1427,50 @@ public static class DbSeeder
         };
 
     /// <summary>
+    /// Keep the seeded veteran@ login display name aligned with the linked public historical veteran profile.
+    /// </summary>
+    public static async Task EnsureSeedLoginDisplayNamesAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
+    {
+        if (!ShouldSeedDemoData(env))
+            return;
+
+        var veteranUserId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        const string displayName = "Bế Xuân Trường";
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == veteranUserId);
+        var veteran = await db.Veterans.FirstOrDefaultAsync(v => v.UserId == veteranUserId);
+        if (user == null)
+            return;
+
+        var changed = false;
+        if (user.FullName != displayName)
+        {
+            user.FullName = displayName;
+            changed = true;
+        }
+
+        if (veteran != null && veteran.FullName != displayName)
+        {
+            veteran.FullName = displayName;
+            changed = true;
+        }
+
+        if (!changed)
+            return;
+
+        await db.SaveChangesAsync();
+        logger.LogInformation(
+            "Synced seed account {Email} / linked veteran display name to {FullName}.",
+            user.Email,
+            displayName);
+    }
+
+    /// <summary>
     /// Idempotent dev enrichment: copy portal images, attach media to entities, fill missing metadata.
     /// Runs on fresh seed and on existing DBs that lack demo media.
     /// </summary>
     public static async Task EnsureDemoEnrichmentAsync(AppDbContext db, IWebHostEnvironment env, ILogger logger)
     {
-        if (!env.IsDevelopment())
+        if (!ShouldSeedDemoData(env))
             return;
 
         var sourceDir = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "CCB_WEB", "public", "user-home"));
@@ -896,11 +1496,15 @@ public static class DbSeeder
             .Where(e => e.DeletedAt == null)
             .OrderBy(e => e.Slug)
             .ToListAsync();
+        // Prefer seeded HTTPS/library media; only attach local user-home image when the event has none.
         foreach (var historicalEvent in historicalEvents)
         {
-            if (string.IsNullOrWhiteSpace(historicalEvent.ImageUrl))
+            var hasLibraryMedia = await db.MediaFiles.AnyAsync(m =>
+                m.EntityType == "historical_event" && m.EntityId == historicalEvent.Id);
+            if (string.IsNullOrWhiteSpace(historicalEvent.ImageUrl) && !hasLibraryMedia)
                 historicalEvent.ImageUrl = NextImageUrl();
-            await AddEntityMediaIfMissingAsync(db, adminId, destDir, "historical_event", historicalEvent.Id, NextImage());
+            if (!hasLibraryMedia)
+                await AddEntityMediaIfMissingAsync(db, adminId, destDir, "historical_event", historicalEvent.Id, NextImage());
         }
 
         var historicalFigures = await db.HistoricalFigures
@@ -1018,8 +1622,21 @@ public static class DbSeeder
             if (!File.Exists(path))
                 continue;
 
-            var json = await File.ReadAllTextAsync(path);
-            var data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            DemoSeedData? data;
+            try
+            {
+                var json = await File.ReadAllTextAsync(path);
+                data = JsonSerializer.Deserialize<DemoSeedData>(json, JsonOptions);
+            }
+            catch (JsonException ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Failed to deserialize {SeedFile} while aligning portal historical events; skipping that file.",
+                    fileName);
+                continue;
+            }
+
             if (data == null)
                 continue;
 
@@ -1087,10 +1704,11 @@ public static class DbSeeder
         var portalPeriod = await db.HistoricalPeriods.FindAsync(portalPeriodId);
         if (portalPeriod != null)
         {
-            portalPeriod.Name = "Hình thành và chuẩn bị cách mạng";
+            portalPeriod.Name = "Hình thành phong trào và chuẩn bị cách mạng";
             portalPeriod.YearStart = PortalHistoryYearMin;
             portalPeriod.YearEnd = 1945;
-            portalPeriod.Description = "Từ ngày sinh Chủ tịch Hồ Chí Minh đến Cách mạng Tháng Tám";
+            portalPeriod.Description =
+                "Từ ngày sinh Chủ tịch Hồ Chí Minh đến Cách mạng Tháng Tám và Tuyên ngôn Độc lập.";
         }
 
         var staleDemoEvents = await db.HistoricalEvents
@@ -1120,50 +1738,50 @@ public static class DbSeeder
 
     private static async Task EnrichHistoricalEventMetadataAsync(AppDbContext db, ILogger logger)
     {
+        // Keep in sync with tools/seeds/generate-real-seed.mjs event slugs (1890–1975 catalog).
+        var period1 = Guid.Parse("77777777-0000-0000-0000-000000000001");
+        var period2 = Guid.Parse("77777777-0000-0000-0000-000000000002");
+        var period3 = Guid.Parse("77777777-0000-0000-0000-000000000003");
+        var regionHn = Guid.Parse("66666666-0000-0000-0000-000000000002");
+        var regionBadinh = Guid.Parse("66666666-0000-0000-0000-000000000004");
+        var regionDb = Guid.Parse("66666666-0000-0000-0000-000000000003");
+        var regionTphcm = Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8");
+        var regionCuchi = Guid.Parse("4f876308-26d2-4210-bb50-187a4d17481c");
+        var regionVn = Guid.Parse("66666666-0000-0000-0000-000000000001");
+        var regionCaobang = Guid.Parse("66666666-0000-0000-0000-000000000006");
+        var regionBentre = Guid.Parse("66666666-0000-0000-0000-000000000009");
+        var regionYenbai = Guid.Parse("66666666-0000-0000-0000-000000000008");
+        var regionNghean = Guid.Parse("66666666-0000-0000-0000-00000000000b");
+        var regionTruongson = Guid.Parse("66666666-0000-0000-0000-00000000000c");
+        var regionQuangtri = Guid.Parse("66666666-0000-0000-0000-00000000000a");
+
         var metadataBySlug = new Dictionary<string, (Guid PeriodId, Guid RegionId)>
         {
-            ["ngay-sinh-ho-chi-minh-1890"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("66666666-0000-0000-0000-000000000004")),
-            ["ra-di-tim-duong-cuu-nuoc-1911"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
-            ["thanh-lap-dang-cong-san-viet-nam-1930"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000001"),
-                Guid.Parse("66666666-0000-0000-0000-000000000004")),
-            ["phong-trao-dong-khoi-1960"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
-            ["hiep-dinh-paris-1973"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("66666666-0000-0000-0000-000000000002")),
-            ["chien-thang-dien-bien-phu"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000002"),
-                Guid.Parse("66666666-0000-0000-0000-000000000003")),
-            ["tuyen-ngon-doc-lap-1945"] = (
-                Guid.Parse("55a21485-fe6c-4ba1-9b47-616759a4b0c0"),
-                Guid.Parse("66666666-0000-0000-0000-000000000004")),
-            ["dai-thang-mua-xuan-1975"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
-            ["khoi-nghia-yen-bai-1930"] = (
-                Guid.Parse("55a21485-fe6c-4ba1-9b47-616759a4b0c0"),
-                Guid.Parse("66666666-0000-0000-0000-000000000004")),
-            ["hiep-dinh-geneve-1954"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000002"),
-                Guid.Parse("66666666-0000-0000-0000-000000000001")),
-            ["tong-tien-cong-tet-mau-than-1968"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("473d766c-5142-4066-8dd7-42a089cbd2c8")),
-            ["dien-bien-phu-tren-khong-1972"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("66666666-0000-0000-0000-000000000002")),
-            ["dia-dao-cu-chi"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000003"),
-                Guid.Parse("4f876308-26d2-4210-bb50-187a4d17481c")),
-            ["chien-tranh-bien-gioi-1979"] = (
-                Guid.Parse("77777777-0000-0000-0000-000000000004"),
-                Guid.Parse("66666666-0000-0000-0000-000000000003")),
+            ["ngay-sinh-chu-tich-ho-chi-minh-1890"] = (period1, regionNghean),
+            ["ben-nha-rong-1911"] = (period1, regionTphcm),
+            ["ban-yeu-sach-an-nam-1919"] = (period1, regionHn),
+            ["thanh-lap-dang-cong-san-viet-nam-1930"] = (period1, regionVn),
+            ["khoi-nghia-yen-bai-1930"] = (period1, regionYenbai),
+            ["nguyen-ai-quoc-ve-nuoc-pac-bo-1941"] = (period1, regionCaobang),
+            ["hoi-nghi-trung-uong-8-viet-minh-1941"] = (period1, regionCaobang),
+            ["doi-viet-nam-tuyen-truyen-giai-phong-quan-1944"] = (period1, regionCaobang),
+            ["cach-mang-thang-tam-1945"] = (period1, regionHn),
+            ["tuyen-ngon-doc-lap-1945"] = (period1, regionBadinh),
+            ["nam-bo-khang-chien-1945"] = (period2, regionTphcm),
+            ["chien-dich-bien-gioi-1950"] = (period2, regionCaobang),
+            ["chien-thang-dien-bien-phu-1954"] = (period2, regionDb),
+            ["hiep-dinh-geneve-1954"] = (period2, regionVn),
+            ["giai-phong-thu-do-1954"] = (period2, regionHn),
+            ["phong-trao-dong-khoi-1960"] = (period3, regionBentre),
+            ["mat-tran-dan-toc-giai-phong-1960"] = (period3, regionBentre),
+            ["dia-dao-cu-chi"] = (period3, regionCuchi),
+            ["tet-mau-than-1968"] = (period3, regionTphcm),
+            ["duong-truong-son-ho-chi-minh"] = (period3, regionTruongson),
+            ["tien-cong-xuan-he-1972"] = (period3, regionQuangtri),
+            ["dien-bien-phu-tren-khong-1972"] = (period3, regionHn),
+            ["hiep-dinh-paris-1973"] = (period3, regionVn),
+            ["chien-dich-tay-nguyen-hue-da-nang-1975"] = (period3, regionQuangtri),
+            ["chien-dich-ho-chi-minh-1975"] = (period3, regionTphcm),
         };
 
         var validPeriodIds = await db.HistoricalPeriods
@@ -1318,6 +1936,58 @@ public static class DbSeeder
 
         foreach (var media in data.MediaFiles)
             media.CreatedAt = ToUtc(media.CreatedAt);
+
+        foreach (var album in data.VeteranMemoryAlbums)
+        {
+            album.CreatedAt = ToUtc(album.CreatedAt);
+            album.UpdatedAt = ToUtc(album.UpdatedAt);
+        }
+
+        foreach (var photo in data.VeteranMemoryPhotos)
+        {
+            photo.CreatedAt = ToUtc(photo.CreatedAt);
+            photo.UpdatedAt = ToUtc(photo.UpdatedAt);
+        }
+
+        foreach (var post in data.CommunityPosts)
+        {
+            post.CreatedAt = ToUtc(post.CreatedAt);
+            post.UpdatedAt = ToUtc(post.UpdatedAt);
+            post.DeletedAt = ToUtc(post.DeletedAt);
+        }
+
+        foreach (var comment in data.CommunityPostComments)
+        {
+            comment.CreatedAt = ToUtc(comment.CreatedAt);
+            comment.DeletedAt = ToUtc(comment.DeletedAt);
+        }
+
+        foreach (var like in data.CommunityPostLikes)
+            like.CreatedAt = ToUtc(like.CreatedAt);
+
+        foreach (var appeal in data.CommunityAppeals)
+        {
+            appeal.Deadline = ToUtc(appeal.Deadline);
+            appeal.PublishedAt = ToUtc(appeal.PublishedAt);
+            appeal.CreatedAt = ToUtc(appeal.CreatedAt);
+            appeal.UpdatedAt = ToUtc(appeal.UpdatedAt);
+            appeal.DeletedAt = ToUtc(appeal.DeletedAt);
+        }
+
+        foreach (var comment in data.CommunityAppealComments)
+        {
+            comment.CreatedAt = ToUtc(comment.CreatedAt);
+            comment.DeletedAt = ToUtc(comment.DeletedAt);
+        }
+
+        foreach (var notification in data.Notifications)
+            notification.CreatedAt = ToUtc(notification.CreatedAt);
+
+        foreach (var log in data.AuditLogs)
+            log.CreatedAt = ToUtc(log.CreatedAt);
+
+        foreach (var batch in data.VeteranImportBatches)
+            batch.CreatedAt = ToUtc(batch.CreatedAt);
     }
 
     private static void HydrateEventRegistrationUserIds(DemoSeedData data)
@@ -1358,6 +2028,12 @@ public static class DbSeeder
     private static DateTime? ToUtc(DateTime? value) =>
         value is { } dt ? ToUtc(dt) : null;
 
+    private sealed class SeedUserProfile
+    {
+        public Guid UserId { get; set; }
+        public string? AvatarUrl { get; set; }
+    }
+
     private sealed class DemoSeedData
     {
         public List<HistoricalPeriod> HistoricalPeriods { get; set; } = [];
@@ -1375,5 +2051,16 @@ public static class DbSeeder
         public List<ArticleTag> ArticleTags { get; set; } = [];
         public List<VeteranConnection> VeteranConnections { get; set; } = [];
         public List<MediaFile> MediaFiles { get; set; } = [];
+        public List<VeteranMemoryAlbum> VeteranMemoryAlbums { get; set; } = [];
+        public List<VeteranMemoryPhoto> VeteranMemoryPhotos { get; set; } = [];
+        public List<SeedUserProfile> UserProfiles { get; set; } = [];
+        public List<CommunityPost> CommunityPosts { get; set; } = [];
+        public List<CommunityPostComment> CommunityPostComments { get; set; } = [];
+        public List<CommunityPostLike> CommunityPostLikes { get; set; } = [];
+        public List<CommunityAppeal> CommunityAppeals { get; set; } = [];
+        public List<CommunityAppealComment> CommunityAppealComments { get; set; } = [];
+        public List<Notification> Notifications { get; set; } = [];
+        public List<AuditLog> AuditLogs { get; set; } = [];
+        public List<VeteranImportBatch> VeteranImportBatches { get; set; } = [];
     }
 }
