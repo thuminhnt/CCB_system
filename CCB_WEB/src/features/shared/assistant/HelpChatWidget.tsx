@@ -79,6 +79,12 @@ function AssistantLinks({ links, t }: { links: AssistantLink[]; t: (key: string)
   );
 }
 
+function formatAssistantText(text: string) {
+  return text.split(/\*\*([^*\n]+)\*\*/g).map((part, index) =>
+    index % 2 ? <strong key={index}>{part}</strong> : part
+  );
+}
+
 function ChatBubble({
   message,
   onSuggestion,
@@ -106,7 +112,9 @@ function ChatBubble({
           : "help-chat__bubble help-chat__bubble--assistant"
       }
     >
-      <p className="help-chat__bubble-text">{resolveMessage(t, message)}</p>
+      <p className="help-chat__bubble-text">
+        {isUser ? resolveMessage(t, message) : formatAssistantText(resolveMessage(t, message))}
+      </p>
       {!isUser && message.aiPowered ? (
         <span className="help-chat__ai-badge">{t("assistant.ai_badge")}</span>
       ) : null}
