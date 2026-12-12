@@ -6,7 +6,6 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { applyThemeColors } from "./theme/applyThemeColors";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { AppToaster } from "@/ui/sonner";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import "./styles/index.css";
 import "@/shared/ui/scrollbar.css";
 import "@/shared/ui/loadingStates.css";
@@ -44,12 +43,10 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <I18nProvider>
-        <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || "YOUR_GOOGLE_CLIENT_ID"}>
-          <BrowserRouter>
-            <App />
-            <AppToaster />
-          </BrowserRouter>
-        </GoogleOAuthProvider>
+        <BrowserRouter>
+          <App />
+          <AppToaster />
+        </BrowserRouter>
       </I18nProvider>
     </ThemeProvider>
   </StrictMode>

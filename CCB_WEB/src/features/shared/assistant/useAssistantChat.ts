@@ -34,8 +34,7 @@ function toHistory(
 
 export function useAssistantChat() {
   const { t, locale } = useI18n();
-  const { pathname, search } = useLocation();
-  const pagePath = `${pathname}${search}`;
+  const { pathname: pagePath } = useLocation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sending, setSending] = useState(false);
   const initialized = useRef(false);
@@ -69,16 +68,12 @@ export function useAssistantChat() {
         text,
       };
       const pendingId = createId();
-      let historyForApi: AssistantChatTurn[] = [];
-
-      setMessages((prev) => {
-        historyForApi = toHistory([...prev, userMessage], t);
-        return [
-          ...prev,
-          userMessage,
-          { id: pendingId, role: "assistant", loading: true },
-        ];
-      });
+      const historyForApi = toHistory(messages, t);
+      setMessages((prev) => [
+        ...prev,
+        userMessage,
+        { id: pendingId, role: "assistant", loading: true },
+      ]);
       setSending(true);
 
       try {
@@ -120,7 +115,7 @@ export function useAssistantChat() {
         setSending(false);
       }
     },
-    [sending, t, locale, pagePath]
+    [messages, sending, t, locale, pagePath]
   );
 
   return {

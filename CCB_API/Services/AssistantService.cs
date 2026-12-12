@@ -42,36 +42,11 @@ public class AssistantService : IAssistantService
         var searchData = searchResponse.Data ?? new GlobalSearchResultDto();
         var links = CollectSearchLinks(searchData);
 
-        if (_options.Enabled && !_options.IsConfigured)
-        {
-            return ApiResponse<AssistantChatResponseDto>.Ok(new AssistantChatResponseDto
-            {
-                MessageKey = "assistant.ai_not_configured",
-                Suggestions = DefaultSuggestions()
-            });
-        }
-
         if (_options.IsConfigured)
         {
             var aiResponse = await TryAiResponseAsync(request, term, searchData, links);
             if (aiResponse != null)
                 return ApiResponse<AssistantChatResponseDto>.Ok(aiResponse);
-
-            return ApiResponse<AssistantChatResponseDto>.Ok(new AssistantChatResponseDto
-            {
-                MessageKey = "assistant.ai_failed",
-                Links =
-                [
-                    new AssistantLinkDto
-                    {
-                        Type = "route",
-                        Id = "search",
-                        Title = "assistant.links.search",
-                        Slug = $"/search?q={Uri.EscapeDataString(term)}"
-                    }
-                ],
-                Suggestions = DefaultSuggestions()
-            });
         }
 
         return ApiResponse<AssistantChatResponseDto>.Ok(
@@ -96,9 +71,9 @@ public class AssistantService : IAssistantService
             return null;
         }
 
-        var responseLinks = links.Count > 0
+        List<AssistantLinkDto> responseLinks = links.Count > 0
             ? links
-            :
+            : MatchFaqIntent(term)?.Links ??
             [
                 new AssistantLinkDto
                 {
@@ -170,10 +145,19 @@ public class AssistantService : IAssistantService
     {
         var normalized = message.ToLowerInvariant();
 
-        if (ContainsAny(normalized, "xin chào", "chào", "hello", "hi", "hey"))
+        if (normalized.TrimEnd('!', '.', '?') is "xin chào" or "chào" or "hello" or "hi" or "hey")
             return Faq("assistant.faq.greeting", DefaultSuggestions());
 
-        if (ContainsAny(normalized, "đăng nhập", "đăng ký", "tài khoản", "login", "register", "account", "password", "mật khẩu"))
+        if (ContainsAny(normalized, "bản đồ", "distribution map"))
+            return Faq("assistant.faq.veterans", DefaultSuggestions(),
+                RouteLink("map", "assistant.links.map", "/veterans/map"));
+
+        if (ContainsAny(normalized, "kết nối đồng đội", "comrade connections"))
+            return Faq("assistant.faq.connections", DefaultSuggestions(),
+                RouteLink("connections", "assistant.links.connections", "/user/connections"));
+
+        if (ContainsAny(normalized, "đăng nhập", "tài khoản", "login", "account", "password", "mật khẩu")
+            || (ContainsAny(normalized, "đăng ký", "register") && !ContainsAny(normalized, "sự kiện", "event")))
             return Faq("assistant.faq.auth", ["assistant.suggestions.history", "assistant.suggestions.veterans"],
                 RouteLink("login", "assistant.links.login", "/login"));
 
@@ -192,7 +176,7 @@ public class AssistantService : IAssistantService
         if (ContainsAny(normalized, "cựu chiến binh", "ccb", "tra cứu", "veteran", "hồ sơ ccb", "đồng đội"))
             return Faq("assistant.faq.veterans", ["assistant.suggestions.events", "assistant.suggestions.map"],
                 RouteLink("veterans", "assistant.links.veterans", "/veterans"),
-                RouteLink("map", "assistant.links.map", "/veterans?view=map"));
+                RouteLink("map", "assistant.links.map", "/veterans/map"));
 
         if (ContainsAny(normalized, "sự kiện", "đăng ký sự kiện", "event", "hoạt động", "gặp mặt"))
             return Faq("assistant.faq.events", ["assistant.suggestions.news", "assistant.suggestions.veterans"],

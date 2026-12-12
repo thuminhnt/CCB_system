@@ -136,12 +136,16 @@ public class AuthService : IAuthService
 
     public async Task<ApiResponse<LoginResponse>> LoginWithGoogleAsync(GoogleLoginRequest request)
     {
+        var clientId = _config["Authentication:Google:ClientId"]?.Trim();
+        if (string.IsNullOrEmpty(clientId))
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidCredentials());
+
         GoogleJsonWebSignature.Payload payload;
         try
         {
             var settings = new GoogleJsonWebSignature.ValidationSettings()
             {
-                Audience = new[] { _config["Authentication:Google:ClientId"] }
+                Audience = new[] { clientId }
             };
             payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId, settings);
         }
@@ -150,6 +154,9 @@ public class AuthService : IAuthService
             _logger.LogWarning(ex, "Invalid Google token.");
             return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidCredentials());
         }
+
+        if (!payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Email))
+            return ApiResponse<LoginResponse>.Fail(ApiErrors.InvalidCredentials());
 
         var user = await _userRepository.GetByEmailAsync(payload.Email);
 

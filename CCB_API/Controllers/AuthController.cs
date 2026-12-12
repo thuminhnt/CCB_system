@@ -34,6 +34,14 @@ public class AuthController : ControllerBase
         return result.Success ? Ok(result) : Unauthorized(result);
     }
 
+    [HttpGet("google/client-id")]
+    [AllowAnonymous]
+    public IActionResult GoogleClientId([FromServices] IConfiguration configuration)
+    {
+        var clientId = configuration["Authentication:Google:ClientId"]?.Trim();
+        return Ok(new { clientId });
+    }
+
     [HttpPost("google")]
     [AllowAnonymous]
     public async Task<IActionResult> LoginWithGoogle([FromBody] GoogleLoginRequest request)
