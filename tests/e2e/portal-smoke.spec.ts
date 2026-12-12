@@ -38,6 +38,13 @@ test.describe("Portal sidebar — smoke UI", () => {
   }
 });
 
+test("Footer links open event registration and the veterans map", async ({ page }) => {
+  await page.goto("/history");
+  const footer = page.locator("footer.user-footer");
+  await expect(footer.getByRole("link", { name: /Đăng ký sự kiện|Event registration|Register for events/i })).toHaveAttribute("href", "/events");
+  await expect(footer.getByRole("link", { name: /Bản đồ cộng đồng|Community map/i })).toHaveAttribute("href", "/veterans/map");
+});
+
 test.describe("Đăng nhập user + duyệt lịch sử", () => {
   test("login user@ccb.vn rồi vào /history", async ({ page }) => {
     await page.goto("/login", { waitUntil: "networkidle" });
