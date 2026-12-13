@@ -6,11 +6,11 @@ CCB System is a Vietnamese community portal where veterans can find former comra
 
 ## Video walkthrough
 
-**[Watch or download the full walkthrough · 03:36](https://raw.githubusercontent.com/thuminhnt/CCB_system/main/doc/demo/ccb-system.mp4)** · [Video file on GitHub](doc/demo/ccb-system.mp4)
+**[Watch or download the full walkthrough · 03:36](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/ccb-system.mp4)** · [Video file on GitHub](doc/demo/ccb-system.mp4)
 
 The recording includes Vietnamese captions and 11 chapters. Click the preview to open the full video.
 
-[![CCB System preview showing the history portal, AI assistant, veterans’ dashboard and admin tools](doc/demo/preview.gif)](https://raw.githubusercontent.com/thuminhnt/CCB_system/main/doc/demo/ccb-system.mp4)
+[![CCB System preview showing the history portal, AI assistant, veterans’ dashboard and admin tools](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/preview.gif)](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/ccb-system.mp4)
 
 **Member · 00:00–01:08** — Start with registration, password recovery and sign-in. Follow a historical event into the archive, save it, browse community updates, check event eligibility and ask the assistant how to find a veteran on the map.
 
@@ -41,7 +41,7 @@ The recording includes Vietnamese captions and 11 chapters. Click the preview to
 
 Open **Hỏi đáp** and ask “Làm sao để tìm đồng đội?” Follow up with “Xem trên bản đồ ở đâu?” Choose **Bản đồ** and select a province to narrow the list. The assistant uses Groq and can fall back to built-in guidance and portal search when the model is unavailable.
 
-![The CCB assistant explains how to locate former comrades using the map](doc/demo/assistant.jpg)
+![The CCB assistant explains how to locate former comrades using the map](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/assistant.jpg)
 
 ### Demo access
 
