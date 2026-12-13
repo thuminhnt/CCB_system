@@ -165,7 +165,7 @@ export default function App() {
           <Route path="profile" element={<Navigate to="/profile" replace />} />
           <Route element={<RequireAuth roles={["admin"]} />}>
             <Route path="users" element={<UsersPage />} />
-            <Route path="veterans" element={<Navigate to="/admin/users" replace />} />
+            <Route path="veterans" element={<Navigate to="/admin/users?role=veteran" replace />} />
             <Route path="tags" element={<TagsPage />} />
             <Route path="periods" element={<PeriodsPage />} />
             <Route path="units" element={<UnitsPage />} />

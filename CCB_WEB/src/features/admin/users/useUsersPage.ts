@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useUsersList } from "@/features/admin/users/useUsersList";
 import { useUsersPageCrud } from "@/features/admin/users/useUsersPageCrud";
 import { roleLabel } from "@/features/admin/users/usersPage.utils";
@@ -12,7 +13,15 @@ export type UsersTab = "accounts" | "veterans";
 
 export function useUsersPage() {
   const { t, locale } = useI18n();
-  const [tab, setTab] = useState<UsersTab>("accounts");
+  const [params, setParams] = useSearchParams();
+  const tab: UsersTab = params.get("role") === "veteran" ? "veterans" : "accounts";
+  const setTab = (next: UsersTab) => {
+    if (next === tab) return;
+    const updated = new URLSearchParams(params);
+    if (next === "veterans") updated.set("role", "veteran");
+    else updated.delete("role");
+    setParams(updated);
+  };
   const [importOpen, setImportOpen] = useState(false);
   const formatDate = useCallback(
     (iso: string) => formatLocaleDate(iso, locale),
