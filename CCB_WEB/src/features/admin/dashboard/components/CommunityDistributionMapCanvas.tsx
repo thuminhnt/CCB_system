@@ -1,7 +1,7 @@
 import type { GeoJsonObject } from "geojson";
 import type { Layer, PathOptions } from "leaflet";
 import type { Feature } from "geojson";
-import { GeoJSON, MapContainer, TileLayer } from "react-leaflet";
+import { GeoJSON, MapContainer } from "react-leaflet";
 import {
   isFeatureCollection,
   VIETNAM_MAP_CENTER,
@@ -39,9 +39,9 @@ export function CommunityDistributionMapCanvas({
           zoom={VIETNAM_MAP_ZOOM}
           scrollWheelZoom={false}
           className="z-0 h-full min-h-[360px] w-full"
+          style={{ background: "linear-gradient(150deg, #ecf4f5, #cce2e9)" }}
           attributionControl={false}
         >
-          <TileLayer url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png" />
           <GeoJSON
             key={`${metric}-${maxCount}-${selectedProvince?.regionId ?? "none"}-${loading ? "loading" : "ready"}`}
             data={geoJson}
