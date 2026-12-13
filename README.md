@@ -16,12 +16,12 @@ The video follows three sign-in roles with a visible pointer and Vietnamese capt
 | --- | --- |
 | 00:00 | **Member** · Sign in, open a historical record, save it, browse events, select a province and ask the AI assistant for directions. |
 | 00:57 | **Veteran** · Review the dashboard, check requests and registrations, open a service record, edit memories and read notifications. |
-| 01:27 | **Admin** · Switch between dashboard reports. |
+| 01:28 | **Admin** · Switch between dashboard reports. |
 | 01:31 | Search accounts, switch to veteran records, inspect service history and open the Excel import tool. |
 | 01:46 | Open management tools for military units, regions and historical periods. |
 | 02:01 | Open the editors for historical events, notable figures and news. |
-| 02:15 | Work with the media library and topic tags. |
-| 02:24 | Review community initiatives, community events and participant lists. |
+| 02:16 | Work with the media library and topic tags. |
+| 02:25 | Review community initiatives, community events and participant lists. |
 | 02:46 | Review connection requests, type an announcement and inspect the audit log. |
 
 The admin segment shows editing and filtering in the app, including a draft announcement and forms for creating content.
@@ -50,7 +50,7 @@ Use the shared [Veteran demo account](https://ccb-system.vercel.app/login) to ex
 | --- | --- | --- |
 | Veteran | `veteran@ccb.vn` | `123456` |
 
-Please leave the shared account unchanged and keep personal information out of the demo. For the Admin tour, jump to **01:25** in the video. The [setup guide](CONFIGURATION.md) includes all three local test accounts.
+Please leave the shared account unchanged and keep personal information out of the demo. Select **Admin · Tổng quan** in the video player to start the Admin tour. The [setup guide](CONFIGURATION.md) includes all three local test accounts.
 
 ## This repository
 
