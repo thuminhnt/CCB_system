@@ -1,4 +1,4 @@
-# [CCB System](https://ccb-system.vercel.app)
+# CCB System
 
 CCB System is a Vietnamese community portal where veterans can find former comrades, document their service and share memories. Families, students and other visitors can explore Vietnamese history through a timeline, biographies, photographs and archival material. Community organizers use the same site to publish news, coordinate events and manage registrations.
 
@@ -6,26 +6,25 @@ CCB System is a Vietnamese community portal where veterans can find former comra
 
 ## Video walkthrough
 
-**[Watch or download the full walkthrough · 03:36](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/ccb-system.mp4)** · [Video file on GitHub](doc/demo/ccb-system.mp4)
+**[Watch the full walkthrough](https://ccb-system.vercel.app/assets/ccb-walkthrough.html)**
 
-The recording includes Vietnamese captions and 11 chapters. Click the preview to open the full video.
+[![CCB System walkthrough preview](doc/demo/interaction-preview.gif)](https://ccb-system.vercel.app/assets/ccb-walkthrough.html)
 
-[![CCB System preview showing the history portal, AI assistant, veterans’ dashboard and admin tools](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/preview.gif)](https://cdn.jsdelivr.net/gh/thuminhnt/CCB_system@0ce4259/doc/demo/ccb-system.mp4)
+The video follows three sign-in roles with a visible pointer and Vietnamese captions. Use the chapter buttons to jump to a feature.
 
-**Member · 00:00–01:08** — Start with registration, password recovery and sign-in. Follow a historical event into the archive, save it, browse community updates, check event eligibility and ask the assistant how to find a veteran on the map.
-
-**Veteran · 01:08–01:40** — Review a personal dashboard, open a service record and a photo album, then check connection requests, event registrations and notifications.
-
-**Admin · 01:40–03:36** — Explore both reporting dashboards and the management tools below. The walkthrough previews forms without sending announcements or changing live permissions.
-
-| Start | Admin workflow |
+| Start | Workflow |
 | --- | --- |
-| 01:40 | Read community totals, explore the province map and switch between activity reports. |
-| 01:52 | Search accounts, review roles, open the Excel import tool and inspect a veteran’s service history. |
-| 02:12 | Manage military units, regions, historical periods, events and notable figures. |
-| 02:36 | Draft news, review publication status, organize media and create topic tags. |
-| 03:00 | Manage community initiatives, configure events and inspect participant lists. |
-| 03:20 | Review connections, compose a targeted announcement and inspect the audit log. |
+| 00:00 | **Member** · Sign in, open a historical record, save it, browse events, select a province and ask the AI assistant for directions. |
+| 00:57 | **Veteran** · Review the dashboard, check requests and registrations, open a service record, edit memories and read notifications. |
+| 01:27 | **Admin** · Switch between dashboard reports. |
+| 01:31 | Search accounts, switch to veteran records, inspect service history and open the Excel import tool. |
+| 01:46 | Open management tools for military units, regions and historical periods. |
+| 02:01 | Open the editors for historical events, notable figures and news. |
+| 02:15 | Work with the media library and topic tags. |
+| 02:24 | Review community initiatives, community events and participant lists. |
+| 02:46 | Review connection requests, type an announcement and inspect the audit log. |
+
+The admin segment shows editing and filtering in the app, including a draft announcement and forms for creating content.
 
 ## What to try
 
@@ -51,7 +50,7 @@ Use the shared [Veteran demo account](https://ccb-system.vercel.app/login) to ex
 | --- | --- | --- |
 | Veteran | `veteran@ccb.vn` | `123456` |
 
-Please leave the shared account unchanged and keep personal information out of the demo. For the Admin tour, jump to **01:40** in the video. The [setup guide](CONFIGURATION.md) includes all three local test accounts.
+Please leave the shared account unchanged and keep personal information out of the demo. For the Admin tour, jump to **01:25** in the video. The [setup guide](CONFIGURATION.md) includes all three local test accounts.
 
 ## This repository
 

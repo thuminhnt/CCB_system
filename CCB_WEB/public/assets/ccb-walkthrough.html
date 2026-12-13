@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video hướng dẫn sử dụng CCB System</title>
+  <style>
+    html { color-scheme: dark; font-family: system-ui, sans-serif; background: #181114; color: #fff6e6; }
+    main { max-width: 1140px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+    h1 { margin: 0 0 24px; font-size: clamp(26px, 4vw, 42px); line-height: 1.2; }
+    a { color: #f5c876; }
+    video { display: block; width: 100%; aspect-ratio: 8/5; background: #080607; border-radius: 10px; }
+    nav ul { display: flex; gap: 10px; flex-wrap: wrap; padding: 0; list-style: none; }
+    button { background: #4b2732; border: 1px solid #8f5d6b; border-radius: 6px; color: inherit; padding: 9px 13px; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #f5c876; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">Mở CCB System</a></p>
+    <h1>Video hướng dẫn sử dụng CCB System</h1>
+    <video id="walkthrough" controls controlslist="nodownload" playsinline preload="metadata" poster="./ccb-walkthrough.jpg">
+      <source src="./ccb-walkthrough.mp4" type="video/mp4">
+      Trình duyệt của bạn không hỗ trợ phát video HTML5.
+    </video>
+    <nav aria-label="Các phần của video">
+      <ul id="chapters"></ul>
+    </nav>
+  </main>
+  <script>
+    const video = document.getElementById("walkthrough");
+    const chapters = document.getElementById("chapters");
+    fetch("./ccb-chapters.json").then(response => {
+      if (!response.ok) throw new Error("Không đọc được danh sách chương.");
+      return response.json();
+    }).then(items => {
+      for (const { label, start } of items) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          video.currentTime = start;
+          video.play().catch(() => {});
+        });
+        item.append(button);
+        chapters.append(item);
+      }
+    }).catch(() => { chapters.hidden = true; });
+  </script>
+</body>
+</html>

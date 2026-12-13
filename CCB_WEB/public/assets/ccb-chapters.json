@@ -1,0 +1,46 @@
+[
+  {
+    "label": "Đăng nhập",
+    "start": 0
+  },
+  {
+    "label": "Cổng lịch sử và thư viện",
+    "start": 7.2
+  },
+  {
+    "label": "Sự kiện và trợ lý AI",
+    "start": 34.55
+  },
+  {
+    "label": "Cổng Cựu chiến binh",
+    "start": 57.05
+  },
+  {
+    "label": "Admin · Tổng quan",
+    "start": 87.95
+  },
+  {
+    "label": "Admin · Tài khoản và hồ sơ",
+    "start": 91.45
+  },
+  {
+    "label": "Admin · Danh mục",
+    "start": 106.45
+  },
+  {
+    "label": "Admin · Lịch sử và tin tức",
+    "start": 121.45
+  },
+  {
+    "label": "Admin · Tư liệu và thẻ",
+    "start": 135.5
+  },
+  {
+    "label": "Admin · Hoạt động và đăng ký",
+    "start": 144.5
+  },
+  {
+    "label": "Admin · Kết nối và nhật ký",
+    "start": 166.35
+  }
+]
