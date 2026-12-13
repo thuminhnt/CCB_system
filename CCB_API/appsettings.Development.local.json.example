@@ -16,9 +16,9 @@
   },
   "Assistant": {
     "Enabled": true,
-    "BaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
-    "ApiKey": "YOUR_GEMINI_API_KEY",
-    "Model": "gemini-2.5-flash",
+    "BaseUrl": "https://api.groq.com/openai/v1",
+    "ApiKey": "",
+    "Model": "openai/gpt-oss-20b",
     "MaxTokens": 800,
     "Temperature": 0.35,
     "SearchContextLimit": 8,
@@ -28,13 +28,13 @@
     "Host": "smtp.gmail.com",
     "Port": 587,
     "EnableSsl": true,
-    "FromEmail": "YOUR_GMAIL@gmail.com",
+    "FromEmail": "",
     "FromName": "CCB System",
-    "Password": "YOUR_GMAIL_APP_PASSWORD"
+    "Password": ""
   },
   "Authentication": {
     "Google": {
-      "ClientId": "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+      "ClientId": ""
     }
   }
 }
