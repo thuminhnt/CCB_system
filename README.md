@@ -8,7 +8,7 @@ CCB System is a Vietnamese community portal where veterans can find former comra
 
 **[Watch the full walkthrough](https://ccb-system.vercel.app/assets/ccb-walkthrough.html)**
 
-[![CCB System walkthrough preview](doc/demo/interaction-preview.gif)](https://ccb-system.vercel.app/assets/ccb-walkthrough.html)
+[![CCB System walkthrough preview](https://ccb-system.vercel.app/assets/ccb-walkthrough.gif)](https://ccb-system.vercel.app/assets/ccb-walkthrough.html)
 
 The video follows three sign-in roles with a visible pointer and Vietnamese captions. Use the chapter buttons to jump to a feature.
 
